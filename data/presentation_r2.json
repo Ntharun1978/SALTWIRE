@@ -1,0 +1,17 @@
+{
+ "barks": ["MB_START", "MB_HALF", "GB_START", "GB_HALF"],
+ "extra_cues": [
+  {"id": "kiln_gate", "bus": "sfx", "seconds": 1.6, "sound": "iron shutter rolling down", "caption": "A shutter rolls open"}
+ ],
+ "posts": {
+  "POST_B0": {"name": "Saltpan Landing", "area": "kiln", "dock": "DOCK", "region": "B", "face": "SHADE_RING_1", "hint": "By the salt pier, on the south-west shore of Kiln Sound."},
+  "POST_B1": {"name": "Annealing Steps", "area": "kiln", "dock": "DOCK", "region": "B", "face": "GB_ARENA", "hint": "Above the bowl rooms, at the door of the round chamber."}
+ },
+ "region_fallback": {"B": "POST_B0"},
+ "people": {
+  "Rumi": "Glassworker at Kiln Sound. Her mother’s last breakfast plays in the workshop, over and over.",
+  "Dev": "Porter at the salt pier. Never drops anything twice.",
+  "Potter": "Sells whatever the kiln gets wrong.",
+  "Glassmother": "A furnace on six fingers. She wanted one morning to come out perfect."
+ }
+}
