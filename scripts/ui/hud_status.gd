@@ -84,7 +84,8 @@ func _draw_boss(boss: Node, s: Rect2) -> void:
 	if _boss_shown > 0.01:
 		draw_style_box(Ui.box(Ui.col("boss"), 4, 0), Rect2(at + Vector2(3, 3), Vector2((w - 6) * _boss_shown, 8)))
 	var mid: float = at.x + w / 2.0
-	draw_line(Vector2(mid, at.y), Vector2(mid, at.y + 14), Ui.ink(), 2.0)
+	for share_at: float in boss.bar_marks():
+		draw_line(at + Vector2(w * share_at, 0), at + Vector2(w * share_at, 14), Ui.ink(), 2.0)
 	if boss.is_exposed():
 		draw_arc(Vector2(mid, at.y + 28), 8, -PI / 2, -PI / 2 + TAU * boss.opening_left(), 24, Ui.ink(), 3.0, true)
 		_text(Data.text("clasp_open"), Vector2(mid + 52, at.y + 33), 12)

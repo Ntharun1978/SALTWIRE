@@ -1,0 +1,212 @@
+{
+ "barks": [
+  "BF_START",
+  "BF_STUCK",
+  "BF_WRONG",
+  "BF_SWAP",
+  "BF_ONE",
+  "BF_TWO",
+  "BF_CRACK",
+  "BF_COPIES",
+  "BF_COPIES_TWO",
+  "BF_FALSE",
+  "BF_FLOOD_LINE",
+  "BF_FOUND",
+  "BF_EYE",
+  "BF_SCAN",
+  "BF_CALL_1",
+  "BF_CALL_2",
+  "BF_CALL_3",
+  "BF_WAIT",
+  "BF_OPEN",
+  "BF_BARRED",
+  "BF_EARLY",
+  "BF_NO_MEANS_NO",
+  "BF_DONE_1",
+  "BF_DONE_2",
+  "BF_DONE_3",
+  "BF_LISTEN",
+  "BF_OIL"
+ ],
+ "extra_cues": [
+  {
+   "id": "sort_wheel",
+   "bus": "sfx",
+   "seconds": 2.4,
+   "sound": "clicks of a sorting wheel that slow down",
+   "caption": "[A sorting wheel clicks.]"
+  },
+  {
+   "id": "tell_press",
+   "bus": "sfx",
+   "seconds": 0.9,
+   "sound": "heavy ratchet lifting a press",
+   "caption": "[A press ratchets up.]"
+  },
+  {
+   "id": "press_land",
+   "bus": "sfx",
+   "seconds": 1.1,
+   "sound": "iron plate on wood, paper slap",
+   "caption": ""
+  },
+  {
+   "id": "press_stuck",
+   "bus": "sfx",
+   "seconds": 0.9,
+   "sound": "jammed gears, a dull spring",
+   "caption": "[The press jams.]"
+  },
+  {
+   "id": "wrong_stamp",
+   "bus": "sfx",
+   "seconds": 0.8,
+   "sound": "flat double thud with a falling reed",
+   "caption": "[Wrong tray.]"
+  },
+  {
+   "id": "mask_break",
+   "bus": "sfx",
+   "seconds": 1.6,
+   "sound": "porcelain cracking, small pieces falling",
+   "caption": "[Porcelain cracks.]"
+  },
+  {
+   "id": "tell_boat",
+   "bus": "sfx",
+   "seconds": 0.9,
+   "sound": "paper wings fluttering down",
+   "caption": "[Paper flutters overhead.]"
+  },
+  {
+   "id": "boat_land",
+   "bus": "sfx",
+   "seconds": 0.4,
+   "sound": "crumpled paper hit",
+   "caption": ""
+  },
+  {
+   "id": "tell_paper",
+   "bus": "sfx",
+   "seconds": 1.8,
+   "sound": "a deep breath drawn through a thousand sheets",
+   "caption": "[Paper draws a long breath.]"
+  },
+  {
+   "id": "paper_wave",
+   "bus": "sfx",
+   "seconds": 2.0,
+   "sound": "a wall of paper rushing past",
+   "caption": "[A wall of paper rushes out.]"
+  },
+  {
+   "id": "mirror_step",
+   "bus": "sfx",
+   "seconds": 1.2,
+   "sound": "glass harmonics, three soft steps",
+   "caption": "[Three sets of footsteps. One is wet.]"
+  },
+  {
+   "id": "mirror_true",
+   "bus": "sfx",
+   "seconds": 1.0,
+   "sound": "warm glass bell",
+   "caption": ""
+  },
+  {
+   "id": "mirror_false",
+   "bus": "sfx",
+   "seconds": 0.8,
+   "sound": "dry paper fold and dull glass",
+   "caption": ""
+  },
+  {
+   "id": "net_spring",
+   "bus": "sfx",
+   "seconds": 0.8,
+   "sound": "rope net creak and bounce",
+   "caption": ""
+  },
+  {
+   "id": "drum_break",
+   "bus": "sfx",
+   "seconds": 1.5,
+   "sound": "wooden roller cracking off its axle",
+   "caption": "[The copy drum breaks.]"
+  },
+  {
+   "id": "scan_hum",
+   "bus": "sfx",
+   "seconds": 2.2,
+   "sound": "lamp hum with a slow shutter",
+   "caption": "[A lens hums.]"
+  },
+  {
+   "id": "scan_hit",
+   "bus": "sfx",
+   "seconds": 0.5,
+   "sound": "bright shutter clack",
+   "caption": ""
+  },
+  {
+   "id": "knock",
+   "bus": "sfx",
+   "seconds": 0.9,
+   "sound": "three knuckles on a shutter",
+   "caption": "[Knocking.]"
+  },
+  {
+   "id": "palm_open",
+   "bus": "sfx",
+   "seconds": 0.9,
+   "sound": "shutters swing, a soft major reed",
+   "caption": "[Shutters open.]"
+  },
+  {
+   "id": "bar_drop",
+   "bus": "sfx",
+   "seconds": 0.7,
+   "sound": "wooden bar falls into its brackets",
+   "caption": "[A bar drops.]"
+  },
+  {
+   "id": "lever",
+   "bus": "sfx",
+   "seconds": 0.6,
+   "sound": "brass lever and latch",
+   "caption": ""
+  },
+  {
+   "id": "pen_write",
+   "bus": "sfx",
+   "seconds": 1.4,
+   "sound": "nib on paper",
+   "caption": "[A pen scratches.]"
+  },
+  {
+   "id": "ship_horn",
+   "bus": "sfx",
+   "seconds": 2.4,
+   "sound": "small ferry horn, warm and low",
+   "caption": "[A ferry horn.]"
+  },
+  {
+   "id": "lamp_on",
+   "bus": "sfx",
+   "seconds": 0.9,
+   "sound": "small bell and a match",
+   "caption": ""
+  },
+  {
+   "id": "festival_tune",
+   "bus": "music",
+   "seconds": 24.0,
+   "sound": "reed organ, plucked reeds and small bells around the three-note call",
+   "caption": "[Festival music.]"
+  }
+ ],
+ "people": {
+  "Registrar": "Has sorted the mail of Bellwake since the flood. Never learned how to stop.",
+  "Neighbour": "Somebody at a window in Bellwake. Out of lamp oil."
+ }
+}

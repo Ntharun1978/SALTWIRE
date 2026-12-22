@@ -1,0 +1,67 @@
+{
+ "hall_ask": "Start the final encounter? You can leave and return.",
+ "hall_enter": "Go in",
+ "step_enter_hall": "Go in",
+ "step_hold": "Hold",
+ "step_desk": "Sit down",
+ "bf_hint_tray": "Look at the plate that is held up. Stand on the tray with the same picture.",
+ "bf_hint_lead": "Thread the loose lead at once, then strike the hinge. The dotted line shows the way.",
+ "bf_hint_mirror": "The real one leaves wet footprints and her flag moves. That balcony is marked now.",
+ "bf_hint_glide": "When the vent opens: Jump, Lift, then hold Jump to glide to the marked platform.",
+ "bf_hint_panel": "Thread the hot panel to the cooling wheel, then strike the drum before it speeds up.",
+ "bf_hint_scan": "Go to the striped posts first and thread shade to the window. Then walk in the dark.",
+ "bf_hint_early": "Wait beside the window until a palm or a bar appears. Only then use the thread.",
+ "bf_hint_barred": "The bar means no. Leave the line alone and tap Hold.",
+ "events": {
+  "B_BF": "The Registrar has put down the last letter. The desk is waiting for your decision.",
+  "Q_50": "Bellwake has decided how its mail will travel.",
+  "bf_enter": "You were at the door of the sorting hall.",
+  "puzzle:bf_phase": "You were in the middle of a long argument with a machine.",
+  "ending": "Bellwake has decided how its mail will travel."
+ },
+ "carriers": [
+  [
+   "S_A1",
+   "Jaya"
+  ],
+  [
+   "S_B1",
+   "Dev"
+  ],
+  [
+   "S_C1",
+   "Nim"
+  ],
+  [
+   "S_D1",
+   "Omi"
+  ]
+ ],
+ "decision_title": "Who carries the mail?",
+ "decision_shared": "The old public listing stays closed. Teo and the town council agree. From now on the machine throws away duplicates and honours every closed shutter.",
+ "decision_pick": "Choose this",
+ "decision_seen": "You have seen this one.",
+ "decision_missing": "Still to ask: %s.",
+ "decision_return": "Return to World",
+ "decision_yes": "Yes, this one",
+ "decision_ask_A": "Keep a private ferry? Iri becomes its captain and moves home. The voyage as it is now is kept safe.",
+ "decision_ask_B": "Open a staffed exchange? Sela steps down and Iri trains the crew. The voyage as it is now is kept safe.",
+ "decision_ask_C": "Share the work? Jaya, Dev, Nim and Omi each take a route. The voyage as it is now is kept safe.",
+ "decision_facts": {
+  "A": [
+   "Only residents can send invitations. New visitors need a resident’s reply before they board.",
+   "Iri becomes captain of a small delivery boat, gives up her courier shifts and moves home.",
+   "The town is quieter. Some deliveries that can wait do wait for the next crossing."
+  ],
+  "B": [
+   "Sela resigns as sole postmaster and trains a rotating crew.",
+   "The public chart lists a floating exchange outside the fog. People request a visit there and each household answers for itself.",
+   "Trade comes back, but the crew works in shifts. Iri stays at the Quay and visits on festival days."
+  ],
+  "C": [
+   "Four volunteers offer four independent routes. Every resident chooses a carrier.",
+   "Anyone can pause deliveries at their own door.",
+   "The volunteers must keep meeting to settle disagreements. Iri takes one route a week and builds boats with Teo."
+  ]
+ }
+}

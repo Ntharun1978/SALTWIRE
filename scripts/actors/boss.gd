@@ -227,6 +227,11 @@ func display_name() -> String:
 	return spec["name"]
 
 
+func bar_marks() -> Array:
+	## Where the health bar carries a line, from 0 to 1.
+	return [0.5]
+
+
 func is_exposed() -> bool:
 	return state == State.EXPOSED
 
