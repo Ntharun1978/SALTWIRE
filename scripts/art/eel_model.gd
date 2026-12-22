@@ -26,6 +26,8 @@ var _parts: Array[Node3D] = []
 var _keys: Array[Node3D] = []
 var _lift: PackedFloat32Array = []
 var _trail: Array[Vector3] = []
+## Metres from the head to each point of the trail.
+var _along: PackedFloat32Array = []
 var _mats: Array[ShaderMaterial] = []
 var _eyes: ShaderMaterial = Art.own("lampglass")
 var _clasp: MeshInstance3D
@@ -164,6 +166,10 @@ func follow(at: Vector3, delta: float) -> void:
 			_trail[i].y = maxf(low, _trail[i].y - delta * (2.0 + i * 0.12))
 		else:
 			_trail[i].y = minf(low, _trail[i].y + delta * 4.0)
+	_along.resize(_trail.size())
+	_along[0] = 0.0
+	for i: int in range(1, _trail.size()):
+		_along[i] = _along[i - 1] + _trail[i].distance_to(_trail[i - 1])
 	var ahead: Vector3 = at - _sample(0.7)
 	if Geo.flat(ahead).length() < 0.05:
 		ahead = -head.global_basis.z
@@ -176,13 +182,12 @@ func follow(at: Vector3, delta: float) -> void:
 
 func _sample(back: float) -> Vector3:
 	## The point `back` metres behind the head along its path.
-	var left: float = back
-	for i: int in _trail.size() - 1:
-		var d: float = _trail[i].distance_to(_trail[i + 1])
-		if left <= d and d > 0.0001:
-			return _trail[i].lerp(_trail[i + 1], left / d)
-		left -= d
-	return _trail[-1] if not _trail.is_empty() else head.global_position
+	var i: int = _along.bsearch(back)
+	if i >= _trail.size():
+		return _trail[-1]
+	if i == 0:
+		return _trail[0]
+	return _trail[i - 1].lerp(_trail[i], (back - _along[i - 1]) / maxf(_along[i] - _along[i - 1], 0.0001))
 
 
 func _tail_point(u: float) -> Vector3:

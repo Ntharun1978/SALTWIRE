@@ -145,6 +145,8 @@ func next_move(_delta: float) -> void:
 # Every frame
 
 func run(delta: float) -> void:
+	if state == State.DORMANT and model.head.global_position != Vector3.ZERO and Geo.flat_distance(world.player.global_position, arena_centre) > 70.0:
+		return
 	match state:
 		State.DORMANT:
 			if not QuestBook.is_done("B_MD"):

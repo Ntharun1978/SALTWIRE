@@ -53,6 +53,7 @@ func _ready() -> void:
 	spot = arena_centre
 	model.stand(spot, yaw)
 	entered(State.DORMANT)
+	CaveKit.limit.call_deferred(yard, 80.0)
 	if QuestBook.is_done("B_GD"):
 		_wall.collision_layer = 0
 		home.settle()

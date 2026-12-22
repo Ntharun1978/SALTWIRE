@@ -10,6 +10,8 @@ var centre: Vector3
 var lane: float
 var platform_r: float
 var path: Curve3D = Curve3D.new()
+## Asked for every point of the body on every frame, so they are looked up once.
+var _pads: Array[Vector3] = []
 
 
 func _init(where: RegionDeep, middle: Vector3, tune: Dictionary) -> void:
@@ -17,6 +19,8 @@ func _init(where: RegionDeep, middle: Vector3, tune: Dictionary) -> void:
 	centre = middle
 	lane = tune["lane_ring"]
 	platform_r = tune["platform_r"]
+	for i: int in 3:
+		_pads.append(region.platform(i))
 
 
 func spot(deg: float, out: float, up: float = WATER) -> Vector3:
@@ -27,13 +31,13 @@ func platform_at(at: Vector3) -> int:
 	## The platform nearest to a point.
 	var best: int = 0
 	for i: int in 3:
-		if Geo.flat_distance(at, region.platform(i)) < Geo.flat_distance(at, region.platform(best)):
+		if Geo.flat_distance(at, _pads[i]) < Geo.flat_distance(at, _pads[best]):
 			best = i
 	return best
 
 
 func on_platform(at: Vector3, pad: float = 0.0) -> bool:
-	return Geo.flat_distance(at, region.platform(platform_at(at))) < platform_r - 0.4 + pad
+	return Geo.flat_distance(at, _pads[platform_at(at)]) < platform_r - 0.4 + pad
 
 
 func bed(at: Vector3) -> float:
@@ -88,14 +92,14 @@ func _gap_near(deg: float) -> float:
 
 func ground_spot(at: Vector3, r: float) -> Vector3:
 	## A point on the nearest platform, or the water beside it.
-	var c: Vector3 = region.platform(platform_at(at))
+	var c: Vector3 = _pads[platform_at(at)]
 	var off: Vector3 = Geo.flat(at - c).limit_length(r)
 	return Vector3(c.x + off.x, centre.y, c.z + off.z)
 
 
 func channel_near(at: Vector3) -> Vector3:
 	## The closest open water to a point on a platform.
-	var c: Vector3 = region.platform(platform_at(at))
+	var c: Vector3 = _pads[platform_at(at)]
 	var out: Vector3 = Geo.flat(at - c)
 	out = out.normalized() if out.length() > 0.2 else Geo.flat(c - centre).normalized()
 	var w: Vector3 = c + out * (platform_r + 1.0)

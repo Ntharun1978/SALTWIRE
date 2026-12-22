@@ -3,7 +3,7 @@ extends Node3D
 ## Everything on Lantern Deep that is only for the eye: basalt, windows, lamps, reeds and the tower. The rooms people live in are in deep_rooms.gd.
 
 ## Rooms with no view of the outer reef: east, north, radius. Inside them the outer dressing is not drawn.
-const INSIDE: Array = [[-8, 6, 50], [-62, 0, 18], [-50, 42, 14], [-23, -32, 18]]
+const INSIDE: Array = [[-8, 6, 50], [24, 46, 16], [-62, 0, 18], [-50, 42, 14], [-23, -32, 18]]
 
 var region: RegionDeep
 var village: DeepVillage
