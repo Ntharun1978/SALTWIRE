@@ -20,11 +20,11 @@ var _head: Node3D
 
 static func make(region: Region) -> ReefTower:
 	var t: ReefTower = ReefTower.new()
-	region.terrain.add_child(t)
+	region.keep_far(t)
 	t.global_position = region.on_ground(AT.x, AT.y)
 	t.scale = Vector3.ONE * SIZE
 	t._build(region.pt("GD_ARENA"))
-	region.terrain.add_child(_arches(region))
+	region.keep_far(_arches(region))
 	return t
 
 

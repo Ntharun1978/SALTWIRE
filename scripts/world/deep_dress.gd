@@ -271,7 +271,7 @@ func _scatter() -> void:
 		[DeepProps.reed, DeepProps.fan_coral, DeepProps.sliver][set_i].call(k)
 		var where: Array[Transform3D] = []
 		var tints: Array[Color] = []
-		var goal: int = [420, 90, 46][set_i]
+		var goal: int = [260, 80, 46][set_i]
 		var tries: int = 0
 		while where.size() < goal and tries < 6000:
 			tries += 1

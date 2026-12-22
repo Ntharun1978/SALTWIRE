@@ -97,6 +97,8 @@ func _switch_wall() -> void:
 		mm.set_instance_color(i, Art.c("brass").lightened(rng.randf() * 0.35).lerp(Art.c("coral"), 0.25 * rng.randf()))
 	var n: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	n.multimesh = mm
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visibility_range_end = 55.0
 	add_child(n)
 	n.global_position = Data.origin(region.area)
 	var w: MeshKit = MeshKit.new(13)

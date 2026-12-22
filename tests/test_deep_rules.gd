@@ -168,6 +168,7 @@ func test_scanner_is_grounded_by_cover() -> String:
 func test_shade_blinds_a_scanner() -> String:
 	await bot.start("deep_rules", ["Q_00", "Q_D1", "B_MD", "Q_D2", "B_GD"], deep("SHADE_BEAM") + Geo.to_world(0.4, 1.4, 0.2))
 	App.world.fights._awake = {"D_WEST_cleared": true}
+	var whole: float = bot.p.health
 	var c: Scanner = App.world.fights.add_creature("scanner", at(-111, 113, 3.2))
 	await bot.seconds(0.4)
 	await bot.tap("thread")
@@ -180,7 +181,7 @@ func test_shade_blinds_a_scanner() -> String:
 	var health: float = bot.p.health
 	var grounded: bool = c._grounded
 	bot.stop()
-	return "" if grounded and health == 100.0 else "grounded %s, health %.0f" % [grounded, health]
+	return "" if grounded and health == whole else "grounded %s, health %.0f" % [grounded, health]
 
 
 func test_camps_can_be_freed() -> String:

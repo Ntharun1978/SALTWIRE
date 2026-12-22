@@ -31,7 +31,6 @@ func test_perfect_fight_lasts_a_minute_without_the_camera() -> String:
 	var hurt: Array = [0.0]
 	var note: Callable = func(a: float) -> void:
 		hurt[0] += a
-		print("  hurt %.0f %s %s t%.2f" % [a, e._move, e.state, e.time])
 	Events.player_hurt.connect(note)
 	if not await _enter():
 		return "the fight did not start, Iri at %s" % Geo.from_world(bot.p.global_position)
