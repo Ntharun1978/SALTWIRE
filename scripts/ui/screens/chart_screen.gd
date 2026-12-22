@@ -1,46 +1,69 @@
 extends GameScreen
 ## Map, Letters, Gear and People. Closing returns to the same camera and focus.
 
+const TABS: Array[String] = ["map", "letters", "gear", "people"]
+
 var tab: String = "map"
 var _side: VBoxContainer
 var _map: Control
 
 
 func build() -> void:
-	dim = 0.8
-	var v: VBoxContainer = Ui.column()
-	var tabs: HBoxContainer = Ui.row(6)
-	tabs.add_child(Ui.button(Data.text("back"), on_back, 14))
-	for t: String in ["map", "letters", "gear", "people"]:
-		var b: Button = Ui.button(Data.text("tab_" + t), show_tab.bind(t), 14)
-		b.toggle_mode = true
-		b.set_pressed_no_signal(t == tab)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tabs.add_child(b)
+	dim = 0.7
+	var v: VBoxContainer = Ui.column(6)
+	var roomy: bool = not narrow(520.0)
+	var tabs: HBoxContainer = Ui.row(8)
+	var out: Button = Ui.icon_button("back", on_back)
+	out.set_meta("back", true)
+	tabs.add_child(out)
+	for t: String in TABS:
+		tabs.add_child(Ui.tab(Data.text("tab_" + t), t if roomy else "", t == tab, show_tab.bind(t)))
 	v.add_child(tabs)
+	var list: Control = null
 	match tab:
 		"map": v.add_child(_build_map())
-		"letters": v.add_child(Ui.scroll(_build_letters()))
-		"gear": v.add_child(Ui.scroll(_build_gear()))
-		"people": v.add_child(Ui.scroll(_build_people()))
+		"letters": list = LettersPage.make(narrow(560.0), rebuild)
+		"gear": list = GearPage.make(narrow(560.0), rebuild)
+		"people": list = _build_people()
+	if list != null:
+		v.add_child(Ui.scroll(list))
 	place(Ui.panel(v), frame(8))
+	if not _shown and list != null:
+		Motion.stagger(list, 1)
 
 
 func show_tab(t: String) -> void:
+	if t != tab:
+		_shown = false
 	tab = t
-	rebuild.call_deferred()
+	_change.call_deferred()
 
+
+func _change() -> void:
+	rebuild()
+	_shown = true
+
+
+# Map
 
 func _build_map() -> Control:
 	var h: HBoxContainer = Ui.row(12)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var before: Array = _map.view() if is_instance_valid(_map) else []
 	_map = preload("res://scripts/ui/map_view.gd").new()
-	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_map.size_flags_stretch_ratio = 1.9
+	_map.keep = before
+	Ui.grow(_map, 2.1)
 	_map.picked.connect(_on_pick)
 	h.add_child(_map)
-	_side = Ui.column()
-	h.add_child(Ui.scroll(_side))
+	var tools: Array = [["plus", func() -> void: _map.zoom(1.35)], ["minus", func() -> void: _map.zoom(0.74)], ["track", func() -> void: _map.home()]]
+	for i: int in tools.size():
+		var b: Button = Ui.icon_button(tools[i][0], tools[i][1], "paper")
+		for state: String in ["normal", "hover", "pressed"]:
+			b.get_theme_stylebox(state).set_content_margin_all(8)
+		_map.add_child(b)
+		b.position = Vector2(12, 12 + i * 56)
+	_side = Ui.column(8)
+	h.add_child(Ui.grow(Ui.scroll(_side)))
 	_on_pick("", "")
 	return h
 
@@ -50,34 +73,54 @@ func _on_pick(kind: String, id: String) -> void:
 		c.queue_free()
 	var pres: Dictionary = Data.file("presentation_r1")
 	match kind:
-		"post":
-			_side.add_child(Ui.label(pres["posts"][id]["name"], 19, true))
-			if QuestBook.has_post(id):
-				_side.add_child(Ui.label(_objective_near(id), 14))
-				var why: String = Travel.blocked_reason(id)
-				if why != "":
-					_side.add_child(Ui.label(Data.text(why), 14))
-				var b: Button = Ui.button(Data.text("travel"), _travel.bind(id))
-				b.disabled = why != ""
-				_side.add_child(b)
-			else:
-				_side.add_child(Ui.label(Data.text("travel_unstamped"), 14))
-				_side.add_child(Ui.label(pres["posts"][id]["hint"], 14))
-				_side.add_child(Ui.button(Data.text("place_pin"), _pin.bind(Travel.pad(id))))
+		"post": _show_post(id, pres["posts"][id])
 		"landmark":
-			_side.add_child(Ui.label(pres["landmarks"][id]["name"], 19, true))
-			_side.add_child(Ui.label(pres["landmarks"][id]["rumour"], 15))
-			_side.add_child(Ui.label(Data.text("later_voyage"), 14))
+			_picture(id, "")
+			_side.add_child(Ui.centre(Ui.title(pres["landmarks"][id]["name"], 20)))
+			_side.add_child(Ui.note(pres["landmarks"][id]["rumour"], 16))
+			if Data.max_release() < "HABCDE".find(id):
+				_side.add_child(Ui.soft(Data.text("later_voyage"), 14))
 		"spot":
-			_side.add_child(Ui.label(Data.text("empty_spot"), 15))
-			_side.add_child(Ui.button(Data.text("place_pin"), _pin.bind(_map.spot)))
-		_:
-			_side.add_child(Ui.label(Data.text("map_help"), 15))
-			if App.world != null and App.world.pin is Vector3:
-				_side.add_child(Ui.button(Data.text("clear_pin"), _pin.bind(null)))
+			_side.add_child(Ui.note(Data.text("empty_spot"), 16))
+			_side.add_child(Ui.button(Data.text("place_pin"), _pin.bind(_map.spot), 15, "main", "pin"))
+		_: _show_goal()
+	if _shown:
+		Motion.stagger(_side, 0, Vector2(10, 0))
 
 
-func _objective_near(_id: String) -> String:
+func _picture(region: String, mark: String) -> void:
+	if frame().size.y > 330.0:
+		_side.add_child(StampView.make("stamp_" + region, Ui.region_ink(region), 76, "", mark))
+
+
+func _show_post(id: String, post: Dictionary) -> void:
+	var stamped: bool = QuestBook.has_post(id)
+	_picture(post["region"], post["name"] if stamped else "")
+	_side.add_child(Ui.centre(Ui.title(post["name"], 20)))
+	if stamped:
+		var why: String = Travel.blocked_reason(id)
+		var b: Button = Ui.button(Data.text("travel"), _travel.bind(id), 16, "main", "travel")
+		b.disabled = why != ""
+		_side.add_child(b)
+		_side.add_child(Ui.note(Data.text(why) if why != "" else _next_step(), 15))
+	else:
+		_side.add_child(Ui.note(post["hint"], 15))
+		_side.add_child(Ui.soft(Data.text("travel_unstamped"), 14))
+		_side.add_child(Ui.button(Data.text("place_pin"), _pin.bind(Travel.pad(id)), 15, "paper", "pin"))
+
+
+func _show_goal() -> void:
+	var id: String = QuestBook.tracked()
+	if id != "":
+		_side.add_child(Ui.title(LetterText.title(id), 20))
+		_side.add_child(Ui.note(App.world.objective_text() if App.world != null else _next_step(), 16))
+		_side.add_child(ThreadRule.make(0.3))
+	if App.world != null and App.world.pin is Vector3:
+		_side.add_child(Ui.button(Data.text("clear_pin"), _pin.bind(null), 15, "paper", "pin"))
+	_side.add_child(Ui.soft(Data.text("map_help"), 14))
+
+
+func _next_step() -> String:
 	var q: Dictionary = Data.quest(QuestBook.tracked())
 	return q.get("next_step", Data.text("free_sailing"))
 
@@ -93,60 +136,24 @@ func _pin(at: Variant) -> void:
 	_on_pick("", "")
 
 
-func _build_letters() -> Control:
-	var v: VBoxContainer = Ui.column()
-	v.add_child(Ui.label(Data.text("letters_open"), 18, true))
-	for id: String in QuestBook.open_quests():
-		var q: Dictionary = Data.quest(id)
-		var h: HBoxContainer = Ui.row()
-		var words: VBoxContainer = Ui.column(0)
-		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words.add_child(Ui.label(LetterText.title(id), 16, true))
-		words.add_child(Ui.label(q["next_step"], 14))
-		if "volunteer" in str(q["grants"]):
-			words.add_child(Ui.label(Data.text("recruits"), 13))
-		h.add_child(words)
-		var on: bool = QuestBook.tracked() == id
-		var b: Button = Ui.button(Data.text("tracked" if on else "track"), func() -> void:
-			QuestBook.track(id)
-			rebuild.call_deferred(), 14)
-		b.disabled = on
-		h.add_child(b)
-		v.add_child(h)
-	v.add_child(Ui.label(Data.text("letters_done"), 18, true))
-	for id: String in SaveStore.state["quests_done"]:
-		v.add_child(Ui.label("✓ " + LetterText.title(id), 14))
-	var spread: Array = SaveStore.state["discoveries"]
-	v.add_child(Ui.label(Data.text("discoveries", [spread.size(), 3]), 18, true))
-	for d: String in spread:
-		v.add_child(Ui.label(Data.text(d), 14))
-	if spread.size() == 3:
-		v.add_child(Ui.label(Data.text("disc_spread"), 15))
-	return v
-
-
-func _build_gear() -> Control:
-	var v: VBoxContainer = Ui.column()
-	v.add_child(Ui.label(Data.text("gear_health", [int(QuestBook.max_health())]), 16))
-	v.add_child(Ui.label(Data.text("gear_flask", [int(Data.tune("player", "flask_charges")), int(QuestBook.fitting_value("flask_heal_add", 0) + Data.tune("player", "flask_heal"))]), 16))
-	v.add_child(Ui.label(Data.text("seals_free", [QuestBook.seals_free()]), 16))
-	for id: String in SaveStore.state["claimed"]:
-		for g: String in Data.quest(id)["grants"]:
-			var key: String = "gear_" + g
-			if Data.file("strings").has(key):
-				v.add_child(Ui.label(Data.text(key), 15))
-	for id: String in SaveStore.state["upgrades"]:
-		v.add_child(Ui.label("%s: %s" % [Data.text("up_" + id), Data.text("fit_" + SaveStore.state["upgrades"][id])], 15))
-	v.add_child(Ui.button(Data.text("photo"), func() -> void:
-		App.pop_screen()
-		App.world.enter_photo_mode()))
-	return v
-
+# People
 
 func _build_people() -> Control:
-	var v: VBoxContainer = Ui.column()
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 1 if narrow(560.0) else 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
 	var people: Dictionary = Data.file("presentation_r1")["people"]
 	for who: String in LetterText.met_people():
-		v.add_child(Ui.label(who, 17, true))
-		v.add_child(Ui.label(people[who], 14))
-	return v
+		var h: HBoxContainer = Ui.row(12)
+		h.add_child(Portrait.make(who, 78))
+		var words: VBoxContainer = Ui.column(2)
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.add_child(Ui.title(who, 19))
+		words.add_child(Ui.label(people[who], 14.5))
+		h.add_child(Ui.grow(words))
+		grid.add_child(Ui.grow(Ui.card(h)))
+	if grid.get_child_count() == 0:
+		grid.free()
+		return Ui.centre(Ui.note(Data.text("log_empty"), 17))
+	return grid

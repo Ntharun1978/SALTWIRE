@@ -208,6 +208,8 @@ func _nearest_pad() -> Vector3:
 	var here: Vector3 = world.player.global_position
 	var best: Vector3 = Travel.landing_spot("POST_H0")
 	for id: String in world.regions:
+		if not world.regions[id].is_open():
+			continue
 		for pad: String in Data.region(id)["pads"]:
 			var at: Vector3 = Travel.landing_spot(pad) if Travel.posts().has(pad) else Data.point(Data.area_of(id), pad)
 			if at.distance_to(here) < best.distance_to(here):
