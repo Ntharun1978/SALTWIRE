@@ -144,7 +144,7 @@ func _draw_plain(to: RID, rect: Rect2) -> void:
 	if Ui.strong():
 		return
 	if kind == "sheet" or kind == "card":
-		grain(to, rect.grow(-1.0), 1.0 if kind == "sheet" else 0.55)
+		grain(to, rect.grow(-1.0), 0.8 if kind == "sheet" else 0.5)
 	if shaded > 0.0:
 		_age(to, rect)
 	if stripe:
@@ -178,7 +178,8 @@ func _draw_focus(to: RID, rect: Rect2) -> void:
 
 func _draw_stamp(to: RID, rect: Rect2) -> void:
 	if lift > 0.0:
-		perforated(to, Rect2(rect.position + Vector2(0.6, 2.0), rect.size), Color(0.02, 0.05, 0.07, 0.3))
+		perforated(to, rect.grow(0.8), Color(0.02, 0.05, 0.07, 0.22))
+		perforated(to, Rect2(rect.position + Vector2(0.8, 2.2), rect.size), Color(0.02, 0.05, 0.07, 0.3))
 	perforated(to, rect, fill)
 	if not Ui.strong():
 		grain(to, rect.grow(-4.0), 0.5)

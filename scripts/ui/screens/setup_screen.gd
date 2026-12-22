@@ -29,7 +29,9 @@ func _sample() -> Control:
 	words.add_child(Ui.light(Ui._label(line[1], Ui.serif(500), 18, Ui.pen(), true)))
 	h.add_child(words)
 	var p: PanelContainer = PanelContainer.new()
-	p.add_theme_stylebox_override("panel", InkBox.plate(10))
+	var plate: InkBox = InkBox.plate(10)
+	plate.fill = Color.BLACK if Ui.strong() else Ui.col("night")
+	p.add_theme_stylebox_override("panel", plate)
 	p.add_child(h)
 	return p
 

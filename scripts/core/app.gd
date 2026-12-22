@@ -18,6 +18,7 @@ const SCREENS: Dictionary = {
 	"confirm": "res://scripts/ui/screens/confirm_screen.gd",
 	"log": "res://scripts/ui/screens/log_screen.gd",
 	"ending": "res://scripts/ui/screens/ending_screen.gd",
+	"decision": "res://scripts/ui/screens/decision_screen.gd",
 }
 const WORLD: String = "res://scripts/world/world.gd"
 

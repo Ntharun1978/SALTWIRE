@@ -268,6 +268,8 @@ static func scroll(child: Control) -> ScrollContainer:
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.follow_focus = true
+	s.scroll_hint_mode = ScrollContainer.SCROLL_HINT_MODE_ALL
+	s.add_theme_color_override("scroll_hint_vertical_color", Color(0.05, 0.10, 0.12, 0.55))
 	var bar: VScrollBar = s.get_v_scroll_bar()
 	bar.add_theme_stylebox_override("scroll", box(Color(pen(), 0.12), 2, 2))
 	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:

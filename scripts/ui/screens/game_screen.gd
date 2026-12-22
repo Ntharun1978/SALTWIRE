@@ -137,16 +137,17 @@ func centred(child: Control, width: float, height: float = 0.0, header_row: Cont
 	var h: float = f.size.y if height <= 0.0 else minf(height, f.size.y)
 	place(p, Rect2(f.position.x + (f.size.x - w) / 2.0, f.position.y + (f.size.y - h) / 2.0, w, h))
 	if height > 0.0:
+		# Wrapped words only know their height once they have a width, so the letter fits itself again when they settle.
+		child.minimum_size_changed.connect(_fit_height.bind(p, child, f))
 		_fit_height.call_deferred(p, child, f)
 	return p
 
 
 func _fit_height(p: PanelContainer, child: Control, f: Rect2) -> void:
-	## Wrapped words only know their height once they have a width.
 	if not is_instance_valid(p) or not p.is_inside_tree():
 		return
-	var spare: float = p.size.y - child.get_parent().get_parent().size.y
-	var h: float = minf(child.get_combined_minimum_size().y + 10.0 + spare, f.size.y)
+	var spare: float = p.get_combined_minimum_size().y - child.get_parent().get_parent().get_combined_minimum_size().y
+	var h: float = minf(child.get_combined_minimum_size().y + 8.0 + spare, f.size.y)
 	p.size.y = h
 	p.position.y = f.position.y + (f.size.y - h) / 2.0
 
