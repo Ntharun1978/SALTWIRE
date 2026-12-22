@@ -18,6 +18,8 @@ func set_evening(v: float) -> void:
 	if not is_instance_valid(_sky) or not _sky.is_inside_tree():
 		return
 	_on = v > 0.0
+	if _on:
+		_sky.get_tree().call_group("night", "hold", true)
 	for part: Array in [[_sky.dome, DOME, "dome"], [_sky.sea, SEA, "sea"]]:
 		var m: ShaderMaterial = part[0].material_override
 		for key: String in part[1]:
@@ -31,6 +33,8 @@ func set_evening(v: float) -> void:
 		_sky._first = true  # Arrive in the evening instead of fading into it.
 	else:
 		_sky.room = {}
+		_sky._first = true
+		_sky.get_tree().call_group("night", "hold", false)
 
 
 func hold() -> void:

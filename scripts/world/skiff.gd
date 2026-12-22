@@ -11,6 +11,7 @@ var fog_push: float = 0.0
 var _bob: float = 0.0
 var _model: Node3D
 var _landing: Variant = null
+var _hail: Interactable = null
 var _board: Interactable
 var _stuck: float = 0.0
 ## The press that boards must not also land.
@@ -52,6 +53,8 @@ func speed() -> float:
 
 
 func step_label() -> String:
+	if _hail != null:
+		return Data.text(_hail.label_key)
 	return Data.text("step_land") if _landing != null else ""
 
 
@@ -71,8 +74,12 @@ func _physics_process(delta: float) -> void:
 		rider.velocity = Geo.yaw_dir(rotation.y) * heading_speed
 		_aboard += delta
 		_landing = _find_landing() if _aboard > 0.4 else null
-		if Input.is_action_just_pressed("step") and _landing != null:
-			land()
+		_hail = _find_hail() if _aboard > 0.4 else null
+		if Input.is_action_just_pressed("step"):
+			if _hail != null:
+				_hail.use(rider)
+			elif _landing != null:
+				land()
 	_model.set_sail(1.0 if rider != null and heading_speed > float(Data.tune("skiff", "push")) + 0.5 else (0.45 if rider != null else 0.0), heading_speed)
 
 
@@ -152,6 +159,15 @@ func _deeper(at: Vector3) -> Vector3:
 		if h < low:
 			low = h
 			best = d
+	return best
+
+
+func _find_hail() -> Interactable:
+	## The nearest thing that can be answered from the boat.
+	var best: Interactable = null
+	for i: Interactable in get_tree().get_nodes_in_group("interact"):
+		if i.afloat and i.is_usable() and Geo.flat_distance(i.global_position, global_position) < (i.radius if best == null else Geo.flat_distance(best.global_position, global_position)):
+			best = i
 	return best
 
 

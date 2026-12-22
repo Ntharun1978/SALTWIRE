@@ -183,7 +183,7 @@ func next_move(delta: float) -> void:
 
 
 func run(delta: float) -> void:
-	if hall.to_local(world.player.global_position).y < -3.0 and world.player.state != Player.State.TALK:
+	if world.boss == self and hall.to_local(world.player.global_position).y < -3.0 and world.player.state != Player.State.TALK:
 		world.player.place(hall.spot("ENTRY") + Vector3.UP * 0.1, 0.0)  # Nobody can fall out of this fight.
 	_glint.visible = state == State.EXPOSED
 	if _glint.visible:

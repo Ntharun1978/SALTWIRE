@@ -32,4 +32,12 @@ func _process(_delta: float) -> void:
 
 
 func open() -> void:
-	App.push_screen("decision", {"done": App.world.story.after.play_ending})
+	App.push_screen("decision", {"chosen": _choose})
+
+
+func _choose(id: String) -> void:
+	## The screen has asked twice by now. Nothing happens unless the voyage could be saved first.
+	if Decision.confirm(id):
+		App.world.story.after.play_ending()
+	else:
+		Events.toast.emit(Data.text("save_failed_note"))

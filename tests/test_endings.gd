@@ -42,15 +42,7 @@ func _after() -> AfterEnding:
 func _pick(id: String) -> bool:
 	## Through the desk, the card and the confirmation, as a player does it.
 	_desk().open()
-	var card: Node = App.stack[-1].find_child("Pick" + id, true, false)
-	if card == null:
-		return false
-	card.pressed.emit()
-	if App.top_name() != "confirm":
-		return false
-	App.stack[-1]._confirm()
-	await bot.frames(2)
-	return Decision.chosen() == id
+	return await HallKit.pick(id)
 
 
 func _desk() -> DecisionDesk:
@@ -77,16 +69,19 @@ func test_back_changes_nothing_and_ending_c_names_who_is_missing() -> String:
 	_desk().open()
 	var names: Array[String] = Decision.missing_carriers()
 	var screen: Control = App.stack[-1]
-	var no_c: bool = screen.find_child("PickC", true, false) == null
-	var back: Button = screen.find_child("Return", true, false)
+	var no_c: bool = HallKit.buttons(Data.text("decide_pick")).size() == 2
+	var back: Array = HallKit.buttons(Data.text("decide_world"))
 	var label: bool = screen.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("Omi"))
-	back.pressed.emit()
+	back[0].pressed.emit()
 	var left: bool = App.stack.is_empty() and Decision.chosen() == "" and not Decision.confirm("C")
 	_desk().open()
-	App.stack[-1].find_child("PickA", true, false).pressed.emit()
+	HallKit.buttons(Data.text("decide_pick"))[0].pressed.emit()
+	await bot.frames(2)
 	App.back()
+	await bot.frames(2)
+	var three: bool = App.top_name() == "decision"
 	App.back()
-	var still: bool = Decision.chosen() == "" and not FileAccess.file_exists(Decision.snapshot_path())
+	var still: bool = three and App.stack.is_empty() and Decision.chosen() == "" and not FileAccess.file_exists(Decision.snapshot_path())
 	# She leaves, does the last side story and comes back.
 	QuestBook.complete("S_D1")
 	SaveStore.state["scene_queue"].clear()
@@ -187,6 +182,39 @@ func test_replaying_the_decision_grants_nothing_twice() -> String:
 	var now: String = Decision.chosen()
 	bot.stop()
 	return "" if seen == PackedStringArray(["A", "B", "C"]) and kept and same and now == "A" else "seen %s, kept %s, snapshot same %s, now %s" % [seen, kept, same, now]
+
+
+func test_load_before_decision_opens_the_question_again() -> String:
+	await _open()
+	await _pick("B")
+	App.back()
+	App.back()
+	await bot.frames(3)
+	QuestBook.add_discovery("DISC_CROWN_NEST")
+	var had: String = _rewards()
+	App.pop_all()
+	App.leave_world()
+	SaveStore.close()
+	App.push_screen("load")
+	var b: Button = App.stack[-1].find_child("Before1", true, false)
+	var other: Button = App.stack[-1].find_child("Before2", true, false)
+	if b == null or b.disabled or not other.disabled:
+		bot.stop()
+		return "Load does not offer Before Decision"
+	b.pressed.emit()
+	App.stack[-1]._confirm()
+	SaveStore.state["scene_queue"].clear()
+	App.pop_all()
+	await _place_hall()
+	await bot.seconds(1.5)
+	var open: bool = Decision.chosen() == "" and Decision.seen("B") and _after().stage == null and _desk().is_free() and _rewards() == had
+	var picked: bool = await _pick("A")
+	App.back()
+	App.back()
+	await bot.frames(3)
+	var both: bool = Decision.seen("A") and Decision.seen("B") and _rewards() == had
+	bot.stop()
+	return "" if open and picked and both else "open %s, picked %s, both kept %s" % [open, picked, both]
 
 
 func test_practice_gives_nothing_and_returns_to_the_quay() -> String:

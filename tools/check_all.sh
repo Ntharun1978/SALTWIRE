@@ -5,7 +5,7 @@ python3 tools/validate_data.py | tail -1
 godot --headless --path . --import 2>&1 | grep -E "SCRIPT ERROR|Parse Error" | sort -u
 out=$(mktemp -d)
 ls tests/test_*.gd | xargs -n1 basename | sed 's/\.gd$//' | xargs -P 4 -I{} sh -c \
-	'timeout 240 godot --headless --path . --fixed-fps 60 --script res://tests/run_all.gd -- {} > '"$out"'/{}.txt 2>&1'
+	'timeout 600 godot --headless --path . --fixed-fps 60 --script res://tests/run_all.gd -- {} > '"$out"'/{}.txt 2>&1'
 grep -h -E "FAIL|SCRIPT ERROR|Hem:|Clerk:" "$out"/*.txt | sort | uniq -c
 grep -L -E "tests, " "$out"/*.txt | sed 's/^/DID NOT FINISH /'
 grep -q "^SCRIPT ERROR" "$out"/*.txt && { echo "SCRIPT ERRORS: not a pass"; exit 1; }

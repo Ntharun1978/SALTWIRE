@@ -25,3 +25,26 @@ static func hall(world: Node) -> SortingHall:
 static func stand(h: SortingHall, east: float, north: float, look: Vector3, up: float = 0.1) -> void:
 	var at: Vector3 = h.to_global(Geo.to_world(east, north, up))
 	App.world.player.place(at, Geo.yaw_to(at, look))
+
+
+static func buttons(text: String) -> Array:
+	## Buttons with these words on the screen that lies on top.
+	return App.stack[-1].find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == text)
+
+
+static func pick(id: String) -> bool:
+	## On the decision screen: the card, then the one confirmation.
+	var tree: SceneTree = App.get_tree()
+	var cards: Array = buttons(Data.text("decide_pick"))
+	var at: int = Decision.OPTIONS.find(id)
+	if App.top_name() != "decision" or at >= cards.size():
+		return false
+	cards[at].pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	var yes: Array = buttons(Data.text("decide_yes"))
+	if yes.size() != 1:
+		return false
+	yes[0].pressed.emit()
+	await tree.process_frame
+	return Decision.chosen() == id

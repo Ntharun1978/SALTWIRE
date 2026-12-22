@@ -8,6 +8,7 @@ var _yard: Node3D
 var _sail: MeshInstance3D
 var _mat: ShaderMaterial
 var _tiller: Node3D
+var _gift: MeshInstance3D
 var _wake: MeshInstance3D
 var _open: float = 0.0
 var _belly: float = 0.0
@@ -38,6 +39,7 @@ func _ready() -> void:
 	k.box(Vector3(0, 0.05, 2.20), Vector3(0.06, 0.9, 0.34), Art.c("wood_dark"))
 	PropKit.lantern(k, Vector3(0, 1.0, -2.33), 0.065)
 	add_child(k.node())
+	_boards()
 
 	_tiller = Node3D.new()
 	_tiller.position = Vector3(0, 0.66, 2.12)
@@ -59,6 +61,24 @@ func _ready() -> void:
 	_sail.material_override = _mat
 	_yard.add_child(_sail)
 	set_sail(0.0, 0.0)
+
+
+func _boards() -> void:
+	## Jaya's thanks: a name board on each quarter with two small waves.
+	var k: MeshKit = MeshKit.new(3)
+	for s: float in [-1.0, 1.0]:
+		k.box(Vector3(s * 0.90, 0.46, 0.95), Vector3(0.05, 0.20, 0.86), Art.c("cream"))
+		for row: int in 2:
+			for i: int in 5:
+				k.box(Vector3(s * 0.93, 0.42 + row * 0.08 + 0.018 * (i % 2), 0.67 + i * 0.14), Vector3(0.02, 0.028, 0.13), Art.c("tile_teal"))
+	_gift = k.node()
+	add_child(_gift)
+	_show_gift("")
+	Events.quest_completed.connect(_show_gift)
+
+
+func _show_gift(_id: String) -> void:
+	_gift.visible = QuestBook.has_grant("hull_decal")
 
 
 func _sail_mesh() -> ArrayMesh:

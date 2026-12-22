@@ -7,12 +7,21 @@ var moving: bool = false
 var fail_next_load: bool = false
 
 
-func posts() -> Dictionary:
+func all_posts() -> Dictionary:
 	return Data.file("presentation_r1")["posts"]
 
 
+func posts() -> Dictionary:
+	## The posts Iri can know about. "after" names the puzzle piece that puts a hidden place on her chart.
+	var out: Dictionary = {}
+	for id: String in all_posts():
+		if not all_posts()[id].has("after") or QuestBook.puzzle(all_posts()[id]["after"], false):
+			out[id] = all_posts()[id]
+	return out
+
+
 func pad(post_id: String) -> Vector3:
-	var p: Dictionary = posts()[post_id]
+	var p: Dictionary = all_posts()[post_id]
 	return Data.point(p["area"], post_id)
 
 
@@ -35,7 +44,7 @@ func go_to_post(post_id: String) -> bool:
 	if blocked_reason(post_id) != "":
 		return false
 	moving = true
-	var info: Dictionary = posts()[post_id]
+	var info: Dictionary = all_posts()[post_id]
 	var origin: Dictionary = world.snapshot_player()
 	InputActions.release_all()
 	await App.travel_cover(true)
@@ -58,7 +67,7 @@ func go_to_post(post_id: String) -> bool:
 
 func safe_landing(post_id: String) -> Dictionary:
 	## The post itself, then the region's dock pad, then the Quay.
-	var tries: Array[String] = [post_id, fallback_post(posts()[post_id]["region"]), "POST_H0"]
+	var tries: Array[String] = [post_id, fallback_post(all_posts()[post_id]["region"]), "POST_H0"]
 	for id: String in tries:
 		var spot: Vector3 = landing_spot(id)
 		if world.is_pad_safe(spot):
@@ -73,7 +82,7 @@ func landing_spot(post_id: String) -> Vector3:
 
 
 func facing_point(post_id: String) -> Vector3:
-	var p: Dictionary = posts()[post_id]
+	var p: Dictionary = all_posts()[post_id]
 	return Data.point(p["area"], p["face"])
 
 

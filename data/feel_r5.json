@@ -1,0 +1,41 @@
+{
+  "bellwake": {
+    "note": "Bellwake. Distances in metres, times in seconds. Rectangles are [east, north, east, north].",
+    "veil_m": 166, "curtain_m": 158, "curtain_h": 128,
+    "hail_m": 15, "whistle_m": 170, "whistle_every_s": 7.5, "whistle_gap_s": 0.62,
+    "second_note_s": 1.5, "third_note_s": 5.2, "lift_s": 9.5, "wave_s": 11.0,
+    "dusk_full_m": 300, "dusk_none_m": 520,
+    "centre": [0, 14], "radius": 112, "mouth": [0, -118],
+    "ring_from": 27, "ring_step": 6.3,
+    "deck_up": 1.2,
+    "decks": [
+      [-6, -48, 6, -34], [-21, -34, 21, -6], [21, -18, 32, -6], [-3, -6, 3, 38],
+      [-22, 38, 22, 46], [-22, 46, -5, 56], [5, 46, 22, 56], [-22, 56, 22, 84], [-1.4, 46, 1.4, 56],
+      [18, 20, 30, 38], [27, -6, 31.5, 20],
+      [-34, -14, -21, -8], [-34, -8, -28, 30], [-34, 30, -18, 38]
+    ],
+    "keep_clear": [
+      [-13, -150, 13, -48], [-19, -64, 19, -48], [-13, -48, 13, -34], [15, 14, 33, 52], [20, -34, 36, 22], [8, -5, 28, 18],
+      [-24, 36, 24, 86], [-19, 108, 19, 150]
+    ],
+    "tower": [0, 62], "leg_m": 12, "bell_up": 26, "bell_r": 6.5,
+    "ledges": [
+      {"id": "LEDGE_CABLE", "rect": [14.5, 50, 20.5, 62], "up": 14, "rails": ["e", "w"]},
+      {"id": "LEDGE_FLUE", "rect": [14.5, 62, 20.5, 74], "up": 18.2, "rails": ["e", "n", "w"]},
+      {"id": "LEDGE_BELL", "rect": [8.5, 56, 20.5, 68], "up": 22.4, "rails": ["e", "s"]},
+      {"id": "LEDGE_ROPE", "rect": [-20.5, 56, -8.5, 68], "up": 18.5, "rails": ["w", "s", "n"]},
+      {"id": "LEDGE_LAMP", "rect": [-21, 77, -9.5, 84], "up": 34, "rails": ["w", "s", "n"]},
+      {"id": "LEDGE_MIRROR", "rect": [9.5, 77, 20.5, 84], "up": 40.6, "rails": ["e", "s"]},
+      {"id": "LANDING", "rect": [-14, 94, 30, 104], "up": 46, "rails": ["w", "e"]}
+    ],
+    "vents": [[17.5, 58.6, 14], [17.5, 71.2, 18.2]],
+    "vent_r": 1.8,
+    "net": [-8, 53.5, 8, 70.5, 9],
+    "gallery_w": 4.4, "eye": [0, 95, 43], "eye_catch_s": 0.9,
+    "ramp": [15, 83.9, 40.6, 15, 94.04, 46.0, 4.0],
+    "walkway": [-3, 104, 3, 113.6, 45.98],
+    "help_after": 2,
+    "brace": {"n": 64.3, "from": -4.5, "to": 4.5, "stops": [0.3, 0.66, 1.0], "speed": 1.25, "tie_s": 1.6, "sag": 0.95, "platform": [-6.2, 63.6, 6.2, 69.0, 3.5]},
+    "lift_s_ride": 11.0, "launch_mps": 8.0
+  }
+}

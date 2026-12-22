@@ -42,6 +42,7 @@ func _ready() -> void:
 	release_spot.height = 6.0
 	add_child(release_spot)
 	reset()
+	Art.hide_beyond.call_deferred(self, 130.0)
 
 
 # Fight flow

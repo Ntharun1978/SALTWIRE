@@ -1,0 +1,33 @@
+{
+  "bellwake": {
+    "BUOY_WEST": [-60, -186, 0],
+    "BUOY_EAST": [66, -182, 0],
+    "DOCK": [-3, -41, 1.2],
+    "CRATES": [4.6, -40, 1.2],
+    "POST_E0": [7, -19, 1.2],
+    "NURSE": [13.5, -23, 1.2],
+    "PARCEL_WALL": [-12, -8.6, 1.2],
+    "BAKERY": [18.6, -8.6, 1.2],
+    "CHILDREN": [-30.8, 8, 1.2],
+    "TEO": [-2.4, 62.7, 1.2],
+    "CABLE_RING_LOW": [24, 26, 1.2],
+    "CABLE_RING_HIGH": [17.5, 50.1, 14],
+    "LEDGE_CABLE": [16.6, 54, 14],
+    "LEDGE_FLUE": [17.5, 65.5, 18.2],
+    "LEDGE_BELL": [14.5, 62, 22.4],
+    "LEDGE_ROPE": [-14.5, 62, 18.5],
+    "LEDGE_LAMP": [-15.5, 80, 34],
+    "BEAM_RING": [-10.2, 80, 34],
+    "MIRROR_RING": [10.2, 80, 40.6],
+    "LEDGE_MIRROR": [15, 80, 40.6],
+    "LIFT_TOP": [26, 97, 46],
+    "LIFT_LOW": [28.6, -14.4, 1.2],
+    "POST_E1": [8, 98, 46],
+    "BF_PAD": [0, 108, 46],
+    "BF_ARENA": [0, 130, 46]
+  },
+  "thread_pairs": [
+    ["bellwake", "CABLE_RING_LOW", "CABLE_RING_HIGH", "rootline"],
+    ["bellwake", "BEAM_RING", "MIRROR_RING", "shade"]
+  ]
+}

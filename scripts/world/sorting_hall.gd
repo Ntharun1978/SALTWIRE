@@ -200,6 +200,8 @@ func _process(delta: float) -> void:
 		inside = here
 		_outer.visible = not here
 		_apply_mood()
+	elif here and App.world.sky.room.is_empty():
+		_apply_mood()
 	mood_goal = 0.0 if not inside else (0.55 if QuestBook.is_done("B_BF") else 1.0)
 	if not is_equal_approx(mood, mood_goal):
 		mood = move_toward(mood, mood_goal, delta * 1.5)
@@ -221,9 +223,11 @@ func _apply_mood() -> void:
 	App.world.sky.room = Data.file("fights_r1")["hall_air"]["fight" if mood_goal > 0.8 else "after"] if inside else {}
 
 
-func _exit_tree() -> void:
-	inside = false
-	_apply_mood()
+func _notification(what: int) -> void:
+	# Iri can leave by Quickstamp, and then the whole town falls asleep before the next frame of this script.
+	if what in [NOTIFICATION_DISABLED, NOTIFICATION_EXIT_TREE] and inside:
+		inside = false
+		_apply_mood()
 
 
 func key_light(energy: float) -> void:
@@ -278,7 +282,7 @@ func _open_gate(on: bool) -> void:
 func request_enter() -> void:
 	if not can_enter() or App.has_screen("confirm"):
 		return
-	App.push_screen("confirm", {"text": Data.text("hall_ask"), "yes": Data.text("hall_enter"), "action": enter})
+	App.push_screen("confirm", {"text": Data.text("hall_ask"), "yes": Data.text("step_enter_hall"), "action": enter})
 
 
 func enter() -> void:

@@ -47,14 +47,14 @@ static func set_step(next: String) -> void:
 	SaveStore.commit("ending")
 
 
-static func snapshot_path() -> String:
-	return "%s/slot_%d_before_choice.json" % [SaveStore.dir, SaveStore.slot]
+static func snapshot_path(slot: int = SaveStore.slot) -> String:
+	return "%s/slot_%d_before_choice.json" % [SaveStore.dir, slot]
 
 
-static func snapshot() -> Dictionary:
+static func snapshot(slot: int = SaveStore.slot, voyage: Dictionary = SaveStore.state) -> Dictionary:
 	## The frozen voyage, or {} if this voyage has none. A file left by an older voyage in the same slot does not count.
-	var mark: String = SaveStore.state.get("choices", {}).get("BEFORE_CHOICE", "")
-	var found: Dictionary = SaveStore.read_file(snapshot_path())
+	var mark: String = voyage.get("choices", {}).get("BEFORE_CHOICE", "")
+	var found: Dictionary = SaveStore.read_file(snapshot_path(slot))
 	return found if mark != "" and not found.is_empty() and found["choices"].get("BEFORE_CHOICE", "") == mark else {}
 
 
@@ -101,6 +101,22 @@ static func _rewind() -> void:
 	var before: Dictionary = snapshot()
 	if not before.is_empty():
 		SaveStore.state = merged(before, SaveStore.state)
+
+
+static func can_load_before(slot: int) -> bool:
+	## "Load Before Decision" is offered once an ending has been chosen in that voyage.
+	var voyage: Dictionary = SaveStore.peek(slot)
+	return voyage.get("choices", {}).has("ENDING") and not snapshot(slot, voyage).is_empty()
+
+
+static func load_before(slot: int) -> bool:
+	## Continues the voyage at the desk with the question open again. What was earned since stays, and so do the old answers.
+	if not can_load_before(slot) or not SaveStore.load_slot(slot):
+		return false
+	_rewind()
+	for key: String in ["ENDING", "ENDING_STEP"]:
+		SaveStore.state["choices"].erase(key)
+	return SaveStore.commit("before_choice")
 
 
 static func merged(before: Dictionary, now: Dictionary) -> Dictionary:

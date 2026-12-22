@@ -41,6 +41,8 @@ func _ready() -> void:
 	story = StoryDirector.new()
 	story.world = self
 	add_child(story)
+	if OS.has_feature("mobile"):
+		add_child(Pace.new())
 	var film: Film = Film.new()
 	film.world = self
 	add_child(film)
@@ -106,7 +108,7 @@ func _music() -> void:
 		Audio.set_layer(layers[k]["layer"], float(layers[k]["level"]) if on else 0.0, 0.5 if on else Audio.FADE_S)
 	Audio.set_layer("travel_layer", 0.5 if player.skiff != null or player.mover.sprinting else 0.0)
 	Audio.set_layer("sea_loop", 0.6)
-	Audio.set_region_music(Data.region(region_now)["music"], float(layers[kind]["bed"]))
+	Audio.set_region_music(Data.region(region_now)["music"], float(layers[kind]["bed"]) * regions[region_now].music_level(player.global_position))
 
 
 # Ground and regions
@@ -116,7 +118,7 @@ func region_at(at: Vector3) -> String:
 	var best_d: float = INF
 	for id: String in regions:
 		var d: float = Geo.flat_distance(at, Data.origin(Data.area_of(id)))
-		if d < best_d:
+		if d < best_d and regions[id].is_open():
 			best = id
 			best_d = d
 	return best
@@ -162,7 +164,8 @@ func is_pad_safe(at: Vector3) -> bool:
 func map_outlines() -> Array[PackedVector3Array]:
 	var out: Array[PackedVector3Array] = []
 	for r: Region in regions.values():
-		out.append(r.terrain.outline())
+		if r.is_open():
+			out.append(r.outline())
 	return out
 
 
@@ -178,7 +181,8 @@ func bridge_line_at(at: Vector3) -> Variant:
 func berths() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r: Region in regions.values():
-		out.append(r.berth())
+		if r.is_open():
+			out.append(r.berth())
 	return out
 
 
@@ -224,6 +228,10 @@ func call_skiff() -> void:
 
 func fog_return(at: Vector3) -> Vector3:
 	## Zero inside the open water, otherwise the direction back.
+	for r: Region in regions.values():
+		var out: Vector3 = r.turn_back(at)
+		if out != Vector3.ZERO:
+			return out
 	var lanes: Array = Data.file("regions")["lanes"].duplicate()
 	if QuestBook.has_grant("northern_channel"):
 		lanes.append(Data.file("regions")["northern_channel"])

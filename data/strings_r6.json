@@ -1,7 +1,4 @@
 {
- "hall_ask": "Start the final encounter? You can leave and return.",
- "hall_enter": "Go in",
- "step_enter_hall": "Go in",
  "step_hold": "Hold",
  "step_desk": "Sit down",
  "bf_hint_tray": "Look at the plate that is held up. Stand on the tray with the same picture.",
@@ -17,7 +14,8 @@
   "Q_50": "Bellwake has decided how its mail will travel.",
   "bf_enter": "You were at the door of the sorting hall.",
   "puzzle:bf_phase": "You were in the middle of a long argument with a machine.",
-  "ending": "Bellwake has decided how its mail will travel."
+  "ending": "Bellwake has decided how its mail will travel.",
+  "before_choice": "You went back to the desk. The question is open again."
  },
  "carriers": [
   [
@@ -37,33 +35,6 @@
    "Omi"
   ]
  ],
- "decision_title": "Who carries the mail?",
- "decision_shared": "The old public listing stays closed. Teo and the town council agree. From now on the machine throws away duplicates and honours every closed shutter.",
- "decision_pick": "Choose this",
- "decision_seen": "You have seen this one.",
- "decision_missing": "Still to ask: %s.",
- "decision_return": "Return to World",
- "decision_yes": "Yes, this one",
- "decision_ask_A": "Keep a private ferry? Iri becomes its captain and moves home. The voyage as it is now is kept safe.",
- "decision_ask_B": "Open a staffed exchange? Sela steps down and Iri trains the crew. The voyage as it is now is kept safe.",
- "decision_ask_C": "Share the work? Jaya, Dev, Nim and Omi each take a route. The voyage as it is now is kept safe.",
- "decision_facts": {
-  "A": [
-   "Only residents can send invitations. New visitors need a resident’s reply before they board.",
-   "Iri becomes captain of a small delivery boat, gives up her courier shifts and moves home.",
-   "The town is quieter. Some deliveries that can wait do wait for the next crossing."
-  ],
-  "B": [
-   "Sela resigns as sole postmaster and trains a rotating crew.",
-   "The public chart lists a floating exchange outside the fog. People request a visit there and each household answers for itself.",
-   "Trade comes back, but the crew works in shifts. Iri stays at the Quay and visits on festival days."
-  ],
-  "C": [
-   "Four volunteers offer four independent routes. Every resident chooses a carrier.",
-   "Anyone can pause deliveries at their own door.",
-   "The volunteers must keep meeting to settle disagreements. Iri takes one route a week and builds boats with Teo."
-  ]
- },
  "save_failed_note": "The voyage could not be saved, so nothing was decided. Please try again.",
  "fin_skip": "Skip",
  "fin_evening": "Bellwake, on the evening of the festival.",
@@ -101,5 +72,7 @@
   "Bellwake, Rainroot, Kiln Sound, the Fold and Lantern Deep were built from nothing but planks, paper and patience.",
   "No house was listed that did not want to be.",
   "Two short, one long. Good night."
- ]
+ ],
+ "load_before": "Before Decision, voyage %d",
+ "load_before_ask": "Go back to the desk before the decision? Everything you have earned since stays with you."
 }

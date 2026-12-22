@@ -41,7 +41,8 @@ func _ready() -> void:
 	_environment()
 	var dir: Vector3 = sun.basis.z
 	dome = _follower(_dome_mesh(), "sky_dome")
-	dome.material_override.render_priority = 100
+	# It writes no depth, so it draws with the see-through things: first, or it would paint over light and cloth in front of it.
+	dome.material_override.render_priority = -110
 	sea = _follower(_sea_mesh(), "sea")
 	var m: ShaderMaterial = sea.material_override
 	_shore_size = Vector2i(int((WORLD_M[1] - WORLD_M[0]) / TEXEL_M), int((WORLD_M[3] - WORLD_M[2]) / TEXEL_M))
@@ -139,6 +140,10 @@ func _sea_mesh() -> ArrayMesh:
 
 func _apply_settings(_key: String) -> void:
 	sun.shadow_enabled = Settings.get_value("shadows")
+	var rich: bool = Settings.get_value("rich_detail")
+	sun.directional_shadow_max_distance = 78.0 if rich else 46.0
+	for p: GroundCover in plants:
+		p.thin(1.0 if rich else 0.45)
 	var calm: float = 0.8 if Settings.get_value("reduced_motion") else 0.0
 	Art.set_calm(calm)
 	for f: MeshInstance3D in [dome, sea]:

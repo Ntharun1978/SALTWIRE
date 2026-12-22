@@ -1,53 +1,98 @@
 extends GameScreen
-## Three ways to run the repaired network, with what each one costs. Back leaves, choosing asks once more.
-## args: done, called after an ending has been confirmed and saved.
+## The decision at the desk: three ways to run the repaired network, each with its exact consequence.
+## args may hold "chosen", a Callable that gets "A", "B" or "C". Without it the matching quest is completed here.
+
+const VOLUNTEERS: Dictionary = {"S_A1": "Jaya", "S_B1": "Dev", "S_C1": "Nim", "S_D1": "Omi"}
+const PICTURES: Dictionary = {"A": "skiff", "B": "bench", "C": "people"}
+
+var _asking: String = ""
+
 
 func build() -> void:
-	dim = 0.45
+	dim = 0.66
+	if _asking != "":
+		_build_question()
+		return
 	var v: VBoxContainer = Ui.column(10)
-	v.add_child(header(Data.text("decision_title")))
-	v.add_child(Ui.label(Data.text("decision_shared"), 14))
-	var h: HBoxContainer = Ui.row(10)
-	for id: String in Decision.OPTIONS:
-		h.add_child(_card(id))
-	v.add_child(h)
-	centred(v, 860)
+	v.add_child(Ui.centre(Ui.note(Data.text("decide_intro"), 16)))
+	var side: BoxContainer = Ui.column(10) if narrow(600.0) else Ui.row(12)
+	for id: String in ["A", "B", "C"]:
+		side.add_child(Ui.grow(_option(id)))
+	v.add_child(side)
+	var f: Rect2 = frame()
+	centred(v, f.size.x, 0, header(Data.text("decide_title")))
+	if not _shown:
+		Motion.stagger(side, 1, Vector2(0, 26))
 
 
-func _card(id: String) -> PanelContainer:
-	var missing: Array[String] = Decision.missing_carriers() if id == "C" else ([] as Array[String])
-	var v: VBoxContainer = Ui.column(8)
-	var title: Label = Ui.label(Data.quest_title(Decision.quest(id)), 18, true)
-	title.custom_minimum_size.y = 50.0
-	v.add_child(title)
-	# The button stands above the text, so that it is on screen on every phone.
-	if missing.is_empty():
-		var b: Button = Ui.button(Data.text("decision_pick"), _ask.bind(id))
-		b.name = "Pick" + id
-		v.add_child(b)
+static func missing() -> Array[String]:
+	## Names of the carriers who have not agreed yet.
+	var out: Array[String] = []
+	for id: String in VOLUNTEERS:
+		if not QuestBook.is_done(id):
+			out.append(VOLUNTEERS[id])
+	return out
+
+
+func _option(id: String) -> Control:
+	var away: Array[String] = missing() if id == "C" else ([] as Array[String])
+	var v: VBoxContainer = Ui.column(6)
+	var top: HBoxContainer = Ui.row(8)
+	top.add_child(Ui.glyph(PICTURES[id], 28, Ui.region_ink("H")))
+	top.add_child(Ui.grow(Ui.title(Data.text("decide_%s" % id), 19)))
+	v.add_child(top)
+	if not away.is_empty():
+		v.add_child(Ui.note(Data.text("decide_missing", [", ".join(away)]), 15.5))
+	for line: String in Data.file("strings")["decide_%s_lines" % id]:
+		var h: HBoxContainer = Ui.row(8)
+		var dot: TextureRect = Ui.glyph("resume", 9, Ui.pen_soft())
+		dot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		h.add_child(Ui.pad(dot, 0, 4))
+		h.add_child(Ui.grow(Ui.label(line, 14.5)))
+		v.add_child(h)
+	var push: Control = Ui.gap(0)
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(push)
+	if not away.is_empty():
+		v.add_child(Ui.button(Data.text("decide_world"), on_back, 14, "paper", "back"))
 	else:
-		v.add_child(Ui.label(Data.text("decision_missing", [", ".join(missing)]), 14, true))
-		var back: Button = Ui.button(Data.text("decision_return"), App.pop_screen)
-		back.name = "Return"
-		v.add_child(back)
-	for line: String in Data.file("strings")["decision_facts"][id]:
-		v.add_child(Ui.label(line, 14))
-	if Decision.seen(id):
-		v.add_child(Ui.label(Data.text("decision_seen"), 13, true))
-	var p: PanelContainer = Ui.panel(v, Color(Ui.col("shade"), 0.55))
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_child(Ui.button(Data.text("decide_pick"), func() -> void:
+			_asking = id
+			rebuild.call_deferred(), 15, "main"))
+	var p: PanelContainer = Ui.card(v, 14)
+	if not away.is_empty():
+		var faint: InkBox = p.get_theme_stylebox("panel")
+		faint.fill.a = 0.5
+		faint.lift = 0.0
 	return p
 
 
-func _ask(id: String) -> void:
-	App.push_screen("confirm", {"text": Data.text("decision_ask_" + id), "yes": Data.text("decision_yes"), "action": _confirm.bind(id)})
+func _build_question() -> void:
+	var v: VBoxContainer = Ui.column(10)
+	v.add_child(Ui.centre(Ui.title(Data.text("decide_%s" % _asking), 24)))
+	v.add_child(ThreadRule.make())
+	v.add_child(Ui.centre(Ui.note(Data.text("decide_sure"), 17)))
+	var h: HBoxContainer = Ui.row(12)
+	h.add_child(Ui.grow(Ui.button(Data.text("back"), on_back)))
+	h.add_child(Ui.grow(Ui.button(Data.text("decide_yes"), _choose, 16, "main", "check")))
+	v.add_child(h)
+	centred(v, 480, 240)
 
 
-func _confirm(id: String) -> void:
-	if not Decision.confirm(id):
-		Events.toast.emit(Data.text("save_failed_note"))
-		return
-	var done: Callable = args.get("done", Callable())
+func _choose() -> void:
+	var id: String = _asking
 	App.pop_screen()
-	if done.is_valid():
-		done.call()
+	if args.has("chosen"):
+		args["chosen"].call(id)
+	else:
+		QuestBook.complete("Q_50" + id)
+
+
+func on_back() -> void:
+	## From the confirmation, Back returns to the three options first.
+	if _asking == "":
+		super()
+		return
+	Audio.play("ui_back")
+	_asking = ""
+	rebuild.call_deferred()

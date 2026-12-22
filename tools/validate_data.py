@@ -1,6 +1,11 @@
 """Usage: python3 tools/validate_data.py   (exit code 0 means every check passed)"""
 import itertools, json, math, pathlib, sys
-D = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in pathlib.Path("data").glob("*.json")}
+def once(pairs):
+    keys = [k for k, _ in pairs]
+    twice = {k for k in keys if keys.count(k) > 1}
+    if twice: raise SystemExit("A key appears twice: " + ", ".join(sorted(twice)))
+    return dict(pairs)
+D = {p.stem: json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=once) for p in pathlib.Path("data").glob("*.json")}
 def joined(a, b):
     if isinstance(a, list): return a + b
     if isinstance(a, dict): return {**a, **{k: joined(a[k], v) if k in a else v for k, v in b.items()}}
