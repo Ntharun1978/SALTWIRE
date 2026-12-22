@@ -146,6 +146,19 @@ func post() -> void:
 	await fly([2.6, -3.2, 4.8], [-0.2, 1, 4.2])
 
 
+func walkway() -> void:
+	await fly([-478, 328.8, 14.6], [-505, 343.5, 10.5])
+
+
+func aqueduct() -> void:
+	await fly([-585, 432, 10.0], [-610, 426, 11.0])
+
+
+func unshaded() -> void:
+	## Prints the cost of the last view without its shadow pass.
+	App.world.sky.sun.shadow_enabled = false
+
+
 func plants() -> void:
 	await fly([-611, 440, 15.6], [-618, 446, 14.4])
 

@@ -51,7 +51,7 @@ func set_calm(amount: float) -> void:
 
 func follow(cam: Camera3D) -> void:
 	var at: Vector3 = cam.global_position
-	var near: bool = terrain.covers(at) or Geo.flat_distance(at, terrain.centre) < terrain.half + 60.0
+	var near: bool = terrain.covers(at) or Geo.flat_distance(at, terrain.centre) < terrain.half + 12.0
 	visible = near and at.y < terrain.height_at(at) + 45.0
 	if not visible:
 		return
@@ -104,11 +104,11 @@ func _tuft() -> ArrayMesh:
 	rng.seed = 8
 	var v: PackedVector3Array = []
 	var uv: PackedVector2Array = []
-	for i: int in 10:
+	for i: int in 8:
 		var a: float = i * 2.4 + rng.randf()
 		var foot: Vector3 = Vector3(cos(a), 0, sin(a)) * sqrt(rng.randf()) * 0.46
 		var tall: float = rng.randf_range(0.26, 0.52)
-		var side: Vector3 = Vector3(cos(a * 1.7), 0, sin(a * 1.7)) * rng.randf_range(0.032, 0.05)
+		var side: Vector3 = Vector3(cos(a * 1.7), 0, sin(a * 1.7)) * rng.randf_range(0.036, 0.058)
 		var lean: Vector3 = Vector3(cos(a), 0, sin(a)) * tall * rng.randf_range(0.15, 0.5)
 		v.append_array([foot - side, foot + side, foot + lean + Vector3.UP * tall])
 		uv.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(0.5, 1)])

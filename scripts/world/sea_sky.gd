@@ -109,12 +109,12 @@ func _sea_mesh() -> ArrayMesh:
 	## Rings that widen with distance: fine enough for swell near the camera, cheap at the horizon.
 	var v: PackedVector3Array = [Vector3.ZERO]
 	var idx: PackedInt32Array = []
-	var seg: int = 72
+	var seg: int = 60
 	var radii: Array[float] = []
 	var r: float = 1.5
 	while r < 1560.0:
 		radii.append(r)
-		r += maxf(1.5, r * 0.085)
+		r += maxf(1.6, r * 0.105)
 	radii.append(1590.0)
 	for q: float in radii:
 		for j: int in seg:
