@@ -102,8 +102,8 @@ def boat_land(n, rng):
     return room(x, 0.12, rng, 0.3)
 
 
-@cue("tell_paper", -19)
-def tell_paper(n, rng):
+@cue("tell_flood", -19)
+def tell_flood(n, rng):
     t = times(n)
     x = paper(n, rng, 1300, lambda t: ramp(t, 0.0, 1.6) ** 1.6 * (1 - ramp(t, 1.7, 1.78)))
     low = tone(lerp_exp(70, 150, t / t[-1]), n, [1, 0.5, 0.3]) * ramp(t, 0.1, 1.5) * (1 - ramp(t, 1.7, 1.78))

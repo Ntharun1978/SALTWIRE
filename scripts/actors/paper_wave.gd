@@ -67,7 +67,7 @@ func send(spec: Dictionary, tell_s: float, gap_angle: float = 0.0) -> void:
 	radius = _start
 	step = Step.TELL
 	visible = true
-	Audio.play("tell_paper" if tall else "tell_ring", global_position)
+	Audio.play("tell_flood" if tall else "tell_ring", global_position)
 	_draw()
 
 
