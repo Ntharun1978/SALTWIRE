@@ -98,8 +98,8 @@ func bell_parcels() -> void:
 
 
 func bell_children() -> void:
-	await _town(region_pt(-29, 4, 1.2), 25)
-	await _look(region_pt(-28.4, 2.6, 2.4), region_pt(-31.4, 9.5, 2.6))
+	await _town(region_pt(-32.0, 5.2, 1.2), -35)
+	await _look(region_pt(-28.6, 1.8, 2.3), region_pt(-31.4, 9.5, 2.5))
 
 
 func bell_street() -> void:
@@ -134,7 +134,11 @@ func bell_glide() -> void:
 
 func bell_glide_side() -> void:
 	await _town(region_pt(9.4, 62, 22.4), 90, ["Q_41", "Q_42"])
-	await _look(region_pt(16, 40, 20), region_pt(-3, 62, 23))
+	iri.place(region_pt(3.5, 62, 23.6), PI / 2.0)
+	await _wait(3)
+	Input.action_press("step")
+	await _look(region_pt(1.5, 41, 19.5), region_pt(-0.5, 62, 23.5), 26)
+	Input.action_release("step")
 
 
 func bell_lamp() -> void:

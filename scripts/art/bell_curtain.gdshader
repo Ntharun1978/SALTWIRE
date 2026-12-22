@@ -55,6 +55,6 @@ void fragment() {
 	col += vec3(0.85, 0.74, 0.90) * smoothstep(0.18, 0.0, up) * smoothstep(0.05, 0.25, lift) * 0.4;
 	ALBEDO = col;
 	// The bank thins towards its sides, so it reads as weather and not as a wall.
-	float side = smoothstep(0.12, 0.60, abs(dot(NORMAL, VIEW)) + (d - 0.5) * 0.5);
+	float side = smoothstep(0.12, 0.60, abs(dot(NORMAL, VIEW)) + (d - 0.5) * 1.1);
 	ALPHA = side * clamp(crown * hem, 0.0, 1.0) * (1.0 - smoothstep(0.62, 1.0, lift));
 }

@@ -19,6 +19,7 @@ static func build(r: RegionBellwake) -> BellDressing:
 		d.harbour_props(d.kit(part), d.kit(part + "_fine"), cloth)
 	d.spec = all
 	d._lamps(r.town)
+	d._landing()
 	d.finish()
 	return d
 
@@ -60,3 +61,19 @@ func _tables(k: MeshKit, fine: MeshKit) -> void:
 		fine.cyl(at + Vector3(-0.12, 0.78, 0.08), at + Vector3(-0.12, 0.95, 0.08), 0.04, 0.035, Art.c("cream"), 6)
 		fine.ball(at + Vector3(-0.12, 1.0, 0.08), Vector3(0.035, 0.07, 0.035), Art.mat("bell_window", Art.GLOW), 6, 4)
 		region.town.lamp(at + Vector3(-0.12, 1.0, 0.08), 1.3, true)
+
+
+func _landing() -> void:
+	## The last platform before the hall. Somebody has kept it swept, lit and watered.
+	var k: MeshKit = kit("landing")
+	var fine: MeshKit = kit("landing_fine")
+	for q: Array in spec["landing"]:
+		var at: Vector3 = region.enu(q[1], q[2], 46.0)
+		match q[0]:
+			"lamp":
+				PropKit.lamp_post(k, at, deg_to_rad(q[3]), 3.4)
+				region.town.lamp(at + Basis(Vector3.UP, deg_to_rad(q[3])) * Vector3(0, 0, 0.62) + Vector3.UP * 2.7, 2.6, true)
+			"tub": PropKit.flower_tub(fine, at)
+			"heap": PropKit.heap(k, at)
+			"net": PropKit.net_rack(fine, at, deg_to_rad(q[3]), 3.0)
+			"bunting": PropKit.bunting(fine, kit("cloth"), region.enu(q[1], q[2], q[3]), region.enu(q[4], q[5], q[6]), 0.055, spec["flags"])

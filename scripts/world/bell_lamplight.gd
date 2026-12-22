@@ -6,6 +6,8 @@ extends OmniLight3D
 const REACH_M: float = 11.0
 
 var region: RegionBellwake
+## A scene can hang the light where two faces need it. Null means the lamps decide.
+var focus: Variant = null
 
 
 func _ready() -> void:
@@ -14,8 +16,7 @@ func _ready() -> void:
 	omni_attenuation = 1.1
 	shadow_enabled = false
 	light_specular = 0.0
-	# Timber already has the lamplight painted on it.
-	light_color = Art.c("bell_hearth")
+	light_color = BellGlow.warm()
 
 
 func _process(delta: float) -> void:
@@ -31,10 +32,14 @@ func _process(delta: float) -> void:
 		if gap < REACH_M:
 			var w: float = (1.0 - gap / REACH_M) ** 2 * float(l["size"]) * (1.6 if l["warm"] else 0.8)
 			sum += l["at"] * w
-			tone += Art.c("bell_hearth" if l["warm"] else "bell_lantern") * w
+			tone += (BellGlow.warm() if l["warm"] else Art.c("bell_lantern")) * w
 			weight += w
 	var want: float = 0.0
-	if weight > 0.0:
+	if focus is Vector3:
+		global_position = focus
+		light_color = BellGlow.warm()
+		want = 1.5
+	elif weight > 0.0:
 		var ease_in: float = 1.0 - exp(-4.0 * delta)
 		var at: Vector3 = sum / weight
 		# Never closer than an arm's length, so nobody burns out.

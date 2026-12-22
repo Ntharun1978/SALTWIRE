@@ -60,5 +60,5 @@ void fragment() {
 	col = mix(col, vec3(0.96, 0.93, 0.98), disc * (1.0 - bite * 0.82));
 	col += vec3(0.55, 0.52, 0.72) * (pow(max(m, 0.0), 220.0) * 0.32 + pow(max(m, 0.0), 18.0) * 0.12);
 	ALBEDO = col;
-	ALPHA = night * smoothstep(-0.06, 0.0, d.y);
+	ALPHA = night;
 }

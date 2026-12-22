@@ -39,6 +39,8 @@ var _brow: float = 0.0
 ## How far the cape is spread as a sail.
 var glide: float = 0.0
 var _mark: bool = false
+## A scene can put her hands somewhere: called with the pose and the time after the usual pose is set.
+var over: Callable
 
 
 func _init(m: Node3D, r: HumanRig) -> void:
@@ -168,6 +170,8 @@ func _fill(p: Node, delta: float) -> void:
 			"talk": IriPoses.talk(goal, time)
 			"down": IriPoses.down(goal, p.state_time)
 			"glide": IriPoses.glide(goal, time, _turn, p.velocity)
+	if over.is_valid():
+		over.call(goal, time)
 	glide = move_toward(glide, 1.0 if mode == "glide" else 0.0, delta / (0.18 if mode == "glide" else 0.25))
 	if _mark:
 		# Remember how far the new mode is from what was on screen, then let that fade.

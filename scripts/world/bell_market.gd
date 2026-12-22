@@ -21,8 +21,8 @@ func _ready() -> void:
 	_sick_bay()
 	_envelopes()
 	_street_lamps()
-	add_child(_kit.node(region.paint))
 	_people()
+	add_child(_kit.node(region.paint))
 
 
 func c(id: String, code: float = PLANK) -> Color:
@@ -116,7 +116,8 @@ func _parcels() -> void:
 	var p: Vector3 = region.pt("PARCEL_WALL") + Vector3(0, 0, -1.7)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 400
-	var tones: Array[Color] = [Art.c("wood_light"), Art.c("paper"), Art.c("hull_cream"), Art.c("wood_light").darkened(0.12)]
+	var kraft: Color = Art.c("apricot")
+	var tones: Array[Color] = [kraft.darkened(0.38), kraft.darkened(0.30), kraft.darkened(0.46), Art.c("paper").darkened(0.25)]
 	for row: int in 9:
 		for col: int in 21:
 			if row > 6 and (col * 7 + row * 3) % 5 < row - 6:
@@ -196,9 +197,9 @@ func _people() -> void:
 	_add("Child 3", region.pt("CHILDREN") + Vector3(0.9, 0, -1.6), 2.8, "work")
 	_add("Sailor", at(-9.8, -7.6), PI, "work")
 	_add("Sailor 2", at(-14.4, -26.6), 0.4, "talk")
-	_add("Stallholder", at(-8.6, -27.0), -PI / 2.0, "work")
-	_add("Stallholder 2", at(-8.6, -14.6), -PI / 2.0, "wave")
-	_add("Stallholder 3", at(8.8, -27.4), PI / 2.0, "work")
+	_add("Stallholder", at(-7.4, -27.0), -PI / 2.0, "work")
+	_add("Stallholder 2", at(-7.4, -14.6), -PI / 2.0, "wave")
+	_add("Stallholder 3", at(7.6, -27.4), PI / 2.0, "work")
 	_add("Neighbour", at(14.6, -14.6), 0.0, "sit")
 	_add("Neighbour 2", at(13.4, -12.6), -PI / 2.0, "sit")
 	_add("Neighbour 3", at(-13.0, -25.8), 2.4, "talk")
@@ -224,6 +225,9 @@ func _add(who: String, where: Vector3, yaw: float, clip: String = "idle") -> voi
 	var n: Npc = Npc.make(who, where, yaw, clip)
 	people[who] = n
 	add_child(n)
+	if clip == "sit":
+		var high: float = 0.3 if "hild" in who else 0.44
+		_kit.box(where + Vector3.UP * high / 2.0, Vector3(0.46, high, 0.46), c("wood"))
 
 
 func _loop(n: Npc, way: Array) -> void:

@@ -14,6 +14,7 @@ var market: BellMarket
 var climb: BellClimb
 var brace: BellBrace
 var endings: BellEndings
+var hearth: BellLamplight
 ## The sorting hall, once its script exists.
 var hall: Node3D = null
 ## The great bell, which swings when it answers.
@@ -178,7 +179,7 @@ func _dress() -> void:
 	town.build()
 	town.light_up()
 	_hide_small_things_far_away()
-	var hearth: BellLamplight = BellLamplight.new()
+	hearth = BellLamplight.new()
 	hearth.region = self
 	add_child(hearth)
 	reveal = BellReveal.new()

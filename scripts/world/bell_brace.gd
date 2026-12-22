@@ -19,6 +19,7 @@ var _ropes: Array[Node3D] = []
 var _spec: Dictionary
 var _hinted: bool = false
 var _creak: float = 0.0
+var _step: float = 0.0
 
 
 func _ready() -> void:
@@ -64,7 +65,7 @@ func start() -> void:
 	tie = 0.0
 	var p: Player = App.world.player
 	p.set_state(Player.State.TALK)
-	p.visual.cue("lift")
+	p.visual.anim.over = _brace_pose
 	Audio.play("step_wood", p.global_position, 0.7)
 	if not _hinted:
 		_hinted = true
@@ -75,8 +76,30 @@ func here_now() -> Vector3:
 	return spot(_along)
 
 
+func _brace_pose(p: Pose, t: float) -> void:
+	## Both hands on the oar, one over the other, knees soft. While she walks the feet step sideways.
+	var v: PackedVector3Array = p.v
+	var strain: float = 0.006 * sin(t * 9.0)
+	var stride: float = sin(t * 7.0) * _step
+	v[Pose.HIP_P] = Vector3(0, -0.05 + 0.012 * absf(stride) + strain, 0.02)
+	v[Pose.SPINE] = Vector3(0.05, 0, -0.04)
+	v[Pose.CHEST] = Vector3(0.09, -0.10, 0)
+	v[Pose.HEAD] = Vector3(0.04, 0.46, -0.05)
+	v[Pose.HAND_R] = Vector3(0.27, 0.34 + strain, -0.20)
+	v[Pose.HAND_L] = Vector3(0.20, -0.02 + strain, -0.25)
+	v[Pose.POLE_R] = Vector3(0.9, -0.5, 0.3)
+	v[Pose.POLE_L] = Vector3(-0.8, -0.8, 0.2)
+	v[Pose.CURL] = Vector3(0.95, 0.95, 0.03)
+	v[Pose.FOOT_L] = Vector3(-0.17 + 0.07 * stride, 0.05 * maxf(stride, 0.0), 0.05)
+	v[Pose.FOOT_R] = Vector3(0.17 + 0.07 * stride, 0.05 * maxf(-stride, 0.0), -0.06)
+	v[Pose.KNEE] = Vector3(0.22, 0.22, 0)
+	p.v = v
+
+
 func let_go() -> void:
 	holding = false
+	App.world.player.visual.anim.over = Callable()
+	region.hearth.focus = null
 	App.world.player.camera.shot = {}
 	if App.world.player.state == Player.State.TALK:
 		App.world.player.set_state(Player.State.GROUND)
@@ -119,11 +142,13 @@ func _hold(delta: float) -> void:
 	p.global_position = here
 	p.turn_to(PI - 0.25, delta, 8.0)
 	p.visual.position.y = -0.03 + 0.02 * sin(Time.get_ticks_msec() * 0.008) * (1.0 if moving else 0.0)
-	_oar.global_position = here + Vector3(-0.44, 0.52, 0.12)
-	_oar.rotation = Vector3(-0.06, 0.2, 0.05 * sin(_along * 40.0))
+	_step = move_toward(_step, 1.0 if moving else 0.0, delta * 5.0)
+	var turn: Basis = p.visual.global_basis.orthonormalized()
+	_oar.global_transform = Transform3D(turn * Basis(Vector3.BACK, 0.03 * sin(_along * 40.0)), here + turn * Vector3(0.25, 0.5, -0.28))
 	_teo_to(_along, delta)
 	# Low, close and in front of them: two faces, four hands and the bell above.
 	var mid: Vector3 = (here + teo.global_position) / 2.0
+	region.hearth.focus = mid + Vector3(0.9, 2.0, 2.3)
 	p.camera.shot = {"from": mid + Vector3(0.7, 0.62, 3.9), "look": mid + Vector3(0.0, 1.55, 0.0)}
 	if tie >= 1.0:
 		tie = 0.0
