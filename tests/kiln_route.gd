@@ -50,14 +50,14 @@ func dock() -> String:
 
 
 func rumi() -> String:
-	var why: String = await bot.walk_path([k(-119, -156), k(-107, -146), k(-91, -133), k(-70, -110), k(-62, -92), k(-50, -76), k(-42, -68)], 1.6)
+	var why: String = await bot.walk_path([k(-119, -156), k(-107, -146), k(-91, -133), k(-70, -110), k(-62, -92), k(-50, -76), k(-42, -68), k(-41.4, -67.4)], 1.0)
 	if why == "": why = await base.use("step_talk")
 	await base.settle()
 	return why if why != "" or App.world.story.chapters["B"].step() == 1 else "Rumi did not explain the vent"
 
 
 func window() -> String:
-	var why: String = await (barges() if by_barges else stones())
+	var why: String = await barges() if by_barges else await stones()
 	if why == "": why = await bot.walk_path([at("VENT_RING") + Vector3(1.4, 0, 0.6)], 1.0)
 	if why != "":
 		return why
@@ -65,7 +65,7 @@ func window() -> String:
 	await bot.tap("thread")
 	if not await base.wait_for(func() -> bool: return int(QuestBook.puzzle("b1_step", 0)) >= 2, 14.0):
 		return "the window never steamed up (target %s)" % bot.p.thread.target
-	why = await bot.walk_path([k(-23, -36), k(-24, -52.6), k(-30, -53), k(-30, -48), at("WINDOW_IN") + Vector3(1.0, 0, 1.0)], 0.9)
+	why = await bot.walk_path([k(-23, -36), k(-24, -52.6), k(-30, -52.8), k(-30, -48), at("WINDOW_IN") + Vector3(1.0, 0, 1.0)], 0.9)
 	if why != "":
 		return why
 	if not await base.wait_for(func() -> bool: return bot.p.interactor.label() == Data.text("step_read"), 8.0):
@@ -125,7 +125,7 @@ func hop(to: Vector3) -> bool:
 
 
 func twins() -> String:
-	var why: String = await bot.walk_path([k(-30, -47), k(-30, -53), k(-23.6, -52), k(-20, -34), k(-6, -20), k(4, -14), at("MB_PAD")], 1.2)
+	var why: String = await bot.walk_path([k(-30, -47), k(-30, -52.8), k(-23.6, -52), k(-20, -34), k(-6, -20), k(4, -14), at("MB_PAD")], 1.2)
 	await base.settle()
 	if why != "":
 		return why
@@ -175,16 +175,16 @@ func throw_switch(id: String) -> String:
 
 func bowls() -> String:
 	var b: KilnBowls = App.world.story.chapters["B"].bowls
-	var why: String = await bot.walk_path([k(9, 53), b.spot(0) + Vector3(0, 0, -1.3)], 0.6)
+	var why: String = await bot.walk_path([k(9, 52.6), b.spot(0) + Vector3(0, 0, 1.3)], 0.6)
 	# The first one is a stamped copy. It costs nothing to try.
 	if why == "": why = await base.use("step_take")
-	if why == "": why = await bot.walk_path([k(3.4, 56.6), k(4.4, 62), at("EMPTY_WINDOW") + Vector3(0, 0, 1.4)], 0.9)
+	if why == "": why = await bot.walk_path([k(5.0, 53.6), k(2.4, 55.0), k(2.6, 62), at("EMPTY_WINDOW") + Vector3(0, 0, 1.4)], 0.9)
 	if why == "": why = await base.use("step_place")
 	if why == "" and QuestBook.puzzle("bowl_placed", false):
 		return "a copy was accepted"
-	if why == "": why = await bot.walk_path([k(4.4, 62), b.spot(KilnBowls.REAL) + Vector3(0, 0, -1.3)], 0.6)
+	if why == "": why = await bot.walk_path([k(2.6, 62), k(2.4, 55.0), k(5.0, 53.6), b.spot(KilnBowls.REAL) + Vector3(0, 0, 1.3)], 0.6)
 	if why == "": why = await base.use("step_take")
-	if why == "": why = await bot.walk_path([at("EMPTY_WINDOW") + Vector3(0, 0, 1.4)], 0.9)
+	if why == "": why = await bot.walk_path([k(5.0, 53.6), k(2.4, 55.0), k(2.6, 62), at("EMPTY_WINDOW") + Vector3(0, 0, 1.4)], 0.9)
 	if why == "": why = await base.use("step_place")
 	await base.settle()
 	return why if why != "" or QuestBook.is_done("Q_B2") else "Q_B2 did not complete"
@@ -218,7 +218,7 @@ func ramp() -> String:
 
 
 func breakfast() -> String:
-	var why: String = await bot.walk_path([k(-23, -30), k(-24, -52.6), k(-30, -53), k(-30, -48), k(-32, -45)], 1.0)
+	var why: String = await bot.walk_path([k(-23, -30), k(-24, -52.6), k(-30, -52.8), k(-30, -48), k(-32, -45)], 1.0)
 	if why == "": why = await base.use("step_talk")
 	if why != "":
 		return why

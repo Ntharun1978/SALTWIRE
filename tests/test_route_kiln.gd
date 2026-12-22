@@ -24,6 +24,8 @@ func test_the_whole_island_with_a_relaunch_after_every_stage() -> String:
 	bot.regions = ["H", "B"]
 	bot.up_to = 5
 	await bot.start("route", ["Q_00"])
+	QuestBook.add_bridge("BR_H_CANAL")
+	await _relaunch()
 	var route: KilnRoute = KilnRoute.new(bot)
 	for stage: String in KilnRoute.STAGES:
 		var began: float = float(SaveStore.state["playtime_s"])
