@@ -7,7 +7,7 @@ V=4.8; G=/opt/godot; S=/opt/android-sdk
 U=https://github.com/godotengine/godot/releases/download/$V-stable
 apt-get update -qq || true
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mesa-vulkan-drivers libgl1-mesa-dri libxcursor1 libxinerama1 \
-	libxrandr2 libxi6 libxkbcommon0 apksigner zipalign aapt xvfb ffmpeg imagemagick openjdk-21-jdk-headless unzip
+	libxrandr2 libxi6 libxkbcommon0 apksigner zipalign aapt xvfb ffmpeg imagemagick openjdk-21-jdk-headless unzip python3-numpy python3-scipy python3-pil
 mkdir -p $G && cd $G
 [ -x Godot_v$V-stable_linux.x86_64 ] || { curl -sSLO $U/Godot_v$V-stable_linux.x86_64.zip; unzip -qo Godot_v$V-stable_linux.x86_64.zip; }
 ln -sf $G/Godot_v$V-stable_linux.x86_64 /usr/local/bin/godot
