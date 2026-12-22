@@ -1,6 +1,9 @@
 extends Node3D
 ## Views of The Fold for tests/shots.gd.
 
+var _done: Array = []
+
+
 func _ready() -> void:
 	App.root_scene = self
 
@@ -19,8 +22,12 @@ func _enter(done: Array) -> void:
 
 func _look(id: String, yaw_deg: float, from: Array = [], look: Array = [], done: Array = ["Q_00"], wait: int = 50) -> void:
 	## `from` and `look` are east, north and up on the island.
+	if App.world != null and done != _done:
+		App.leave_world()
+		SaveStore.close()
 	if App.world == null:
 		_enter(done)
+		_done = done
 	for i: int in 5:
 		await get_tree().physics_frame
 	App.world.player.place(Data.point("fold", id) + Vector3.UP * 0.1, deg_to_rad(yaw_deg))
@@ -101,12 +108,12 @@ func _fight(b: Boss, pad: String, id: String, move: String, from: Array, look: A
 
 func fold_ram() -> void:
 	await _look("MC_PAD", -70, [], [], ["Q_00", "Q_C1"], 0)
-	await _fight(App.world.regions["C"].stage.ram, "MC_ARENA", "MC", "charge", [-46, 9, 21], [-32, 0, 17.5])
+	await _fight(App.world.regions["C"].stage.ram, "MC_ARENA", "MC", "charge", [-43, 5, 18.6], [-28, 3, 17.4])
 
 
 func fold_ray() -> void:
 	await _look("GC_PAD", -130, [], [], ["Q_00", "Q_C1", "B_MC", "Q_C2"], 0)
-	await _fight(App.world.regions["C"].bowl.ray, "GC_ARENA", "GC", "dive", [98, -80, 36], [118, -100, 38])
+	await _fight(App.world.regions["C"].bowl.ray, "GC_ARENA", "GC", "dive", [92, -72, 32], [122, -104, 42])
 
 
 func fold_after() -> void:
@@ -115,3 +122,8 @@ func fold_after() -> void:
 
 func fold_after_near() -> void:
 	await _look("DOCK", -45, [-330, 240, 30], [0, -10, 26], ["Q_00", "Q_C1", "B_MC", "Q_C2", "B_GC", "Q_C3"])
+
+
+func fold_wave() -> void:
+	await _look("GC_PAD", -130, [], [], ["Q_00", "Q_C1", "B_MC", "Q_C2"], 0)
+	await _fight(App.world.regions["C"].bowl.ray, "GC_ARENA", "GC", "wave", [92, -72, 32], [122, -104, 40])

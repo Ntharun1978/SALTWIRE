@@ -138,4 +138,4 @@ func set_restored(on: bool) -> void:
 
 func _dress() -> void:
 	dressing = FoldDressing.build(self)
-	terrain.add_child(FoldLandmark.make(self))
+	keep_far(FoldLandmark.make(self))

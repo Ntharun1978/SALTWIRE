@@ -335,9 +335,17 @@ func lighten() -> void:
 			continue
 		var size: float = m.mesh.get_aabb().get_longest_axis_size()
 		if size < 9.0:
-			m.visibility_range_end = 70.0 + size * 22.0
-		if size < 2.2:
+			m.visibility_range_end = 60.0 + size * 14.0
+		if size < 5.5:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for b: Boss in [_fold.stage.ram, _fold.bowl.ray]:
+		for m: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh != null and m.mesh.get_aabb().get_longest_axis_size() < 0.9:
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for id: String in ["yard", "bowl", "organs", "bridge"]:
+		get_node(id).visibility_range_end = 300.0
+	# The seats lie flat on the slope, so their shadows would cost more than they show.
+	get_node("bowl").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _is_alive(n: Node) -> bool:

@@ -20,6 +20,8 @@ var parted: float = 0.0
 var part_goals: Array[Vector3] = []
 var _kites: MultiMesh
 var _flags: MultiMesh
+## The nodes that hold the kites and the flags. They follow the Ray but never turn with it.
+var _flocks: Array[MultiMeshInstance3D] = []
 var _spots: Array[Vector2] = []
 var _spine: Node3D
 var _t: float = 0.0
@@ -60,8 +62,9 @@ func _multi(mesh: Mesh, count: int) -> MultiMesh:
 	var n: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	n.multimesh = m
 	n.top_level = true
-	n.custom_aabb = AABB(Vector3(-2000, -60, -2000), Vector3(4000, 240, 4000))
+	n.custom_aabb = AABB(Vector3(-450, -80, -450), Vector3(900, 200, 900))
 	add_child(n)
+	_flocks.append(n)
 	return m
 
 
@@ -135,8 +138,14 @@ func _process(delta: float) -> void:
 	var bank: Basis = Basis.from_euler(Vector3(-float(pose["pitch"]), 0, float(pose["bank"])))
 	_spine.transform = Transform3D(bank, Vector3.ZERO)
 	_spine.visible = parted < 0.05
+	for n: MultiMeshInstance3D in _flocks:
+		n.global_position = global_position
 	_place_kites(bank)
 	_place_tail(delta)
+
+
+func _put(flock: MultiMesh, i: int, at: Transform3D) -> void:
+	flock.set_instance_transform(i, Transform3D(at.basis, at.origin - global_position))
 
 
 func _place_kites(bank: Basis) -> void:
@@ -158,7 +167,7 @@ func _place_kites(bank: Basis) -> void:
 		var at: Transform3D = global_transform * Transform3D(bank * tilt * Basis.from_scale(Vector3.ONE * size), bank * Vector3(x, y, z))
 		if parted > 0.0 and i < part_goals.size():
 			at = _parted_at(at, i)
-		_kites.set_instance_transform(i, at)
+		_put(_kites, i, at)
 
 
 func _parted_at(from: Transform3D, i: int) -> Transform3D:
@@ -184,5 +193,5 @@ func _place_tail(delta: float) -> void:
 		var dir: Vector3 = (tail_points[i] - tail_points[i - 1]).normalized()
 		dir = dir if dir.length() > 0.5 and absf(dir.y) < 0.98 else Vector3.FORWARD
 		var flutter: float = (sin(_t * 13.0 + i * 1.1) * 0.75) if tail_moves else 0.0
-		_flags.set_instance_transform(i, Transform3D(Basis.looking_at(dir) * Basis(Vector3.BACK, flutter) * Basis.from_scale(Vector3.ONE * (0.0 if parted > 0.05 else 1.0 + 0.2 * float(i == TAIL - 1))), p))
-	_flags.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), tail_points[0]))
+		_put(_flags, i, Transform3D(Basis.looking_at(dir) * Basis(Vector3.BACK, flutter) * Basis.from_scale(Vector3.ONE * (0.0 if parted > 0.05 else 1.0 + 0.2 * float(i == TAIL - 1))), p))
+	_put(_flags, 0, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), tail_points[0]))

@@ -263,3 +263,42 @@ func test_repeater_copies_once_and_its_tie_can_be_cut() -> String:
 		why = "cutting the tie left it in state %d" % r.state
 	bot.stop()
 	return why
+
+
+func _lose_in_half_two(b: Boss, start: String, arena: String) -> String:
+	## Down in the second half, then Retry: full health, first half, and nothing left over on the stage.
+	SaveStore.state["scenes_heard"].append_array(["MC_START", "GC_START", "MC_HALF", "GC_HALF"])
+	await bot.walk_to(route.pt(arena), 8.0)
+	if App.world.boss != b:
+		return "%s did not start from %s" % [b.boss_id, start]
+	b.health = b.max_health * 0.4
+	b.half = 2
+	b.go(Boss.State.HALF_BREAK)
+	await bot.seconds(5.0)
+	bot.p.combat.health = 1.0
+	bot.p.combat.hurt("heavy")
+	for i: int in 600:
+		if App.has_screen("defeat"):
+			break
+		await bot.frames(1)
+	if not App.has_screen("defeat"):
+		return "no defeat screen (Iri is in state %d)" % bot.p.state
+	App.stack.back()._retry()
+	await bot.seconds(0.5)
+	if App.world.boss != b or b.half != 1 or b.health < b.max_health:
+		return "%s kept its old state: half %d, health %.0f" % [b.boss_id, b.half, b.health]
+	return ""
+
+
+func test_losing_resets_both_bosses() -> String:
+	await _start(["Q_00", "Q_C1"], route.pt("MC_PAD"), -70)
+	var why: String = await _lose_in_half_two(route.region().stage.ram, "MC_PAD", "MC_ARENA")
+	if why == "" and route.region().stage.first.free:
+		why = "the first screen stayed loose"
+	bot.stop()
+	if why != "":
+		return why
+	await _start(["Q_00", "Q_C1", "B_MC", "Q_C2"], route.pt("GC_PAD"), -130)
+	why = await _lose_in_half_two(route.region().bowl.ray, "GC_PAD", "GC_ARENA")
+	bot.stop()
+	return why

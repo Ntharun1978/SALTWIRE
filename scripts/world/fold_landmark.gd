@@ -59,7 +59,10 @@ func _ready() -> void:
 	add_child(body)
 	for m: Array in MASTS:
 		_mast(m)
-	add_child(_k.node())
+	var walls: MeshInstance3D = _k.node()
+	# The ground under them casts the big shadows already.
+	walls.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(walls)
 	_sails()
 	_kites()
 
@@ -161,7 +164,8 @@ func _sails() -> void:
 	# A painted mouth: three rings, because every sail is a speaker.
 	for r: float in [0.55, 1.05, 1.55]:
 		_ring(k, Vector3(0, -3.4, 1.02), r, 0.2, Color(0.42, 0.34, 0.52, 0.8))
-		_ring(k, Vector3(0, -3.4, 0.88), -r, 0.2, Color(0.42, 0.34, 0.52, 0.8))
+		if r > 0.6:
+			_ring(k, Vector3(0, -3.4, 0.88), -r, 0.2, Color(0.42, 0.34, 0.52, 0.8))
 	var spots: Array[Transform3D] = []
 	for l: Array in LINES:
 		var a: Vector3 = mast_top(l[0]) - Vector3.UP * 1.2
@@ -183,7 +187,7 @@ func _sails() -> void:
 static func _ring(k: MeshKit, at: Vector3, r: float, w: float, col: Color) -> void:
 	## A flat painted ring. A negative radius faces the other way.
 	var side: float = signf(r)
-	var n: int = 14
+	var n: int = 10
 	for i: int in n:
 		var a: float = TAU * i / n * side
 		var b: float = TAU * (i + 1) / n * side
