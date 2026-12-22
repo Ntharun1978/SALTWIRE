@@ -295,3 +295,32 @@ func bursts() -> void:
 		var b: Burst = Burst.at(stage, Vector3(2.2 - (i % kinds.size()) * 0.88, 1.6 if i < kinds.size() else 0.5, 0), kinds[i % kinds.size()])
 		b.set_process(false)
 		b.material_override.set_shader_parameter("age", 0.18 if i < kinds.size() else 0.5)
+
+
+func _line_up(names: Array, clips: Array, from: int = 0) -> void:
+	await _studio(Vector3(0, 1.15, -8.6), Vector3(0, 0.88, 0), 25)
+	for i: int in names.size():
+		var m: PersonModel = PersonModel.make(names[i])
+		stage.add_child(m)
+		m.position = Vector3(3.0 - i * 6.0 / (names.size() - 1), 0, 0)
+		m.rotation.y = 0.35 - 0.7 * i / (names.size() - 1)
+		m.play(clips[i % clips.size()])
+		print(names[i], " ", m.get_meta("triangles"))
+	for i: int in 70:
+		await get_tree().physics_frame
+
+
+func cast() -> void:
+	await _line_up(["Sela", "Teo", "Fish seller", "Lio", "Daughter", "Jaya", "Gardener", "Una", "Venn"], ["idle", "idle", "talk"])
+
+
+func cast_2() -> void:
+	await _line_up(["Rumi", "Rumi's mother", "Dev", "Nim", "Omi", "Potter", "Hat owner", "Nurse", "Porter"], ["idle", "wave", "talk"])
+
+
+func crowd() -> void:
+	await _line_up(["Baker", "Sailor", "Net mender", "Clerk's customer", "Orchard picker", "Cistern keeper", "Festival child", "Villager 1", "Worker 3"], ["idle", "talk", "sit"])
+
+
+func strangers() -> void:
+	await _line_up(["Villager 2", "Villager 3", "Villager 4", "Worker 1", "Worker 2", "Child 1", "Villager 5", "Villager 6", "Worker 5"], ["work", "idle", "wave"])

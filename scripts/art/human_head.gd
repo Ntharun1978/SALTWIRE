@@ -91,7 +91,7 @@ func build() -> void:
 	var seg: int = look.get("segments", 26)
 	var heights: Array = [0.0, 0.03, 0.07, 0.115, 0.155, 0.19, 0.225, 0.265, 0.295, 0.32, 0.345, 0.39, 0.44, 0.49, 0.55, 0.62, 0.74, 0.88, 1.0]
 	if seg < 24:
-		heights = [0.0, 0.035, 0.09, 0.14, 0.185, 0.215, 0.255, 0.30, 0.335, 0.37, 0.42, 0.47, 0.53, 0.60, 0.70, 0.82, 0.93, 1.0]
+		heights = [0.0, 0.035, 0.10, 0.16, 0.205, 0.255, 0.30, 0.335, 0.39, 0.46, 0.53, 0.62, 0.76, 1.0]
 	var skin: Color = look["skin"]
 	var lip: Color = look["lip"]
 	var rose: Color = skin.lerp(lip, 0.45)
@@ -213,6 +213,9 @@ func eyes(eye_bone: int, gaze_bone: int, brow_bone: int) -> void:
 			rows.append(PackedVector3Array([lo, hi] if s > 0.0 else [hi, lo]))
 		kit.loft(rows, [ink], false)
 		# The fold above and the soft lower edge.
+		if look.get("simple", false):
+			_brow(s, brow_bone, cx, cy + 0.0265)
+			continue
 		_line(s, 0.0050 * size, true, wide * 1.04, tall, 0.0009, (look["skin"] as Color).darkened(0.42), 0.0010)
 		_line(s, -0.0006, false, wide * 0.94, tall, 0.0008, (look["skin"] as Color).darkened(0.48), 0.0012)
 		_brow(s, brow_bone, cx, cy + 0.0265)
