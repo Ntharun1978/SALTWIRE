@@ -132,7 +132,12 @@ func tide_path() -> String:
 		why = await bot.walk_path([s], 1.0)
 		if why != "":
 			return why
-	return ""
+	await wait_for(func() -> bool: return story().tide.wave == DeepTide.Wave.CALM and story().tide.clock < 1.0, 14.0)
+	why = await bot.walk_path([island().site("TIDE_EXIT") + Geo.to_world(0.6, 0, 0)], 0.6)
+	if why == "" and not await bot.climb_up(16.0):
+		why = "the last ladder cannot be climbed"
+	if why == "": why = await bot.walk_path([d(-36, 43), deep("PALM_HALL")], 1.2)
+	return why if why != "" or story().tide.carried == 0 else "the low road was not dry between waves"
 
 
 func palms() -> String:
