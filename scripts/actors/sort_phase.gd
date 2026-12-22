@@ -253,7 +253,7 @@ func _land(i: int, at: Vector3) -> void:
 	b.model.tilts[i] = 0.0
 	b.model.heads[i] = b.to_local(at) + Vector3.UP * RegistrarModel.PRESS_H
 	b.model.jolt(0.7)
-	Audio.play("press_land", at)
+	Audio.play("stamp_press", at)
 	Events.shake.emit(0.5)
 	var p: Player = b.world.player
 	if Geo.flat_distance(p.global_position, at) < float(tune["press_r"]) and p.global_position.y - at.y < 2.0:

@@ -248,6 +248,16 @@ func frame_point() -> Vector3:
 	return global_position + Vector3.UP * 3.0
 
 
+func intro_shot() -> Dictionary:
+	## A low look up from beside Iri while the boss makes its entrance.
+	var iri: Vector3 = world.player.global_position
+	var to: Vector3 = Geo.flat(frame_point() - iri)
+	if to.length() < 3.0:
+		return {}
+	var dir: Vector3 = to.normalized()
+	return {"from": iri - dir * 3.2 + dir.cross(Vector3.UP) * 1.7 + Vector3.UP * 0.9, "look": frame_point(), "fov": 48.0}
+
+
 func hit_radius() -> float:
 	return 1.0
 

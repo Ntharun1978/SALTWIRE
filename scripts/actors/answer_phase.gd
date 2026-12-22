@@ -100,7 +100,7 @@ func start() -> void:
 		houses[i].palm = 0.0
 		houses[i].bar = 0.0
 		houses[i].set_meta("held", 0.0)
-	Audio.play("scan_hum", b.global_position)
+	Audio.play("scanner_trace", b.global_position)
 	go("eye")
 
 
@@ -192,7 +192,7 @@ func _ask() -> void:
 		var open: bool = wants(call_at) == "open"
 		houses[call_at].palm = 1.0 if open else 0.0
 		houses[call_at].bar = 0.0 if open else 1.0
-		Audio.play("palm_open" if open else "bar_drop", home())
+		Audio.play("palm_lamp" if open else "shutter_close", home())
 		b.say("BF_OPEN" if open else "BF_BARRED")
 		go("open" if open else "barred")
 		if hinting("barred") and not open:
@@ -219,7 +219,7 @@ func _on_pulse(id: String) -> void:
 
 func _hold() -> void:
 	houses[call_at].set_meta("held", 1.0)
-	Audio.play("lever", home())
+	Audio.play("hold_lever", home())
 	Audio.play("motif_2", home())
 	_answered()
 

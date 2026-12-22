@@ -44,13 +44,6 @@
    "caption": "[A press ratchets up.]"
   },
   {
-   "id": "press_land",
-   "bus": "sfx",
-   "seconds": 1.1,
-   "sound": "iron plate on wood, paper slap",
-   "caption": ""
-  },
-  {
    "id": "press_stuck",
    "bus": "sfx",
    "seconds": 0.9,
@@ -93,13 +86,6 @@
    "caption": "[Paper draws a long breath.]"
   },
   {
-   "id": "paper_wave",
-   "bus": "sfx",
-   "seconds": 2.0,
-   "sound": "a wall of paper rushing past",
-   "caption": "[A wall of paper rushes out.]"
-  },
-  {
    "id": "mirror_step",
    "bus": "sfx",
    "seconds": 1.2,
@@ -135,45 +121,10 @@
    "caption": "[The copy drum breaks.]"
   },
   {
-   "id": "scan_hum",
-   "bus": "sfx",
-   "seconds": 2.2,
-   "sound": "lamp hum with a slow shutter",
-   "caption": "[A lens hums.]"
-  },
-  {
    "id": "scan_hit",
    "bus": "sfx",
    "seconds": 0.5,
    "sound": "bright shutter clack",
-   "caption": ""
-  },
-  {
-   "id": "knock",
-   "bus": "sfx",
-   "seconds": 0.9,
-   "sound": "three knuckles on a shutter",
-   "caption": "[Knocking.]"
-  },
-  {
-   "id": "palm_open",
-   "bus": "sfx",
-   "seconds": 0.9,
-   "sound": "shutters swing, a soft major reed",
-   "caption": "[Shutters open.]"
-  },
-  {
-   "id": "bar_drop",
-   "bus": "sfx",
-   "seconds": 0.7,
-   "sound": "wooden bar falls into its brackets",
-   "caption": "[A bar drops.]"
-  },
-  {
-   "id": "lever",
-   "bus": "sfx",
-   "seconds": 0.6,
-   "sound": "brass lever and latch",
    "caption": ""
   },
   {
@@ -182,27 +133,6 @@
    "seconds": 1.4,
    "sound": "nib on paper",
    "caption": "[A pen scratches.]"
-  },
-  {
-   "id": "ship_horn",
-   "bus": "sfx",
-   "seconds": 2.4,
-   "sound": "small ferry horn, warm and low",
-   "caption": "[A ferry horn.]"
-  },
-  {
-   "id": "lamp_on",
-   "bus": "sfx",
-   "seconds": 0.9,
-   "sound": "small bell and a match",
-   "caption": ""
-  },
-  {
-   "id": "festival_tune",
-   "bus": "music",
-   "seconds": 24.0,
-   "sound": "reed organ, plucked reeds and small bells around the three-note call",
-   "caption": "[Festival music.]"
   }
  ],
  "people": {

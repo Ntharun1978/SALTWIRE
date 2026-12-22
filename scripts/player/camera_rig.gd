@@ -16,6 +16,8 @@ var _pivot: Vector3 = Vector3.ZERO
 var _shake: float = 0.0
 var _probe: SphereShape3D = SphereShape3D.new()
 var _shot_blend: float = 0.0
+var _fov: float = 60.0
+var _shot_fov: float = 60.0
 
 
 func _ready() -> void:
@@ -90,7 +92,7 @@ func _follow(delta: float) -> void:
 		moving = player.skiff.speed() > 1.0
 	elif player.world.in_combat():
 		want_back = feel["group_back"]
-	cam.fov = lerpf(cam.fov, fov, 1.0 - exp(-3.0 * delta))
+	_fov = lerpf(_fov, fov, 1.0 - exp(-3.0 * delta))
 	_back = lerpf(_back, want_back, 1.0 - exp(-3.0 * delta))
 	if Settings.get_value("auto_centre") and _since_look > float(Data.tune("camera", "recentre_s")) and moving:
 		var behind: float = player.facing()
@@ -129,9 +131,11 @@ func _apply(delta: float) -> void:
 	var goal: Transform3D = Transform3D(Basis.from_euler(Vector3(-pitch, yaw, 0)), pos)
 	_shot_blend = move_toward(_shot_blend, 0.0 if shot.is_empty() else 1.0, delta * 1.6)
 	if not shot.is_empty():
+		_shot_fov = shot.get("fov", _fov)
 		set_meta("last_shot", Transform3D(Basis.looking_at(shot["look"] - shot["from"]), shot["from"]))
 	if _shot_blend > 0.0 and has_meta("last_shot"):
 		goal = goal.interpolate_with(get_meta("last_shot"), smoothstep(0.0, 1.0, _shot_blend))
+	cam.fov = lerpf(_fov, _shot_fov, smoothstep(0.0, 1.0, _shot_blend))
 	global_transform = goal
 	_shake = maxf(_shake - delta * 1.2, 0.0)
 	cam.h_offset = randf_range(-1, 1) * _shake * 0.25

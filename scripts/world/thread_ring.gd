@@ -41,8 +41,7 @@ func _ready() -> void:
 	spin.add_child(k.node(_mat, false))
 	if kind != "signal" or not is_source:
 		var post: MeshKit = MeshKit.new()
-		post.cyl(Vector3(0, 0, 0), Vector3(0, 0.62, 0), 0.13, 0.08, Art.c("brass_dark"), 7)
-		post.box(Vector3(0, 0.05, 0), Vector3(0.55, 0.1, 0.55), Art.c("stone_dark"))
+		post.lathe([Vector2(0.36, 0.0), Vector2(0.36, 0.10), Vector2(0.24, 0.13), Vector2(0.11, 0.22), Vector2(0.075, 0.48), Vector2(0.13, 0.58), Vector2(0.0, 0.64)], 9, [Art.c("stone_dark"), Art.c("stone"), Art.mat("brass_dark", Art.BRASS), Art.mat("brass", Art.BRASS), Art.mat("brass", Art.BRASS), Art.mat("brass", Art.BRASS)])
 		if needs_rootline:
 			for i: int in 5:
 				var a: float = TAU * i / 5.0
