@@ -8,6 +8,8 @@ const TIMBER: Array[String] = ["wood", "wood_light", "wood_dark"]
 const BOARD_M: float = 0.34
 
 var kit: MeshKit = MeshKit.new()
+## Edging that is too flat to need a shadow.
+var skin: MeshKit = MeshKit.new(3)
 var _rim: StaticBody3D
 var _plain: StaticBody3D
 
@@ -34,6 +36,7 @@ static func _is(col: Color, ids: Array[String]) -> bool:
 func block(centre: Vector3, size: Vector3, col: Color, yaw: float = 0.0, rim: bool = true, top: Variant = null) -> void:
 	solid(centre, size, Basis(Vector3.UP, yaw), rim)
 	kit.at(centre, yaw)
+	skin.at(centre, yaw)
 	if _is(col, STONE):
 		_stone_block(size, col, top if top is Color else col)
 	elif _is(col, TIMBER):
@@ -44,6 +47,7 @@ func block(centre: Vector3, size: Vector3, col: Color, yaw: float = 0.0, rim: bo
 		kit.box(Vector3.ZERO, size, Color(col, Art.PLASTER))
 	else:
 		kit.box(Vector3.ZERO, size, col, top)
+	skin.pop()
 	kit.pop()
 
 
@@ -61,7 +65,7 @@ func _stone_block(size: Vector3, col: Color, top: Color) -> void:
 			for i: int in n:
 				var along: float = -float(side[0]) / 2.0 + run * (i + 0.5)
 				var at: Vector3 = side[1] + (Vector3(0, 0, along) if side[2] else Vector3(along, 0, 0))
-				kit.box(at, Vector3(0.58, 0.30, run - 0.05) if side[2] else Vector3(run - 0.05, 0.30, 0.58), edge)
+				skin.box(at, Vector3(0.58, 0.30, run - 0.05) if side[2] else Vector3(run - 0.05, 0.30, 0.58), edge)
 
 
 func _deck(size: Vector3, col: Color, top: Color) -> void:
@@ -145,3 +149,4 @@ func plank(a: Vector3, b: Vector3, width: float, col: Color, thick: float = 0.24
 
 func finish() -> void:
 	add_child(kit.node())
+	add_child(skin.node(null, false))

@@ -6,6 +6,9 @@ const SUN_YAW: float = -52.0
 const SUN_PITCH: float = -41.0
 ## The shore map covers this many metres, measured from the Quay: west, east, south, north.
 const WORLD_M: Array[float] = [-1000.0, 1100.0, -900.0, 1200.0]
+const SUN: float = 1.34
+const AMBIENT: float = 0.52
+const FOG: float = 0.00125
 const TEXEL_M: float = 3.0
 const SHORE_LOW: float = -6.0
 const SHORE_HIGH: float = 2.0
@@ -15,6 +18,7 @@ var dome: MeshInstance3D
 var sun: DirectionalLight3D
 var env: Environment
 var plants: Array[GroundCover] = []
+var _first: bool = true
 var _shore: PackedByteArray = []
 var _shore_size: Vector2i
 var _shore_map: ImageTexture
@@ -24,7 +28,7 @@ func _ready() -> void:
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(SUN_PITCH, SUN_YAW, 0)
 	sun.light_color = Color(1.0, 0.925, 0.80)
-	sun.light_energy = 1.34
+	sun.light_energy = SUN
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 78.0
 	sun.directional_shadow_split_1 = 0.26
@@ -59,13 +63,11 @@ func _environment() -> void:
 	env.background_color = Art.sky("low")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Art.sky("ambient")
-	env.ambient_light_energy = 0.52
+	env.ambient_light_energy = AMBIENT
 	env.fog_enabled = true
 	env.fog_light_color = Art.sky("fog")
-	env.fog_density = 0.00125
+	env.fog_density = FOG
 	env.fog_sun_scatter = 0.12
-	env.fog_height = 3.0
-	env.fog_height_density = 0.0
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 4.0
 	env.tonemap_exposure = 1.0
@@ -177,10 +179,28 @@ func _press(t: Terrain) -> void:
 				_shore[k] = v
 
 
-func _process(_delta: float) -> void:
+func _breathe(at: Vector3, delta: float) -> void:
+	## Each island has its own air. The open sea keeps the clear one. See `air` in data/dressing_*.json.
+	var air: Dictionary = {}
+	for g: GroundCover in plants:
+		if Geo.flat_distance(at, g.terrain.centre) < g.terrain.half + 10.0:
+			air = g.air
+	var k: float = 1.0 if _first else 1.0 - exp(-0.8 * delta)
+	_first = false
+	env.fog_light_color = env.fog_light_color.lerp(Art.c(air["fog"]) if air.has("fog") else Art.sky("fog"), k)
+	env.fog_density = lerpf(env.fog_density, air.get("density", FOG), k)
+	env.fog_height = lerpf(env.fog_height, air.get("mist_m", 0.0), k)
+	env.fog_height_density = lerpf(env.fog_height_density, air.get("mist", 0.0), k)
+	env.ambient_light_color = env.ambient_light_color.lerp(Art.c(air["ambient"]) if air.has("ambient") else Art.sky("ambient"), k)
+	env.ambient_light_energy = lerpf(env.ambient_light_energy, air.get("ambient_power", AMBIENT), k)
+	sun.light_energy = lerpf(sun.light_energy, air.get("sun_power", SUN), k)
+
+
+func _process(delta: float) -> void:
 	var c: Camera3D = get_viewport().get_camera_3d()
 	if c == null:
 		return
+	_breathe(c.global_position, delta)
 	dome.global_position = c.global_position
 	sea.global_position = Vector3(c.global_position.x, 0.0, c.global_position.z)
 	for g: GroundCover in plants:

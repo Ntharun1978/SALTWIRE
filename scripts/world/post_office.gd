@@ -13,12 +13,13 @@ func _p(e: float, n: float, up: float) -> Vector3:
 	return region.enu(e, n, up)
 
 
-func build(r: Region, k: MeshKit, cloth: MeshKit) -> void:
+func build(r: Region, k: MeshKit, fine: MeshKit, cloth: MeshKit) -> void:
 	region = r
 	_k = k
 	_cloth = cloth
 	_roof()
 	_columns()
+	_k = fine
 	_counter()
 	_wall_map()
 	_pigeonholes()

@@ -67,9 +67,8 @@ static func window(k: MeshKit, at: Vector3, w: float, h: float, shutter: Color, 
 		k.pop()
 	if box:
 		k.box(at + Vector3(0, -h / 2.0 - 0.02, 0.30), Vector3(w + 0.1, 0.22, 0.26), Art.mat("wood", Art.PLANK))
-		for i: int in 5:
-			var x: float = (i - 2) * w * 0.22
-			k.ball(at + Vector3(x, -h / 2.0 + 0.16, 0.32), Vector3(0.17, 0.15, 0.15), Art.c("blossom") if i % 2 == 0 else Art.c("leaf"), 5, 3, false)
+		for i: int in 3:
+			k.ball(at + Vector3((i - 1) * w * 0.34, -h / 2.0 + 0.16, 0.32), Vector3(0.21, 0.17, 0.16), Art.c("blossom") if i % 2 == 0 else Art.c("leaf"), 5, 2, false)
 
 
 static func door(k: MeshKit, at: Vector3, col: Color) -> void:
@@ -81,8 +80,9 @@ static func door(k: MeshKit, at: Vector3, col: Color) -> void:
 	k.box(at + Vector3(0, 0.06, 0.45), Vector3(1.8, 0.16, 0.9), Art.c("stone"))
 
 
-static func house(k: MeshKit, w: float, d: float, floors: int, wall: Color, tile: Color, accent: Color, hip: bool = false) -> void:
-	## Stone foot, plastered walls, timber corners and floor lines, tiled roof, chimney.
+static func house(k: MeshKit, fine: MeshKit, w: float, d: float, floors: int, wall: Color, tile: Color, accent: Color, hip: bool = false) -> void:
+	## Stone foot, plastered walls, timber corners and floor lines, tiled roof, chimney. Windows and trim go to
+	## `fine`, which casts no shadow and must stand at the same place as `k`.
 	var h: float = 2.9 * floors
 	var plaster: Color = Color(wall, Art.PLASTER)
 	var beam: Color = Art.c("wood_dark")
@@ -93,23 +93,23 @@ static func house(k: MeshKit, w: float, d: float, floors: int, wall: Color, tile
 	k.grade = keep
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
-			k.box(Vector3(x * w / 2.0, h / 2.0, z * d / 2.0), Vector3(0.26, h, 0.26), beam)
+			fine.box(Vector3(x * w / 2.0, h / 2.0, z * d / 2.0), Vector3(0.26, h, 0.26), beam)
 	for f: int in floors + 1:
-		k.box(Vector3(0, maxf(f * 2.9 - 0.08, 0.45), 0), Vector3(w + 0.16, 0.18, d + 0.16), beam)
+		fine.box(Vector3(0, maxf(f * 2.9 - 0.08, 0.45), 0), Vector3(w + 0.16, 0.18, d + 0.16), beam)
 	var n: int = maxi(2, int(w / 2.3))
 	for f: int in floors:
 		for side: int in 4:
 			var across: float = w if side % 2 == 0 else d
 			var deep: float = d if side % 2 == 0 else w
 			var count: int = n if side % 2 == 0 else maxi(1, int(d / 2.8))
-			k.push(Transform3D(Basis(Vector3.UP, side * PI / 2.0), Vector3.ZERO))
+			fine.push(Transform3D(Basis(Vector3.UP, side * PI / 2.0), Vector3.ZERO))
 			for i: int in count:
 				var x: float = (i + 0.5) / count * (across - 0.6) - (across - 0.6) / 2.0
 				if side == 0 and f == 0 and i == int(count / 2.0):
-					door(k, Vector3(x, 0.3, deep / 2.0), accent)
+					door(fine, Vector3(x, 0.3, deep / 2.0), accent)
 				elif side != 2 or k.rng.randf() < 0.5:
-					window(k, Vector3(x, f * 2.9 + 1.62, deep / 2.0), 0.86, 1.16, accent, k.rng.randf() < 0.35, f > 0 and side == 0)
-			k.pop()
+					window(fine, Vector3(x, f * 2.9 + 1.62, deep / 2.0), 0.86, 1.16, accent, k.rng.randf() < 0.35, f > 0 and side == 0)
+			fine.pop()
 	var rise: float = minf(w, d) * 0.42
 	if hip:
 		hip_roof(k, Vector3(0, h, 0), w, d, rise, 0.75, tile)
@@ -120,7 +120,7 @@ static func house(k: MeshKit, w: float, d: float, floors: int, wall: Color, tile
 	k.box(stack, Vector3(0.72, rise * 1.1, 0.72), Art.mat("stone_warm", Art.BLOCK))
 	k.box(stack + Vector3(0, rise * 0.56, 0), Vector3(0.94, 0.16, 0.94), Art.c("stone"))
 	for s: float in [-0.16, 0.16]:
-		k.cyl(stack + Vector3(s, rise * 0.6, 0), stack + Vector3(s, rise * 0.6 + 0.42, 0), 0.11, 0.09, Art.c("roof"), 6)
+		fine.cyl(stack + Vector3(s, rise * 0.6, 0), stack + Vector3(s, rise * 0.6 + 0.42, 0), 0.11, 0.09, Art.c("roof"), 6)
 
 
 static func balcony(k: MeshKit, at: Vector3, w: float) -> void:

@@ -82,9 +82,10 @@ static func awning(cloth: MeshKit, at: Vector3, w: float, deep: float, col: Colo
 		cloth.tri(a + e + Vector3(0, -0.16, 0), a + e + tip, b + e + Vector3(0, -0.16, 0), loose.darkened(0.06))
 
 
-static func stall(k: MeshKit, cloth: MeshKit, at: Vector3, yaw: float, w: float, col: Color, goods: int) -> void:
+static func stall(k: MeshKit, fine: MeshKit, cloth: MeshKit, at: Vector3, yaw: float, w: float, col: Color, goods: int) -> void:
 	## A market stall that serves towards +Z.
 	k.at(at, yaw)
+	fine.at(at, yaw)
 	cloth.at(at, yaw)
 	var wood: Color = Art.c("wood")
 	for x: float in [-1.0, 1.0]:
@@ -100,16 +101,17 @@ static func stall(k: MeshKit, cloth: MeshKit, at: Vector3, yaw: float, w: float,
 		var x: float = (i + 0.5) / n * (w - 0.3) - (w - 0.3) / 2.0
 		match (i + goods) % 4:
 			0:
-				fish_tray(k, Vector3(x, 0.97, 0.5))
+				fish_tray(fine, Vector3(x, 0.97, 0.5))
 			1:
-				fruit(k, Vector3(x, 0.97, 0.5), Art.c("blossom"))
+				fruit(fine, Vector3(x, 0.97, 0.5), Art.c("blossom"))
 			2:
-				fruit(k, Vector3(x, 0.97, 0.5), Art.c("jade"))
+				fruit(fine, Vector3(x, 0.97, 0.5), Art.c("jade"))
 			3:
-				fish_tray(k, Vector3(x, 0.97, 0.5))
+				fish_tray(fine, Vector3(x, 0.97, 0.5))
 	for i: int in 3:
-		lantern(k, Vector3((i - 1) * w * 0.32, 2.2, 0.6), 0.09)
+		lantern(fine, Vector3((i - 1) * w * 0.32, 2.2, 0.6), 0.09)
 	cloth.pop()
+	fine.pop()
 	k.pop()
 
 
@@ -253,3 +255,36 @@ static func mast(k: MeshKit, cloth: MeshKit, at: Vector3, yaw: float, pennant: C
 	cloth.flag(Vector3(0, 5.6, -0.4), Vector3(0, 5.15, -0.4), Vector3(0, 5.3, 0.7), Color(pennant, 0.0), Color(pennant, 1.0))
 	cloth.pop()
 	k.pop()
+
+
+static func rope_rail(k: MeshKit, a: Vector3, b: Vector3, width: float) -> void:
+	## Posts and two sagging ropes on both sides of a walkway.
+	var dir: Vector3 = (b - a).normalized()
+	var side: Vector3 = Geo.flat(Vector3(-dir.z, 0, dir.x)).normalized() * width / 2.0
+	var n: int = maxi(1, roundi(a.distance_to(b) / 3.2))
+	for s: float in [-1.0, 1.0]:
+		var last: Vector3 = a + side * s
+		for i: int in n + 1:
+			var p: Vector3 = a.lerp(b, float(i) / n) + side * s
+			k.box(p + Vector3.UP * 0.48, Vector3(0.09, 1.0, 0.09), Art.c("wood_dark"))
+			if i > 0:
+				for y: float in [0.5, 0.95]:
+					var mid: Vector3 = (last + p) / 2.0 + Vector3.UP * (y - 0.13)
+					k.beam(last + Vector3.UP * y, mid, 0.035, 0.035, Art.c("rope"))
+					k.beam(mid, p + Vector3.UP * y, 0.035, 0.035, Art.c("rope"))
+			last = p
+
+
+static func gate(k: MeshKit) -> void:
+	## A heavy plank gate, 8 m wide along Z, banded with metal and carved with a drum.
+	k.box(Vector3(0, 2.0, 0), Vector3(0.34, 5.0, 8.0), Art.mat("wood", Art.PLANK))
+	for y: float in [0.2, 2.0, 3.9]:
+		k.box(Vector3(0, y, 0), Vector3(0.5, 0.34, 8.0), Art.c("wood_dark"))
+		for z: float in [-3.4, -1.7, 1.7, 3.4]:
+			k.box(Vector3(0, y, z), Vector3(0.6, 0.18, 0.18), Art.mat("brass", Art.BRASS))
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis(Vector3.UP, s * PI / 2.0), Vector3(s * 0.32, 2.0, 0)))
+		k.ring(Vector3.ZERO, Vector3.BACK, 1.25, 0.12, Art.mat("brass", Art.BRASS), 20, 5)
+		k.ball(Vector3.ZERO, Vector3(1.18, 1.18, 0.05), Art.c("wood_light"), 16, 4)
+		Etch.draw(k, "drum", 0.8, Art.c("trim"))
+		k.pop()

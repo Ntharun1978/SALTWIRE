@@ -4,6 +4,8 @@ extends Node3D
 ## finds the ground, see cover.gdshaderinc. Kinds and amounts are in data/dressing_*.json.
 
 var terrain: Terrain
+## The island's own light and haze, read by SeaSky.
+var air: Dictionary = {}
 var _kinds: Array[MultiMeshInstance3D] = []
 
 
@@ -11,13 +13,14 @@ func setup(t: Terrain, ground: ImageTexture) -> void:
 	terrain = t
 	var cover: ImageTexture = t.cover.texture()
 	var spec: Dictionary = Dressing.block(t.area)
+	air = spec.get("air", {})
 	for k: Dictionary in spec.get("cover", []):
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
 		mm.mesh = _mesh(k["shape"])
 		mm.instance_count = int(k["count"])
-		mm.buffer = _seeds(int(k["count"]), int(k["seed"]))
+		mm.buffer = seeds(int(k["count"]), int(k["seed"]))
 		var i: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		i.multimesh = mm
 		i.custom_aabb = AABB(Vector3(-400, -10, -400), Vector3(800, 80, 800))
@@ -61,7 +64,7 @@ func follow(cam: Camera3D) -> void:
 		m.set_shader_parameter("walker", walker)
 
 
-func _seeds(n: int, seed_value: int) -> PackedFloat32Array:
+static func seeds(n: int, seed_value: int) -> PackedFloat32Array:
 	## Places on a jittered grid, so the ground is covered evenly.
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
