@@ -5,6 +5,7 @@ extends Region
 var gate: StaticBody3D
 var gate_open: float = 0.0
 var hem: Hem
+var clerk: RootClerk
 var wheel: Node3D
 var _arch: StaticBody3D
 
@@ -121,6 +122,11 @@ func _build_arena() -> void:
 	hem.setup("MA", pt("MA_ARENA"))
 	hem.world = App.world
 	add_child(hem)
+	clerk = RootClerk.new()
+	clerk.region = self
+	clerk.setup("GA", pt("GA_ARENA"))
+	clerk.world = App.world
+	add_child(clerk)
 
 
 func drop_arch() -> void:

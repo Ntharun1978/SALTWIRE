@@ -40,6 +40,7 @@ func _ready() -> void:
 	needle_ring.enabled = func() -> bool: return _sparking >= 0.0
 	add_child(needle_ring)
 	Events.pulse_returned.connect(_on_pulse)
+	entered(State.DORMANT)
 
 
 func can_begin() -> bool:
