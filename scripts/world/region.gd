@@ -39,6 +39,12 @@ func set_awake(on: bool) -> void:
 	visible = on
 
 
+func keep_far(n: Node3D) -> void:
+	## Trees and landmarks that must be seen across the sea. They hang on the ground, so they stay when the island rests.
+	n.process_mode = Node.PROCESS_MODE_PAUSABLE
+	terrain.add_child(n)
+
+
 func _layout() -> void:
 	pass
 

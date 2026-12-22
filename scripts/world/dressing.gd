@@ -41,7 +41,7 @@ func begin(r: Region) -> void:
 	Events.quest_completed.connect(func(_id: String) -> void: _heal())
 	_heal.call_deferred()
 	forest = Forest.new()
-	add_child(forest)
+	r.keep_far(forest)
 	forest.plant_grove(r.terrain.cover.trees, spec.get("species", ["broadleaf"]))
 	for t: Dictionary in r.terrain.cover.trees:
 		r.solids.pillar(t["at"] - Vector3.UP, 6.0, float(spec.get("trunk_m", 0.4)) * float(t["size"]))

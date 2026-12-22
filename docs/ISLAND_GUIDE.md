@@ -47,6 +47,9 @@ must. If you must, keep the change small and list it in your report.
 
 ## Look
 
+An island more than 560 m away rests: everything under the region node is hidden. Hand the landmark that must be seen across the sea to
+`region.keep_far(node)` instead of `add_child`. `Dressing.forest` already does this.
+
 The owner wants the level of a professional 2026 game. Work from big shapes to small: one landmark readable from 800 m, a strong ground
 silhouette with height differences, a clear path framed by props, then clusters of detail, then motion (cloth, water, steam, birds, light).
 Budget per typical view: 150 draw calls and 150,000 triangles on a phone. MultiMesh for anything repeated, shared materials, vertex colours.
