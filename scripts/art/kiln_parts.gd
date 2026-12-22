@@ -21,7 +21,7 @@ static func gate(size: Vector3, plain: bool) -> MeshInstance3D:
 	## A sliding shutter: iron bars round a disc of dark glass, or a plank door.
 	var k: MeshKit = MeshKit.new(31)
 	if plain:
-		k.box(Vector3(0, size.y / 2.0, 0), size, Art.c("wood"))
+		k.box(Vector3(0, size.y / 2.0, 0), size, Art.mat("wood", Art.PLANK))
 		for y: float in [0.4, size.y - 0.4]:
 			k.box(Vector3(0, y, 0), Vector3(size.x + 0.08, 0.16, size.z), Art.c("steel"))
 		return k.node()
@@ -41,7 +41,7 @@ static func gate(size: Vector3, plain: bool) -> MeshInstance3D:
 static func barge(k: MeshKit, length: float, beam: float) -> void:
 	## A flat salt barge with a swept bow and stern. Its keel lies on y = 0 along Z.
 	var rows: Array[PackedVector3Array] = []
-	var hull: Color = Art.c("wood")
+	var hull: Color = Art.mat("wood", Art.PLANK)
 	for i: int in 9:
 		var t: float = i / 8.0 * 2.0 - 1.0
 		var rise: float = pow(absf(t), 3.0) * 1.1

@@ -53,8 +53,8 @@ func _furnace(stack: Vector3) -> void:
 	## A bottle kiln, forty metres tall, on the highest shelf.
 	var k: MeshKit = MeshKit.new(17)
 	k.push(Transform3D(Basis.IDENTITY, stack - Vector3.UP * 3.0))
-	var b: Color = Art.c("brick")
-	var d: Color = Art.c("brick_dark")
+	var b: Color = Art.mat("brick", Art.BLOCK)
+	var d: Color = Art.mat("brick_dark", Art.BLOCK)
 	k.lathe([Vector2(11.5, 0), Vector2(11.2, 6), Vector2(10.2, 11), Vector2(8.0, 16), Vector2(5.4, 20), Vector2(3.9, 24), Vector2(3.5, 28), Vector2(4.1, 28.6), Vector2(4.1, 29.6), Vector2(3.0, 29.6), Vector2(2.8, 26)], 20, [d, b, b, b.lightened(0.05), b, d, d, Art.c("basalt_light"), Art.c("basalt_light"), Art.c("molten_core"), Art.c("molten")], false)
 	for y: Array in [[3.0, 11.6], [8.0, 11.0], [13.0, 9.6], [18.0, 7.0]]:
 		k.ring(Vector3(0, y[0], 0), Vector3.UP, y[1], 0.3, Art.c("basalt"), 20, 5)
@@ -92,7 +92,7 @@ func _mirror(ribbon: Array, stack: Vector3) -> void:
 	_salt = Art.own("salt")
 	_salt.set_shader_parameter("card", GlassRibbon.card(ribbon, stack, centre, side, size))
 	_salt.set_shader_parameter("cells", cells())
-	for pair: Array in [["card_at", centre], ["card_side", side], ["card_size", size], ["salt", Art.c("salt")], ["salt_shade", Art.c("salt_shade")], ["dark", Art.c("brick_dark")], ["hot", Art.c("molten")], ["cold", Art.c("glass_light")]]:
+	for pair: Array in [["card_at", centre], ["card_side", side], ["card_size", size], ["salt", Art.c("salt")], ["salt_shade", Art.c("salt_shade")], ["dark", Art.mat("brick_dark", Art.BLOCK)], ["hot", Art.c("molten")], ["cold", Art.c("glass_light")]]:
 		_salt.set_shader_parameter(pair[0], pair[1])
 	var c: Dictionary = Data.file("colours_r1")["sky"]
 	for pair: Array in [["sky_low", "low"], ["sky_mid", "mid"], ["sky_top", "top"]]:

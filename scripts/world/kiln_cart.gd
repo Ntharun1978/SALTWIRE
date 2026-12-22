@@ -5,21 +5,20 @@ extends Node3D
 
 const LEFT: Array[Vector3] = [Vector3(46, 26, 9), Vector3(42, 28.6, 9), Vector3(36.4, 29.8, 9.2), Vector3(29, 38, 11.5), Vector3(18, 46, 15.5), Vector3(11, 49.6, 16)]
 const RIGHT: Array[Vector3] = [Vector3(46, 26, 9), Vector3(52, 21.5, 9), Vector3(60, 21.6, 9.1), Vector3(72, 25, 11.4), Vector3(84, 29, 14.6), Vector3(93, 30, 15.1)]
+## The freed hares sit on the pump posts at this size.
+const PUMP_SIZE: float = 0.42
 
 var region: RegionKiln
+var pumps: Array[HareModel] = []
 var riding: bool = false
 var rings: Dictionary = {}
 var _curves: Dictionary = {}
+var _beat: float = 0.0
 
 
 func _ready() -> void:
 	for id: String in ["left", "right"]:
-		var c: Curve3D = Curve3D.new()
-		var pts: Array[Vector3] = LEFT if id == "left" else RIGHT
-		for i: int in pts.size():
-			var tangent: Vector3 = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]) / 6.0
-			c.add_point(region.enu(pts[i].x, pts[i].y, pts[i].z), -Geo.to_world(tangent.x, tangent.y, tangent.z), Geo.to_world(tangent.x, tangent.y, tangent.z))
-		_curves[id] = c
+		_curves[id] = track(region, id)
 	for r: Array in [["CART_VENT", ["SWITCH_L", "SWITCH_R"]], ["SWITCH_L", ["CART_VENT"]], ["SWITCH_R", ["CART_VENT"]]]:
 		var ring: ThreadRing = ThreadRing.make(r[0], "signal", r[1], "wheel")
 		ring.is_source = r[0] == "CART_VENT"
@@ -36,7 +35,42 @@ func _ready() -> void:
 	var k: MeshKit = MeshKit.new(12)
 	KilnParts.cart(k)
 	add_child(k.node())
+	region.cart = self
 	stand()
+	if QuestBook.is_done("B_MB"):
+		show_pumps()
+
+
+func pump_seat(i: int) -> Vector3:
+	return global_transform * Vector3(-0.55 if i == 0 else 0.55, 0.74, 1.35)
+
+
+func show_pumps() -> void:
+	if not pumps.is_empty():
+		return
+	for i: int in 2:
+		var h: HareModel = HareModel.make(false)
+		add_child(h)
+		h.scale = Vector3.ONE * PUMP_SIZE
+		h.global_position = pump_seat(i)
+		pumps.append(h)
+
+
+func _process(delta: float) -> void:
+	## One breathes in while the other breathes out. On the move they stand and work.
+	_beat += delta * (5.0 if riding else 1.6)
+	for i: int in pumps.size():
+		var up: float = 0.5 + 0.5 * sin(_beat + PI * i)
+		pumps[i].drive({"stand": up * (0.8 if riding else 0.15), "crouch": 1.0 - up, "lungs": up * 1.2, "ears": 0.2}, delta, 12.0, false)
+
+
+static func track(r: Region, id: String) -> Curve3D:
+	var c: Curve3D = Curve3D.new()
+	var pts: Array[Vector3] = LEFT if id == "left" else RIGHT
+	for i: int in pts.size():
+		var tangent: Vector3 = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]) / 6.0
+		c.add_point(r.enu(pts[i].x, pts[i].y, pts[i].z), -Geo.to_world(tangent.x, tangent.y, tangent.z), Geo.to_world(tangent.x, tangent.y, tangent.z))
+	return c
 
 
 func rail() -> String:

@@ -62,8 +62,8 @@ func _wall(a: Vector2, b: Vector2, base: float, height: float, col: Color, thick
 
 func _workshop() -> void:
 	var f: float = SHOP_FLOOR
-	var brick: Color = Art.c("brick")
-	var plaster: Color = Art.c("plaster")
+	var brick: Color = Art.mat("brick", Art.BLOCK)
+	var plaster: Color = Art.mat("plaster", Art.PLASTER)
 	var mid: Vector3 = e(-36, -44.5, 0)
 	s.block(mid + Vector3.UP * (f - 3.6), Vector3(16.6, 7.2, 13.6), Art.c("basalt_light"), 0.0, false, Art.c("wood_light").darkened(0.1))
 	# The window side: a sill, a lintel and two piers around a wide pane.
@@ -78,7 +78,7 @@ func _workshop() -> void:
 	for side: float in [-1.0, 1.0]:
 		var low: Vector3 = e(-36, -44.5 - side * 7.6, f + 3.9)
 		var high: Vector3 = e(-36, -44.5 - side * 0.7, f + 7.0)
-		s.plank(low, high, 18.0, Art.c("slate_dark"), 0.3)
+		s.plank(low, high, 18.0, Art.mat("slate_dark", Art.TILE), 0.3)
 	for x: float in [-43.8, -28.2]:
 		for side: float in [-1.0, 1.0]:
 			var a: Vector3 = e(x, -44.5 - side * 6.5, f + 4.2)
@@ -88,7 +88,7 @@ func _workshop() -> void:
 	# The way down to the back yard.
 	s.plank(e(-30, -51.2, f), e(-30.6, -61.2, 4.02), 2.6, Art.c("wood"), 0.3)
 	# The old furnace against the west wall.
-	s.block(e(-42.6, -45.5, f + 0.8), Vector3(2.0, 1.6, 3.0), Art.c("brick_dark"), 0.0, false)
+	s.block(e(-42.6, -45.5, f + 0.8), Vector3(2.0, 1.6, 3.0), Art.mat("brick_dark", Art.BLOCK), 0.0, false)
 	s.solid(e(-36, -45, f + 0.4), Vector3(2.4, 0.8, 1.4), Basis.IDENTITY, false)
 
 
@@ -159,10 +159,10 @@ func _gallery() -> void:
 			for d: float in [-2.7, 2.7]:
 				var a: Vector2 = from + side * d
 				var b: Vector2 = q + side * d
-				_wall(a, b, foot.y - 0.8, 2.9, Art.c("brick_dark"), 0.3)
+				_wall(a, b, foot.y - 0.8, 2.9, Art.mat("brick_dark", Art.BLOCK), 0.3)
 		from = q
 		if i > 0 and i % 7 != 4:
-			s.plank(last, top, 6.2, Art.c("roof_b") if i % 2 else Art.c("roof_b").darkened(0.1), 0.2)
+			s.plank(last, top, 6.2, Art.mat("roof_b", Art.TILE) if i % 2 else Art.mat("roof_b", Art.TILE).darkened(0.1), 0.2)
 		last = top
 
 
@@ -193,16 +193,16 @@ func _bowl_room() -> void:
 			s.pillar(c + Vector3(x, -0.3, z), 5.4, 0.3)
 			s.kit.box(c + Vector3(x, 2.4, z), Vector3(0.5, 5.4, 0.5), dark)
 	for side: float in [-1.0, 1.0]:
-		s.plank(c + Vector3(side * 7.6, 4.7, 0), c + Vector3(side * 0.5, 7.4, 0), 18.0, Art.c("slate_dark"), 0.3)
+		s.plank(c + Vector3(side * 7.6, 4.7, 0), c + Vector3(side * 0.5, 7.4, 0), 18.0, Art.mat("slate_dark", Art.TILE), 0.3)
 	var w: Vector3 = region.pt("EMPTY_WINDOW") + Vector3(0, 0, -0.7)
 	for part: Array in [[Vector3(-3.3, 2.0, 0), Vector3(1.8, 4.0, 0.5)], [Vector3(3.3, 2.0, 0), Vector3(1.8, 4.0, 0.5)], [Vector3(0, 0.45, 0), Vector3(4.9, 0.9, 0.5)], [Vector3(0, 3.75, 0), Vector3(4.9, 0.5, 0.5)]]:
-		s.block(w + part[0], part[1], Art.c("plaster"), 0.0, false)
+		s.block(w + part[0], part[1], Art.mat("plaster", Art.PLASTER), 0.0, false)
 
 
 func _nursery() -> void:
 	## A round-shouldered little house, open to the west, with a clean ceiling.
 	var c: Vector3 = region.pt("NURSERY")
-	var wall: Color = Art.c("plaster_b")
+	var wall: Color = Art.mat("plaster_b", Art.PLASTER)
 	s.block(c + Vector3(3.6, 1.9, 0), Vector3(0.4, 3.8, 7.6), wall, 0.0, false)
 	for z: float in [-3.8, 3.8]:
 		s.block(c + Vector3(0, 1.9, z), Vector3(7.6, 3.8, 0.4), wall, 0.0, false)
@@ -223,17 +223,17 @@ func _chamber() -> void:
 		s.pillar(at - Vector3.UP * 0.5, 9.0, 1.1)
 		for j: int in 6:
 			s.kit.push(Transform3D(Basis(Vector3.UP, a), at + Vector3.UP * (0.7 + j * 1.45)))
-			s.kit.box(Vector3.ZERO, Vector3(2.1 - 0.12 * j, 1.4, 2.3 - 0.1 * j), Art.c("brick") if j % 2 else Art.c("brick_dark"))
+			s.kit.box(Vector3.ZERO, Vector3(2.1 - 0.12 * j, 1.4, 2.3 - 0.1 * j), Art.mat("brick", Art.BLOCK) if j % 2 else Art.mat("brick_dark", Art.BLOCK))
 			s.kit.pop()
 	for i: int in 9:
 		var a: float = deg_to_rad(-28.0 + i * 14.0)
 		var at: Vector3 = c + Vector3(cos(a), 0, -sin(a)) * 19.6
-		s.block(at + Vector3.UP * 4.4, Vector3(0.9, 9.6, 5.0), Art.c("brick_dark").lightened(0.04 * (i % 2)), a, false)
+		s.block(at + Vector3.UP * 4.4, Vector3(0.9, 9.6, 5.0), Art.mat("brick_dark", Art.BLOCK).lightened(0.04 * (i % 2)), a, false)
 	for i: int in 26:
 		var a: float = TAU * i / 26.0
 		if absf(angle_difference(a, deg_to_rad(196))) < 0.26 or absf(angle_difference(a, deg_to_rad(157))) < 0.26:
 			continue
-		s.block(c + Vector3(cos(a), 0, -sin(a)) * 18.4 + Vector3.UP * 0.5, Vector3(0.7, 1.2, 4.6), Art.c("brick"), a, false)
+		s.block(c + Vector3(cos(a), 0, -sin(a)) * 18.4 + Vector3.UP * 0.5, Vector3(0.7, 1.2, 4.6), Art.mat("brick", Art.BLOCK), a, false)
 	# Flanks for the three gates.
 	for g: Array in [["CART_GATE", -0.85, 5.0], ["WEIR", 1.35, 6.0], ["UPPER_GATE", 1.0, 5.0]]:
 		var at: Vector3 = region.site(g[0])

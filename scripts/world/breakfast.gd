@@ -24,8 +24,7 @@ func _ready() -> void:
 	_mat = Art.own("recording")
 	_mat.set_shader_parameter("light", Art.c("glass_pale"))
 	_mat.set_shader_parameter("dark", Art.c("glass_blue"))
-	var looks: Dictionary = Data.file("people_looks_r1") if FileAccess.file_exists("res://data/people_looks_r1.json") else {}
-	mother = PersonModel.make(looks.get("Mother", {}))
+	mother = PersonModel.make("Rumi's mother")
 	add_child(mother)
 	mother.play("work")
 	for i: int in 2:

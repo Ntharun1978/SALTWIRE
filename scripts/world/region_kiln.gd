@@ -1,13 +1,14 @@
 class_name RegionKiln
 extends Region
 ## Kiln Sound: salt flats, a workshop on a basalt shelf, the bowl rooms, the annealing chamber and the great glass ribbon.
-## Buildings are in kiln_works.gd, dressing in kiln_dress.gd and everything made of glass in kiln_glass.gd.
+## Buildings are in kiln_works.gd, dressing in kiln_dressing.gd and everything made of glass in kiln_glass.gd.
 
 const RIVER: Array[Vector2] = [Vector2(38, 114), Vector2(22, 118), Vector2(4, 122), Vector2(-16, 114), Vector2(-28, 98), Vector2(-34, 80), Vector2(-38, 62), Vector2(-52, 36),
 	Vector2(-70, 8), Vector2(-80, -20), Vector2(-84, -48), Vector2(-86, -76), Vector2(-86, -96)]
 
 var works: KilnWorks
 var glass: KilnGlass
+var cart: KilnCart
 var twins: CinderTwins
 var mother: Glassmother
 var restored: bool = false
@@ -89,6 +90,9 @@ func _paint_ground() -> void:
 	_ground.set_shader_parameter("cells", KilnGlass.cells())
 	for pair: Array in [["salt", "kiln_shore"], ["ash", "kiln_ground"], ["ash_dark", "kiln_ground_deep"], ["rock", "kiln_rock"], ["rock_dark", "kiln_rock_dark"], ["ember", "molten"]]:
 		_ground.set_shader_parameter(pair[0], Art.c(pair[1]))
+	Dressing.tint(_ground, Dressing.block(area))
+	var yard: Vector3 = pt("MB_ARENA")
+	_ground.set_shader_parameter("yard_at", Vector4(yard.x, yard.y, yard.z, 13.6))
 	_ground.set_shader_parameter("hot_at", site("STACK"))
 	_ground.set_shader_parameter("flats_at", enu(-78, -108, 0))
 	for n: Node in terrain.get_children():
@@ -97,7 +101,15 @@ func _paint_ground() -> void:
 
 
 func _dress() -> void:
-	KilnDress.build(self)
+	KilnDressing.build(self)
+	_hide_stand_in.call_deferred()
+
+
+func _hide_stand_in() -> void:
+	## The horizon shape of this island is added after the regions.
+	for n: Node in App.world.get_children():
+		if n is Landmarks:
+			n.hide_one("B")
 
 
 # Gates
