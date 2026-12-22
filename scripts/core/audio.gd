@@ -171,7 +171,10 @@ func _process(delta: float) -> void:
 	for id: String in _layers.keys():
 		var p: AudioStreamPlayer = _layers[id]
 		var now: float = move_toward(db_to_linear(p.volume_db), float(_targets.get(id, 0.0)), delta * 2.0)
-		p.volume_db = linear_to_db(maxf(now, 0.001))
+		# Only on a real change: each write makes the mixer thread swap its settings for this sound.
+		var db: float = linear_to_db(maxf(now, 0.001))
+		if not is_equal_approx(db, p.volume_db):
+			p.volume_db = db
 		if now <= 0.001 and float(_targets.get(id, 0.0)) <= 0.0:
 			p.queue_free()
 			_layers.erase(id)
