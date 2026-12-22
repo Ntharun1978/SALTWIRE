@@ -1,0 +1,8 @@
+{
+  "bellwake": {
+    "region": "E", "centre": [0, 20], "half": 160, "cell": 4, "seed": 25,
+    "base": {"c": [0, 20], "r": 1, "wobble": 0, "inland": 0, "rough": 0},
+    "features": [{"t": "rect", "r": [-160, -140, 160, 180], "h": -6.2, "b": 2}],
+    "sites": {}
+  }
+}

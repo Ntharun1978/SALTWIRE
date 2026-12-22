@@ -32,7 +32,7 @@ func refresh() -> void:
 	for n: Npc in _hands:
 		n.visible = by_hand
 	_crates.visible = QuestBook.is_done("Q_C3")
-	_wedge.visible = Dialogue.heard("RADIO_3")
+	_wedge.visible = Dialogue.heard("RADIO_3") and not QuestBook.puzzle("bell_reply", false)
 	_cup.visible = QuestBook.is_done("Q_B3")
 
 

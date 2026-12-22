@@ -48,7 +48,7 @@ Status words: Todo, Doing, Done, Blocked. The commit is the one whose message ca
 | T-037 | The Fold | Same as T-036 | Doing |  |  |
 | T-038 | Lantern Deep | Same as T-036 | Doing |  |  |
 | T-039 | Order-dependent lines, all 24 island orders | Every order plays its scenes and opens the channel after the fourth slip | Done | test_orders: 24 orders, conditional lines, Quay changes, a dropped island |  |
-| T-040 | Bellwake, the repair and the climb | Q40 to Q43 pass with real input | Todo |  |  |
+| T-040 | Bellwake, the repair and the climb | Q40 to Q43 pass with real input | Done | test_play_bellwake, test_bellwake_town, test_bellwake_climb | Up to 230 draw calls with the interface, see T-043 |
 | T-041 | The Registrar | Three phases, retry at the phase, 120 s or more, no camera needed | Todo |  |  |
 | T-042 | Decision, three endings, credits, free roam | Endings with zero and four volunteers, leaving at the desk and coming back | Todo |  |  |
 | T-043 | Art, animation and UI pass over the whole game | Every view looked at, budget per view measured | Todo |  |  |

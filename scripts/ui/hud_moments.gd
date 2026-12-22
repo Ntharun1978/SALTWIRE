@@ -8,6 +8,9 @@ var _queue: Array[Callable] = []
 var _card: Control = null
 var _left: float = 0.0
 var _region: String = ""
+## The place to name next. Only the newest counts, so a quick traveller never sees an old name.
+var _place: String = ""
+var _names_place: bool = false
 var _boss_first: bool = false
 
 
@@ -23,6 +26,7 @@ func _ready() -> void:
 
 func clear() -> void:
 	_queue.clear()
+	_place = ""
 	_boss_first = false
 	if _card != null:
 		_card.queue_free()
@@ -35,7 +39,9 @@ func is_showing() -> bool:
 
 
 func place(region: String) -> void:
-	_queue.append(_place_card.bind(region))
+	_place = region
+	if _names_place:
+		_left = minf(_left, 0.45)
 
 
 func _on_quest(id: String) -> void:
@@ -47,6 +53,7 @@ func _process(delta: float) -> void:
 		return
 	if App.world.region_now != _region:
 		_region = App.world.region_now
+		_place = ""
 		if _region != "SEA" and Data.file("strings").has("region_" + _region):
 			place(_region)
 	if _card != null:
@@ -56,15 +63,18 @@ func _process(delta: float) -> void:
 		if _left <= 0.0:
 			_card.queue_free()
 			_card = null
-	elif not _queue.is_empty() and (_boss_first or App.world.active_encounter() == ""):
+	elif (not _queue.is_empty() or _place != "") and (_boss_first or App.world.active_encounter() == ""):
 		# Only a guardian's name may appear in a fight. The rest waits until it is over.
+		_names_place = _place != "" and not _boss_first
 		_boss_first = false
-		_show(_queue.pop_front().call())
+		_show(_place_card(_place) if _names_place else _queue.pop_front().call())
+		if _names_place:
+			_place = ""
 
 
 func _show(card: Control) -> void:
 	_card = card
-	_left = STAY_S
+	_left = STAY_S if _queue.is_empty() else STAY_S * 0.7
 	_hush(card)
 	add_child(card)
 	card.size = card.get_combined_minimum_size()
