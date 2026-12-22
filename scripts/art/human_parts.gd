@@ -115,9 +115,12 @@ func hand(s: int, skin: Color, palm: Color, fingers: int = 4, size: float = 1.0)
 	var inward: Vector3 = Vector3(-cos(HumanRig.ARM_SLOPE) * side(s), -sin(HumanRig.ARM_SLOPE), 0)
 	kit.bone = o
 	var rows: Array = []
+	var plain: bool = fingers < 4
 	for q: Array in [[-0.012, 0.0235, 0.0185, 0.0], [0.010, 0.0270, 0.0175, 0.0], [0.035, 0.0365, 0.0165, -0.002], [0.062, 0.0400, 0.0150, -0.001], [0.082, 0.0385, 0.0125, 0.0], [0.088, 0.030, 0.007, 0.0]]:
+		if plain and q[0] in [0.010, 0.082]:
+			continue
 		var c: Vector3 = at + (d * q[0] + thumb * q[3]) * size
-		rows.append(SkinKit.oval(c, -inward * q[2] * size, (-thumb if s == 1 else thumb) * q[1] * size, 10, 0.8))
+		rows.append(SkinKit.oval(c, -inward * q[2] * size, (-thumb if s == 1 else thumb) * q[1] * size, 8 if plain else 10, 0.8))
 	kit.loft(rows, [palm], true, false, true)
 	var lengths: Array = [0.068, 0.076, 0.071, 0.056]
 	var spread: float = 0.0185 * 4.0 / fingers
@@ -137,10 +140,10 @@ func hand(s: int, skin: Color, palm: Color, fingers: int = 4, size: float = 1.0)
 		kit.weigh = Callable()
 	# Thumb, held a little across the palm.
 	var tr: Vector3 = at + (d * 0.012 + thumb * 0.024 + inward * 0.006) * size
-	kit.tube(PackedVector3Array([tr, tr + (d * 0.024 + thumb * 0.019 + inward * 0.008) * size, tr + (d * 0.047 + thumb * 0.026 + inward * 0.013) * size, tr + (d * 0.068 + thumb * 0.024 + inward * 0.016) * size]), [0.0135 * size, 0.0120 * size, 0.0102 * size, 0.0068 * size], 6, [palm, palm, skin, skin], true, true)
+	kit.tube(PackedVector3Array([tr, tr + (d * 0.024 + thumb * 0.019 + inward * 0.008) * size, tr + (d * 0.047 + thumb * 0.026 + inward * 0.013) * size, tr + (d * 0.068 + thumb * 0.024 + inward * 0.016) * size]), [0.0135 * size, 0.0120 * size, 0.0102 * size, 0.0068 * size], 5 if plain else 6, [palm, palm, skin, skin], true, true)
 
 
-func shoe(s: int, col: Color, sole: Color, length: float = 1.0, heel: float = 0.014) -> void:
+func shoe(s: int, col: Color, sole: Color, length: float = 1.0, heel: float = 0.014, plain: bool = false) -> void:
 	## A rounded boot foot with a sole. The shaft is a leg loft above it.
 	var g: int = HumanRig.FOOT_L if s == 0 else HumanRig.FOOT_R
 	var at: Vector3 = Vector3(rig.rest[g].x, 0, rig.rest[g].z)
@@ -153,13 +156,16 @@ func shoe(s: int, col: Color, sole: Color, length: float = 1.0, heel: float = 0.
 	var cut: Array = [[0.062, 0.018, 0.055, 0.0], [0.055, 0.033, 0.088, 0.0], [0.030, 0.0385, 0.112, 0.0], [-0.005, 0.0385, 0.118, 0.0], [-0.045, 0.0400, 0.094, 0.001], [-0.085, 0.0445, 0.073, 0.003], [-0.125, 0.0475, 0.062, 0.004], [-0.160, 0.0430, 0.053, 0.002], [-0.186, 0.0290, 0.043, -0.003], [-0.197, 0.013, 0.032, -0.005]]
 	var top: Array = []
 	var low: Array = []
+	var round_seg: int = 8 if plain else 10
 	for q: Array in cut:
+		if plain and q[0] in [0.055, -0.005, -0.125]:
+			continue
 		var z: float = q[0] * length if q[0] < 0.0 else q[0]
 		var row: PackedVector3Array = []
 		var under: PackedVector3Array = []
 		var x: float = at.x + k * q[3]
-		for j: int in 10:
-			var a: float = TAU * (j + 0.5) / 10.0
+		for j: int in round_seg:
+			var a: float = TAU * (j + 0.5) / round_seg
 			var c: float = cos(a)
 			var u: float = sin(a)
 			var y: float = heel + (float(q[2]) - heel) * pow(maxf(u, 0.0), 0.72)

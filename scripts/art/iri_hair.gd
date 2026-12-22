@@ -48,7 +48,7 @@ func _on(dir: Vector3, lift: float = 0.0) -> Vector3:
 
 func _cap() -> void:
 	# Locks run from the hairline to the tie. Ridges between them catch the light.
-	var seg: int = 32
+	var seg: int = 26
 	var rows: Array = []
 	var cols: Array = []
 	var steps: int = 5
@@ -90,12 +90,12 @@ func _tie() -> void:
 	kit.gloss = 0.42
 
 
-func lock(from: Vector3, dir: Vector3, bend: Vector3, length: float, thick: float, curl: float, seg: int = 6, droop: float = 0.0) -> void:
+func lock(from: Vector3, dir: Vector3, bend: Vector3, length: float, thick: float, curl: float, seg: int = 5, droop: float = 0.0) -> void:
 	## One curl. It leaves along `dir` and rolls up around `bend`, tighter towards its end.
 	var pts: PackedVector3Array = []
 	var radii: Array = []
 	var cols: Array = []
-	var n: int = 8
+	var n: int = 7
 	var at: Vector3 = from
 	var d: Vector3 = dir.normalized()
 	var axis: Vector3 = (bend - d * bend.dot(d)).normalized()
@@ -115,7 +115,7 @@ func _burst() -> void:
 	var core: Vector3 = _on(knot, 0.046)
 	var turn: Basis = Basis(Quaternion(Vector3.UP, knot))
 	kit.ball(core, Vector3(0.062, 0.056, 0.062), dark, 9, 5)
-	var count: int = 20
+	var count: int = 18
 	for i: int in count:
 		var h: float = 1.0 - (i + 0.5) / count * 1.45
 		var a: float = i * 2.39996

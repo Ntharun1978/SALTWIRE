@@ -324,3 +324,45 @@ func crowd() -> void:
 
 func strangers() -> void:
 	await _line_up(["Villager 2", "Villager 3", "Villager 4", "Worker 1", "Worker 2", "Child 1", "Villager 5", "Villager 6", "Worker 5"], ["work", "idle", "wave"])
+
+
+func faces() -> void:
+	## Close portraits of eight people.
+	await _studio(Vector3(0, 1.62, -5.2), Vector3(0, 1.05, 0), 22)
+	var names: Array = ["Sela", "Teo", "Fish seller", "Lio", "Dev", "Gardener", "Jaya", "Venn"]
+	for i: int in names.size():
+		var m: PersonModel = PersonModel.make(names[i])
+		stage.add_child(m)
+		m.position = Vector3(0.93 - (i % 4) * 0.62, 0.02 if i < 4 else -0.66, 0.0 if i < 4 else -0.35)
+		m.rotation.y = 0.25 - 0.17 * (i % 4)
+	for i: int in 40:
+		await get_tree().physics_frame
+
+
+func costs() -> void:
+	## Prints the triangles of every figure mesh, and the script time of one person.
+	await _studio(Vector3(0, 1.0, -5.0), Vector3(0, 0.9, 0), 24)
+	var m: Puppet = _iri()
+	for mesh: Node in m.model.find_children("*", "MeshInstance3D", true, false):
+		var got: Mesh = (mesh as MeshInstance3D).mesh
+		if got != null and got.get_surface_count() > 0:
+			print(mesh.get_path(), " ", got.get_faces().size() / 3)
+	var low: int = 99999
+	var high: int = 0
+	var sum: int = 0
+	var ids: Array = (Data.file("people_looks_r1")["looks"] as Dictionary).keys()
+	var one: PersonModel = null
+	for id: String in ids:
+		one = PersonModel.make(id)
+		stage.add_child(one)
+		one.position = Vector3(randf_range(-2, 2), 0, 1)
+		var n: int = one.get_meta("triangles")
+		low = mini(low, n)
+		high = maxi(high, n)
+		sum += n
+	print("people ", ids.size(), " low ", low, " high ", high, " mean ", sum / ids.size())
+	one.play("talk")
+	var t: int = Time.get_ticks_usec()
+	for i: int in 300:
+		one._step(1.0 / 60.0)
+	print("person step ", (Time.get_ticks_usec() - t) / 300.0, " us")

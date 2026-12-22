@@ -26,9 +26,13 @@ func build() -> void:
 	kit.gloss = 0.35
 	kit.bone = HumanRig.HEAD
 	var hat: String = look.get("hat", "")
-	if style != "bald":
-		_cap(style, 0.30 if hat != "" else 1.0)
-		_extra(style)
+	if style == "bald":
+		if hat == "":
+			_dome()
+	else:
+		_cap(style, 0.0 if hat != "" else 1.0)
+	if style != "bald" and not (hat != "" and style in ["short", "topknot"]) and not (hat == "headscarf" and style in ["bun", "curls"]):
+		_extra(style, hat != "")
 	if look.get("beard", "") != "":
 		_beard(look["beard"])
 	kit.gloss = 0.03
@@ -50,6 +54,22 @@ func _edge(a: float, low: float) -> Vector3:
 		if turn >= line[i][0]:
 			up = lerpf(line[i][1], line[i + 1][1], smoothstep(line[i][0], line[i + 1][0], turn))
 	return Vector3(sin(a), tan(up), -cos(a)).normalized()
+
+
+func _dome() -> void:
+	## A smooth crown over the coarse top of the head.
+	kit.gloss = 0.12
+	var skin: Color = body.skin
+	var rows: Array = []
+	for i: int in 5:
+		var row: PackedVector3Array = []
+		for j: int in 16:
+			var a: float = PI - TAU * j / 16.0
+			row.append(_on(Vector3(sin(a), 0.55, -cos(a)).normalized().slerp(Vector3.UP, i / 4.6), -0.004 if i == 0 else -0.0005))
+		rows.append(row)
+	rows.append(PackedVector3Array([_on(Vector3.UP, 0.0)]))
+	kit.loft(rows, [skin])
+	kit.gloss = 0.35
 
 
 func _cap(style: String, puff: float) -> void:
@@ -77,7 +97,7 @@ func _cap(style: String, puff: float) -> void:
 	kit.loft(rows, cols)
 
 
-func _extra(style: String) -> void:
+func _extra(style: String, hatted: bool) -> void:
 	var back: Vector3 = Vector3(0, -0.15, 1)
 	match style:
 		"bun": kit.ball(_on(Vector3(0, 0.42, 0.9), 0.024), Vector3(0.048, 0.046, 0.042), col.lightened(0.06), 9, 6)
@@ -120,11 +140,13 @@ func _extra(style: String) -> void:
 				kit.ball(from, Vector3(0.016, 0.016, 0.016), Art.c("mint"), 6, 4)
 				kit.tube(PackedVector3Array([from, from + Vector3(s * 0.030, 0.0, 0.012), from + Vector3(s * 0.045, -0.045, 0.014), from + Vector3(s * 0.034, -0.095, 0.004)]), [0.014, 0.026, 0.024, 0.008], 7, [col, col.lightened(0.08)])
 		"curls":
-			for i: int in 13:
+			for i: int in 16:
 				var a: float = i * 2.39996
 				var h: float = 0.95 - i * 0.085
 				var r: float = sqrt(maxf(1.0 - h * h, 0.0))
 				var d: Vector3 = Vector3(cos(a) * r, h, sin(a) * r)
+				if hatted and d.y > 0.10:
+					continue
 				if d.z < -0.55 and d.y < 0.55:
 					d.y = 0.62
 				kit.ball(_on(d, 0.014), Vector3(0.036, 0.034, 0.036), col.lightened(0.02 + 0.05 * (i % 3)), 6, 4)
@@ -147,10 +169,12 @@ func _beard(kind: String) -> void:
 		var rows: Array = []
 		for q: Array in [[-0.012 if kind == "full" else 0.0, 0.35], [0.010, 0.85], [0.036, 1.18], [0.062, 1.42], [0.085, 1.52], [0.102, 1.56]]:
 			var row: PackedVector3Array = []
-			var y: float = q[0]
 			for j: int in 13:
+				var y: float = q[0]
 				var u: float = 1.0 - j / 6.0
 				var yaw: float = u * float(q[1])
+				# The upper edge runs down from the ears to the corners of the mouth.
+				y = lerpf(y, minf(y, 0.050 + y * 0.12), 1.0 - smoothstep(0.35, 0.95, absf(u)))
 				var at: Vector3 = head.surface(yaw, maxf(y, 0.004) / HumanHead.TALL)
 				at.y = y
 				# Leaves the mouth free.
@@ -168,7 +192,7 @@ func _hat(kind: String, c: Color) -> void:
 	var band: Color = body.tint("hat_band", "leather")
 	var at: Vector3 = middle + Vector3(0, 0.045, 0.004)
 	var lean: Basis = Basis.from_euler(Vector3(0.10, 0, 0))
-	var r: float = size.x + 0.016
+	var r: float = maxf(size.x, size.z) + 0.012
 	match kind:
 		"straw", "wide":
 			var wide: float = 0.215 if kind == "straw" else 0.185
@@ -192,8 +216,8 @@ func _hat(kind: String, c: Color) -> void:
 				for j: int in 16:
 					var a: float = PI - TAU * j / 16.0
 					var turn: float = absf(wrapf(a, -PI, PI))
-					var from: Vector3 = Vector3(sin(a), lerpf(0.52, -0.55, smoothstep(0.7, 2.6, turn)), -cos(a)).normalized()
-					row.append(_on(from.slerp(Vector3(0, 0.96, 0.28).normalized(), i / 4.2), 0.012 + 0.006 * sin(PI * i / 4.0)))
+					var from: Vector3 = Vector3(sin(a), lerpf(0.74, -0.55, smoothstep(0.7, 2.6, turn)), -cos(a)).normalized()
+					row.append(_on(from.slerp(Vector3(0, 0.96, 0.28).normalized(), i / 4.2), 0.013 + 0.006 * sin(PI * i / 4.0)))
 				rows.append(row)
 			rows.append(PackedVector3Array([_on(Vector3(0, 0.96, 0.28), 0.015)]))
 			kit.loft(rows, [c.darkened(0.18), c, c, c, c.lightened(0.04)])

@@ -170,7 +170,8 @@ func eyes(eye_bone: int, gaze_bone: int, brow_bone: int) -> void:
 	var tall: float = 0.0225 * size * look.get("eye_open", 1.0)
 	var cx: float = 0.0335
 	var cy: float = 0.121
-	var n: int = 9
+	var simple: bool = look.get("simple", false)
+	var n: int = 7 if simple else 9
 	var ink: Color = look.get("lash_colour", Art.c("hair"))
 	for s: float in [-1.0, 1.0]:
 		_aim_eye(s, cx, cy, wide / 2.0)
@@ -190,12 +191,15 @@ func eyes(eye_bone: int, gaze_bone: int, brow_bone: int) -> void:
 		# Iris, pupil and highlights, cut to the shape of the lids.
 		kit.bone = gaze_bone
 		var iris: Color = look["iris"]
-		_disc(s, 0.0, 0.0, 0.0122 * size, wide, tall, 0.0006, iris.darkened(0.55), iris.darkened(0.68), 12)
-		_disc(s, 0.0, -0.0008, 0.0098 * size, wide, tall, 0.0010, iris.darkened(0.10), iris.darkened(0.38), 12)
-		_disc(s, 0.0, 0.0004, 0.0058 * size, wide, tall, 0.0014, Art.c("hair").darkened(0.4), Art.c("hair").darkened(0.4), 9)
+		var round_seg: int = 10 if simple else 12
+		if not simple:
+			_disc(s, 0.0, 0.0, 0.0122 * size, wide, tall, 0.0006, iris.darkened(0.55), iris.darkened(0.68), round_seg)
+		_disc(s, 0.0, -0.0004, (0.0114 if simple else 0.0098) * size, wide, tall, 0.0010, iris.darkened(0.10), iris.darkened(0.55 if simple else 0.38), round_seg)
+		_disc(s, 0.0, 0.0004, 0.0058 * size, wide, tall, 0.0014, Art.c("hair").darkened(0.4), Art.c("hair").darkened(0.4), 7 if simple else 9)
 		kit.glow = 1.0
-		_disc(s, -s * 0.0040, 0.0044, 0.0029 * size, wide, tall, 0.0019, Art.c("pearl"), Art.c("pearl"), 7)
-		_disc(s, s * 0.0040, -0.0045, 0.0014 * size, wide, tall, 0.0019, Art.c("pearl"), Art.c("pearl"), 5)
+		_disc(s, -s * 0.0040, 0.0044, 0.0029 * size, wide, tall, 0.0019, Art.c("pearl"), Art.c("pearl"), 5 if simple else 7)
+		if not simple:
+			_disc(s, s * 0.0040, -0.0045, 0.0014 * size, wide, tall, 0.0019, Art.c("pearl"), Art.c("pearl"), 5)
 		kit.glow = 0.0
 		kit.bone = eye_bone
 		# Upper lashes thicken towards the outer corner and end in a small wing.
@@ -213,7 +217,7 @@ func eyes(eye_bone: int, gaze_bone: int, brow_bone: int) -> void:
 			rows.append(PackedVector3Array([lo, hi] if s > 0.0 else [hi, lo]))
 		kit.loft(rows, [ink], false)
 		# The fold above and the soft lower edge.
-		if look.get("simple", false):
+		if simple:
 			_brow(s, brow_bone, cx, cy + 0.0265)
 			continue
 		_line(s, 0.0050 * size, true, wide * 1.04, tall, 0.0009, (look["skin"] as Color).darkened(0.42), 0.0010)
@@ -251,8 +255,9 @@ func _brow(s: float, bone: int, cx: float, cy: float) -> void:
 	kit.bone = bone
 	var thick: float = 0.0037 * look.get("brow", 1.0)
 	var rows: Array = []
-	for i: int in 7:
-		var t: float = i / 6.0
+	var n: int = 5 if look.get("simple", false) else 7
+	for i: int in n:
+		var t: float = float(i) / (n - 1)
 		var x: float = cx + (t - 0.46) * 0.040
 		var y: float = cy + 0.0058 * sin(PI * pow(t, 0.85) * 0.80) - 0.0022 + look.get("brow_tilt", 0.0) * (t - 0.4) * 0.01
 		var w: float = thick * lerpf(0.85, 0.12, pow(t, 1.6)) * (0.6 if i == 0 else 1.0)
@@ -270,11 +275,12 @@ func mouth(bone: int) -> void:
 	var smile: float = look.get("smile", 1.0)
 	var y0: float = 0.0502
 	var full_lips: float = look.get("lips", 1.0)
+	var n: int = 7 if look.get("simple", false) else 9
 	# Upper lip, dark line, lower lip.
 	for part: Array in [[1.0, lip, 0.0062 * full_lips, 0.0010], [-1.0, lip.lightened(0.08), 0.0074 * full_lips, 0.0010]]:
 		var rows: Array = []
-		for i: int in 9:
-			var u: float = i / 4.0 - 1.0
+		for i: int in n:
+			var u: float = 2.0 * i / (n - 1) - 1.0
 			var y: float = y0 + smile * 0.0030 * u * u - 0.0006
 			var full: float = float(part[2]) * pow(maxf(1.0 - u * u, 0.0), 0.7)
 			if part[0] > 0.0:
@@ -286,8 +292,8 @@ func mouth(bone: int) -> void:
 		kit.loft(rows, [part[1]], false)
 	kit.gloss = 0.0
 	var seam: Array = []
-	for i: int in 9:
-		var u: float = i / 4.0 - 1.0
+	for i: int in n:
+		var u: float = 2.0 * i / (n - 1) - 1.0
 		var y: float = y0 + smile * 0.0030 * u * u - 0.0006
 		var w: float = 0.0011 * (1.0 - 0.55 * u * u)
 		seam.append(PackedVector3Array([on_face(u * wide * 1.06, y - w, 0.0020), on_face(u * wide * 1.06, y + w, 0.0020)]))

@@ -135,8 +135,8 @@ func _sail(body: Transform3D, chest: Transform3D) -> void:
 			var belly: float = sin(PI * minf(t * 0.75 + 0.12, 1.0)) * 0.13 * (1.0 - side * 0.6)
 			var flap: float = sin(_time * 19.0 - t * 5.0 + u * 9.0) * 0.016 * t
 			# Under the reel in the middle, then clear of the jacket.
-			var close: float = 0.012 + 0.105 * smoothstep(0.12, 0.34, long * t)
-			var out: float = lerpf(close, 0.045 + belly, smoothstep(0.10, 0.45, side)) + flap * minf(side * 3.0 + long * t, 1.0)
+			var close: float = 0.012 + 0.050 * smoothstep(0.10, 0.24, side) + 0.165 * smoothstep(0.12, 0.36, long * t)
+			var out: float = lerpf(close, 0.045 + belly, smoothstep(0.20, 0.55, side)) + flap * minf(side * 3.0 + long * t, 1.0)
 			var want: Vector3 = edge + chest.basis.y * (0.035 - long * t) + chest.basis.z * out
 			var n: int = j * COLS + i
 			_at[n] = _at[n].lerp(want, k)
