@@ -22,6 +22,7 @@ static func make(name_id: String, at: Vector3, face_yaw: float, clip: String = "
 
 
 func _ready() -> void:
+	add_to_group("people")
 	var looks: Dictionary = Data.file("people_looks_r1") if FileAccess.file_exists("res://data/people_looks_r1.json") else {}
 	model = PersonModel.make(looks.get(who, {}))
 	add_child(model)

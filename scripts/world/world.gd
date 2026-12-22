@@ -42,6 +42,9 @@ func _ready() -> void:
 	story = StoryDirector.new()
 	story.world = self
 	add_child(story)
+	var film: Film = Film.new()
+	film.world = self
+	add_child(film)
 	for r: Region in regions.values():
 		r.restore_bridges()
 	_place_from_save()

@@ -106,7 +106,7 @@ func ask_turn(c: Creature, strikes_in: float) -> bool:
 	## At most two creatures prepare at once, and their strikes land at least 1.2 s apart.
 	if _tickets.has(c):
 		return true
-	if _tickets.size() >= int(Data.tune("threat", "max_attackers")):
+	if Dialogue.is_blocking() or _tickets.size() >= int(Data.tune("threat", "max_attackers")):
 		return false
 	var lands: float = _clock + strikes_in
 	if lands < _next_strike:

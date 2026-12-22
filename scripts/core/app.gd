@@ -26,6 +26,7 @@ var stack: Array[Control] = []
 var layer: CanvasLayer
 var world: Node = null
 var hud: Node = null
+var _talking: bool = false
 ## Set by the main scene. In unit tests it stays null and no window is touched.
 var root_scene: Node = null
 var _cover: Node = null
@@ -59,7 +60,11 @@ func boot(scene: Node) -> void:
 
 
 func _process(_delta: float) -> void:
-	var stop: bool = Dialogue.is_blocking() or Travel.moving
+	# People, water and weather go on while somebody talks. Iri stands still and nothing can hurt her.
+	if Dialogue.is_blocking() != _talking:
+		_talking = not _talking
+		InputActions.release_all()
+	var stop: bool = Travel.moving
 	for s: Control in stack:
 		stop = stop or s.pauses
 	if get_tree().paused != stop:

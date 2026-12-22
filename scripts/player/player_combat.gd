@@ -330,7 +330,7 @@ func damage_for(kind: String) -> float:
 
 func hurt(kind: String) -> bool:
 	## Applies one light or heavy hit. Returns false if it was avoided.
-	if p.state in [Player.State.DOWN, Player.State.TALK, Player.State.SKIFF] or is_protected():
+	if p.state in [Player.State.DOWN, Player.State.TALK, Player.State.SKIFF] or is_protected() or Dialogue.is_blocking():
 		return false
 	_lose(damage_for(kind))
 	protection = float(Data.tune("player", "hit_protection_s"))
@@ -343,7 +343,7 @@ func hurt(kind: String) -> bool:
 
 func hurt_field(delta: float) -> void:
 	## Steady harm from standing in something. It never staggers.
-	if not is_protected() and not p.state in [Player.State.DOWN, Player.State.TALK]:
+	if not is_protected() and not Dialogue.is_blocking() and not p.state in [Player.State.DOWN, Player.State.TALK]:
 		_lose(damage_for("field_per_s") * delta, false)
 
 

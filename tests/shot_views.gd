@@ -101,3 +101,20 @@ func _season(from: Vector3, look: Vector3) -> void:
 	App.world.player.camera.shot = {"from": from, "look": look}
 	for i: int in 20:
 		await get_tree().physics_frame
+
+
+func talk_jaya() -> void:
+	await _world("rainroot", "JAYA", 0)
+	App.world.player.place(Data.point("rainroot", "JAYA") + Vector3(1.4, 0.1, -1.4), 0.8)
+	Dialogue.request("SA1_START")
+	for i: int in 70:
+		await get_tree().physics_frame
+
+
+func hem_intro() -> void:
+	await _world("rainroot", "MA_PAD", 0)
+	QuestBook.complete("Q_A1")
+	App.world.player.place(Data.point("rainroot", "MA_PAD") + Vector3.UP * 0.1, 0)
+	App.world.fights.begin_boss(App.world.regions["A"].hem)
+	for i: int in 70:
+		await get_tree().physics_frame
