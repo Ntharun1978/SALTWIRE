@@ -14,7 +14,6 @@ var _said: Dictionary = {}
 
 func _ready() -> void:
 	_pier()
-	_stalls()
 	_bakery()
 	_parcels()
 	_sick_bay()
@@ -64,31 +63,6 @@ func _pier() -> void:
 		_kit.cyl(at(-0.7 + i * 0.7, -32.7, 4.9), at(-0.7 + i * 0.7, -32.7, 4.9 - [0.7, 0.9, 1.5][i]), 0.13, 0.13, c("brass", 0.5), 8)
 	_string(at(-4.6, -33, 4.9), at(-20, -24, 5.2), 6, 0.05)
 	_string(at(4.6, -33, 4.9), at(20, -24, 5.2), 6, 0.05)
-
-
-func _stalls() -> void:
-	var goods: Array = [["hull_rose", "apricot", "moss"], ["hull_mint", "cream", "teal"], ["hull_lilac", "wood_light", "apricot"], ["hull_cream", "leaf", "stone_warm"]]
-	var spots: Array = [[-15.5, -29.5, 0.0], [-8.4, -29.8, 0.0], [-17.8, -20.5, PI / 2], [16.8, -29.6, 0.0]]
-	for i: int in spots.size():
-		var g: Array = goods[i]
-		_kit.at(at(spots[i][0], spots[i][1]), spots[i][2])
-		_kit.box(Vector3(0, 0.5, 0), Vector3(3.6, 1.0, 1.2), c("wood"), c("wood_light"))
-		for x: float in [-1.8, 1.8]:
-			for z: float in [-0.9, 0.9]:
-				_kit.beam(Vector3(x, 0, z), Vector3(x, 2.5 + (0.4 if z < 0.0 else 0.0), z), 0.09, 0.09, c("bell_timber"))
-		for s: int in 6:
-			var x0: float = -2.1 + s * 0.7
-			_kit.sheet(Vector3(x0, 2.35, 1.35), Vector3(x0 + 0.7, 2.35, 1.35), Vector3(x0 + 0.7, 3.0, -1.1), Vector3(x0, 3.0, -1.1), Art.c(g[0]) if s % 2 == 0 else Art.c("hull_cream"))
-		for s: int in 14:
-			var p: Vector3 = Vector3(-1.5 + (s % 7) * 0.5, 1.1, -0.28 + (s / 7) * 0.5)
-			if i % 2 == 0:
-				_kit.ball(p, Vector3(0.17, 0.15, 0.17), Art.c(g[1 + s % 2]), 6, 4)
-			else:
-				_kit.box(p, Vector3(0.34, 0.2, 0.3), Art.c(g[1 + s % 2]))
-		_kit.pop()
-		var turned: bool = spots[i][2] != 0.0
-		region.solids.solid(at(spots[i][0], spots[i][1], 0.5), Vector3(1.2, 1.0, 3.6) if turned else Vector3(3.6, 1.0, 1.2))
-		region.town.lamp(at(spots[i][0], spots[i][1], 2.2) + Vector3(0.3, 0, 0.9), 1.7, true, true)
 
 
 func _bakery() -> void:
@@ -203,8 +177,6 @@ func _envelope(q: Vector3, a: float) -> void:
 func _street_lamps() -> void:
 	for i: int in 6:
 		_string(at(-3.6, 0.5 + i * 6.4, 4.6), at(3.6, 2.5 + i * 6.4, 4.8), 4, 0.07)
-	for q: Array in [[-2.7, 12.0], [2.2, 25.0], [-20.5, 40.0], [20.5, 40.0], [-12.0, 57.0], [8.0, 81.0], [-9.0, 81.0], [-27.6, -9.0], [-33.6, 20.0], [-28.6, 31.0], [28.0, 21.0]]:
-		_pole_lamp(q[0], q[1], 3.2, int(absf(q[0])) % 2 == 0)
 	for i: int in 3:
 		_string(at(-19, -8 - i * 9.0, 5.4), at(19, -10 - i * 8.0, 5.4), 12, 0.035)
 	for q: Array in [[-19, -8], [19, -10], [-19, -17], [19, -18], [-19, -26], [19, -26]]:
@@ -221,8 +193,14 @@ func _people() -> void:
 	_add("Festival child", region.pt("CHILDREN") + Vector3(0.6, 0, 0.5), -0.6, "sit")
 	_add("Child 2", region.pt("CHILDREN") + Vector3(-1.0, 0, -0.9), 2.0, "sit")
 	_add("Child 3", region.pt("CHILDREN") + Vector3(0.9, 0, -1.6), 2.8, "work")
-	_add("Sailor", at(-15.6, -28.0), PI, "talk")
-	_add("Sailor 2", at(-14.4, -27.3), 0.4, "talk")
+	_add("Sailor", at(-9.8, -7.6), PI, "work")
+	_add("Sailor 2", at(-14.4, -26.6), 0.4, "talk")
+	_add("Stallholder", at(-15.4, -30.9), PI, "work")
+	_add("Stallholder 2", at(-9.2, -31.2), PI, "wave")
+	_add("Stallholder 3", at(17.0, -31.4), PI, "work")
+	_add("Neighbour", at(14.6, -14.6), 0.0, "sit")
+	_add("Neighbour 2", at(13.4, -12.6), -PI / 2.0, "sit")
+	_add("Neighbour 3", at(-13.0, -25.8), 2.4, "talk")
 	_add("Porter", at(-17.0, -14.0), 0.0)
 	_add("Porter 2", at(0.8, 30.0), 0.0)
 	_loop(people["Porter"], [at(-17, -14), at(-4, -26), at(0, -14), at(0, 10), at(0, 30), at(0, 10), at(0, -14)])

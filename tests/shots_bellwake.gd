@@ -51,13 +51,13 @@ func _afloat(e: float, n: float, yaw_deg: float) -> void:
 
 func bell_fog() -> void:
 	await _begin()
-	await _afloat(-62, -276, 12)
+	await _afloat(-46, -214, 10)
 	await _wait(60)
 
 
 func _reply(seconds: float) -> void:
 	await _begin()
-	await _afloat(-40, -262, -6)
+	await _afloat(-48, -196, -13)
 	region.reveal.reply(0)
 	await _wait(int(seconds * 60))
 

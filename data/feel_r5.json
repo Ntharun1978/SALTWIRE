@@ -1,16 +1,16 @@
 {
   "bellwake": {
     "note": "Bellwake. Distances in metres, times in seconds. Rectangles are [east, north, east, north].",
-    "veil_m": 205, "curtain_m": 196, "curtain_h": 150,
+    "veil_m": 166, "curtain_m": 158, "curtain_h": 128,
     "hail_m": 15, "whistle_m": 170, "whistle_every_s": 7.5, "whistle_gap_s": 0.62,
     "second_note_s": 1.5, "third_note_s": 5.2, "lift_s": 6.5, "wave_s": 11.0,
-    "dusk_full_m": 285, "dusk_none_m": 520,
+    "dusk_full_m": 300, "dusk_none_m": 520,
     "centre": [0, 14], "radius": 112, "mouth": [0, -118],
     "ring_from": 27, "ring_step": 6.3,
     "deck_up": 1.2,
     "decks": [
       [-6, -48, 6, -34], [-21, -34, 21, -6], [21, -18, 32, -6], [-3, -6, 3, 38],
-      [-22, 38, 22, 46], [-22, 46, -5, 56], [5, 46, 22, 56], [-22, 56, 22, 84],
+      [-22, 38, 22, 46], [-22, 46, -5, 56], [5, 46, 22, 56], [-22, 56, 22, 84], [-1.4, 46, 1.4, 56],
       [18, 20, 30, 38], [27, -6, 31.5, 20],
       [-34, -14, -21, -8], [-34, -8, -28, 30], [-34, 30, -18, 38]
     ],

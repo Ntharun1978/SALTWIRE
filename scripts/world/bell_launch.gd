@@ -2,9 +2,9 @@ class_name BellLaunch
 extends Node3D
 ## The supply launch. It follows the first invitation Bellwake ever sent, and brings medicine and lamp oil.
 
-const START: Vector3 = Vector3(26, -330, 0)
+const START: Vector3 = Vector3(30, -290, 0)
 const BERTH: Vector3 = Vector3(9.3, -41, 0)
-const WAY: Array[Vector3] = [Vector3(8, -190, 0), Vector3(5, -90, 0), Vector3(8.6, -60, 0), BERTH]
+const WAY: Array[Vector3] = [Vector3(8, -165, 0), Vector3(5, -90, 0), Vector3(8.6, -60, 0), BERTH]
 
 var region: RegionBellwake
 var moored: bool = false

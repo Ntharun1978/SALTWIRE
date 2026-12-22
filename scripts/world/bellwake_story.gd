@@ -60,14 +60,21 @@ func _take_crate() -> void:
 
 
 func _make_talks() -> void:
-	_spot("step_talk", at("NURSE"), 2.8, func() -> void: Dialogue.request("Q41_NURSE"), func() -> bool: return has_crate() and Dialogue.current == "")
+	_spot("step_talk", at("NURSE"), 2.8, _ask.bind("Q41_NURSE"), func() -> bool: return has_crate() and not Dialogue.is_blocking())
 	_once("step_look", "Q41_PARCELS", at("PARCEL_WALL"), 3.4)
 	_once("step_talk", "Q41_BAKER", at("BAKERY"), 3.0)
 	_once("step_talk", "Q41_CHILD", at("CHILDREN"), 3.0)
 
 
 func _once(key: String, scene: String, where: Vector3, reach: float) -> void:
-	_spot(key, where, reach, func() -> void: Dialogue.request(scene), func() -> bool: return Dialogue.can_play(scene) and not Dialogue.heard(scene) and Dialogue.current == "")
+	_spot(key, where, reach, _ask.bind(scene), func() -> bool: return Dialogue.can_play(scene) and not Dialogue.heard(scene) and not Dialogue.is_blocking())
+
+
+func _ask(scene: String) -> void:
+	## A conversation Iri starts herself does not wait for a passing remark to end.
+	if Dialogue.current != "" and Dialogue.is_bark(Dialogue.current):
+		Dialogue.skip()
+	Dialogue.request(scene)
 
 
 func _show() -> void:

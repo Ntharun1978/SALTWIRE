@@ -46,7 +46,7 @@ func done() -> int:
 
 
 func is_waiting() -> bool:
-	return QuestBook.is_open("Q_42") and done() < 3 and Dialogue.current == ""
+	return QuestBook.is_open("Q_42") and done() < 3 and not Dialogue.is_blocking()
 
 
 func spot(along: float) -> Vector3:
@@ -110,7 +110,7 @@ func _hold(delta: float) -> void:
 	p.global_position = here
 	p.turn_to(PI - 0.25, delta, 8.0)
 	p.visual.position.y = -0.03 + 0.02 * sin(Time.get_ticks_msec() * 0.008) * (1.0 if moving else 0.0)
-	_oar.global_position = here + Vector3(0.12, 0.52, 0.34)
+	_oar.global_position = here + Vector3(-0.44, 0.52, 0.12)
 	_oar.rotation = Vector3(-0.06, 0.2, 0.05 * sin(_along * 40.0))
 	_teo_to(_along, delta)
 	# Low, close and in front of them: two faces, four hands and the bell above.

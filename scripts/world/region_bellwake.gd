@@ -93,15 +93,21 @@ func _decks() -> void:
 		var size: Vector2 = Vector2(d[2] - d[0], d[3] - d[1])
 		var mid: Vector3 = enu((d[0] + d[2]) / 2.0, (d[1] + d[3]) / 2.0, up)
 		solids.solid(mid - Vector3.UP * 1.3, Vector3(size.x, 2.6, size.y))
+		# A fender of logs at the waterline: whoever falls in climbs out anywhere.
+		solids.solid(Vector3(mid.x, -0.65, mid.z), Vector3(size.x + 1.2, 2.0, size.y + 1.2))
 		k.push(Transform3D(Basis.IDENTITY, mid))
-		k.box(Vector3(0, -0.42, 0), Vector3(size.x - 0.3, 0.5, size.y - 0.3), Color(Art.c("bell_tar"), PLANK))
+		for s: float in [-1.0, 1.0]:
+			var x: float = s * (size.x / 2.0 + 0.3)
+			var z: float = s * (size.y / 2.0 + 0.3)
+			k.cyl(Vector3(x, -1.12, -size.y / 2.0 - 0.6), Vector3(x, -1.12, size.y / 2.0 + 0.6), 0.3, 0.3, Color(Art.c("bell_timber"), PLANK), 7)
+			k.cyl(Vector3(-size.x / 2.0 - 0.6, -1.12, z), Vector3(size.x / 2.0 + 0.6, -1.12, z), 0.3, 0.3, Color(Art.c("bell_timber"), PLANK), 7)
+		k.box(Vector3(0, -0.29, 0), Vector3(size.x, 0.5, size.y), Color(Art.c("bell_tar"), PLANK))
 		var along: bool = size.y >= size.x
 		var run: float = size.y if along else size.x
 		var n: int = maxi(roundi(run / 0.72), 1)
+		var across: float = size.x if along else size.y
 		for i: int in n:
-			var at: float = -run / 2.0 + (i + 0.5) * run / n
-			var tone: Color = Color(Art.c("bell_deck"), PLANK).darkened(0.06 * ((i * 7) % 3))
-			k.box(Vector3(0, -0.07, at) if along else Vector3(at, -0.07, 0), Vector3(size.x, 0.14, run / n - 0.05) if along else Vector3(run / n - 0.05, 0.14, size.y), tone)
+			_board(k, -run / 2.0 + (i + 0.5) * run / n, run / n - 0.06, across, along, i)
 		for i: int in int(run / 4.0):
 			for s: float in [-1.0, 1.0]:
 				var q: float = -run / 2.0 + 2.0 + i * 4.0
@@ -114,12 +120,29 @@ func _decks() -> void:
 	add_child(node)
 
 
+func _board(k: MeshKit, at: float, wide: float, across: float, along: bool, row: int) -> void:
+	## One row of the deck, cut into lengths that never line up with the next row.
+	var x: float = -across / 2.0
+	var next: float = 2.0 + fmod(row * 2.7, 3.6)
+	while x < across / 2.0 - 0.05:
+		var end: float = minf(x + next, across / 2.0)
+		var a: Vector2 = Vector2(x + 0.02, at - wide / 2.0)
+		var b: Vector2 = Vector2(end - 0.02, at + wide / 2.0)
+		var tone: Color = Color(Art.c("bell_deck"), PLANK).darkened(0.07 * (k.rng.randi() % 4))
+		if along:
+			k.quad(Vector3(a.x, 0, b.y), Vector3(b.x, 0, b.y), Vector3(b.x, 0, a.y), Vector3(a.x, 0, a.y), tone)
+		else:
+			k.quad(Vector3(a.y, 0, b.x), Vector3(b.y, 0, b.x), Vector3(b.y, 0, a.x), Vector3(a.y, 0, a.x), tone)
+		x = end
+		next = 4.2 + k.rng.randf() * 1.6
+
+
 func _boat_walls() -> void:
 	## Hulls can be climbed out of the water, houses are walls.
 	for b: Dictionary in BellwakePlan.boats():
 		var size: Array = BellwakePlan.SIZE[b["kind"]]
 		var at: Transform3D = BellwakePlan.world_of(b)
-		solids.solid(at * Vector3(0, -0.2, 0), Vector3(float(size[1]) * 0.9, 1.5, float(size[0]) * 0.92), at.basis)
+		solids.solid(at * Vector3(0, -0.4, 0), Vector3(float(size[1]) * 0.9, 1.6, float(size[0]) * 0.92), at.basis)
 		if size[2] > 0.0:
 			var h: float = float(size[2])
 			solids.solid(at * Vector3(0, 0.5 + h / 2.0, 0.9), Vector3(size[4], h, size[3]), at.basis, false)
@@ -145,6 +168,7 @@ func _dress() -> void:
 	endings.region = self
 	get_parent().add_child(endings)
 	_raise_tower()
+	BellDressing.build(self)
 	town.build()
 	town.light_up()
 	reveal = BellReveal.new()

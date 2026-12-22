@@ -170,6 +170,7 @@ func _ripple(at: Vector3, wide: float) -> void:
 	m.mesh = p
 	m.material_override = Art.own("bell_ripple")
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.material_override.set_shader_parameter("age", 0.0)
 	add_child(m)
 	m.global_position = Vector3(at.x, 0.3, at.z)
 	var t: Tween = create_tween()
@@ -183,7 +184,7 @@ func _make_curtain() -> void:
 	var spec: Dictionary = region.spec
 	for i: int in 3:
 		var c: CylinderMesh = CylinderMesh.new()
-		c.top_radius = float(spec["curtain_m"]) - i * 9.0
+		c.top_radius = float(spec["curtain_m"]) - i * 5.0
 		c.bottom_radius = c.top_radius
 		c.height = spec["curtain_h"]
 		c.cap_top = false

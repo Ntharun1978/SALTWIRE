@@ -22,6 +22,15 @@ float noise(vec2 x) {
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
+float around(float turns, float y, float n) {
+	// Noise that closes on itself after `n` cells, so the sky has no seam.
+	float x = turns * n;
+	float i = floor(x);
+	float f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(noise(vec2(mod(i, n), y)), noise(vec2(mod(i + 1.0, n), y)), f);
+}
+
 void vertex() {
 	dir = normalize(VERTEX);
 }
@@ -34,11 +43,12 @@ void fragment() {
 	col = mix(col, high, smoothstep(0.18, 0.8, y));
 	float a = atan(d.x, d.z);
 	// Long lilac banks, lit from below by the town.
-	float bank = noise(vec2(a * 3.0 + t * 0.004, y * 11.0)) * 0.6 + noise(vec2(a * 8.0 - t * 0.006, y * 26.0)) * 0.4;
+	float turns = a / 6.28318 + 0.5;
+	float bank = around(turns + t * 0.0002, y * 11.0, 17.0) * 0.6 + around(turns - t * 0.0001, y * 26.0 + 9.0, 47.0) * 0.4;
 	float cloud = smoothstep(0.52, 0.72, bank) * smoothstep(0.55, 0.05, y);
 	col = mix(col, mix(low, vec3(0.60, 0.54, 0.74), 0.35), cloud * 0.55);
 	// Stars, few and large enough to read on a phone.
-	vec2 g = vec2(a * 26.0, asin(clamp(d.y, -1.0, 1.0)) * 26.0);
+	vec2 g = vec2(turns * 163.0, asin(clamp(d.y, -1.0, 1.0)) * 26.0);
 	vec2 c = floor(g);
 	float seed = hash(c + 7.0);
 	vec2 off = vec2(hash(c + 3.1), hash(c + 9.7)) * 0.6 + 0.2;

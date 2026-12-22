@@ -22,7 +22,7 @@ void vertex() {
 	vec3 w;
 	if (streak) {
 		vec2 dir = normalize(to.xz);
-		float len = min(c.y * 2.2 + 2.0, 9.0) * (1.0 + d / 160.0);
+		float len = min(c.y * 2.2 + 2.0, 9.0) * (1.0 + d / 70.0);
 		w = vec3(c.x, 0.24, c.z);
 		w.xz += dir * (VERTEX.y + 0.5) * len + vec2(-dir.y, dir.x) * VERTEX.x * size * 0.5 * grow;
 	} else {
@@ -41,7 +41,7 @@ void fragment() {
 		a = smoothstep(1.0, 0.0, x) * (0.25 + 0.75 * ripple) * smoothstep(1.0, 0.92, UV.y) * pow(UV.y, 1.3) * 0.42;
 	} else {
 		float r = length(p);
-		a = (exp(-r * r * 7.0) * 0.55 + exp(-r * r * 70.0) * 0.8) * smoothstep(1.0, 0.7, r);
+		a = (exp(-r * r * 6.0) * 0.46 + exp(-r * r * 60.0) * 0.5) * smoothstep(1.0, 0.7, r);
 	}
 	ALBEDO = pow(COLOR.rgb, vec3(2.2)) * a * power;
 }
