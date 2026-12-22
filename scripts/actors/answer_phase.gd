@@ -65,7 +65,7 @@ func build() -> void:
 	_canopy.param("width", 0.05)
 	_canopy.param("radius", 0.9)
 	add_child(_canopy)
-	_cone = HallArt.beam(0.6, reach * tan(deg_to_rad(float(tune["scan_half_deg"]))), reach, Color(0.72, 0.80, 1.0), 0.34)
+	_cone = HallArt.beam(0.6, reach * tan(deg_to_rad(float(tune["scan_half_deg"]))), reach, Color(0.72, 0.80, 1.0), 0.2)
 	_cone.material_override.set_shader_parameter("stripes", 1.0)
 	add_child(_cone)
 	Events.pulse_returned.connect(_on_pulse)
@@ -97,6 +97,7 @@ func start() -> void:
 	for i: int in 3:
 		b.model.limp[i] = true
 		houses[i].wake = 0.0
+		houses[i].gone = false
 		houses[i].palm = 0.0
 		houses[i].bar = 0.0
 		houses[i].set_meta("held", 0.0)
@@ -232,6 +233,8 @@ func _answered() -> void:
 
 
 func _next_call() -> void:
+	houses[call_at].gone = true
+	Audio.play("hold_lever", home())
 	call_at += 1
 	if call_at < 3:
 		go("call")

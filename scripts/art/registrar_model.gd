@@ -71,8 +71,8 @@ static func rest(i: int) -> Vector3:
 
 
 static func shown(i: int) -> Vector3:
-	## Held out beside the face, so the emblem on its underside can be read.
-	return [Vector3(-5.6, 7.4, 4.2), Vector3(0, 10.4, 5.6), Vector3(5.6, 7.4, 4.2)][i]
+	## Held out below the face, so the emblem on its underside can be read from the door and stays clear of the HUD.
+	return [Vector3(-4.4, 5.0, 5.8), Vector3(0, 4.5, 6.6), Vector3(4.4, 5.0, 5.8)][i]
 
 
 static func shoulder(i: int) -> Vector3:

@@ -17,6 +17,8 @@ var _shove: Vector3 = Vector3.ZERO
 var _shove_left: float = 0.0
 var _speak: float = 0.0
 var _was_open: bool = false
+## Marks the part that can be struck now.
+var _glint: MeshInstance3D
 var _intro_line: int = -1
 
 
@@ -33,6 +35,10 @@ func _ready() -> void:
 	add_child(model)
 	wave = PaperWave.make(world)
 	add_child(wave)
+	_glint = HallArt.halo(Color(Art.c("glow"), 0.95), 3.2)
+	_glint.top_level = true
+	_glint.sorting_offset = 3.0
+	add_child(_glint)
 	for i: int in 3:
 		var d: MailDrop = MailDrop.make(world, tune["drop"])
 		add_child(d)
@@ -136,12 +142,22 @@ func win() -> void:
 
 func settled() -> void:
 	## The last letter is written. From here on it is only a desk with a roof.
-	practice = false
 	go(State.DORMANT)
+	if practice:
+		practice = false
+		world.story.after.end_practice()
 
 
 func leave_point() -> Vector3:
+	if practice:
+		practice = false
+		return Data.point("quay", "WALL_MAP") + Vector3(0, 0, 1.6)
 	return hall.spot("OUTSIDE")
+
+
+func intro_shot() -> Dictionary:
+	## The entrance has its own two shots, see _run_intro.
+	return {}
 
 
 func retry_point() -> Vector3:
@@ -167,6 +183,10 @@ func next_move(delta: float) -> void:
 
 
 func run(delta: float) -> void:
+	_glint.visible = state == State.EXPOSED
+	if _glint.visible:
+		_glint.global_position = clasp_point() + Geo.flat(world.player.camera.cam.global_position - clasp_point()).normalized() * 1.2
+		_glint.scale = Vector3.ONE * (0.9 + 0.18 * sin(time * 9.0))
 	if state == State.INTRO:
 		_run_intro()
 	if state != State.DORMANT:

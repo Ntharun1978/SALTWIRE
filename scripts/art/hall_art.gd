@@ -47,7 +47,7 @@ static func boats(count: int, seed_value: int = 11) -> MultiMeshInstance3D:
 	var n: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	n.multimesh = mm
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	n.custom_aabb = AABB(Vector3(-16, -1, -16), Vector3(32, 18, 32))
+	n.custom_aabb = AABB(Vector3(-16, -1, -16), Vector3(32, 23, 32))
 	return n
 
 

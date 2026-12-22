@@ -8,6 +8,8 @@ var palm: float = 0.0
 ## 1 when the bar lies across.
 var bar: float = 0.0
 var knock: float = 0.0
+## True once it has had its answer. The house then goes back under the floor, out of the picture.
+var gone: bool = false
 var _palm: Node3D
 var _bar: Node3D
 var _doors: Array[Node3D] = []
@@ -108,6 +110,8 @@ func _hand() -> MeshKit:
 
 func pose(delta: float) -> void:
 	_time += delta
+	position.y = move_toward(position.y, -6.0 if gone else 0.0, delta * (7.0 if gone else 5.0))
+	visible = position.y > -5.9
 	knock = move_toward(knock, 0.0, delta * 1.4)
 	var ease: float = 1.0 - exp(-7.0 * delta)
 	_now = _now.lerp(Vector3(wake, palm, bar), ease)

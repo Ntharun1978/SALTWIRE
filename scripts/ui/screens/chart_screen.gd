@@ -122,6 +122,9 @@ func _build_letters() -> Control:
 		v.add_child(Ui.label(Data.text(d), 14))
 	if spread.size() == 3:
 		v.add_child(Ui.label(Data.text("disc_spread"), 15))
+	if QuestBook.puzzle("tuck_route", false):
+		v.add_child(Ui.label(Data.text("route_title"), 18, true))
+		v.add_child(Ui.label(Data.text("route_body"), 15))
 	return v
 
 

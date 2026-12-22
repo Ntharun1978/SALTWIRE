@@ -47,6 +47,17 @@ def tell_press(n, rng):
     return room(x, 0.2, rng, 0.5)
 
 
+@cue("tell_loom", -18)
+def tell_loom(n, rng):
+    # The press swings out and winds down over the floor: ratchet clicks that crowd together, a chain, a held breath.
+    x = np.zeros(n)
+    at = 0.0
+    for i in range(12):
+        add(x, brass(n, 900 * 0.94 ** i, 0.7, 0.07) + 0.7 * wood(n, 300 * 0.95 ** i, rng, 0.06, 0.8), 0.01 + at, 0.45 + 0.05 * i)
+        at += 0.16 * 0.88 ** i
+    return room(x, 0.2, rng, 0.5)
+
+
 @cue("press_stuck", -19)
 def press_stuck(n, rng):
     x = stick_slip(n, lambda u: 34 - 18 * u, lambda u: 0.9 * (1 - ramp(np.array(u), 0.3, 0.6)), [(410, 1, 0.05), (980, 0.8, 0.03), (2300, 0.5, 0.012)], rng, 0.2)

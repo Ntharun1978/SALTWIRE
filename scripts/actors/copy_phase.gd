@@ -43,6 +43,7 @@ func start() -> void:
 	b.model.face.show_mask(false)
 	b.model.mirrors.show_glass(true)
 	b.hall.boat_pace = 1.6
+	b.hall.raise_boats(4.5)
 	for i: int in 3:
 		b.model.limp[i] = true
 	for i: int in 2:
@@ -61,6 +62,8 @@ func stop() -> void:
 	for d: PaperDouble in _doubles:
 		d.visible = false
 	b.model.mirrors.show_glass(false)
+	if b.hall.boats != null and b.hall.is_inside_tree():
+		b.hall.raise_boats(0.0)
 
 
 func on_beat(next: String) -> void:
@@ -170,6 +173,7 @@ func _false_ledge(i: int) -> void:
 	b.say("BF_FALSE")
 	Audio.play("mirror_false", b.world.player.global_position)
 	_doubles[i].fold(1.0)
+	Burst.at(b.world, b.world.player.global_position + Vector3.UP, "paper")
 	var bridge: ThreadBridge = b.world.player.thread.bridge
 	if bridge != null and is_instance_valid(bridge):
 		bridge.retract()
@@ -266,6 +270,8 @@ func hit(damage: float) -> void:
 		hp[side] = 0.0
 		b.model.jolt(1.0)
 		Audio.play("drum_break", clasp())
+		Burst.at(b.world, clasp(), "heavy")
+		Burst.at(b.world, clasp() + Vector3.UP * 0.6, "paper")
 		Events.shake.emit(0.45)
 		go("break")
 		b.shut_clasp()
@@ -313,7 +319,7 @@ func frame() -> Vector3:
 	var p: Vector3 = hall.to_local(b.world.player.global_position)
 	match beat:
 		"turn", "walk":
-			return hall.to_global(here().ledge_at(1).lerp(SortingHall.local("MACHINE"), 0.35) + Vector3.UP * 2.0)
+			return hall.to_global(here().ledge_at(1).lerp(SortingHall.local("MACHINE"), 0.35) + Vector3.UP * 4.5)
 		"cross":
 			if Geo.flat_distance(p, here().launch.position) < 7.0 or p.y > 0.6:
 				return hall.to_global(here().ledge_at(1) + Vector3.UP * 2.0)

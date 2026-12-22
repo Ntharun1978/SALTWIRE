@@ -81,6 +81,7 @@ func tick(delta: float) -> void:
 		_landed = true
 		_mark.visible = false
 		Audio.play("boat_land", _at)
+		Burst.at(world, _at + Vector3.UP * 0.2, "paper")
 		Events.shake.emit(0.12)
 		var p: Player = world.player
 		if Geo.flat_distance(p.global_position, _at) < float(_spec["r"]) and p.global_position.y - _floor < 1.4:

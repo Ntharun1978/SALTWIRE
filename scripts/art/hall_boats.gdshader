@@ -5,6 +5,7 @@ render_mode diffuse_lambert, specular_disabled, cull_disabled;
 uniform float clock = 0.0;
 uniform float settle = 0.0;
 uniform float spread = 1.0;
+uniform float rise = 0.0;
 varying float glow;
 
 void vertex() {
@@ -15,7 +16,7 @@ void vertex() {
 	float bob = sin(clock * 0.9 + phase * 5.0) * 0.35;
 	float down = clamp(settle * 1.7 - fract(phase * 3.7) * 0.7, 0.0, 1.0);
 	down = down * down * (3.0 - 2.0 * down);
-	float y = mix(INSTANCE_CUSTOM.g + bob, 0.12, down);
+	float y = mix(INSTANCE_CUSTOM.g + bob + rise * step(3.2, r * length(MODEL_MATRIX[1].xyz)) / length(MODEL_MATRIX[1].xyz), 0.12, down);
 	float bank = (1.0 - down) * (0.35 + 0.2 * sin(clock * 1.3 + phase * 9.0));
 	float ca = cos(bank);
 	float sa = sin(bank);

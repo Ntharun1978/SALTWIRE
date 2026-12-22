@@ -24,29 +24,18 @@ var _slots: Array[ThreadRing] = []
 var _marks: Array[FloorMark] = []
 var _guide: FloorMark
 var _block: CollisionShape3D
-var _props: Node3D
+var _props: SortTrays
 var _tell: float = 1.6
 
 
 func build() -> void:
 	part_hp = float(b.spec["phases"][0]["part_health"])
 	_tell = float(b.spec["phases"][0]["tell_s"])
-	_props = Node3D.new()
+	_props = SortTrays.new()
 	add_child(_props)
-	var k: MeshKit = MeshKit.new(51)
-	for i: int in 3:
-		var tag: String = EMBLEMS[i].to_upper()
-		k.push(Transform3D(Basis(Vector3.UP, tray_turn(i)), tray(i)))
-		HallArt.tray(k, EMBLEMS[i], Vector3(-3.5, 0, 0.2) if i == 1 else Vector3(0, 0, -3.1))
-		k.pop()
-		var slot: ThreadRing = ring("SLOT_" + tag, "signal", [], EMBLEMS[i], _props, SortingHall.local("SLOT_" + tag))
-		slot.enabled = func() -> bool: return beat == "lead" and active == i
-		_slots.append(slot)
-		var lead: ThreadRing = ring("LEAD_" + tag, "signal", ["SLOT_" + tag], EMBLEMS[i], _props, tray(i) + Vector3(0, 1.2, 0))
-		lead.is_source = true
-		lead.enabled = func() -> bool: return beat == "lead" and active == i
-		_leads.append(lead)
-	_props.add_child(k.node(null, false))
+	_props.setup(func(i: int) -> bool: return beat == "lead" and active == i)
+	_leads = _props.leads
+	_slots = _props.slots
 	for i: int in 2:
 		var m: FloorMark = FloorMark.make("circle", Vector2.ONE * float(tune["press_r"]) * 2.0)
 		add_child(m)
@@ -64,12 +53,7 @@ func build() -> void:
 
 
 static func tray(i: int) -> Vector3:
-	return SortingHall.local("TRAY_" + EMBLEMS[i].to_upper())
-
-
-static func tray_turn(i: int) -> float:
-	## The sign stands on the machine's side of the tray and looks at whoever comes from the door.
-	return [0.75, 0.0, -0.75][i]
+	return SortTrays.at(i)
 
 
 func start() -> void:
@@ -213,7 +197,7 @@ func _press(_delta: float) -> void:
 		_locked = true
 		_set = false
 		t = 0.0
-		Audio.play("tell_stamp", b.global_position)
+		Audio.play("tell_loom", b.global_position)
 		b.call_name(0.5)
 	var length: float = _tell * b.longer()
 	if t < length:
@@ -260,6 +244,8 @@ func _land(i: int, at: Vector3) -> void:
 	b.model.heads[i] = b.to_local(at) + Vector3.UP * RegistrarModel.PRESS_H
 	b.model.jolt(0.7)
 	Audio.play("stamp_press", at)
+	for a: float in [0.4, 2.5, 4.6]:
+		Burst.at(b.world, at + Vector3(cos(a) * 1.9, 0.2, sin(a) * 1.9), "heavy" if a < 1.0 else "dust")
 	Events.shake.emit(0.5)
 	var p: Player = b.world.player
 	if Geo.flat_distance(p.global_position, at) < float(tune["press_r"]) and p.global_position.y - at.y < 2.0:
@@ -345,6 +331,7 @@ func hit(damage: float) -> void:
 		go("break")
 		b.model.limp[active] = true
 		b.model.jolt(1.0)
+		Burst.at(b.world, clasp(), "heavy")
 		Events.shake.emit(0.35)
 		b.shut_clasp()
 

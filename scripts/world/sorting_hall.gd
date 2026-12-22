@@ -8,6 +8,8 @@ var body: StaticBody3D
 var gate: StaticBody3D
 ## Keeps Iri out of the machine during the fight. Afterwards the way to the desk is free.
 var core: CollisionShape3D
+## After ending C the sorting face tells the time.
+var clock: Node3D
 var boats: MultiMeshInstance3D
 var tide: MeshInstance3D
 var inside: bool = false
@@ -17,6 +19,7 @@ var mood_goal: float = 0.0
 var boat_pace: float = 1.0
 var _clock: float = 0.0
 var _outer: Node3D
+var _lift: Tween
 var _lamp: OmniLight3D
 var _key: SpotLight3D
 
@@ -53,6 +56,8 @@ func _ready() -> void:
 	door.position = local("DOOR")
 	add_child(DecisionDesk.make(self))
 	_open_gate(is_open())
+	if Decision.chosen() == "C":
+		show_clock(1.0)
 	_apply_mood()
 
 
@@ -122,24 +127,28 @@ func _build_ground() -> void:
 	add_child(body)
 	_cylinder(body, Vector3(0, -0.5, 0), HallShell.R + 0.4, 1.0)
 	_box(body, Vector3(0, -0.5, 18.6), Vector3(7.0, 1.0, 4.0))
-	# The wall stops people, not the camera, so it lies on the layer that bridges use.
+	# The wall stops people and the camera. Piers and machine lie on the layer of bridges and only stop people.
 	var wall: StaticBody3D = StaticBody3D.new()
-	wall.collision_layer = 1 << 10
+	wall.collision_layer = 1 | 1 << 10
 	wall.collision_mask = 0
 	add_child(wall)
 	for i: int in 24:
 		if i != 12:
 			_box(wall, HallShell.dir(TAU * i / 24.0) * (HallShell.R + 0.2) + Vector3.UP * 7.0, Vector3(4.6, 14.0, 0.6), Basis(Vector3.UP, -TAU * i / 24.0))
+	var inner: StaticBody3D = StaticBody3D.new()
+	inner.collision_layer = 1 << 10
+	inner.collision_mask = 0
+	add_child(inner)
 	for i: int in 4:
 		var at: Vector3 = local("PIER_%d" % (i + 1))
-		_box(wall, at + Vector3.UP * 2.4, Vector3(2.9, 4.8, 1.2), Basis(Vector3.UP, atan2(-at.x, -at.z) * 0.6 if i > 1 else atan2(-at.x, -at.z)))
+		_box(inner, at + Vector3.UP * 2.4, Vector3(2.9, 4.8, 1.2), Basis(Vector3.UP, atan2(-at.x, -at.z) * 0.6 if i > 1 else atan2(-at.x, -at.z)))
 	gate = StaticBody3D.new()
 	gate.collision_layer = 1 << 10
 	gate.collision_mask = 0
 	add_child(gate)
-	core = _cylinder(wall, local("MACHINE") + Vector3.UP * 5.0, 3.9, 10.0)
+	core = _cylinder(inner, local("MACHINE") + Vector3.UP * 5.0, 3.9, 10.0)
 	core.disabled = QuestBook.is_done("B_BF")
-	_box(wall, local("DESK") + Vector3.UP * 0.3, Vector3(1.9, 1.2, 0.9))
+	_box(inner, local("DESK") + Vector3.UP * 0.3, Vector3(1.9, 1.2, 0.9))
 	_box(gate, Vector3(0, 2.0, HallShell.R + 0.1), Vector3(5.0, 4.0, 0.5))
 
 
@@ -223,6 +232,27 @@ func key_light(energy: float) -> void:
 
 func settle_boats(v: float) -> void:
 	boats.multimesh.mesh.surface_get_material(0).set_shader_parameter("settle", v)
+
+
+func show_clock(v: float) -> void:
+	## 0 to 1: marks and hands fold out around the mask, then the hands walk to the hour.
+	if clock == null:
+		clock = FestivalArt.clock_face()
+		registrar.model.face.add_child(clock)
+		clock.position = Vector3(0, 0, 1.02)
+	clock.scale = Vector3.ONE * maxf(smoothstep(0.0, 0.6, v), 0.01)
+	clock.get_node("Hour").rotation.z = -TAU * 0.66 * smoothstep(0.2, 1.0, v)
+	clock.get_node("Minute").rotation.z = -TAU * 2.12 * smoothstep(0.2, 1.0, v)
+
+
+func raise_boats(metres: float) -> void:
+	## Lifts the flight off the platforms, so nothing hides what has to be read there.
+	var m: ShaderMaterial = boats.multimesh.mesh.surface_get_material(0)
+	var from: Variant = m.get_shader_parameter("rise")
+	if _lift != null:
+		_lift.kill()
+	_lift = create_tween()
+	_lift.tween_method(func(v: float) -> void: m.set_shader_parameter("rise", v), from if from != null else 0.0, metres, 1.6)
 
 
 func set_tide(v: float) -> void:

@@ -3,6 +3,7 @@
   "fight": {"ambient": "hall_shade", "ambient_power": 0.62, "sun_power": 0.24, "fog": "hall_shade", "density": 0.004},
   "after": {"ambient": "hall_shade", "ambient_power": 0.9, "sun_power": 0.62, "fog": "hall_shade", "density": 0.002}
  },
+ "evening_air": {"ambient": "eve_mid", "ambient_power": 0.75, "sun_power": 0.42, "fog": "eve_mid", "density": 0.0035},
  "BF": {
   "note": "The final encounter has fixed values. Seconds, metres and metres per second unless a name says otherwise.",
   "arena_r": 15.4, "intro_s": 13.5, "intro_short_s": 2.6, "half_break_s": 1.0, "release_wait_s": 6.0,
