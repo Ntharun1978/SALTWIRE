@@ -35,7 +35,12 @@ func test_ray_perfect_fight_lasts_two_minutes() -> String:
 	if r["why"] != "":
 		bot.stop()
 		return r["why"]
-	await bot.seconds(18.0)
+	# Someone has to read the closing words before the world goes on.
+	for i: int in 30:
+		await bot.seconds(1.0)
+		await bot.talk()
+		if App.world.regions["C"].restored:
+			break
 	var restored: bool = App.world.regions["C"].restored
 	bot.stop()
 	if not restored:

@@ -1,0 +1,6 @@
+{
+ "looks": {
+  "Winder": {"age": "adult", "height": 1.06, "curve": 0.5, "girth": 1.1, "skin": "skin_b", "iris": "slate", "hair": "bun", "hair_colour": "hair_brown", "hat": "headscarf", "hat_colour": "sky", "top": "shirt", "top_colour": "cream", "sleeves": "rolled", "apron": "plum", "trousers": "indigo", "smile": 0.9},
+  "Bale keeper": {"age": "older", "height": 1.1, "curve": 0.1, "girth": 1.2, "shoulders": 1.12, "skin": "skin_e", "iris": "wood_dark", "hair": "short", "hair_colour": "hair_grey", "beard": "short", "beard_colour": "hair_grey", "top": "tunic", "top_colour": "lilac", "sleeves": "short", "trousers": "ink", "belt": "leather_light", "gloves": "leather", "smile": 0.7}
+ }
+}

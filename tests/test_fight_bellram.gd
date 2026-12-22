@@ -35,7 +35,11 @@ func test_bellram_perfect_fight_lasts_a_minute() -> String:
 	if r["why"] != "":
 		bot.stop()
 		return r["why"]
-	await bot.seconds(12.0)
+	for i: int in 24:
+		await bot.seconds(1.0)
+		await bot.talk()
+		if App.world.regions["C"].stair.down >= 1.0:
+			break
 	var stairs: float = App.world.regions["C"].stair.down
 	bot.stop()
 	if stairs < 1.0:

@@ -60,7 +60,7 @@ func _multi(mesh: Mesh, count: int) -> MultiMesh:
 	var n: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	n.multimesh = m
 	n.top_level = true
-	n.custom_aabb = AABB(Vector3(-700, -60, -700), Vector3(1400, 200, 1400))
+	n.custom_aabb = AABB(Vector3(-2000, -60, -2000), Vector3(4000, 240, 4000))
 	add_child(n)
 	return m
 

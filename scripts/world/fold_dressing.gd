@@ -15,8 +15,7 @@ static func build(r: RegionFold) -> FoldDressing:
 	d._fold = r
 	d._rng.seed = 41
 	d.begin(r)
-	d.shore_rocks("boulder", 900, 0.3, -1.0, 1.1, Vector2(0.5, 1.6))
-	d.shore_rocks("reeds", 900, 0.45, 0.5, 1.4, Vector2(0.9, 1.3))
+	d.shore_rocks("boulder", 700, 0.3, -1.0, 1.1, Vector2(0.4, 1.0))
 	d.houses()
 	d.harbour_props(d.kit("yard"), d.kit("yard_fine"), d.kit("cloth"))
 	d._dock()
@@ -327,6 +326,26 @@ func _plan_vanes() -> void:
 	FoldKit.kite(m, 1.1, Color(1, 1, 1, 0.8), Color(0.74, 0.68, 0.8, 0.8))
 	_vanes.add_child(FoldLandmark.crowd(m.commit(FoldLandmark._wind(0.5)), spots, [Art.c("fold_cream"), Art.c("fold_sky"), Art.c("fold_plum_pale"), Art.c("fold_rose"), Art.c("fold_mint")]))
 	_vanes.visible = false
+
+
+func lighten() -> void:
+	## Small working parts are not drawn from afar and cast no shadow. Creatures and people keep theirs.
+	for m: MeshInstance3D in _fold.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or m.visibility_range_end > 0.0 or _is_alive(m):
+			continue
+		var size: float = m.mesh.get_aabb().get_longest_axis_size()
+		if size < 9.0:
+			m.visibility_range_end = 70.0 + size * 22.0
+		if size < 2.2:
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _is_alive(n: Node) -> bool:
+	while n != _fold:
+		if n is Boss or n is Npc or n is ThreadRing:
+			return true
+		n = n.get_parent()
+	return false
 
 
 func vane_tops() -> Array[Vector3]:

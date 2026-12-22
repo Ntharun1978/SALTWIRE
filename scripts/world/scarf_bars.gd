@@ -1,7 +1,7 @@
 class_name ScarfBars
 extends Node3D
-## It reads left to right for someone standing at local -Z.
 ## The clue anyone can replay: Venn's scarf as three raised bars. A short bar is a note, an open frame is a breath.
+## It reads left to right for someone standing at local -Z.
 
 ## True is a short note, false is the space.
 const PATTERN: Array[bool] = [true, true, false]
@@ -26,6 +26,14 @@ func _ready() -> void:
 		else:
 			k.ring(Vector3(x, 0.5, -0.5), Vector3.BACK, 0.17, 0.045, Art.c("fold_cream"), 14, 5)
 	add_child(k.node())
+	var body: StaticBody3D = StaticBody3D.new()
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(3.2, 1.8, 0.8)
+	shape.shape = box
+	shape.position.y = 0.9
+	body.add_child(shape)
+	add_child(body)
 	for i: int in 3:
 		var m: MeshKit = MeshKit.new(20 + i)
 		m.at(Vector3.ZERO, 0.0, 1.35)

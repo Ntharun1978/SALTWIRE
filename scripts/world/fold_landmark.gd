@@ -12,7 +12,7 @@ const FANS: Array = [
 ## Plateaus with pleated walls: east, north, radius, height.
 const CLIFFS: Array = [
 	[-108, 98, 8, 14], [-38, 6, 34, 16], [-84, 24, 13, 16], [20, -28, 17, 26], [64, -48, 14, 32],
-	[108, -88, 39, 40], [54, -90, 7, 28], [-14, 52, 12, 24], [-152, 22, 10, 19],
+	[108, -88, 39, 40], [54, -90, 7, 28], [-14, 52, 15, 24], [-152, 22, 14, 19],
 ]
 ## Masts: east, north, height above the ground.
 const MASTS: Array = [
@@ -26,6 +26,7 @@ var region: Region
 var _k: MeshKit = MeshKit.new(77)
 var _lines: PackedVector3Array = []
 var _faces: PackedVector3Array = []
+var _ways: Array[PackedVector3Array] = []
 
 
 static func make(of: Region) -> FoldLandmark:
@@ -35,6 +36,13 @@ static func make(of: Region) -> FoldLandmark:
 
 
 func _ready() -> void:
+	for w: Dictionary in Dressing.block("fold")["paths"]:
+		var line: PackedVector3Array = []
+		for p: Array in w["p"]:
+			line.append(region.enu(p[0], p[1], 0))
+		_ways.append(line)
+	for pair: Array in [["BRIDGE_N", "BRIDGE_S"], ["SHORT_TOP", "SHORT_LOW"]]:
+		_ways.append(PackedVector3Array([region.pt(pair[0]), region.pt(pair[1])]))
 	for f: Array in FANS:
 		_fan(f)
 	for c: Array in CLIFFS:
@@ -81,7 +89,7 @@ func _cliff(c: Array) -> void:
 		var out_first: bool = i % 2 == 0
 		var ga: float = _ground(c, a, r + 5.0)
 		var gb: float = _ground(c, b, r + 5.0)
-		if maxf(maxf(ga, gb), _ground(c, (a + b) / 2.0, r + 3.0)) > top - 2.4 or _near_ladder(_at(c, (a + b) / 2.0, r + 2.0, 0)):
+		if maxf(maxf(ga, gb), _ground(c, (a + b) / 2.0, r + 3.0)) > top - 2.4 or _near_ladder(_at(c, (a + b) / 2.0, r + 2.0, 0)) or _on_way(_at(c, (a + b) / 2.0, r + 2.5, 0)):
 			continue
 		var low: float = minf(ga, gb) - 1.5
 		var deep: float = 3.6 + 0.9 * sin(i * 1.7)
@@ -89,7 +97,7 @@ func _cliff(c: Array) -> void:
 		var rb: float = r + (0.8 if out_first else deep)
 		var tall: float = top - low
 		# The lit side of a fold is cream, the shaded side is plum. The strata run across both.
-		var tones: Array = [["fold_plum_pale", "fold_plum"], ["fold_paper", "lilac"], ["fold_cream", "fold_plum_pale"], ["fold_sky", "fold_sky_deep"], ["fold_cream", "fold_plum_pale"]]
+		var tones: Array = [["fold_plum_pale", "fold_plum"], ["fold_paper", "lilac"], ["fold_sky", "fold_sky_deep"], ["fold_cream", "fold_plum_pale"], ["fold_plum", "fold_plum_deep"]]
 		var marks: Array = [0.0, 0.22, 0.55, 0.62, maxf(1.0 - 0.8 / tall, 0.7), 1.0]
 		for m: int in 5:
 			var y0: float = low + tall * marks[m]
@@ -110,6 +118,17 @@ func _near_ladder(at: Vector3) -> bool:
 	for id: String in ["LADDER_B", "LADDER_H", "STAIR_LOW"]:
 		if Geo.flat_distance(at, Terrain.site(id, "fold")) < 3.6:
 			return true
+	return false
+
+
+func _on_way(at: Vector3) -> bool:
+	## True where someone walks through: every path, the footbridge and the shortcut ribbon.
+	var p: Vector2 = Vector2(at.x, at.z)
+	for w: PackedVector3Array in _ways:
+		for i: int in w.size() - 1:
+			var near: Vector2 = Geometry2D.get_closest_point_to_segment(p, Vector2(w[i].x, w[i].z), Vector2(w[i + 1].x, w[i + 1].z))
+			if near.distance_to(p) < 4.6:
+				return true
 	return false
 
 

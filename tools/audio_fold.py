@@ -9,8 +9,8 @@ import sys
 
 import numpy as np
 
-from audio_cues import bell, brass, click, drop, reed, wood
-from audio_dsp import (add, add_loop, band, grains, hall_loop, hz, lerp_exp, master, modal, n_of, pluck, ramp, rng_for, room,
+from audio_cues import brass, drop, reed, wood
+from audio_dsp import (add, band, grains, hz, lerp_exp, master, modal, n_of, pluck, ramp, rng_for, room,
                        stick_slip, tf_noise, times, tone)
 from make_audio import write
 

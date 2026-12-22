@@ -274,6 +274,7 @@ func _arrive() -> void:
 		_screen.take_blow(held)
 		if held:
 			Audio.play("horn_muffled", global_position)
+			Burst.at(get_parent(), _screen.global_position + Vector3.UP * 1.4, "heavy")
 			Events.shake.emit(0.4)
 			if _screen == stage.first:
 				stage.snap_tie()
@@ -281,6 +282,7 @@ func _arrive() -> void:
 			return
 		Events.toast.emit(Data.text("mc_loose"))
 	stage.strike_canvas(global_position)
+	Burst.at(get_parent(), global_position + _dir * 1.4 + Vector3.UP * 0.4, "dust")
 	Events.shake.emit(0.3)
 	if _move == "bounce":
 		go_move(State.ACT, "rest")

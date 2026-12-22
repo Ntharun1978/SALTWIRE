@@ -39,7 +39,7 @@ func sail_east() -> String:
 
 
 func meet_venn() -> String:
-	var why: String = await bot.walk_path([pt("DOCK"), f(-186, 122)], 1.4)
+	var why: String = await bot.walk_path([pt("DOCK"), f(-188.8, 124.6), f(-187.4, 118.8)], 1.0)
 	if why == "": why = await bot.walk_path([pt("POST_C0") + Geo.flat(pt("VENN") - pt("POST_C0")).normalized() * 1.8], 1.0)
 	if why == "": why = await use("step_stamp")
 	if why == "": why = await bot.walk_path([pt("VENN") + Vector3(-2.0, 0, -1.6)], 1.4)

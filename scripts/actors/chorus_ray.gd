@@ -317,6 +317,7 @@ func _on_pulse(id: String) -> void:
 		return
 	bowl.set_charged(int(id.right(1)) - 1, true)
 	Audio.play("horn_muffled", bowl.receivers[int(id.right(1)) - 1].global_position)
+	Burst.at(get_parent(), bowl.receivers[int(id.right(1)) - 1].global_position + Vector3.UP * 1.2, "paper")
 	if half == 1 or bowl.both():
 		_from = global_position
 		go_move(State.ACT, "settle")

@@ -33,6 +33,7 @@ func _ready() -> void:
 	_make_horn()
 	_make_stage()
 	_make_shortcut()
+	region.dressing.lighten()
 	Events.scene_finished.connect(_on_scene)
 	Events.quest_completed.connect(func(_id: String) -> void: _restore())
 	_restore()

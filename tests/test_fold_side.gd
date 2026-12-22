@@ -107,7 +107,7 @@ func test_glide_from_the_balcony_and_catch_the_hat() -> String:
 
 
 func test_three_finds() -> String:
-	await _start(["Q_00", "Q_C1", "B_MC", "Q_C2", "B_GC"], route.f(-94, 63.5))
+	await _start(["Q_00", "Q_C1", "B_MC", "Q_C2", "B_GC"], route.pt("DISC_KNOTTED_BATON") + Vector3(0, 0.6, 4.0))
 	var why: String = await bot.walk_path([route.pt("DISC_KNOTTED_BATON") + Vector3(0, 0, 1.4)], 0.8)
 	if why == "": why = await route.use("step_look")
 	bot.p.place(route.f(-50, 191) + Vector3.UP * 4.0, 0.0)
@@ -140,7 +140,7 @@ func test_three_finds() -> String:
 
 
 func test_gusts_warn_two_seconds_and_never_kill() -> String:
-	await _start(["Q_00"], route.region().bridge_point(0.5, 0.5) if App.world != null else Vector3.ZERO)
+	await _start(["Q_00"], route.pt("BRIDGE_N"))
 	var f: RegionFold = route.region()
 	var g: GustLane = f.bridge_gust
 	bot.p.place(f.bridge_point(0.5, -1.4) + Vector3.UP * 0.1, 0.0)
@@ -174,22 +174,30 @@ func test_gusts_warn_two_seconds_and_never_kill() -> String:
 	return why
 
 
-func test_open_lane_can_be_crossed_between_gusts() -> String:
-	## Running straight over in the calm works. So does walking the parapet side through a gust.
+func test_footbridge_can_be_crossed_in_both_lanes() -> String:
+	## The parapet lane holds in any gust. The open lane works for anyone who ducks in when the socks rise.
 	await _start(["Q_00"], route.pt("BRIDGE_N"))
 	var f: RegionFold = route.region()
 	var why: String = ""
-	for side: float in [-1.4, 0.6]:
+	for open_lane: bool in [false, true]:
 		bot.p.place(route.pt("BRIDGE_N") + Vector3.UP * 0.1, 0.0)
-		await bot.walk_to(f.bridge_point(0.0, side), 0.8)
-		while side > 0.0 and not (f.bridge_gust.phase == GustLane.Phase.CALM and f.bridge_gust.clock < 0.1):
+		await bot.walk_to(f.bridge_point(0.0, 0.0), 0.8)
+		var along: float = 0.0
+		for i: int in 60 * 40:
+			along = Geo.flat_distance(bot.p.global_position, f.bridge_ends()[0]) / Geo.flat_distance(f.bridge_ends()[0], f.bridge_ends()[1])
+			if along > 0.98:
+				break
+			var windy: bool = f.bridge_gust.phase != GustLane.Phase.CALM
+			var hide: bool = windy and f.behind_parapet(f.bridge_point(along, -1.5))
+			var side: float = 1.0 if open_lane and not windy else -1.5
+			if open_lane and hide:
+				bot.steer(f.bridge_point(along, -1.5) - bot.p.global_position) if not f.behind_parapet(bot.p.global_position) else bot.halt()
+			else:
+				bot.steer(f.bridge_point(minf(along + 0.06, 1.0), side) - bot.p.global_position)
 			await bot.frames(1)
-		var pts: Array = []
-		for t: float in [0.2, 0.4, 0.6, 0.8, 1.0]:
-			pts.append(f.bridge_point(t, side))
-		if why == "": why = await bot.walk_path(pts, 1.2)
-		if why == "" and bot.p.global_position.y < 13.0:
-			why = "fell off at lane %.1f" % side
+		bot.halt()
+		if why == "" and (along < 0.98 or bot.p.global_position.y < 13.0):
+			why = "stopped at %.2f, %.1f m up (open lane: %s)" % [along, bot.p.global_position.y, open_lane]
 	bot.stop()
 	return why
 
@@ -199,7 +207,8 @@ func test_shortcut_bridge_stays() -> String:
 	await bot.tap("thread")
 	await bot.seconds(1.2)
 	var why: String = await route.use("step_clasp")
-	if why == "": why = await bot.walk_path([route.pt("SHORT_TOP"), route.pt("SHORT_LOW"), route.pt("SHORT_TOP")], 1.4)
+	var low: Vector3 = route.pt("SHORT_LOW") + Geo.flat(route.pt("SHORT_LOW") - route.pt("SHORT_TOP")).normalized() * 3.0
+	if why == "": why = await bot.walk_path([route.pt("SHORT_TOP"), route.pt("SHORT_LOW"), low, route.pt("SHORT_LOW"), route.pt("SHORT_TOP")], 0.9)
 	var ok: bool = QuestBook.has_bridge("BR_C_SHORTCUT")
 	bot.stop()
 	return why if why != "" or ok else "the bridge was not kept"
@@ -218,8 +227,8 @@ func test_posts_and_travel() -> String:
 
 
 func test_repeater_copies_once_and_its_tie_can_be_cut() -> String:
-	await _start(["Q_00"], route.f(-104, 116))
-	await bot.walk_to(route.f(-104, 124), 1.0)
+	await _start(["Q_00"], route.pt("MAST_2"))
+	await bot.walk_to(route.f(-106, 136), 1.0)
 	await bot.frames(30)
 	var r: Repeater = null
 	for c: Variant in App.world.fights.creatures:
@@ -228,7 +237,10 @@ func test_repeater_copies_once_and_its_tie_can_be_cut() -> String:
 	if r == null:
 		bot.stop()
 		return "no Repeater in the camp"
-	r.set_physics_process(true)
+	await bot.walk_to(r.global_position, 7.0)
+	if not await route.wait_for(func() -> bool: return r.state == Creature.State.APPROACH, 5.0):
+		bot.stop()
+		return "the Repeater did not notice Iri (state %d)" % r.state
 	var told: float = 0.0
 	var acts: int = 0
 	var was: int = r.state

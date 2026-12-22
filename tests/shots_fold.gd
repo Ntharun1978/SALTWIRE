@@ -35,7 +35,7 @@ func _at(p: Array) -> Vector3:
 
 
 func fold_sea() -> void:
-	await _look("DOCK", -45, [-720, 380, 9], [0, 0, 40])
+	await _look("DOCK", -45, [-590, 470, 12], [0, 0, 40])
 
 
 func fold_near() -> void:
@@ -72,3 +72,46 @@ func fold_bowl() -> void:
 
 func fold_horn() -> void:
 	await _look("POST_C1", -60)
+
+
+func fold_cliffs() -> void:
+	await _look("FORK", 170, [-150, 60, 9], [-110, 0, 20])
+
+
+func fold_venn() -> void:
+	await _look("VENN", 60, [-183, 125, 5.2], [-176, 112, 3.2])
+
+
+func fold_masts() -> void:
+	await _look("NIM", 20)
+
+
+func _fight(b: Boss, pad: String, id: String, move: String, from: Array, look: Array) -> void:
+	## The boss in the middle of one of its warnings.
+	App.world.player.place(Data.point("fold", pad), 0.0)
+	App.world.player.set_physics_process(false)
+	App.world.player.camera.shot = {"from": _at(from), "look": _at(look)}
+	App.world.fights.begin_boss(b)
+	for i: int in 60 * 60:
+		await get_tree().physics_frame
+		if b.state == Boss.State.TELL and b.get("_move") == move and b.time > b.tell_for(move) * 0.6:
+			break
+	print("  %s: %s" % [id, b.get("_move")])
+
+
+func fold_ram() -> void:
+	await _look("MC_PAD", -70, [], [], ["Q_00", "Q_C1"], 0)
+	await _fight(App.world.regions["C"].stage.ram, "MC_ARENA", "MC", "charge", [-46, 9, 21], [-32, 0, 17.5])
+
+
+func fold_ray() -> void:
+	await _look("GC_PAD", -130, [], [], ["Q_00", "Q_C1", "B_MC", "Q_C2"], 0)
+	await _fight(App.world.regions["C"].bowl.ray, "GC_ARENA", "GC", "dive", [98, -80, 36], [118, -100, 38])
+
+
+func fold_after() -> void:
+	await _look("BALCONY", -40, [], [], ["Q_00", "Q_C1", "B_MC", "Q_C2", "B_GC", "Q_C3"])
+
+
+func fold_after_near() -> void:
+	await _look("DOCK", -45, [-330, 240, 30], [0, -10, 26], ["Q_00", "Q_C1", "B_MC", "Q_C2", "B_GC", "Q_C3"])
