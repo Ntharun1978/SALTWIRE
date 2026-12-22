@@ -47,7 +47,7 @@ Status words: Todo, Doing, Done, Blocked. The commit is the one whose message ca
 | T-036 | Kiln Sound | Route with relaunches, two boss pilots, side stories and discoveries pass | Doing |  |  |
 | T-037 | The Fold | Same as T-036 | Doing |  |  |
 | T-038 | Lantern Deep | Same as T-036 | Doing |  |  |
-| T-039 | Order-dependent lines, all 24 island orders | Every order plays its scenes and opens the channel after the fourth slip | Todo |  |  |
+| T-039 | Order-dependent lines, all 24 island orders | Every order plays its scenes and opens the channel after the fourth slip | Done | test_orders: 24 orders, conditional lines, Quay changes, a dropped island |  |
 | T-040 | Bellwake, the repair and the climb | Q40 to Q43 pass with real input | Todo |  |  |
 | T-041 | The Registrar | Three phases, retry at the phase, 120 s or more, no camera needed | Todo |  |  |
 | T-042 | Decision, three endings, credits, free roam | Endings with zero and four volunteers, leaving at the desk and coming back | Todo |  |  |

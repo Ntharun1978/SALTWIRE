@@ -23,7 +23,7 @@
   "bark": "#5A4638",
   "sail": "#F0E7D0"
  },
- "scenery": {
+ "scenery": {"sail_name": "#4FA08A", "sail_memory": "#6E8FC9", "sail_voice": "#8E6FA3", "sail_choice": "#E6DDC4", "glass_cup": "#7FA9C4", 
   "teal": "#11676C",
   "stone": "#C9BFA8",
   "stone_dark": "#8B8474",

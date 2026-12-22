@@ -80,3 +80,24 @@ func hem() -> void:
 	App.world.player.camera.shot = {"from": h.global_position + Vector3(6, 3.2, 7), "look": h.global_position + Vector3.UP * 2.6}
 	for i: int in 30:
 		await get_tree().physics_frame
+
+
+func quay_four_slips() -> void:
+	await _season(Data.point("quay", "MARKET") + Vector3(-9, 8, 16), Data.point("quay", "WALL_MAP") + Vector3(-9, 4, 0))
+
+
+func north_wedge() -> void:
+	await _season(Data.point("quay", "POST_H0") + Vector3(0, 22, 40), Vector3(0, 30, -760))
+
+
+func _season(from: Vector3, look: Vector3) -> void:
+	await _world("quay", "SPAWN", 0)
+	for x: String in "ABCD":
+		for id: String in ["Q_%s1", "B_M%s", "Q_%s2", "B_G%s", "Q_%s3"]:
+			QuestBook.complete(id % x)
+	SaveStore.state["scene_queue"].clear()
+	SaveStore.state["scenes_heard"].append_array(["RADIO_2", "RADIO_3"])
+	App.world.story.quay.season.refresh()
+	App.world.player.camera.shot = {"from": from, "look": look}
+	for i: int in 20:
+		await get_tree().physics_frame
