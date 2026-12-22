@@ -33,9 +33,16 @@ func _init(r: HumanRig) -> void:
 	extra_cull_margin = 1.0
 	var m: ShaderMaterial = Art.own("cape")
 	m.set_shader_parameter("tint", Art.vermilion())
-	m.set_shader_parameter("inside", Art.vermilion().darkened(0.42))
 	material_override = m
+	reline()
+	Events.quest_completed.connect(func(_id: String) -> void: reline())
 	_cut()
+
+
+func reline() -> void:
+	## The gardener's gift is a straw-coloured lining, pale enough never to look like the thread.
+	var gift: bool = QuestBook.has_grant("cape_lining_yellow")
+	material_override.set_shader_parameter("inside", Art.c("straw").darkened(0.12) if gift else Art.vermilion().darkened(0.42))
 
 
 func _cut() -> void:

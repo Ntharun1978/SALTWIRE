@@ -144,8 +144,8 @@ func _landmark(k: MeshKit) -> void:
 	weather.append(rain)
 
 
-func rain_falls() -> void:
-	## The guardian is free: the rain that climbed comes down again.
+func on_restored() -> void:
+	## The rain that climbed comes down again.
 	for w: Weather in weather:
 		if w.material_override.get_shader_parameter("wander") == 0.0:
 			w.turn(-1.0)

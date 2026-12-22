@@ -39,9 +39,20 @@ func setup(t: Terrain, ground: ImageTexture) -> void:
 			m.set_shader_parameter("likes", Vector3(k["likes"][0], k["likes"][1], k["likes"][2]))
 			m.set_shader_parameter("stiff", 1.0 if k["shape"] == "pebble" else 0.0)
 		i.material_override = m
+		i.set_meta("shape", k["shape"])
 		i.set_meta("span", float(k["span_m"]))
 		add_child(i)
 		_kinds.append(i)
+
+
+func bloom(after: Dictionary) -> void:
+	## {"air": {...}, "grow": {"flower": [share, size]}} for a restored island.
+	air = air.merged(after.get("air", {}), true)
+	for i: MultiMeshInstance3D in _kinds:
+		var g: Array = after.get("grow", {}).get(i.get_meta("shape"), [])
+		if not g.is_empty():
+			i.material_override.set_shader_parameter("want", g[0])
+			i.material_override.set_shader_parameter("size", g[1])
 
 
 func set_calm(amount: float) -> void:
