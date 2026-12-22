@@ -1,6 +1,6 @@
 class_name VoyageBot
 extends RefCounted
-## One unbroken voyage in one save: the Quay, four islands in any order, Bellwake, the hall door.
+## One unbroken voyage in one save: the Quay, four islands in any order, Bellwake, the Registrar, the choice and the credits.
 ## Between islands the app is closed and opened again. All input is real.
 
 const ISLANDS: Dictionary = {
@@ -40,7 +40,8 @@ func play(order: Array) -> String:
 	if not await base.wait_for(func() -> bool: return QuestBook.is_done("Q_40"), 60.0):
 		return "the fourth slip never opened the channel (queue %s)" % [SaveStore.state["scene_queue"]]
 	why = await _north()
-	return why if why != "" else await _island("E")
+	if why == "": why = await _island("E")
+	return why if why != "" else await _finale("B")
 
 
 func _island(id: String) -> String:
@@ -105,3 +106,36 @@ func _north() -> String:
 			return "north: the skiff got stuck at %s" % Geo.from_world(App.world.skiff.global_position)
 	bot.release()
 	return ""
+
+
+func _finale(choice: String) -> String:
+	## Through the hall door, the last fight, the desk, the scene, the credits and out into the world again.
+	var region: RegionBellwake = App.world.regions["E"]
+	var hall: SortingHall = region.hall
+	await base.settle(10.0)
+	var why: String = await bot.walk_path([Data.point("bellwake", "BF_PAD") + Vector3(0, 0, -2.4)], 0.8)
+	if why == "": why = await base.use("step_enter_hall")
+	if why != "":
+		return "hall: " + why
+	if App.top_name() != "confirm":
+		return "hall: no question at the door"
+	App.stack[-1]._confirm()
+	await bot.frames(3)
+	var pilot: RegistrarPilot = RegistrarPilot.new(bot, hall)
+	print("  the Registrar took %.0f s" % await pilot.play(300.0))
+	if not QuestBook.is_done("B_BF"):
+		return "hall: not won, last beat %s" % pilot.beats[-1]
+	if not await base.wait_for(func() -> bool: return hall.registrar.state == Boss.State.DORMANT, 20.0):
+		return "hall: the machine never settled"
+	await bot.seconds(1.0)
+	await bot.talk()
+	why = await bot.walk_path([hall.to_global(Vector3(0, 0, -2.0)), hall.spot("DESK") + Vector3(0, 0, 2.6)], 0.9)
+	if why == "": why = await base.use("step_desk")
+	if why != "" or not await HallKit.pick(choice):
+		return "desk: %s, screen %s" % [why, App.top_name()]
+	if not await base.wait_for(func() -> bool: return App.top_name() == "credits", 90.0):
+		return "the scene never led to the credits"
+	await bot.seconds(2.0)
+	App.back()
+	await bot.seconds(1.0)
+	return "" if App.stack.is_empty() and Decision.step() == "done" and bot.p.is_settled() else "not back in the world after the credits"

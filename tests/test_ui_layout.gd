@@ -120,6 +120,38 @@ func test_talk_and_banners_fit() -> String:
 	return _done()
 
 
+func test_words_in_a_fight_stay_clear_of_the_buttons() -> String:
+	await _enter()
+	var bad: Array[String] = []
+	App.world.boss = App.world.regions["A"].hem
+	App.router.mode = "touch"
+	for left: bool in [false, true]:
+		Settings.set_value("left_handed", left)
+		for s: Array in Data.file("hud")["test_screens_dp"]:
+			_size_window(s)
+			Settings.set_value("text_size", 1.0)
+			for i: int in 3:
+				await get_tree().process_frame
+			App.hud.notes.clear()
+			App.hud.notes._put("Recipient did not answer. Recipient will be asked again.", 3.0, "bark", "Clerk")
+			App.hud.notes._put("Clasp open", 3.0, "caption")
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if App.hud.notes.slot == Vector2.ZERO:
+				continue
+			for n: Dictionary in App.hud.notes._notes:
+				var box: Rect2 = n["box"].get_global_rect()
+				for id: String in ["move", "swap", "dodge"]:
+					var c: Dictionary = App.hud.touch.logic.layout[id]
+					if App.hud.touch.logic.hidden.get(id, false):
+						continue
+					if box.intersects(Rect2(c["centre"] - Vector2.ONE * c["diameter"] / 2.0, Vector2.ONE * c["diameter"])):
+						bad.append("%s covers %s at %dx%d left %s" % [n["text"], id, s[0], s[1], left])
+	Settings.set_value("left_handed", false)
+	App.world.boss = null
+	return ", ".join(bad)
+
+
 func _enter() -> void:
 	TestKit.fresh(get_tree(), "ui_layout")
 	# The world before this one is freed at the end of the frame.

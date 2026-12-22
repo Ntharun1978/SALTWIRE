@@ -22,6 +22,7 @@ var _hit: bool = false
 var _held: float = -1.0
 var _sent: bool = false
 var _palm: int = 0
+var _refusals: int = 0
 var _last_screen: int = 0
 var _aim: Vector3 = Vector3.ZERO
 var _drops: Array[Vector3] = []
@@ -250,7 +251,10 @@ func _catch(screen: int) -> void:
 		yard.lamps[_palm].show_sign(ShutterLamp.Sign.PALM)
 	else:
 		# Someone is not ready. That is an answer too.
-		_palm = 1 - _palm if randf() < 0.5 else _palm
+		# It takes turns between the two houses, so luck does not decide how long the fight is.
+		_refusals += 1
+		if _refusals % 2 == 1:
+			_palm = 1 - _palm
 		yard.lamps[1 - _palm].show_sign(ShutterLamp.Sign.DARK, false)
 		yard.lamps[1 - _palm].show_sign(ShutterLamp.Sign.BARRED)
 

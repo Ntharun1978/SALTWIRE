@@ -34,8 +34,21 @@ func _process(_delta: float) -> void:
 	moments.visible = free
 	talk.visible = clear and Dialogue.is_blocking()
 	notes.visible = clear and not photo
-	notes.floor_y = _notes_floor()
+	notes.slot = _notes_slot()
+	notes.floor_y = _notes_floor() if notes.slot == Vector2.ZERO else notes.size.y - 10.0
 	status.compass.crowded = moments.is_showing() or notes.top_y < 48.0 + Ui.px(13) + Ui.px(17) * 2.4
+
+
+func _notes_slot() -> Vector2:
+	## The free strip at the bottom of the screen in a fight, when it is wide enough for words.
+	if App.world == null or not touch.visible or App.router.mode != "touch" or not (App.world.in_combat() or App.world.boss != null):
+		return Vector2.ZERO
+	var stick: Dictionary = touch.logic.layout["move"]
+	var near: Dictionary = touch.logic.layout["dodge" if touch.logic.hidden.get("swap", false) else "swap"]
+	var a: Dictionary = stick if stick["centre"].x < near["centre"].x else near
+	var b: Dictionary = near if a == stick else stick
+	var free: Vector2 = Vector2(a["centre"].x + a["diameter"] / 2.0 + 8.0, b["centre"].x - b["diameter"] / 2.0 - 8.0)
+	return free if free.y - free.x > 210.0 else Vector2.ZERO
 
 
 func _notes_floor() -> float:

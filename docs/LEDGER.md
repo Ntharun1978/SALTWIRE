@@ -49,7 +49,7 @@ Status words: Todo, Doing, Done, Blocked. The commit is the one whose message ca
 | T-038 | Lantern Deep | Same as T-036 | Done | test_play_deep, test_deep_rules, test_deep_side; Locksmith Eel 76.0 s, Inward Light 142 to 184 s | Up to 307 draw calls, see T-043 |
 | T-039 | Order-dependent lines, all 24 island orders | Every order plays its scenes and opens the channel after the fourth slip | Done | test_orders: 24 orders, conditional lines, Quay changes, a dropped island |  |
 | T-040 | Bellwake, the repair and the climb | Q40 to Q43 pass with real input | Done | test_play_bellwake, test_bellwake_town, test_bellwake_climb | Up to 230 draw calls with the interface, see T-043 |
-| T-041 | The Registrar | Three phases, retry at the phase, 120 s or more, no camera needed | Todo |  |  |
-| T-042 | Decision, three endings, credits, free roam | Endings with zero and four volunteers, leaving at the desk and coming back | Todo |  |  |
+| T-041 | The Registrar | Three phases, retry at the phase, 120 s or more, no camera needed | Done | test_fight_registrar, perfect fight 165.6 s and five openings, 0 damage; forced close checks | |
+| T-042 | Decision, three endings, credits, free roam | Endings with zero and four volunteers, leaving at the desk and coming back | Done | test_endings, test_play_ending, test_full_voyage: the whole game in one save, first scene to credits, and four island orders (ABCD, DCBA, BDAC, CADB) to the hall door | |
 | T-043 | Art, animation and UI pass over the whole game | Every view looked at, budget per view measured | Todo |  |  |
 | T-044 | Release candidate package | APK, checksum, asset list, known issues, build steps | Todo |  |  |

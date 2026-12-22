@@ -14,13 +14,23 @@ func build() -> void:
 		_build_question()
 		return
 	var v: VBoxContainer = Ui.column(10)
-	v.add_child(Ui.centre(Ui.note(Data.text("decide_intro"), 16)))
-	var side: BoxContainer = Ui.column(10) if narrow(600.0) else Ui.row(12)
+	v.add_child(Ui.centre(Ui.note(Data.text("decide_intro"), 14.5)))
+	var stacked: bool = narrow(600.0)
+	var side: BoxContainer = Ui.column(10) if stacked else Ui.row(12)
+	var foot: HBoxContainer = Ui.row(12)
 	for id: String in ["A", "B", "C"]:
-		side.add_child(Ui.grow(_option(id)))
+		var card: Control = _option(id)
+		side.add_child(Ui.grow(card))
+		(card.get_meta("words") if stacked else foot).add_child(Ui.grow(_answer(id)))
 	v.add_child(side)
 	var f: Rect2 = frame()
-	centred(v, f.size.x, 0, header(Data.text("decide_title")))
+	var top: HBoxContainer = header(Data.text("decide_title"))
+	centred(v, f.size.x, 0, top)
+	if stacked:
+		foot.queue_free()
+	else:
+		# Side by side, the answers stay in view under their cards while the words scroll.
+		top.get_parent().add_child(foot)
 	if not _shown:
 		Motion.stagger(side, 1, Vector2(0, 26))
 
@@ -39,7 +49,7 @@ func _option(id: String) -> Control:
 	var v: VBoxContainer = Ui.column(6)
 	var top: HBoxContainer = Ui.row(8)
 	top.add_child(Ui.glyph(PICTURES[id], 28, Ui.region_ink("H")))
-	top.add_child(Ui.grow(Ui.title(Data.text("decide_%s" % id), 19)))
+	top.add_child(Ui.grow(Ui.title(Data.text("decide_%s" % id), 17)))
 	v.add_child(top)
 	if not away.is_empty():
 		v.add_child(Ui.note(Data.text("decide_missing", [", ".join(away)]), 15.5))
@@ -48,23 +58,23 @@ func _option(id: String) -> Control:
 		var dot: TextureRect = Ui.glyph("resume", 9, Ui.pen_soft())
 		dot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		h.add_child(Ui.pad(dot, 0, 4))
-		h.add_child(Ui.grow(Ui.label(line, 14.5)))
+		h.add_child(Ui.grow(Ui.label(line, 13.5)))
 		v.add_child(h)
-	var push: Control = Ui.gap(0)
-	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(push)
-	if not away.is_empty():
-		v.add_child(Ui.button(Data.text("decide_world"), on_back, 14, "paper", "back"))
-	else:
-		v.add_child(Ui.button(Data.text("decide_pick"), func() -> void:
-			_asking = id
-			rebuild.call_deferred(), 15, "main"))
-	var p: PanelContainer = Ui.card(v, 14)
+	var p: PanelContainer = Ui.card(v, 12)
+	p.set_meta("words", v)
 	if not away.is_empty():
 		var faint: InkBox = p.get_theme_stylebox("panel")
 		faint.fill.a = 0.5
 		faint.lift = 0.0
 	return p
+
+
+func _answer(id: String) -> Button:
+	if id == "C" and not missing().is_empty():
+		return Ui.button(Data.text("decide_world"), on_back, 14, "paper", "back")
+	return Ui.button(Data.text("decide_pick"), func() -> void:
+		_asking = id
+		rebuild.call_deferred(), 15, "main", PICTURES[id])
 
 
 func _build_question() -> void:

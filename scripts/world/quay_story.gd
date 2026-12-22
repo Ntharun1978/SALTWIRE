@@ -273,7 +273,7 @@ func goal(_id: String = "") -> Variant:
 
 
 func goal_line(_id: String) -> String:
-	return Data.text("q00_goal_%d" % step())
+	return Data.text("q00_goal_%d" % step()) if step() > 0 else ""
 
 
 func allows_stamp() -> bool:

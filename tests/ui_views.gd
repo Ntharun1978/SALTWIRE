@@ -294,3 +294,13 @@ func chart_far() -> void:
 	for i: int in 4:
 		await get_tree().process_frame
 	App.stack.back()._map.zoom(0.45)
+
+
+func hud_fight() -> void:
+	await hud_boss()
+	Dialogue.current = "GA_HALF"
+	Events.line_shown.emit("Clerk", "Recipient did not answer. Recipient will be asked again.")
+	Events.caption.emit("[Clasp open]")
+	for i: int in 12:
+		await get_tree().process_frame
+	Dialogue.current = ""
