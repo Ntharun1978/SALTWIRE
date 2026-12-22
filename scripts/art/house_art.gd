@@ -39,7 +39,7 @@ func setup(style: int) -> void:
 			for i: int in 7:
 				var a: float = PI * i / 6.0
 				k.beam(Vector3(cos(a) * 0.5, 3.6 + sin(a) * 0.4, -0.2), Vector3(cos(a) * 2.2, 3.6 + sin(a) * 1.9, 0.1), 0.62, 0.16, Art.c("lilac") if i % 2 == 0 else Art.c("cream"))
-			k.ball(Vector3(0, 3.7, 0.0), Vector3(0.55, 0.45, 0.4), Art.c("brass"), 10, 6)
+			k.ball(Vector3(0, 3.7, 0.0), Vector3(0.55, 0.45, 0.4), Art.mat("brass", Art.BRASS), 10, 6)
 		_:
 			for i: int in 6:
 				var x: float = -2.1 + i * 0.84
@@ -62,16 +62,16 @@ func setup(style: int) -> void:
 	var b: MeshKit = MeshKit.new(112)
 	b.box(Vector3.ZERO, Vector3(3.3, 0.34, 0.2), Art.c("wood_dark"))
 	for x: float in [-1.2, 1.2]:
-		b.box(Vector3(x, 0, 0.0), Vector3(0.2, 0.5, 0.3), Art.c("brass"))
+		b.box(Vector3(x, 0, 0.0), Vector3(0.2, 0.5, 0.3), Art.mat("brass", Art.BRASS))
 	b.box(Vector3(0, 0, 0.14), Vector3(0.62, 0.62, 0.08), Art.c("steel"))
 	b.beam(Vector3(-0.2, -0.2, 0.2), Vector3(0.2, 0.2, 0.2), 0.1, 0.06, Art.c("ink"))
 	b.beam(Vector3(-0.2, 0.2, 0.2), Vector3(0.2, -0.2, 0.2), 0.1, 0.06, Art.c("ink"))
 	_bar = b.node(null, false)
 	add_child(_bar)
 	var l: MeshKit = MeshKit.new(114)
-	l.ball(Vector3(0, 2.4, -0.5), Vector3(1.0, 0.75, 0.05), Color("#FFDDB0"), 12, 6)
-	l.ball(Vector3(-1.9, 2.9, 0.35), Vector3(0.17, 0.22, 0.17), Color("#FFDDB0"), 8, 6)
-	l.ball(Vector3(1.9, 2.9, 0.35), Vector3(0.17, 0.22, 0.17), Color("#FFDDB0"), 8, 6)
+	l.ball(Vector3(0, 2.4, -0.5), Vector3(1.0, 0.75, 0.05), Art.c("hall_warm"), 12, 6)
+	l.ball(Vector3(-1.9, 2.9, 0.35), Vector3(0.17, 0.22, 0.17), Art.c("hall_warm"), 8, 6)
+	l.ball(Vector3(1.9, 2.9, 0.35), Vector3(0.17, 0.22, 0.17), Art.c("hall_warm"), 8, 6)
 	_lamp = l.node(Art.own("hall_glow"), false)
 	add_child(_lamp)
 	_halo = HallArt.halo(Color(1.0, 0.8, 0.55, 0.5), 5.5)
@@ -81,7 +81,7 @@ func setup(style: int) -> void:
 	_lever.position = Vector3(2.0, 0.24, 1.0)
 	add_child(_lever)
 	var v: MeshKit = MeshKit.new(115)
-	v.cyl(Vector3.ZERO, Vector3(0, 1.05, 0), 0.06, 0.05, Art.c("brass"), 7)
+	v.cyl(Vector3.ZERO, Vector3(0, 1.05, 0), 0.06, 0.05, Art.mat("brass", Art.BRASS), 7)
 	v.ball(Vector3(0, 1.12, 0), Vector3.ONE * 0.14, Art.c("cream"), 9, 6)
 	_lever.add_child(v.node(null, false))
 	pose(0.0)

@@ -22,22 +22,17 @@ static func floor_mesh() -> MeshKit:
 		for i: int in n:
 			var a0: float = TAU * i / n
 			var a1: float = TAU * (i + 1) / n
-			k.quad(dir(a1) * b[0], dir(a1) * b[1], dir(a0) * b[1], dir(a0) * b[0], Art.c(b[2]))
+			k.quad(dir(a1) * b[0], dir(a1) * b[1], dir(a0) * b[1], dir(a0) * b[0], Art.mat(b[2], Art.PLANK))
 	for r: float in [4.0, 7.4, 11.0, 14.2]:
-		_flat_ring(k, r, 0.07, Art.c("brass"), 0.012)
+		_flat_ring(k, r, 0.07, Art.mat("brass", Art.BRASS), 0.012)
 	for i: int in 12:
 		var d: Vector3 = dir(TAU * i / 12.0)
 		var s: Vector3 = Vector3(-d.z, 0, d.x) * 0.05
 		var up: Vector3 = Vector3.UP * 0.014
-		k.quad(d * 11.0 + s + up, d * 14.2 + s + up, d * 14.2 - s + up, d * 11.0 - s + up, Art.c("brass_dark"))
-		# Pigeonhole numbers have worn down to small marks.
-		var m: Vector3 = dir(TAU * (i + 0.5) / 12.0) * 12.6 + up
-		k.push(Transform3D(Basis(Vector3.UP, -TAU * (i + 0.5) / 12.0) * Basis(Vector3.RIGHT, -PI / 2.0), m))
-		Etch.draw(k, ["fish", "bowl", "sail", "bell", "drum", "bird"][i % 6], 0.42, Art.c("brass_dark"))
-		k.pop()
+		k.quad(d * 11.0 + s + up, d * 14.2 + s + up, d * 14.2 - s + up, d * 11.0 - s + up, Art.mat("brass_dark", Art.BRASS))
 	# The porch outside the door, and its threshold.
 	k.box(Vector3(0, -0.14, 18.6), Vector3(7.0, 0.28, 4.0), Art.c("wood"), Art.c("wood_light"))
-	k.box(Vector3(0, 0.0, 16.75), Vector3(5.2, 0.05, 0.5), Art.c("brass"))
+	k.box(Vector3(0, 0.0, 16.75), Vector3(5.2, 0.05, 0.5), Art.mat("brass", Art.BRASS))
 	return k
 
 
@@ -77,7 +72,7 @@ static func walls() -> Array[MeshKit]:
 			var tone: Color = [Art.c("plum").darkened(0.35), Art.c("indigo"), Art.c("indigo").darkened(0.15), Art.c("indigo").darkened(0.3)][j]
 			_panel(k, a0, a1, prof[j].y, prof[j + 1].y, tone if i % 2 == 0 else tone.lightened(0.05), prof[j].x, prof[j + 1].x)
 			if north or absf(angle_difference(step * i, 0.0)) < 1.6:
-				k.beam(dir(a0) * (prof[j].x - 0.1) + Vector3.UP * (prof[j].y - 0.1), dir(a0) * (prof[j + 1].x - 0.1) + Vector3.UP * (prof[j + 1].y - 0.12), 0.24, 0.3, Art.c("brass_dark"))
+				k.beam(dir(a0) * (prof[j].x - 0.1) + Vector3.UP * (prof[j].y - 0.1), dir(a0) * (prof[j + 1].x - 0.1) + Vector3.UP * (prof[j + 1].y - 0.12), 0.24, 0.3, Art.mat("brass_dark", Art.BRASS))
 	return [k, g]
 
 
@@ -91,18 +86,18 @@ static func _on_wall(k: MeshKit, a0: float, a1: float, f0: float, f1: float, y0:
 
 static func _bay(k: MeshKit, g: MeshKit, a0: float, a1: float, y: float, i: int, solid: bool) -> void:
 	## A wall of pigeonholes with a pointed window in every third bay. Flat colour panels carry most of it.
-	var wall: Color = Art.c("teal").lerp(Art.c("slate"), 0.35)
+	var wall: Color = Art.c("hall_wall")
 	var h: float = 4.6
 	_on_wall(k, a0, a1, 0.0, 1.0, y, y + 0.5, 0.0, Art.c("wood_light"))
 	_on_wall(k, a0, a1, 0.0, 1.0, y + 0.5, y + h - 0.35, 0.0, wall)
-	_on_wall(k, a0, a1, 0.0, 1.0, y + h - 0.35, y + h, 0.0, Art.c("brass"))
+	_on_wall(k, a0, a1, 0.0, 1.0, y + h - 0.35, y + h, 0.0, Art.mat("brass", Art.BRASS))
 	if i % 3 == 0:
-		_on_wall(k, a0, a1, 0.2, 0.8, y + 0.85, y + 3.2, 0.03, Art.c("brass"))
-		_on_wall(g, a0, a1, 0.25, 0.75, y + 1.0, y + 3.1, 0.06, Color("#7F97CF") if i % 2 == 0 else Color("#B7A6DC"))
+		_on_wall(k, a0, a1, 0.2, 0.8, y + 0.85, y + 3.2, 0.03, Art.mat("brass", Art.BRASS))
+		_on_wall(g, a0, a1, 0.25, 0.75, y + 1.0, y + 3.1, 0.06, Art.c("hall_window") if i % 2 == 0 else Art.c("hall_window_b"))
 		var mid: Vector3 = dir((a0 + a1) / 2.0) * -0.06
 		var l: Vector3 = dir(a0).lerp(dir(a1), 0.25) * R + mid + Vector3.UP * (y + 3.1)
 		var r: Vector3 = dir(a0).lerp(dir(a1), 0.75) * R + mid + Vector3.UP * (y + 3.1)
-		g.tri(l, r, (l + r) / 2.0 + Vector3.UP * 0.95, Color("#CDBFEA"))
+		g.tri(l, r, (l + r) / 2.0 + Vector3.UP * 0.95, Art.c("hall_window_tip"))
 		for t: float in [0.41, 0.58]:
 			_on_wall(k, a0, a1, t - 0.012, t + 0.012, y + 1.0, y + 3.5, 0.1, Art.c("wood_dark"))
 		_on_wall(k, a0, a1, 0.25, 0.75, y + 2.0, y + 2.12, 0.1, Art.c("wood_dark"))
@@ -120,22 +115,22 @@ static func _bay(k: MeshKit, g: MeshKit, a0: float, a1: float, y: float, i: int,
 		var p: Vector3 = dir(a0) * (R - 0.25)
 		k.push(Transform3D(Basis(Vector3.UP, -a0), p))
 		k.box(Vector3(0, y + h / 2.0, 0), Vector3(0.42, h, 0.42), Art.c("wood"))
-		k.box(Vector3(0, y + h - 0.2, 0.05), Vector3(0.8, 0.3, 0.7), Art.c("brass_dark"))
+		k.box(Vector3(0, y + h - 0.2, 0.05), Vector3(0.8, 0.3, 0.7), Art.mat("brass_dark", Art.BRASS))
 		k.pop()
 		if y > 0.0:
 			# A gallery rail runs along the back of the upper floors.
 			for yy: float in [0.1, 1.05]:
-				k.beam(dir(a0) * (R - 1.7) + Vector3.UP * (y + yy), dir(a1) * (R - 1.7) + Vector3.UP * (y + yy), 0.1 if yy > 0.5 else 2.9, 0.1, Art.c("brass") if yy > 0.5 else Art.c("wood"))
+				k.beam(dir(a0) * (R - 1.7) + Vector3.UP * (y + yy), dir(a1) * (R - 1.7) + Vector3.UP * (y + yy), 0.1 if yy > 0.5 else 2.9, 0.1, Art.mat("brass", Art.BRASS) if yy > 0.5 else Art.c("wood"))
 			for t: float in [0.0, 0.33, 0.66]:
 				var q: Vector3 = dir(lerpf(a0, a1, t)) * (R - 1.7) + Vector3.UP * y
-				k.box(q + Vector3.UP * 0.55, Vector3(0.08, 1.0, 0.08), Art.c("brass_dark"))
+				k.box(q + Vector3.UP * 0.55, Vector3(0.08, 1.0, 0.08), Art.mat("brass_dark", Art.BRASS))
 
 
 static func _doorway(k: MeshKit, a0: float, a1: float) -> void:
 	var w: float = a1 - a0
 	_panel(k, a0, a0 + w * 0.08, 0.0, 4.6, Art.c("wood"))
 	_panel(k, a1 - w * 0.08, a1, 0.0, 4.6, Art.c("wood"))
-	_panel(k, a0, a1, 3.9, 4.6, Art.c("brass_dark"))
+	_panel(k, a0, a1, 3.9, 4.6, Art.mat("brass_dark", Art.BRASS))
 
 
 static func outside() -> MeshKit:
@@ -148,7 +143,7 @@ static func outside() -> MeshKit:
 		var low: float = 3.9 if i == SIDES / 2 else 0.0
 		k.quad(dir(a1) * r + Vector3.UP * low, dir(a0) * r + Vector3.UP * low, dir(a0) * r + Vector3.UP * 14.0, dir(a1) * r + Vector3.UP * 14.0, Art.c("plaster_b") if i % 2 else Art.c("plaster"))
 		for f: float in [4.6, 9.2, 13.9]:
-			k.beam(dir(a0) * (r + 0.1) + Vector3.UP * f, dir(a1) * (r + 0.1) + Vector3.UP * f, 0.5, 0.35, Art.c("brass_dark"))
+			k.beam(dir(a0) * (r + 0.1) + Vector3.UP * f, dir(a1) * (r + 0.1) + Vector3.UP * f, 0.5, 0.35, Art.mat("brass_dark", Art.BRASS))
 		k.push(Transform3D(Basis(Vector3.UP, -a0), dir(a0) * r))
 		k.box(Vector3(0, 7.0, 0), Vector3(0.6, 14.0, 0.6), Art.c("stone_dark"))
 		k.pop()
@@ -162,5 +157,5 @@ static func outside() -> MeshKit:
 		for j: int in 3:
 			var tone: Color = Art.c("roof_b") if i % 2 else Art.c("roof_b").lightened(0.07)
 			k.quad(dir(a1) * prof[j].x + Vector3.UP * prof[j].y, dir(a0) * prof[j].x + Vector3.UP * prof[j].y, dir(a0) * prof[j + 1].x + Vector3.UP * prof[j + 1].y, dir(a1) * prof[j + 1].x + Vector3.UP * prof[j + 1].y, tone)
-	k.ring(Vector3(0, 21.6, 0), Vector3.UP, 4.5, 0.35, Art.c("brass"), 24, 6)
+	k.ring(Vector3(0, 21.6, 0), Vector3.UP, 4.5, 0.35, Art.mat("brass", Art.BRASS), 24, 6)
 	return k

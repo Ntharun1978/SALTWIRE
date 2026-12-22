@@ -17,6 +17,8 @@ var _step: int = 0
 var _on_tray: int = -1
 var _locked: bool = false
 var _struck: bool = false
+## The press has chosen its spot and stops following. A click says so: now is the time to leave.
+var _set: bool = false
 var _leads: Array[ThreadRing] = []
 var _slots: Array[ThreadRing] = []
 var _marks: Array[FloorMark] = []
@@ -209,6 +211,7 @@ func _press(_delta: float) -> void:
 		if here < 0 and t < float(tune["wait_s"]):
 			return
 		_locked = true
+		_set = false
 		t = 0.0
 		Audio.play("tell_stamp", b.global_position)
 		b.call_name(0.5)
@@ -217,6 +220,9 @@ func _press(_delta: float) -> void:
 		if t < length * float(tune["lock"]):
 			_on_tray = here
 			aim = hall.to_global(tray(here)) if here >= 0 else _reachable(p.global_position)
+		elif not _set:
+			_set = true
+			Audio.play("tray_click", aim)
 		_loom(active, t / length, aim)
 		_marks[0].show_at(aim, 0.0, t / length)
 		return

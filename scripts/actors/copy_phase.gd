@@ -78,7 +78,8 @@ func here() -> CopySide:
 
 
 func truth() -> int:
-	return int(tune["true_ledge"][side])
+	## Which balcony is the real one. It moves with every new attempt, so prints and flag stay worth reading.
+	return (int(tune["true_ledge"][side]) + maxi(b.tries - 1, 0)) % 3
 
 
 func may_launch(which: int) -> bool:
@@ -211,7 +212,9 @@ func _storm(delta: float) -> void:
 		_rest = float(tune["wave_rest_s"])
 	var lead: float = float(tune["vent_early_s"])
 	var near: float = float(b.spec["phases"][1]["tell_s"]) * b.longer()
-	here().vent_on = (w.step == PaperWave.Step.TELL and w.time > near - lead) or w.step == PaperWave.Step.RUN or _rest > 1.0
+	here().vent_on = (w.step == PaperWave.Step.TELL and w.time > near - lead) or w.step == PaperWave.Step.RUN or (not w.is_busy() and _rest > 1.0)
+	if Geo.flat_distance(hall.to_local(b.world.player.global_position), here().deck_at()) < float(tune["deck_r"]) + 0.6:
+		w.touched = true  # The platform breaks the wave. Whoever is over it has made it.
 	if hinting("glide"):
 		_guide.show_at(hall.to_global(here().deck_at()))
 		_guide.param("radius", 0.8 + 0.15 * absf(sin(t * 3.0)))

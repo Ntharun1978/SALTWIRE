@@ -22,11 +22,11 @@ var _smile_now: float = 1.0
 func _ready() -> void:
 	# The gimbal it rides on.
 	var yoke: MeshKit = MeshKit.new(2)
-	yoke.ring(Vector3(0, 0, -0.55), Vector3.BACK, 2.3, 0.13, Art.c("brass"), 30, 6)
-	yoke.beam(Vector3(0, 0, -0.6), Vector3(0, 0, -2.2), 0.5, 0.5, Art.c("brass_dark"))
+	yoke.ring(Vector3(0, 0, -0.55), Vector3.BACK, 2.3, 0.13, Art.mat("brass", Art.BRASS), 30, 6)
+	yoke.beam(Vector3(0, 0, -0.6), Vector3(0, 0, -2.2), 0.5, 0.5, Art.mat("brass_dark", Art.BRASS))
 	for x: float in [-1.0, 1.0]:
-		yoke.ball(Vector3(x * 2.3, 0, -0.5), Vector3.ONE * 0.24, Art.c("brass_dark"), 8, 5)
-		yoke.cyl(Vector3(x * 2.3, 0, -0.5), Vector3(x * 1.6, 0, -0.3), 0.09, 0.09, Art.c("brass"), 6)
+		yoke.ball(Vector3(x * 2.3, 0, -0.5), Vector3.ONE * 0.24, Art.mat("brass_dark", Art.BRASS), 8, 5)
+		yoke.cyl(Vector3(x * 2.3, 0, -0.5), Vector3(x * 1.6, 0, -0.3), 0.09, 0.09, Art.mat("brass", Art.BRASS), 6)
 	for i: int in 26:
 		var a: float = TAU * i / 26.0
 		yoke.box(Vector3(cos(a) * 2.3, sin(a) * 2.3, -0.42), Vector3(0.16, 0.16, 0.08), Art.c("cream"))
@@ -74,12 +74,12 @@ func _shell() -> MeshKit:
 			row.append(Vector3(px, y, _depth(x, y) - (0.0 if r < 0.99 else 0.1)))
 		rows.append(row)
 	k.grid(rows, [Art.c("pearl")], true, true)
-	k.ring(Vector3(0, 0, -0.02), Vector3.BACK, 1.0, 0.0, Art.c("brass"), 4, 3)
+	k.ring(Vector3(0, 0, -0.02), Vector3.BACK, 1.0, 0.0, Art.mat("brass", Art.BRASS), 4, 3)
 	var rim: PackedVector3Array = []
 	for j: int in 31:
 		var a: float = TAU * j / 30.0
 		rim.append(Vector3(cos(a) * W * (1.0 + 0.10 * sin(a)), sin(a) * H, -0.08))
-	k.tube(rim, [0.1], 6, [Art.c("brass")], true, false)
+	k.tube(rim, [0.1], 6, [Art.mat("brass", Art.BRASS)], true, false)
 	# Nose, brows and two painted cheeks.
 	k.tube(PackedVector3Array([_on(0.0, 0.5), _on(0.02, 0.1) + Vector3(0, 0, 0.12), _on(0.0, -0.2) + Vector3(0, 0, 0.2), _on(0.0, -0.32)]), [0.06, 0.12, 0.17, 0.05], 8, [Art.c("pearl")])
 	for s: float in [-1.0, 1.0]:
@@ -88,8 +88,8 @@ func _shell() -> MeshKit:
 			var t: float = i / 6.0
 			brow.append(_on(s * lerpf(0.32, 1.08, t), 0.98 + 0.2 * sin(t * PI) - 0.06 * t) + Vector3(0, 0, 0.02))
 		k.tube(brow, [0.02, 0.05, 0.055, 0.05, 0.02], 5, [Art.c("ink")])
-		_disc(k, Vector2(s * 0.98, -0.3), 0.32, Color("#D9A9B8"))
-		_disc(k, Vector2(s * 0.98, -0.3), 0.18, Color("#C88BA3"), 0.02)
+		_disc(k, Vector2(s * 0.98, -0.3), 0.32, Art.c("blush"))
+		_disc(k, Vector2(s * 0.98, -0.3), 0.18, Art.c("blush_deep"), 0.02)
 	_disc(k, Vector2(0, 1.5), 0.2, Art.c("plum"), 0.01)
 	return k
 
@@ -154,7 +154,7 @@ func _make_eye() -> void:
 	add_child(eye)
 	var k: MeshKit = MeshKit.new(13)
 	k.push(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO))
-	k.lathe([Vector2(0.6, -0.7), Vector2(1.45, -0.3), Vector2(1.6, 0.25), Vector2(1.38, 0.34), Vector2(1.3, 0.1), Vector2(0.0, 0.05)], 24, [Art.c("brass_dark"), Art.c("plum"), Art.c("brass"), Art.c("brass_dark"), Art.c("ink")])
+	k.lathe([Vector2(0.6, -0.7), Vector2(1.45, -0.3), Vector2(1.6, 0.25), Vector2(1.38, 0.34), Vector2(1.3, 0.1), Vector2(0.0, 0.05)], 24, [Art.mat("brass_dark", Art.BRASS), Art.c("plum"), Art.mat("brass", Art.BRASS), Art.mat("brass_dark", Art.BRASS), Art.c("ink")])
 	k.pop()
 	for i: int in 8:
 		var a: float = TAU * i / 8.0
@@ -164,8 +164,8 @@ func _make_eye() -> void:
 	eye.add_child(k.node())
 	var g: MeshKit = MeshKit.new(14)
 	g.jitter = 0.0
-	for r: Array in [[1.22, "#6F86B8", 0.12], [0.92, "#B9C6EA", 0.17], [0.55, "#FFF3E0", 0.22]]:
-		g.cyl(Vector3(0, 0, r[2] - 0.05), Vector3(0, 0, r[2]), r[0], r[0], Color(r[1]), 22)
+	for r: Array in [[1.22, "lens_dim", 0.12], [0.92, "lens", 0.17], [0.55, "hall_warm", 0.22]]:
+		g.cyl(Vector3(0, 0, r[2] - 0.05), Vector3(0, 0, r[2]), r[0], r[0], Art.c(r[1]), 22)
 	_iris = g.node(HallArt.glow(), false)
 	eye.add_child(_iris)
 	_halo = HallArt.halo(Color(0.72, 0.78, 1.0, 0.55), 6.5)

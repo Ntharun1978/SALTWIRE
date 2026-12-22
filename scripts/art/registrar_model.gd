@@ -81,15 +81,15 @@ static func shoulder(i: int) -> Vector3:
 
 func _plinth() -> MeshKit:
 	var k: MeshKit = MeshKit.new(3)
-	k.lathe([Vector2(4.1, 0.0), Vector2(4.05, 0.14), Vector2(3.75, 0.2), Vector2(3.7, 0.32), Vector2(0.0, 0.32)], 28, [Art.c("brass_dark"), Art.c("brass"), Art.c("wood_dark"), Art.c("wood")], false)
+	k.lathe([Vector2(4.1, 0.0), Vector2(4.05, 0.14), Vector2(3.75, 0.2), Vector2(3.7, 0.32), Vector2(0.0, 0.32)], 28, [Art.mat("brass_dark", Art.BRASS), Art.mat("brass", Art.BRASS), Art.c("wood_dark"), Art.c("wood")], false)
 	for i: int in 28:
 		var a: float = TAU * i / 28.0
 		k.box(Vector3(cos(a) * 3.92, 0.2, sin(a) * 3.92), Vector3(0.16, 0.1, 0.16), Art.c("cream"))
 	# The lead screw everything turns on.
-	k.cyl(Vector3(0, 0.3, 0), Vector3(0, 13.6, 0), 0.34, 0.34, Art.c("brass_dark"), 10)
+	k.cyl(Vector3(0, 0.3, 0), Vector3(0, 13.6, 0), 0.34, 0.34, Art.mat("brass_dark", Art.BRASS), 10)
 	for i: int in 44:
 		var a: float = i * 0.9
-		k.box(Vector3(cos(a) * 0.36, 0.5 + i * 0.29, sin(a) * 0.36), Vector3(0.22, 0.09, 0.22), Art.c("brass"))
+		k.box(Vector3(cos(a) * 0.36, 0.5 + i * 0.29, sin(a) * 0.36), Vector3(0.22, 0.09, 0.22), Art.mat("brass", Art.BRASS))
 	return k
 
 
@@ -102,10 +102,10 @@ func _cage_mesh() -> MeshKit:
 			continue
 		var at: Vector3 = Vector3(cos(a) * 3.45, 0, sin(a) * 3.45)
 		k.push(Transform3D(Basis.IDENTITY, at))
-		k.lathe([Vector2(0.2, 0.34), Vector2(0.2, 0.55), Vector2(0.1, 0.7), Vector2(0.15, 1.5), Vector2(0.09, 2.4), Vector2(0.2, 2.75), Vector2(0.24, 3.1)], 7, [Art.c("brass"), Art.c("brass_dark"), Art.c("plum"), Art.c("plum"), Art.c("brass"), Art.c("brass_dark")])
+		k.lathe([Vector2(0.2, 0.34), Vector2(0.2, 0.55), Vector2(0.1, 0.7), Vector2(0.15, 1.5), Vector2(0.09, 2.4), Vector2(0.2, 2.75), Vector2(0.24, 3.1)], 7, [Art.mat("brass", Art.BRASS), Art.mat("brass_dark", Art.BRASS), Art.c("plum"), Art.c("plum"), Art.mat("brass", Art.BRASS), Art.mat("brass_dark", Art.BRASS)])
 		k.pop()
 	# The first floor: a heavy moulded ring with a fringe of address tags.
-	k.lathe([Vector2(0.0, 3.0), Vector2(3.3, 3.0), Vector2(3.95, 3.15), Vector2(4.05, 3.42), Vector2(3.6, 3.55), Vector2(0.0, 3.6)], 30, [Art.c("wood_dark"), Art.c("wood"), Art.c("brass"), Art.c("wood"), Art.c("wood")], false)
+	k.lathe([Vector2(0.0, 3.0), Vector2(3.3, 3.0), Vector2(3.95, 3.15), Vector2(4.05, 3.42), Vector2(3.6, 3.55), Vector2(0.0, 3.6)], 30, [Art.c("wood_dark"), Art.c("wood"), Art.mat("brass", Art.BRASS), Art.c("wood"), Art.c("wood")], false)
 	for i: int in 54:
 		var a: float = TAU * i / 54.0
 		var d: Vector3 = Vector3(cos(a), 0, sin(a))
@@ -115,12 +115,12 @@ func _cage_mesh() -> MeshKit:
 		var p: Vector3 = d * 3.98 + Vector3.UP * 3.16
 		k.sheet(p - s, p - s + Vector3(0, -drop, 0), p + s + Vector3(0, -drop - 0.06, 0), p + s, tone)
 	# The two upper floors and the shoulder brackets.
-	k.lathe([Vector2(0.0, 5.25), Vector2(3.1, 5.25), Vector2(3.3, 5.42), Vector2(3.0, 5.62), Vector2(0.0, 5.66)], 26, [Art.c("wood_dark"), Art.c("brass"), Art.c("plum"), Art.c("wood")], false)
-	k.lathe([Vector2(0.0, 7.75), Vector2(2.7, 7.8), Vector2(3.05, 7.95), Vector2(2.8, 8.1), Vector2(0.0, 8.1)], 26, [Art.c("wood_dark"), Art.c("brass"), Art.c("plum"), Art.c("wood")], false)
+	k.lathe([Vector2(0.0, 5.25), Vector2(3.1, 5.25), Vector2(3.3, 5.42), Vector2(3.0, 5.62), Vector2(0.0, 5.66)], 26, [Art.c("wood_dark"), Art.mat("brass", Art.BRASS), Art.c("plum"), Art.c("wood")], false)
+	k.lathe([Vector2(0.0, 7.75), Vector2(2.7, 7.8), Vector2(3.05, 7.95), Vector2(2.8, 8.1), Vector2(0.0, 8.1)], 26, [Art.c("wood_dark"), Art.mat("brass", Art.BRASS), Art.c("plum"), Art.c("wood")], false)
 	for i: int in 3:
 		var p: Vector3 = shoulder(i)
-		k.beam(Vector3(p.x * 0.3, p.y - 0.1, p.z * 0.3), p, 0.5, 0.42, Art.c("brass_dark"))
-		k.ball(p, Vector3.ONE * 0.52, Art.c("brass"), 12, 7)
+		k.beam(Vector3(p.x * 0.3, p.y - 0.1, p.z * 0.3), p, 0.5, 0.42, Art.mat("brass_dark", Art.BRASS))
+		k.ball(p, Vector3.ONE * 0.52, Art.mat("brass", Art.BRASS), 12, 7)
 	_canopy(k)
 	return k
 
@@ -150,10 +150,10 @@ func _canopy(k: MeshKit) -> void:
 		var other: Color = Art.c("plum") if i % 2 == 0 else Art.c("cream")
 		k.sheet(e0, e0.lerp(low, 0.75) + Vector3.DOWN * 0.1, low, e0.lerp(e1, 0.5), other)
 		k.sheet(e0.lerp(e1, 0.5), low, e1.lerp(low, 0.75) + Vector3.DOWN * 0.1, e1, other.darkened(0.06))
-		k.beam(Vector3(cos(a0) * 4.35, 9.52, sin(a0) * 4.35), Vector3(cos(a0) * 0.5, 13.02, sin(a0) * 0.5), 0.09, 0.09, Art.c("brass"))
-	k.ring(Vector3(0, 9.5, 0), Vector3.UP, 4.38, 0.09, Art.c("brass"), 30, 5)
+		k.beam(Vector3(cos(a0) * 4.35, 9.52, sin(a0) * 4.35), Vector3(cos(a0) * 0.5, 13.02, sin(a0) * 0.5), 0.09, 0.09, Art.mat("brass", Art.BRASS))
+	k.ring(Vector3(0, 9.5, 0), Vector3.UP, 4.38, 0.09, Art.mat("brass", Art.BRASS), 30, 5)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 13.0, 0)))
-	k.lathe([Vector2(0.75, 0.0), Vector2(0.62, 0.16), Vector2(0.45, 0.75), Vector2(0.25, 1.05), Vector2(0.1, 1.15), Vector2(0.0, 1.6)], 12, [Art.c("brass"), Art.c("brass"), Art.c("brass_dark"), Art.c("brass")])
+	k.lathe([Vector2(0.75, 0.0), Vector2(0.62, 0.16), Vector2(0.45, 0.75), Vector2(0.25, 1.05), Vector2(0.1, 1.15), Vector2(0.0, 1.6)], 12, [Art.mat("brass", Art.BRASS), Art.mat("brass", Art.BRASS), Art.mat("brass_dark", Art.BRASS), Art.mat("brass", Art.BRASS)])
 	k.pop()
 
 
@@ -164,7 +164,7 @@ func _cage_lamps() -> MeshKit:
 	for row: Array in [[3.9, 3.0, 22], [3.25, 5.24, 18], [4.4, 9.36, 24]]:
 		for i: int in row[2]:
 			var a: float = TAU * i / float(row[2])
-			k.ball(Vector3(cos(a) * row[0], row[1], sin(a) * row[0]), Vector3.ONE * 0.085, Color("#FFE9C9") if i % 2 == 0 else Art.c("lilac"), 6, 4)
+			k.ball(Vector3(cos(a) * row[0], row[1], sin(a) * row[0]), Vector3.ONE * 0.085, Art.c("hall_warm") if i % 2 == 0 else Art.c("lilac"), 6, 4)
 	return k
 
 
@@ -194,7 +194,7 @@ func _storey(r: float, h: float, bays: int, seed_value: int) -> MeshKit:
 				k.pop()
 		k.pop()
 	for y: float in [-h / 2.0, h / 2.0]:
-		k.ring(Vector3(0, y, 0), Vector3.UP, r + 0.02, 0.07, Art.c("brass"), bays, 5)
+		k.ring(Vector3(0, y, 0), Vector3.UP, r + 0.02, 0.07, Art.mat("brass", Art.BRASS), bays, 5)
 	return k
 
 
@@ -206,10 +206,10 @@ func _limb(upper: bool) -> Node3D:
 	var w: float = 0.46 if upper else 0.34
 	k.box(Vector3(0, BONE * 0.42, 0), Vector3(w, BONE * 0.72, w * 1.25), Art.c("plum") if upper else Art.c("wood"), null, 0.72)
 	for x: float in [-1.0, 1.0]:
-		k.cyl(Vector3(x * w * 0.72, 0.1, 0), Vector3(x * w * 0.6, BONE, 0), 0.085, 0.07, Art.c("brass"), 6)
+		k.cyl(Vector3(x * w * 0.72, 0.1, 0), Vector3(x * w * 0.6, BONE, 0), 0.085, 0.07, Art.mat("brass", Art.BRASS), 6)
 	for y: float in [0.12, 0.45, 0.8]:
-		k.box(Vector3(0, BONE * y, 0), Vector3(w * 1.9, 0.15, w * 1.5), Art.c("brass_dark"))
-	k.ball(Vector3(0, BONE, 0), Vector3.ONE * (0.42 if upper else 0.34), Art.c("brass"), 10, 6)
+		k.box(Vector3(0, BONE * y, 0), Vector3(w * 1.9, 0.15, w * 1.5), Art.mat("brass_dark", Art.BRASS))
+	k.ball(Vector3(0, BONE, 0), Vector3.ONE * (0.42 if upper else 0.34), Art.mat("brass", Art.BRASS), 10, 6)
 	var n: Node3D = k.node()
 	cage.add_child(n)
 	return n
@@ -220,11 +220,11 @@ func _press_head(i: int) -> Node3D:
 	var n: Node3D = Node3D.new()
 	cage.add_child(n)
 	var k: MeshKit = MeshKit.new(44)
-	k.cyl(Vector3.ZERO, Vector3(0, -0.7, 0), 0.2, 0.24, Art.c("brass_dark"), 8)
+	k.cyl(Vector3.ZERO, Vector3(0, -0.7, 0), 0.2, 0.24, Art.mat("brass_dark", Art.BRASS), 8)
 	for j: int in 4:
 		k.ring(Vector3(0, -0.2 - j * 0.15, 0), Vector3.UP, 0.34, 0.055, Art.c("steel"), 12, 4)
-	k.lathe([Vector2(0.0, -PRESS_H + 0.12), Vector2(1.34, -PRESS_H + 0.12), Vector2(1.44, -PRESS_H + 0.3), Vector2(1.3, -PRESS_H + 0.45), Vector2(1.12, -1.0), Vector2(0.7, -0.74), Vector2(0.0, -0.7)], 20, [Art.c("brass_dark"), Art.c("brass"), Art.c("brass"), Art.c("plum"), Art.c("plum"), Art.c("brass")])
-	k.ring(Vector3(0, -1.22, 0), Vector3.UP, 1.24, 0.07, Art.c("brass"), 20, 5)
+	k.lathe([Vector2(0.0, -PRESS_H + 0.12), Vector2(1.34, -PRESS_H + 0.12), Vector2(1.44, -PRESS_H + 0.3), Vector2(1.3, -PRESS_H + 0.45), Vector2(1.12, -1.0), Vector2(0.7, -0.74), Vector2(0.0, -0.7)], 20, [Art.mat("brass_dark", Art.BRASS), Art.mat("brass", Art.BRASS), Art.mat("brass", Art.BRASS), Art.c("plum"), Art.c("plum"), Art.mat("brass", Art.BRASS)])
+	k.ring(Vector3(0, -1.22, 0), Vector3.UP, 1.24, 0.07, Art.mat("brass", Art.BRASS), 20, 5)
 	n.add_child(_own(k))
 	var plate: MeshKit = MeshKit.new(45)
 	plate.jitter = 0.0

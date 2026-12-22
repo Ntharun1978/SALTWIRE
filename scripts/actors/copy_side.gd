@@ -78,7 +78,7 @@ func _ready() -> void:
 		f.position = Vector3(-1.5 * inward(), 2.55, 0.6 - i * 0.6)
 		f.rotation.y = -0.5 if side == 1 else PI + 0.5
 		flags.append(f)
-		var r: ThreadRing = RegistrarPhase.ring(names[i], "bridge", [], "bird", n, Vector3(0.9 * inward(), 0, 0))
+		var r: ThreadRing = RegistrarPhase.ring(names[i], "bridge", [], "bird", n, Geo.flat(SortingHall.local("LAUNCH_%d" % side) - ledge_at(i)).normalized() * 1.85)
 		r.enabled = func() -> bool: return _phase.may_launch(side)
 		ledges.append(r)
 		_shapes.append(SortingHall._cylinder(body, ledge_at(i) + Vector3.DOWN * 0.2, 2.0, 0.4))

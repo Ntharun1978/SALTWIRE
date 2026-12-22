@@ -18,6 +18,8 @@ var dome: MeshInstance3D
 var sun: DirectionalLight3D
 var env: Environment
 var plants: Array[GroundCover] = []
+## Air of a large room Iri stands in, with the same keys as an island's `air`. Empty outdoors.
+var room: Dictionary = {}
 var _first: bool = true
 var _shore: PackedByteArray = []
 var _shore_size: Vector2i
@@ -185,7 +187,9 @@ func _breathe(at: Vector3, delta: float) -> void:
 	for g: GroundCover in plants:
 		if Geo.flat_distance(at, g.terrain.centre) < g.terrain.half + 10.0:
 			air = g.air
-	var k: float = 1.0 if _first else 1.0 - exp(-0.8 * delta)
+	if not room.is_empty():
+		air = room
+	var k: float = 1.0 if _first else 1.0 - exp(-(0.8 if room.is_empty() else 2.5) * delta)
 	_first = false
 	env.fog_light_color = env.fog_light_color.lerp(Art.c(air["fog"]) if air.has("fog") else Art.sky("fog"), k)
 	env.fog_density = lerpf(env.fog_density, air.get("density", FOG), k)

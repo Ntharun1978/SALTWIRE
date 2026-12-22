@@ -119,7 +119,7 @@ static func desk(k: MeshKit) -> void:
 	k.box(Vector3(0, 0.74, 0.02), Vector3(1.45, 0.2, 0.82), Art.c("wood"))
 	for x: float in [-0.36, 0.36]:
 		k.box(Vector3(x, 0.74, 0.44), Vector3(0.62, 0.15, 0.02), wood)
-		k.ball(Vector3(x, 0.74, 0.47), Vector3.ONE * 0.035, Art.c("brass"), 6, 4)
+		k.ball(Vector3(x, 0.74, 0.47), Vector3.ONE * 0.035, Art.mat("brass", Art.BRASS), 6, 4)
 	k.box(Vector3(0, 1.02, -0.4), Vector3(1.66, 0.22, 0.12), Art.c("wood"))
 	for i: int in 6:
 		k.box(Vector3(-0.62 + i * 0.25, 1.08, -0.4), Vector3(0.17, 0.2, 0.08), [Art.c("paper"), Art.c("cream"), Art.c("lilac")][i % 3])
@@ -130,8 +130,8 @@ static func desk(k: MeshKit) -> void:
 	k.pop()
 	for m: Array in [[Vector3(0.44, 0.92, 0.14), Art.c("teal"), 0.6], [Vector3(0.64, 0.92, -0.04), Art.c("cream"), -0.8]]:
 		mug(k, m[0], m[1], m[2])
-	k.cyl(Vector3(-0.6, 0.92, -0.1), Vector3(-0.6, 0.95, -0.1), 0.13, 0.11, Art.c("brass_dark"), 10)
-	k.tube(PackedVector3Array([Vector3(-0.6, 0.95, -0.1), Vector3(-0.66, 1.25, -0.12), Vector3(-0.5, 1.46, 0.0)]), [0.02], 5, [Art.c("brass")])
+	k.cyl(Vector3(-0.6, 0.92, -0.1), Vector3(-0.6, 0.95, -0.1), 0.13, 0.11, Art.mat("brass_dark", Art.BRASS), 10)
+	k.tube(PackedVector3Array([Vector3(-0.6, 0.95, -0.1), Vector3(-0.66, 1.25, -0.12), Vector3(-0.5, 1.46, 0.0)]), [0.02], 5, [Art.mat("brass", Art.BRASS)])
 
 
 static func mug(k: MeshKit, at: Vector3, col: Color, turn: float) -> void:
@@ -143,7 +143,7 @@ static func mug(k: MeshKit, at: Vector3, col: Color, turn: float) -> void:
 
 static func desk_lamp(k: MeshKit) -> void:
 	k.jitter = 0.0
-	k.ball(Vector3(-0.47, 1.47, 0.03), Vector3(0.11, 0.09, 0.11), Color("#FFE9C9"), 10, 6)
+	k.ball(Vector3(-0.47, 1.47, 0.03), Vector3(0.11, 0.09, 0.11), Art.c("hall_warm"), 10, 6)
 
 
 static func letter_pier(k: MeshKit, seed_value: int) -> void:
@@ -169,22 +169,22 @@ static func letter_pier(k: MeshKit, seed_value: int) -> void:
 		k.cyl(Vector3(0, 0, -0.06), Vector3(0, 0, 0.06), 0.4, 0.36, Art.c("plum"), 14)
 		Etch.draw(k, "bell", 0.24, Art.c("lilac"))
 		k.pop()
-	k.box(Vector3(0, 0.36 + h * 0.3, 0), Vector3(w + 0.08, 0.1, d + 0.08), Art.c("brass_dark"))
+	k.box(Vector3(0, 0.36 + h * 0.3, 0), Vector3(w + 0.08, 0.1, d + 0.08), Art.mat("brass_dark", Art.BRASS))
 
 
 static func tray(k: MeshKit, symbol: String, sign_at: Vector3) -> void:
 	## A brass sorting tray on a floor plate, beside a tall sign with its emblem. The sign faces +Z.
 	k.cyl(Vector3(0, 0, 0), Vector3(0, 0.05, 0), 3.05, 3.05, Art.c("wood_dark"), 30, false)
-	k.ring(Vector3(0, 0.05, 0), Vector3.UP, 3.0, 0.06, Art.c("brass"), 34, 5)
-	k.ring(Vector3(0, 0.05, 0), Vector3.UP, 1.45, 0.04, Art.c("brass"), 24, 4)
+	k.ring(Vector3(0, 0.05, 0), Vector3.UP, 3.0, 0.06, Art.mat("brass", Art.BRASS), 34, 5)
+	k.ring(Vector3(0, 0.05, 0), Vector3.UP, 1.45, 0.04, Art.mat("brass", Art.BRASS), 24, 4)
 	k.push(Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0.055, 0)))
 	Etch.draw(k, symbol, 1.15, Art.c("cream"))
 	k.pop()
 	k.push(Transform3D(Basis.IDENTITY, sign_at))
 	k.box(Vector3(0, 0.12, 0), Vector3(1.0, 0.24, 0.7), Art.c("stone_dark"))
-	k.cyl(Vector3(0, 0.2, 0), Vector3(0, 2.5, 0), 0.11, 0.08, Art.c("brass"), 8)
+	k.cyl(Vector3(0, 0.2, 0), Vector3(0, 2.5, 0), 0.11, 0.08, Art.mat("brass", Art.BRASS), 8)
 	k.push(Transform3D(Basis(Vector3.RIGHT, -0.12), Vector3(0, 3.35, 0)))
-	k.cyl(Vector3(0, 0, -0.09), Vector3(0, 0, 0.05), 1.06, 1.06, Art.c("brass"), 24)
+	k.cyl(Vector3(0, 0, -0.09), Vector3(0, 0, 0.05), 1.06, 1.06, Art.mat("brass", Art.BRASS), 24)
 	k.cyl(Vector3(0, 0, 0.0), Vector3(0, 0, 0.1), 0.94, 0.94, Art.c("cream"), 24)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.12)))
 	Etch.draw(k, symbol, 0.72, Art.c("ink"))

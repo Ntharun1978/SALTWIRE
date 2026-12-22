@@ -6,6 +6,8 @@ extends Node3D
 var registrar: Registrar
 var body: StaticBody3D
 var gate: StaticBody3D
+## Keeps Iri out of the machine during the fight. Afterwards the way to the desk is free.
+var core: CollisionShape3D
 var boats: MultiMeshInstance3D
 var tide: MeshInstance3D
 var inside: bool = false
@@ -17,7 +19,6 @@ var _clock: float = 0.0
 var _outer: Node3D
 var _lamp: OmniLight3D
 var _key: SpotLight3D
-var _day: Dictionary = {}
 
 
 static func spec(id: String) -> Array:
@@ -91,9 +92,9 @@ func _build_room() -> void:
 	var lanterns: MeshKit = MeshKit.new(35)
 	var frames: MeshKit = MeshKit.new(36)
 	for p: Vector3 in glows:
-		lanterns.ball(p, Vector3(0.3, 0.38, 0.3), Color("#FFE3C4"), 8, 6)
-		frames.cyl(p + Vector3.UP * 0.34, p + Vector3.UP * 6.0, 0.03, 0.03, Art.c("brass_dark"), 4)
-		frames.cyl(p + Vector3.UP * 0.3, p + Vector3.UP * 0.44, 0.24, 0.1, Art.c("brass"), 8)
+		lanterns.ball(p, Vector3(0.3, 0.38, 0.3), Art.c("hall_warm"), 8, 6)
+		frames.cyl(p + Vector3.UP * 0.34, p + Vector3.UP * 6.0, 0.03, 0.03, Art.mat("brass_dark", Art.BRASS), 4)
+		frames.cyl(p + Vector3.UP * 0.3, p + Vector3.UP * 0.44, 0.24, 0.1, Art.mat("brass", Art.BRASS), 8)
 	add_child(lanterns.node(HallArt.glow(), false))
 	add_child(frames.node(null, false))
 	add_child(HallArt.halos(glows, Color(1.0, 0.8, 0.62, 0.55), 4.2))
@@ -136,6 +137,9 @@ func _build_ground() -> void:
 	gate.collision_layer = 1 << 10
 	gate.collision_mask = 0
 	add_child(gate)
+	core = _cylinder(wall, local("MACHINE") + Vector3.UP * 5.0, 3.9, 10.0)
+	core.disabled = QuestBook.is_done("B_BF")
+	_box(wall, local("DESK") + Vector3.UP * 0.3, Vector3(1.9, 1.2, 0.9))
 	_box(gate, Vector3(0, 2.0, HallShell.R + 0.1), Vector3(5.0, 4.0, 0.5))
 
 
@@ -177,7 +181,7 @@ func _build_lights() -> void:
 	_key.look_at_from_position(to_global(_key.position), to_global(Vector3(0, 2.0, -4.0)))
 
 
-# Mood. The hall borrows the sun and the sky's light while Iri is inside and hands both back.
+# Mood. While Iri is inside, the hall brings its own air: a low sun, violet shade and lamps.
 
 func _process(delta: float) -> void:
 	_clock += delta * boat_pace
@@ -186,6 +190,7 @@ func _process(delta: float) -> void:
 	if here != inside:
 		inside = here
 		_outer.visible = not here
+		_apply_mood()
 	mood_goal = 0.0 if not inside else (0.55 if QuestBook.is_done("B_BF") else 1.0)
 	if not is_equal_approx(mood, mood_goal):
 		mood = move_toward(mood, mood_goal, delta * 1.5)
@@ -200,27 +205,15 @@ func _holds_view() -> bool:
 
 
 func _apply_mood() -> void:
-	_lamp.light_energy = 1.6 * mood
-	_key.light_energy = 2.2 * mood
-	var sky: Node = App.world.sky if App.world != null else null
-	if sky == null or not sky.get("sun") is DirectionalLight3D or not sky.get("env") is Environment:
+	_lamp.light_energy = 1.7 * mood
+	_key.light_energy = 2.4 * mood
+	if App.world == null or not App.world.sky is SeaSky:
 		return
-	if mood <= 0.0:
-		if not _day.is_empty():
-			sky.sun.light_energy = _day["sun"]
-			sky.env.ambient_light_energy = _day["energy"]
-			sky.env.ambient_light_color = _day["tone"]
-			_day.clear()
-		return
-	if _day.is_empty():
-		_day = {"sun": sky.sun.light_energy, "energy": sky.env.ambient_light_energy, "tone": sky.env.ambient_light_color}
-	sky.sun.light_energy = lerpf(_day["sun"], 0.32, mood)
-	sky.env.ambient_light_energy = lerpf(_day["energy"], 0.62, mood)
-	sky.env.ambient_light_color = Color(_day["tone"]).lerp(Color("#8C8FC4"), mood)
+	App.world.sky.room = Data.file("fights_r1")["hall_air"]["fight" if mood_goal > 0.8 else "after"] if inside else {}
 
 
 func _exit_tree() -> void:
-	mood = 0.0
+	inside = false
 	_apply_mood()
 
 
@@ -272,3 +265,4 @@ func enter() -> void:
 func on_fight(on: bool) -> void:
 	## Called by the Registrar when a fight starts or ends.
 	_open_gate(is_open() and not on)
+	core.set_deferred("disabled", is_open() and not on)
