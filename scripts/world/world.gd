@@ -12,6 +12,10 @@ var tuck: Node3D
 var pin: Variant = null
 var photo_mode: bool = false
 var region_now: String = "H"
+## Set before the world enters the tree: build one island per frame instead of all at once.
+var in_steps: bool = false
+signal progress(share: float)
+signal built
 var _autosave: float = 0.0
 var _pursuit: float = 99.0
 var _last_safe: Dictionary = {}
@@ -20,13 +24,38 @@ var _last_safe: Dictionary = {}
 func _ready() -> void:
 	App.world = self
 	Travel.world = self
-	sky = SeaSky.new()
-	add_child(sky)
+	var steps: Array[Callable] = _steps()
+	if not in_steps:
+		for step: Callable in steps:
+			step.call()
+		return
+	# One step a frame, so a phone never thinks the game has stopped. Nothing moves until the last one.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	for i: int in steps.size():
+		steps[i].call()
+		progress.emit((i + 1.0) / steps.size())
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	process_mode = Node.PROCESS_MODE_INHERIT
+	built.emit()
+
+
+func _steps() -> Array[Callable]:
+	var out: Array[Callable] = [func() -> void:
+		sky = SeaSky.new()
+		add_child(sky)]
 	for id: String in Data.file("regions")["regions"]:
 		var spec: Dictionary = Data.region(id)
 		if int(spec["release"]) <= Data.max_release() and ResourceLoader.exists(spec["script"]) and (Region.only.is_empty() or id in Region.only):
-			_add_region(id, load(spec["script"]).new(), id.to_lower())
-	add_child(Landmarks.new())
+			out.append(func() -> void: _add_region(id, load(spec["script"]).new(), id.to_lower()))
+	out.append(func() -> void: add_child(Landmarks.new()))
+	out.append(_people)
+	return out
+
+
+func _people() -> void:
+	## Iri, the skiff and everything that needs the islands to be there.
 	player = Player.new()
 	player.world = self
 	add_child(player)

@@ -57,7 +57,7 @@ func _continue(slot: int) -> Control:
 	words.add_child(Ui.light(Ui.label("%s · %s" % [Data.text("region_" + str(s["region"])), SlotText.goal(s)], 13.5)))
 	words.add_child(Ui.light(Ui.label(Data.text("slot_time", [slot, SlotText.clock(s["playtime_s"])]), 13.5)))
 	h.add_child(words)
-	return CardButton.make(h, App.continue_slot.bind(slot), 10, "main")
+	return CardButton.make(h, App.open_voyage.bind(slot), 10, "main")
 
 
 func _draw_fade(on: Control) -> void:

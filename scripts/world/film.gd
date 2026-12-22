@@ -19,7 +19,7 @@ func _ready() -> void:
 # Conversations
 
 func _on_line(who: String, _text: String) -> void:
-	if Dialogue.is_bark(Dialogue.current) or world.player.skiff != null or world.in_combat():
+	if not is_inside_tree() or Dialogue.is_bark(Dialogue.current) or world.player.skiff != null or world.in_combat():
 		return
 	if not _mine and not world.player.camera.shot.is_empty():
 		return

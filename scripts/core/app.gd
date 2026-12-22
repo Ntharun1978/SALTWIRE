@@ -28,6 +28,8 @@ var layer: CanvasLayer
 var world: Node = null
 var hud: Node = null
 var _talking: bool = false
+## True while the islands of a voyage are being built.
+var loading: bool = false
 ## Set by the main scene. In unit tests it stays null and no window is touched.
 var root_scene: Node = null
 var _cover: Node = null
@@ -131,7 +133,7 @@ func has_screen(screen_name: String) -> bool:
 
 func back() -> void:
 	## Closes exactly one layer: the top screen first, then it opens Pause during play.
-	if Travel.moving:
+	if Travel.moving or loading:
 		return
 	if not stack.is_empty():
 		stack.back().on_back()
@@ -148,31 +150,62 @@ func _refresh_visible() -> void:
 
 # Game sessions
 
-func new_voyage(slot: int, difficulty: String) -> void:
-	SaveStore.new_game(slot, difficulty)
-	enter_world()
-
-
 func continue_slot(slot: int) -> bool:
 	if not SaveStore.load_slot(slot):
 		Events.toast.emit(Data.text("load_failed"))
 		return false
 	enter_world()
+	_after_load()
+	return true
+
+
+func open_voyage(slot: int, difficulty: String = "") -> void:
+	## What the menus use: the envelope closes, the islands unfold behind it, and it opens on the voyage.
+	## With a difficulty it is a new voyage, without one the saved voyage of that slot.
+	if loading:
+		return
+	if difficulty != "":
+		SaveStore.new_game(slot, difficulty)
+	elif not SaveStore.load_slot(slot):
+		Events.toast.emit(Data.text("load_failed"))
+		return
+	loading = true
+	await _cover.run(true, "unfolding")
+	_make_world(true)
+	world.progress.connect(_cover.show_progress)
+	await world.built
+	_add_hud()
+	loading = false
+	if difficulty == "":
+		_after_load()
+	await _cover.run(false)
+
+
+func _after_load() -> void:
 	if SaveStore.recovered_from != "":
 		Events.toast.emit(Data.text("recovered"))
 	if SaveStore.state["last_event"] != "new_voyage":
 		push_screen("recap")
-	return true
 
 
 func enter_world() -> void:
+	_make_world(false)
+	_add_hud()
+
+
+func _make_world(in_steps: bool) -> void:
 	leave_world()
 	pop_all()
 	Dialogue.reset()
 	world = load(WORLD).new()
 	world.name = "World"
+	world.in_steps = in_steps
+	Dialogue.held = in_steps
 	var parent: Node = root_scene if root_scene != null else get_tree().root
 	parent.add_child(world)
+
+
+func _add_hud() -> void:
 	hud = load("res://scripts/ui/hud.gd").new()
 	add_child(hud)
 
@@ -216,7 +249,7 @@ func _notification(what: int) -> void:
 
 func lose_focus() -> void:
 	InputActions.release_all()
-	if world == null or not is_inside_tree():
+	if world == null or loading or not is_inside_tree():
 		return
 	world.safe_autosave()
 	if not has_screen("pause") and not has_screen("resume"):
@@ -224,7 +257,7 @@ func lose_focus() -> void:
 
 
 func quit_game() -> void:
-	if world != null:
+	if world != null and not loading:
 		world.safe_autosave()
 	get_tree().quit()
 

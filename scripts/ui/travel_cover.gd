@@ -4,6 +4,9 @@ extends CanvasLayer
 var _rect: ColorRect
 var _mark: Label
 var _seal: Control
+var _words: String = "travelling"
+## How much of the voyage is built, or below zero when there is nothing to wait for.
+var _share: float = -1.0
 
 
 func _ready() -> void:
@@ -30,13 +33,21 @@ func _ready() -> void:
 	add_child(_mark)
 
 
-func run(on: bool) -> void:
+func show_progress(share: float) -> void:
+	_share = share
+	_seal.queue_redraw()
+
+
+func run(on: bool, words: String = "travelling") -> void:
 	visible = true
+	if on:
+		_words = words
+		_share = 0.0 if words == "unfolding" else -1.0
 	var quick: bool = Settings.get_value("short_fade_travel") or Settings.get_value("reduced_motion")
 	var length: float = 0.25 if quick else float(Data.tune("post", "cable_s")) / 2.0
 	_rect.material.set_shader_parameter("plain", quick)
 	_rect.material.set_shader_parameter("dp", _rect.get_viewport_rect().size)
-	_mark.text = Data.text("travelling") if on and quick else ""
+	_mark.text = Data.text(_words) if on and quick else ""
 	_mark.add_theme_font_override("font", Ui.italic(600))
 	_mark.add_theme_font_size_override("font_size", Ui.px(24))
 	Ui.light(_mark)
@@ -75,4 +86,11 @@ func _draw_seal() -> void:
 	var bird: Rect2 = Rect2(c - Vector2.ONE * r * 0.48, Vector2.ONE * r * 0.96)
 	_seal.draw_texture_rect(Ui.icon("travel"), Rect2(bird.position + Vector2(0, -1.5), bird.size), false, Ui.col("brass_dark"))
 	_seal.draw_texture_rect(Ui.icon("travel"), bird, false, Ui.col("brass_light"))
-	_seal.draw_string(Ui.italic(600), Vector2(0, c.y + r + Ui.px(30)), Data.text("travelling"), HORIZONTAL_ALIGNMENT_CENTER, _seal.size.x, Ui.px(22), Ui.col("pen"))
+	_seal.draw_string(Ui.italic(600), Vector2(0, c.y + r + Ui.px(30)), Data.text(_words), HORIZONTAL_ALIGNMENT_CENTER, _seal.size.x, Ui.px(22), Ui.col("pen"))
+	if _share >= 0.0:
+		# A thread drawn from left to right, with the needle at its end.
+		var a: Vector2 = Vector2(c.x - 110.0, c.y + r + Ui.px(52))
+		var tip: Vector2 = a + Vector2(220.0 * _share, 0)
+		_seal.draw_line(a, a + Vector2(220, 0), Color(Ui.col("pen"), 0.22), 2.0, true)
+		_seal.draw_line(a, tip, Ui.col("brass_dark"), 3.0, true)
+		_seal.draw_circle(tip, 4.5, Ui.col("brass_dark"), true, -1.0, true)
