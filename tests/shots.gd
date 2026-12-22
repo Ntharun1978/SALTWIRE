@@ -30,11 +30,21 @@ func _run() -> void:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://build/shots/%s.png" % id)
-		var calls: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
-		var tris: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-		print("shot %s: %d draw calls, %d primitives, shadows included" % [id, calls, tris])
+		print("shot %s: %s" % [id, _cost()])
 	quit()
 
 
 func _quiet() -> void:
 	root.get_node("Dialogue").reset()
+
+
+func _cost() -> String:
+	## Draw calls and thousands of triangles for the view, its shadows and the interface.
+	var parts: PackedStringArray = PackedStringArray()
+	var all: Vector2i = Vector2i.ZERO
+	for kind: Array in [["scene", Viewport.RENDER_INFO_TYPE_VISIBLE], ["shadows", Viewport.RENDER_INFO_TYPE_SHADOW], ["interface", Viewport.RENDER_INFO_TYPE_CANVAS]]:
+		var calls: int = root.get_render_info(kind[1], Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		var tris: int = root.get_render_info(kind[1], Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+		all += Vector2i(calls, tris)
+		parts.append("%s %d calls %dk" % [kind[0], calls, tris / 1000])
+	return "%d draw calls, %d triangles (%s)" % [all.x, all.y, ", ".join(parts)]

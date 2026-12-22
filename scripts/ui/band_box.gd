@@ -14,12 +14,7 @@ static func make() -> BandBox:
 
 static func wash(to: RID, mid: Vector2, wide: float, tall: float, a: float) -> void:
 	## A plain soft shade behind words on the sky.
-	var tone: Color = Color(Ui.col("night"), a)
-	for side: float in [-1.0, 1.0]:
-		var near: float = mid.x + side * wide * 0.30
-		var far: float = mid.x + side * wide * 0.62
-		InkBox.quad(to, Vector2(mid.x, mid.y - tall / 2), Vector2(mid.x, mid.y + tall / 2), Vector2(near, mid.y + tall / 2), Vector2(near, mid.y - tall / 2), tone, tone)
-		InkBox.quad(to, Vector2(near, mid.y - tall / 2), Vector2(near, mid.y + tall / 2), Vector2(far, mid.y + tall / 2), Vector2(far, mid.y - tall / 2), tone, Color(tone, 0.0))
+	HudInk.band(to, mid, wide * 1.24, tall, Color(Ui.col("night"), a), 0.48)
 
 
 func _draw(to: RID, r: Rect2) -> void:

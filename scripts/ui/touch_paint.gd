@@ -3,32 +3,40 @@ class_name TouchPaint
 
 
 static func button(on: CanvasItem, at: Vector2, r: float, icon_id: String, text: String, a: float, press: float = 0.0, live: bool = false, main: bool = false) -> void:
+	face(on, at, r, icon_id, text != "", a, press, live, main)
+	for edge: bool in [true, false]:
+		words(on, at, r, text, a, press, edge)
+
+
+static func face(on: CanvasItem, at: Vector2, r: float, icon_id: String, worded: bool, a: float, press: float = 0.0, live: bool = false, main: bool = false) -> void:
 	r *= 1.0 - 0.07 * press
-	var ink: Color = Ui.ink()
+	var to: RID = on.get_canvas_item()
 	var glass: Color = Color.BLACK if Ui.strong() else Ui.col("night")
 	var brass: Color = Color.WHITE if Ui.strong() else Ui.col("brass_light")
 	if live:
-		for i: int in 3:
-			on.draw_circle(at, r + 7.0 - i * 2.0, Color(Ui.col("focus"), 0.10 * a), true, -1.0, true)
-	on.draw_circle(at, r, Color(glass.lerp(Ui.col("plate_top"), press), a * lerpf(0.66, 0.92, press)), true, -1.0, true)
-	on.draw_arc(at, r - 0.8, 0, TAU, 56, Color(Ui.col("focus") if live else brass, a * (1.0 if live or main else 0.7)), 2.6 if live else 1.6, true)
+		HudInk.put(to, "halo", Rect2(at - Vector2.ONE * (r + 9.0), Vector2.ONE * (r + 9.0) * 2.0), Color(Ui.col("focus"), 0.42 * a))
+	HudInk.disc(to, at, r, Color(glass.lerp(Ui.col("plate_top"), press), a * lerpf(0.66, 0.92, press)))
+	HudInk.ring(to, at, r, Color(Ui.col("focus") if live else brass, a * (1.0 if live or main else 0.7)), "ring_bold" if live else "ring")
 	if main:
-		on.draw_arc(at, r - 4.6, 0, TAU, 56, Color(brass, a * 0.4), 1.0, true)
-	var words: bool = text != ""
-	var edge: float = r * (0.92 if words else 1.04)
-	var c: Vector2 = at - Vector2(0, r * 0.17 if words else 0.0)
-	var tex: Texture2D = Ui.icon(icon_id)
-	if tex != null:
-		on.draw_texture_rect(tex, Rect2(c - Vector2.ONE * edge / 2.0 + Vector2(0, 1.4), Vector2.ONE * edge), false, Color(0.01, 0.04, 0.06, 0.55 * a))
-		on.draw_texture_rect(tex, Rect2(c - Vector2.ONE * edge / 2.0, Vector2.ONE * edge), false, Color(ink, minf(a * 1.25, 1.0)))
-	if words:
-		var f: Font = Ui.font(true)
-		var px: int = Ui.px(12)
-		while px > 9 and f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > r * 2.0 + 12.0:
-			px -= 1
-		var from: Vector2 = at + Vector2(-60, r * 0.64 + px * 0.24)
+		HudInk.ring(to, at, r - 4.0, Color(brass, a * 0.3))
+	var c: Vector2 = at - Vector2(0, r * 0.17 if worded else 0.0)
+	HudInk.icon(to, icon_id, c, r * (0.92 if worded else 1.04), Color(Ui.ink(), minf(a * 1.25, 1.0)), 0.55 * a)
+
+
+static func words(on: CanvasItem, at: Vector2, r: float, text: String, a: float, press: float, edge: bool) -> void:
+	## First all edges, then all letters: drawn in turns, every button would cost two draw calls more.
+	if text == "":
+		return
+	r *= 1.0 - 0.07 * press
+	var f: Font = Ui.font(true)
+	var px: int = Ui.px(12)
+	while px > 9 and f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > r * 2.0 + 12.0:
+		px -= 1
+	var from: Vector2 = at + Vector2(-60, r * 0.64 + px * 0.24)
+	if edge:
 		on.draw_string_outline(f, from, text, HORIZONTAL_ALIGNMENT_CENTER, 120, px, 5, Color(0.02, 0.07, 0.10, 0.85 * minf(a * 1.2, 1.0)))
-		on.draw_string(f, from, text, HORIZONTAL_ALIGNMENT_CENTER, 120, px, Color(ink, minf(a * 1.3, 1.0)))
+	else:
+		on.draw_string(f, from, text, HORIZONTAL_ALIGNMENT_CENTER, 120, px, Color(Ui.ink(), minf(a * 1.3, 1.0)))
 
 
 static func charge(on: CanvasItem, at: Vector2, r: float, share: float, a: float) -> void:
@@ -38,23 +46,20 @@ static func charge(on: CanvasItem, at: Vector2, r: float, share: float, a: float
 
 
 static func badge(on: CanvasItem, at: Vector2, text: String, a: float) -> void:
-	on.draw_circle(at, 9.5, Color(Color.WHITE if Ui.strong() else Ui.col("brass_light"), minf(a * 1.3, 1.0)), true, -1.0, true)
+	HudInk.disc(on.get_canvas_item(), at, 9.5, Color(Color.WHITE if Ui.strong() else Ui.col("brass_light"), minf(a * 1.3, 1.0)))
 	on.draw_string(Ui.font(true), at + Vector2(-10, 4.8), text, HORIZONTAL_ALIGNMENT_CENTER, 20, 14, Ui.col("night"))
 
 
 static func stick(on: CanvasItem, at: Vector2, r: float, tilt: Vector2, a: float) -> void:
+	var to: RID = on.get_canvas_item()
 	var brass: Color = Color.WHITE if Ui.strong() else Ui.col("brass_light")
 	var held: float = clampf(tilt.length() * 2.0, 0.0, 1.0)
-	on.draw_circle(at, r, Color(Ui.col("night"), a * 0.30), true, -1.0, true)
-	on.draw_arc(at, r - 0.8, 0, TAU, 64, Color(brass, a * lerpf(0.42, 0.7, held)), 1.6, true)
-	for i: int in 4:
-		var d: Vector2 = Vector2.from_angle(i * PI / 2)
-		var side: Vector2 = d.orthogonal() * 4.0
-		on.draw_polyline(PackedVector2Array([at + d * (r - 11) - side, at + d * (r - 6), at + d * (r - 11) + side]), Color(brass, a * 0.6), 1.6, true)
+	HudInk.disc(to, at, r, Color(Ui.col("night"), a * 0.30))
+	HudInk.ring(to, at, r, Color(brass, a * lerpf(0.5, 0.75, held)), "stick")
 	var knob: Vector2 = at + tilt * r * 0.62
-	on.draw_circle(knob + Vector2(0, 2), r * 0.36, Color(0.01, 0.04, 0.06, 0.3 * a), true, -1.0, true)
-	on.draw_circle(knob, r * 0.36, Color(Ui.ink(), a * lerpf(0.62, 0.9, held)), true, -1.0, true)
-	on.draw_arc(knob, r * 0.27, 0, TAU, 40, Color(Ui.col("plate"), a * 0.6), 1.4, true)
+	HudInk.disc(to, knob + Vector2(0, 2), r * 0.36, Color(0.01, 0.04, 0.06, 0.3 * a))
+	HudInk.disc(to, knob, r * 0.36, Color(Ui.ink(), a * lerpf(0.62, 0.9, held)))
+	HudInk.ring(to, knob, r * 0.27, Color(Ui.col("plate"), a * 0.6), "ring_bold")
 
 
 static func step_icon(player: Node) -> String:
