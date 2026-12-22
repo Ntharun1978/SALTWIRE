@@ -6,6 +6,7 @@ uniform sampler2D leaves : filter_linear_mipmap, repeat_disable;
 uniform float calm = 0.0;
 varying vec3 tint;
 varying float solid_part;
+varying float open_sun;
 
 void vertex() {
 	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));
@@ -17,6 +18,7 @@ void vertex() {
 	VERTEX.y += 0.07 * sin(t * 2.3 + wp.x * 0.9 + wp.z * 0.7) * COLOR.a;
 	tint = COLOR.rgb * (0.90 + 0.2 * fract(dot(MODEL_MATRIX[3].xz, vec2(0.137, 0.219))));
 	solid_part = step(UV.x, -0.5);
+	open_sun = under_clouds(wp.xz, TIME);
 }
 
 void fragment() {
@@ -42,8 +44,8 @@ void fragment() {
 
 void light() {
 	float d = dot(NORMAL, LIGHT);
-	DIFFUSE_LIGHT += painted_light(d, ATTENUATION, LIGHT_COLOR, 0.32);
+	DIFFUSE_LIGHT += painted_light(d, ATTENUATION * open_sun, LIGHT_COLOR, 0.32);
 	// Leaves glow a little when the sun is behind them.
 	float through = pow(max(dot(-VIEW, LIGHT), 0.0), 3.0) * (1.0 - solid_part);
-	DIFFUSE_LIGHT += LIGHT_COLOR / PI * through * ATTENUATION * 0.35;
+	DIFFUSE_LIGHT += LIGHT_COLOR / PI * through * ATTENUATION * open_sun * 0.35;
 }

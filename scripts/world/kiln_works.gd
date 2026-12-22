@@ -178,10 +178,58 @@ func _yard() -> void:
 			continue
 		var h: float = 0.8 + 0.9 * absf(sin(deg * 0.31))
 		var at: Vector3 = c + Vector3(cos(a), 0, -sin(a)) * 15.6
-		KilnParts.hex(s.kit, at - Vector3.UP * 1.0, h + 1.0, 1.5 + 0.35 * sin(deg), Art.c("basalt"), a)
+		KilnParts.hex(s.kit, at - Vector3.UP * 1.0, h + 1.0, 1.5 + 0.35 * sin(deg), Art.c("basalt").lerp(Art.c("basalt_light"), 0.3 * (i % 3)), a)
+		# Basalt never stands alone: shorter columns lean on the outside of each tall one.
+		for j: int in 3:
+			var b: float = a + (j - 1) * 0.085
+			var foot: Vector3 = c + Vector3(cos(b), 0, -sin(b)) * (17.3 + 0.5 * absf(sin(deg + j * 2.1)))
+			foot.y = region.terrain.height_at(foot) - 0.8
+			KilnParts.hex(s.kit, foot, 1.05 + h * (0.35 + 0.4 * absf(sin(deg * 0.7 + j * 1.9))), 0.72, Art.c("basalt").lerp(Art.c("basalt_light"), 0.45 * absf(cos(deg + j))), a + 0.4 * j, Art.c("moss" if (i + j) % 4 == 0 else "basalt_light"))
 		s.pillar(at - Vector3.UP * 1.0, h + 1.0, 1.4)
+	_yard_kerb(c)
 	var wall: Vector3 = region.pt("COLD_WALL") + Vector3(0, 0, -0.9)
 	s.block(wall + Vector3.UP * 2.6, Vector3(9.4, 5.2, 0.9), Art.c("tile_dark"), 0.0, false)
+	_cold_tiles(wall)
+
+
+func _yard_kerb(c: Vector3) -> void:
+	## Two rows of brick on edge keep the sand in.
+	var seg: int = 56
+	for row: Array in [[13.7, 14.25, "brick"], [14.25, 14.55, "brick_dark"]]:
+		for i: int in seg:
+			var p: PackedVector3Array = []
+			for q: Array in [[row[0], i], [row[1], i], [row[1], i + 1], [row[0], i + 1]]:
+				var a: float = TAU * q[1] / seg
+				var at: Vector3 = c + Vector3(cos(a), 0, -sin(a)) * q[0]
+				at.y = maxf(region.terrain.height_at(at), c.y) + 0.04
+				p.append(at)
+			s.kit.quad(p[0], p[1], p[2], p[3], Art.mat(row[2], Art.BLOCK))
+
+
+func _cold_tiles(wall: Vector3) -> void:
+	## A glazed panel between brick piers, under a little roof. The kiln's best blues, laid in crossed diamonds.
+	var k: MeshKit = s.kit
+	var brick: Color = Art.mat("brick_dark", Art.BLOCK)
+	for x: float in [-4.95, 4.95]:
+		k.box(wall + Vector3(x, 2.75, 0), Vector3(0.9, 5.7, 1.3), brick)
+		k.box(wall + Vector3(x, 5.75, 0), Vector3(1.2, 0.3, 1.6), Art.c("basalt_light"))
+	k.box(wall + Vector3(0, 0.2, 0), Vector3(9.0, 0.5, 1.15), Art.mat("basalt_light", Art.BLOCK))
+	k.push(Transform3D(Basis.IDENTITY, wall + Vector3.UP * 5.3))
+	TownKit.gable_roof(k, Vector3.ZERO, 10.6, 1.5, 0.75, 0.25, Art.mat("slate_dark", Art.TILE))
+	k.pop()
+	var across: int = 18
+	var up: int = 9
+	var size: float = 9.0 / across
+	for face: float in [-1.0, 1.0]:
+		for i: int in across:
+			for j: int in up:
+				var edge: bool = j == 0 or j == up - 1
+				var star: bool = (i % 6 + j) % 6 == 3 or (i % 6 - j + 12) % 6 == 3
+				var c: Color = Art.c("cobalt") if edge else Art.c("glass_blue") if star else Art.c("tile_dark").lerp(Art.c("slate"), 0.18 * float((i * 7 + j * 5) % 4))
+				var at: Vector3 = wall + Vector3((i - across / 2.0 + 0.5) * size, 0.72 + j * size, face * 0.462)
+				var h: Vector3 = Vector3(size * 0.46 * face, 0, 0)
+				var v: Vector3 = Vector3(0, size * 0.46, 0)
+				k.quad(at - h - v, at + h - v, at + h + v, at - h + v, c)
 
 
 func _bowl_room() -> void:

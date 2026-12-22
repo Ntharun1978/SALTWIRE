@@ -15,6 +15,7 @@ uniform vec4 shore_rect; // west edge x, north edge z, width, depth
 uniform float calm = 0.0;
 varying vec3 wp;
 varying float swell;
+varying float open_sun;
 
 float floor_at(vec2 p) {
 	return textureLod(shore, (p - shore_rect.xy) / shore_rect.zw, 0.0).r * 8.0 - 6.0;
@@ -25,6 +26,7 @@ void vertex() {
 	float t = TIME * (1.0 - calm);
 	float open = smoothstep(-0.6, -4.0, floor_at(wp.xz));
 	swell = sin(wp.x * 0.13 + wp.z * 0.06 + t * 0.95) * 0.55 + sin(wp.z * 0.21 - t * 1.25 + wp.x * 0.07) * 0.45;
+	open_sun = under_clouds(wp.xz, TIME);
 	VERTEX.y += swell * mix(0.05, 0.17, open);
 }
 
@@ -53,6 +55,8 @@ void fragment() {
 	col += shallow * net * near * lagoon * (1.0 - clear) * 0.16;
 	col *= 0.90 + 0.16 * (swell * 0.5 + 0.5) + (w2.b - 0.5) * 0.12 * near;
 
+	col *= mix(0.72, 1.0, (open_sun - 0.48) / 0.52);
+
 	// Sky sheen.
 	float grazing = pow(1.0 - max(dot(n, v), 0.0), 4.0);
 	vec3 r = reflect(-v, n);
@@ -62,6 +66,7 @@ void fragment() {
 	// Sun on the ripples, as a broken path of glints.
 	float spec = max(dot(normalize(v + sun_dir), normalize(vec3(n.x * 1.6, n.y, n.z * 1.6))), 0.0);
 	float chips = w1.b * w2.b;
+	chips *= open_sun;
 	col += sun * smoothstep(0.985, 0.998, spec) * smoothstep(0.24, 0.42, chips) * 0.85;
 	col += sun * pow(spec, 60.0) * 0.10;
 

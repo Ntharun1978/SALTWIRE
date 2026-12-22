@@ -27,7 +27,7 @@
   "species": [
    "cypress"
   ],
-  "cover": [
+  "cover": [{"shape": "grass", "count": 3200, "seed": 3, "span_m": 54, "size": 0.95, "want": 0.9}, 
    {
     "shape": "fern",
     "count": 360,

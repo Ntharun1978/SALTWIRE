@@ -75,8 +75,8 @@ func _environment() -> void:
 	env.tonemap_white = 4.0
 	env.tonemap_exposure = 1.0
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.10
-	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.15
+	env.adjustment_saturation = 1.20
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.03

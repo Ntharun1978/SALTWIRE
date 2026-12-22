@@ -151,8 +151,8 @@
   "straw": "#E9E4C6"
  },
  "sky": {
-  "top": "#3C8FBF",
-  "mid": "#8CC8DC",
+  "top": "#2F83BC",
+  "mid": "#7FC3DD",
   "low": "#DCE9E4",
   "sun": "#FFF1DA",
   "fog": "#B4D3DA",

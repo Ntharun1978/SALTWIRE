@@ -15,6 +15,7 @@ static func build(r: Region) -> QuayDressing:
 	d.houses()
 	d._tower(d.kit("hill"))
 	d.stalls(d.kit("market"), d.kit("market_fine"), cloth)
+	QuayFloor.lay(r, d.kit("floor"))
 	d.harbour_props(d.kit("harbour"), d.kit("harbour_fine"), cloth)
 	d._bell_frame(d.kit("market"))
 	d.shore_rocks("boulder", 900, 0.45, -1.2, 1.3, Vector2(0.4, 1.5))

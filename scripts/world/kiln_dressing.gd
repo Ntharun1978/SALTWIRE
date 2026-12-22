@@ -9,7 +9,7 @@ static func build(r: RegionKiln) -> KilnDressing:
 	d.begin(r)
 	d.shore_rocks("basalt", 1700, 0.42, -1.2, 1.1, Vector2(0.5, 2.2))
 	d.shore_rocks("saltgrass", 1900, 0.42, 0.6, 1.7, Vector2(0.8, 1.2))
-	d.cliff_rocks("basalt", 2, Vector2(1.0, 2.1))
+	d.cliff_rocks("basalt", 2, Vector2(1.0, 2.1), 0.9)
 	d.houses()
 	d.harbour_props(d.kit("works"), d.kit("works_fine"), d.kit("cloth"))
 	d._salt_works(d.kit("salt"))

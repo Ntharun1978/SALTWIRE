@@ -7,6 +7,8 @@ uniform float grain = 0.10;
 varying vec3 op;
 varying vec3 on;
 varying float world_y;
+varying vec2 world_xz;
+varying float open_sun;
 varying float code;
 #ifdef TOWN
 // Bellwake: boats rock out of step, and a wave of lamplight runs from the harbour mouth to the spire.
@@ -42,10 +44,13 @@ void vertex() {
 	float turn = (distance(wp.xz, mouth) + wp.y) / 330.0 + ph * 0.012;
 	lit = smoothstep(turn, turn + 0.05, wave) * (1.0 + 1.4 * smoothstep(turn + 0.16, turn + 0.04, wave));
 #endif
-	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	vec3 in_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_y = in_world.y;
+	world_xz = in_world.xz;
 }
 
 void fragment() {
+	open_sun = under_clouds(world_xz, TIME);
 	int kind = int(code * 10.0 + 0.5);
 	vec3 n = normalize(on);
 	bool flat_face = abs(n.y) > 0.86;
@@ -157,7 +162,7 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION, LIGHT_COLOR, 0.10);
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.10);
 	if (ROUGHNESS < 0.5) {
 		float s = max(dot(normalize(VIEW + LIGHT), NORMAL), 0.0);
 		SPECULAR_LIGHT += LIGHT_COLOR / PI * ATTENUATION * (smoothstep(0.90, 0.97, s) * 0.55 + pow(s, 9.0) * 0.18);

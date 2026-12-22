@@ -99,6 +99,18 @@ static func hut(k: MeshKit, wall_h: float) -> void:
 	k.box(Vector3(0, 0.68, 2.16), Vector3(1.9, 0.12, 0.36), Art.c("wood_light"))
 	k.box(Vector3(2.12, 1.05, -0.4), Vector3(0.12, 2.1, 1.1), Art.c("coral"))
 	k.ball(Vector3(2.2, 1.05, -0.05), Vector3.ONE * 0.06, Art.c("brass"), 6, 4)
+	# The blind sides: a stone foot, a rail under the eaves, and a barred window with a lit pane.
+	for y: Array in [[0.22, 0.44, "reef_light"], [wall_h - 0.16, 0.2, "shutter_dark"]]:
+		k.box(Vector3(0, y[0], -2.02), Vector3(4.3, y[1], 0.14), Art.c(y[2]))
+		k.box(Vector3(-2.12, y[0], 0), Vector3(0.14, y[1], 4.2), Art.c(y[2]))
+	for side: Array in [[Vector3(0, 1.75, -2.04), 0.0], [Vector3(-2.14, 1.75, 0.2), PI / 2.0]]:
+		k.at(side[0], side[1])
+		k.box(Vector3.ZERO, Vector3(1.35, 1.25, 0.1), Art.c("wood_light"))
+		k.box(Vector3.ZERO, Vector3(1.1, 1.0, 0.16), Art.mat("lamp_glow", Art.GLOW))
+		for x: float in [-0.28, 0.0, 0.28]:
+			k.box(Vector3(x, 0, 0), Vector3(0.05, 1.0, 0.2), Art.c("shutter_dark"))
+		k.box(Vector3(0, -0.72, 0), Vector3(1.55, 0.1, 0.34), Art.c("wood_light"))
+		k.pop()
 	k.cyl(Vector3(-1.2, wall_h + 0.6, -0.8), Vector3(-1.2, wall_h + 2.4, -0.8), 0.22, 0.18, Art.c("reef_light"), 7)
 	k.cone_roof(Vector3(-1.2, wall_h + 2.45, -0.8), Vector3(0.5, 0.25, 0.5), Art.c("reef_dark"), 0.12)
 

@@ -4,6 +4,7 @@ render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "cover.gdshaderinc"
 varying vec3 tone;
 varying float tall;
+varying float open_sun;
 
 void vertex() {
 	vec4 seed = INSTANCE_CUSTOM;
@@ -29,6 +30,7 @@ void vertex() {
 	float e = 0.6;
 	vec3 n = normalize(vec3(ground_at(xz - vec2(e, 0.0)) - ground_at(xz + vec2(e, 0.0)), 2.0 * e, ground_at(xz - vec2(0.0, e)) - ground_at(xz + vec2(0.0, e))));
 	tone = turf_tone(xz, cover);
+	open_sun = under_clouds(xz, TIME);
 	float gleam = clamp(wind(xz, t).x * 0.55, 0.0, 0.5);
 	float vary = fract(seed.w * 23.1);
 	tone = mix(tone * 0.66, mix(tone, turf_pale, 0.12 + 0.30 * vary + gleam * 0.5) * (0.86 + 0.26 * vary), smoothstep(0.0, 0.8, tall));
@@ -50,6 +52,6 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION, LIGHT_COLOR, 0.12);
-	DIFFUSE_LIGHT += LIGHT_COLOR / PI * pow(max(dot(-VIEW, LIGHT), 0.0), 3.0) * ATTENUATION * 0.25 * tall;
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.12);
+	DIFFUSE_LIGHT += LIGHT_COLOR / PI * pow(max(dot(-VIEW, LIGHT), 0.0), 3.0) * ATTENUATION * open_sun * 0.25 * tall;
 }

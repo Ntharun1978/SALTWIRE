@@ -12,6 +12,7 @@ uniform vec3 cliff_warm : source_color;
 uniform vec3 cliff_dark : source_color;
 uniform vec3 cliff_lilac : source_color;
 uniform vec3 moss : source_color;
+varying float open_sun;
 varying vec3 wp;
 varying vec3 wn;
 varying vec4 cover;
@@ -20,6 +21,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
 	cover = COLOR;
+	open_sun = under_clouds(wp.xz, TIME);
 }
 
 void fragment() {
@@ -82,5 +84,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION, LIGHT_COLOR, 0.12);
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.12);
 }

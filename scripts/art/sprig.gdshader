@@ -9,6 +9,7 @@ uniform vec3 likes = vec3(0.0); // How much it wants paths, open ground and shad
 uniform float stiff = 0.0;
 varying vec3 tone;
 varying float solid_part;
+varying float open_sun;
 
 void vertex() {
 	vec4 seed = INSTANCE_CUSTOM;
@@ -37,6 +38,7 @@ void vertex() {
 	n.xz = spin * n.xz;
 	tone = pow(COLOR.rgb, vec3(2.2)) * mix(tint_a, tint_b, step(0.55, fract(seed.w * 13.7))) * mix(1.0, 0.8, cover.b);
 	solid_part = step(UV.x, -0.5);
+	open_sun = under_clouds(xz, TIME);
 	VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }
@@ -59,5 +61,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION, LIGHT_COLOR, 0.3);
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.3);
 }

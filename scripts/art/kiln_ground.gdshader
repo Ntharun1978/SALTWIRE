@@ -18,6 +18,7 @@ uniform vec3 hot_at = vec3(0.0);
 uniform vec3 flats_at = vec3(0.0);
 uniform vec4 yard_at = vec4(0.0, 0.0, 0.0, 13.0);
 uniform float heat = 1.0;
+varying float open_sun;
 varying vec3 wp;
 varying vec3 wn;
 varying vec4 cover;
@@ -26,6 +27,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
 	cover = COLOR;
+	open_sun = under_clouds(wp.xz, TIME);
 }
 
 void fragment() {
@@ -85,5 +87,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION, LIGHT_COLOR, 0.12);
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.12);
 }

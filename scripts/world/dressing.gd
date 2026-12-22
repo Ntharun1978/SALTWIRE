@@ -273,7 +273,7 @@ func near_dock(at: Vector3) -> bool:
 	return Geo.flat_distance(at, region.berth()["pos"]) < 17.0
 
 
-func cliff_rocks(species: String, step: int, sizes: Vector2) -> void:
+func cliff_rocks(species: String, step: int, sizes: Vector2, sink: float = 0.4) -> void:
 	## Breaks up steep faces with half-buried stone, so a cliff reads as rock and not as a slope.
 	var t: Terrain = region.terrain
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -290,5 +290,5 @@ func cliff_rocks(species: String, step: int, sizes: Vector2) -> void:
 			var at: Vector3 = Vector3(t.centre.x - t.half + i * t.cell, t.heights[k], t.centre.z - t.half + j * t.cell)
 			var s: float = rng.randf_range(sizes.x, sizes.y)
 			var out: Vector3 = Vector3(-dx, 0, -dz).normalized()
-			spots.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.15, s)), at - out * s * 0.35 - Vector3.UP * s * 0.4))
+			spots.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.15, s)), at - out * s * 0.35 - Vector3.UP * s * sink))
 	forest.plant(species, spots, 1, 260.0)
