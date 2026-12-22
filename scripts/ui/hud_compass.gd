@@ -49,12 +49,17 @@ func _draw() -> void:
 		if absf(off) < SPAN and i % 6 != 0:
 			var x: float = c.x + off / SPAN * w / 2.0
 			var tall: float = 5.0 if i % 3 == 0 else 3.0
-			draw_line(Vector2(x, c.y + 9 - tall), Vector2(x, c.y + 9), Color(Ui.ink(), 0.75 * _fade(off)), 1.2)
-	for mark: Array in [["N", 0.0], ["W", PI / 2], ["S", PI], ["E", -PI / 2]]:
-		_mark(c, w, wrapf(yaw - mark[1], -PI, PI), mark[0])
+			HudInk.block(get_canvas_item(), Rect2(x - 0.6, c.y + 9 - tall, 1.2, tall), Color(Ui.ink(), 0.75 * _fade(off)))
 	var goal: Variant = world.tracked_point()
+	var goal_off: float = wrapf(yaw - Geo.yaw_to(world.player.global_position, goal), -PI, PI) if goal is Vector3 else INF
 	if goal is Vector3:
-		_draw_goal(c, w, wrapf(yaw - Geo.yaw_to(world.player.global_position, goal), -PI, PI))
+		_draw_goal(c, w, goal_off)
+	for mark: Array in [["N", 0.0], ["W", PI / 2], ["S", PI], ["E", -PI / 2]]:
+		var off: float = wrapf(yaw - mark[1], -PI, PI)
+		# The tracked letter covers a compass point that it sits on.
+		if absf(clampf(goal_off, -SPAN, SPAN) - off) / SPAN * w / 2.0 > 15.0:
+			_mark(c, w, off, mark[0])
+	if goal is Vector3:
 		var d: int = roundi(Geo.flat_distance(goal, world.player.global_position))
 		_say(Data.text("metres", [d]), Vector2(c.x, 34 + Ui.px(13)), 13, 1.0, Ui.font(true), 160.0)
 	if _goal != "" and _alpha > 0.01:
@@ -68,16 +73,8 @@ func _fade(off: float) -> float:
 func _band(c: Vector2, w: float) -> void:
 	## Dark in the middle and gone at the ends, so letters read over any sky.
 	var tone: Color = Color(Ui.col("night"), 0.9 if Ui.strong() else 0.55)
-	var none: Color = Color(tone, 0.0)
-	var rid: RID = get_canvas_item()
-	var line: Color = Color(Ui.col("brass_light"), 0.9)
-	for side: float in [-1.0, 1.0]:
-		var mid: float = c.x + side * w * 0.22
-		var out: float = c.x + side * w * 0.56
-		InkBox.quad(rid, Vector2(mid, c.y - 11), Vector2(mid, c.y + 11), Vector2(out, c.y + 11), Vector2(out, c.y - 11), tone, none)
-		InkBox.quad(rid, Vector2(mid, c.y + 10), Vector2(mid, c.y + 11.2), Vector2(out, c.y + 11.2), Vector2(out, c.y + 10), line, Color(line, 0.0))
-	draw_rect(Rect2(c.x - w * 0.22, c.y - 11, w * 0.44, 22), tone)
-	draw_rect(Rect2(c.x - w * 0.22, c.y + 10, w * 0.44, 1.2), line)
+	HudInk.band(get_canvas_item(), c, w * 1.12, 22.0, tone)
+	HudInk.band(get_canvas_item(), c + Vector2(0, 10.6), w * 1.12, 1.2, Color(Ui.col("brass_light"), 0.9))
 
 
 func _mark(c: Vector2, w: float, off: float, text: String) -> void:
@@ -90,9 +87,10 @@ func _draw_goal(c: Vector2, w: float, off: float) -> void:
 	var x: float = c.x + clampf(off, -SPAN, SPAN) / SPAN * (w / 2.0)
 	var at: Vector2 = Vector2(x, c.y)
 	var tone: Color = Color.WHITE if Ui.strong() else Ui.col("focus")
-	draw_circle(at, 11.5, Color(Ui.col("night"), 0.85), true, -1.0, true)
-	draw_arc(at, 11.0, 0, TAU, 28, tone, 1.8, true)
-	draw_texture_rect(Ui.icon("letters"), Rect2(at - Vector2(7, 7), Vector2(14, 14)), false, tone)
+	var to: RID = get_canvas_item()
+	HudInk.disc(to, at, 11.5, Color(Ui.col("night"), 0.85))
+	HudInk.ring(to, at, 12.0, tone, "rim")
+	HudInk.icon(to, "letters", at, 14.0, tone)
 	if absf(off) > SPAN:
 		# Behind or beside the view: a pointer on the outside says which way to turn.
 		var side: float = signf(off)

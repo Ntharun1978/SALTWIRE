@@ -60,17 +60,19 @@ func _draw() -> void:
 	var w: float = bar_width()
 	var bar: Rect2 = Rect2(at, Vector2(w, 13))
 	var glass: Color = Ui.glass()
-	draw_style_box(Ui.box(Color(glass, 0.8), 7, 0, Color.WHITE if Ui.strong() else Color(Ui.col("brass_light"), 0.75), 1), bar.grow(1.5))
+	var to: RID = get_canvas_item()
+	HudInk.pill(to, bar.grow(1.5), Color(glass, 0.8))
+	HudInk.pill(to, bar.grow(1.5), Color.WHITE if Ui.strong() else Color(Ui.col("brass_light"), 0.75), "rim")
 	var tone: Color = Ui.col("health_low" if low else "health")
 	if _ghost > _health + 0.5:
-		draw_style_box(Ui.box(Color(Ui.ink(), 0.75), 5, 0), Rect2(at + Vector2(1.5, 1.5), Vector2(maxf((w - 3) * _ghost / full, 8), 10)))
+		HudInk.pill(to, Rect2(at + Vector2(1.5, 1.5), Vector2(maxf((w - 3) * _ghost / full, 8), 10)), Color(Ui.ink(), 0.75))
 	if _health > 0.5:
 		var fill: Rect2 = Rect2(at + Vector2(1.5, 1.5), Vector2(maxf((w - 3) * _health / full, 8), 10))
-		draw_style_box(Ui.box(tone, 5, 0), fill)
-		draw_style_box(Ui.box(Color(1, 1, 1, 0.28), 2, 0), Rect2(fill.position + Vector2(3, 1.5), Vector2(maxf(fill.size.x - 6, 1), 3)))
+		HudInk.pill(to, fill, tone)
+		HudInk.pill(to, Rect2(fill.position + Vector2(3, 1.5), Vector2(maxf(fill.size.x - 6, 1), 3)), Color(1, 1, 1, 0.28))
 	for i: int in range(1, int(full / 25.0)):
 		var x: float = at.x + w * i * 25.0 / full
-		draw_line(Vector2(x, at.y + 2), Vector2(x, at.y + 11), Color(0.03, 0.10, 0.13, 0.45), 1.2)
+		HudInk.block(to, Rect2(x - 0.6, at.y + 2, 1.2, 9), Color(0.03, 0.10, 0.13, 0.45))
 	var y: float = at.y + 27.0
 	for i: int in p.max_dodges():
 		_draw_pip(Vector2(at.x + 9 + i * 21, y), clampf(p.dodge_charge - i, 0.0, 1.0))
@@ -88,16 +90,12 @@ static func middle_room(mid: float) -> float:
 
 
 func _draw_pip(c: Vector2, fill: float) -> void:
-	var out: PackedVector2Array = PackedVector2Array([c + Vector2(0, -7.5), c + Vector2(8.5, 0), c + Vector2(0, 7.5), c + Vector2(-8.5, 0)])
-	draw_colored_polygon(out, Color(Ui.glass(), 0.8))
+	var to: RID = get_canvas_item()
+	HudInk.diamond(to, c, Vector2(9.4, 8.3), Color.WHITE if Ui.strong() else Color(Ui.col("brass_light"), 0.85))
+	HudInk.diamond(to, c, Vector2(7.9, 6.9), Color(Ui.glass(), 1.0))
+	# A spent dodge fills from the bottom, like a flask.
 	if fill > 0.02:
-		# A spent dodge fills from the bottom, like a flask.
-		var level: float = c.y + 6.0 - 12.0 * fill
-		var inner: PackedVector2Array = PackedVector2Array([c + Vector2(0, -5.2), c + Vector2(6, 0), c + Vector2(0, 5.2), c + Vector2(-6, 0)])
-		for piece: PackedVector2Array in Geometry2D.intersect_polygons(inner, PackedVector2Array([Vector2(c.x - 9, level), Vector2(c.x + 9, level), Vector2(c.x + 9, c.y + 9), Vector2(c.x - 9, c.y + 9)])):
-			draw_colored_polygon(piece, Ui.ink() if fill >= 1.0 else Color(Ui.ink(), 0.5))
-	out.append(out[0])
-	draw_polyline(out, Color.WHITE if Ui.strong() else Color(Ui.col("brass_light"), 0.8), 1.2, true)
+		HudInk.diamond(to, c, Vector2(6, 5.2), Ui.ink() if fill >= 1.0 else Color(Ui.ink(), 0.5), fill)
 
 
 func _draw_arm(at: Vector2) -> void:
@@ -115,10 +113,7 @@ func _draw_arm(at: Vector2) -> void:
 
 
 func _icon(id: String, c: Vector2, edge: float, tone: Color) -> void:
-	if Ui.icon(id) == null:
-		return
-	draw_texture_rect(Ui.icon(id), Rect2(c - Vector2.ONE * edge / 2.0 + Vector2(0, 1.2), Vector2.ONE * edge), false, Color(0.02, 0.06, 0.08, 0.6))
-	draw_texture_rect(Ui.icon(id), Rect2(c - Vector2.ONE * edge / 2.0, Vector2.ONE * edge), false, tone)
+	HudInk.icon(get_canvas_item(), id, c, edge, tone, 0.6)
 
 
 func _say(text: String, at: Vector2, base: float, a: float) -> void:

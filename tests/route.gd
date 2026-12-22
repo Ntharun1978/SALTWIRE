@@ -203,9 +203,14 @@ func canopy_path() -> String:
 
 
 func sluice() -> String:
+	# A relaunch puts Iri at the last safe spot. That is further back if a creature was near at the end.
+	var from: Vector3 = Geo.from_world(bot.p.global_position)
+	var why: String = await bot.walk_path([rain("SLUICE_RING") + Vector3(1.4, 0, 0.6)], 1.6)
+	if why != "":
+		return "%s (started at %s)" % [why, from]
 	await bot.tap("thread")
 	if not await wait_for(func() -> bool: return QuestBook.is_done("Q_A1"), 14.0):
-		return "the drum never opened (target %s)" % bot.p.thread.target
+		return "the drum never opened (target %s, at %s, started at %s)" % [bot.p.thread.target, Geo.from_world(bot.p.global_position), from]
 	await settle()
 	await bot.seconds(2.0)
 	return await bot.walk_path([r(88, -64), r(78, -63), r(66, -50), r(56, -36), rain("MA_PAD")], 1.4)

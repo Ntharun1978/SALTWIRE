@@ -19,6 +19,7 @@ func _ready() -> void:
 
 
 func _add(c: Control) -> Control:
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(c)
 	return c

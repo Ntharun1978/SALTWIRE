@@ -45,8 +45,8 @@ Status words: Todo, Doing, Done, Blocked. The commit is the one whose message ca
 | --- | --- | --- | --- | --- | --- |
 | T-035 | Region table, release data, techniques | Heatstep, Sailskin and Shade have tests, distant islands rest | Done | test_techniques: 4 tests |  |
 | T-036 | Kiln Sound | Route with relaunches, two boss pilots, side stories and discoveries pass | Doing |  |  |
-| T-037 | The Fold | Same as T-036 | Doing |  |  |
-| T-038 | Lantern Deep | Same as T-036 | Doing |  |  |
+| T-037 | The Fold | Same as T-036 | Done | test_route_fold, test_play_fold, test_fold_side; Bellram 65.7 s, Chorus Ray 145.9 s | Up to 246 draw calls and 281k triangles, see T-043. Drummers join after T-036 |
+| T-038 | Lantern Deep | Same as T-036 | Done | test_play_deep, test_deep_rules, test_deep_side; Locksmith Eel 76.0 s, Inward Light 142 to 184 s | Up to 307 draw calls, see T-043 |
 | T-039 | Order-dependent lines, all 24 island orders | Every order plays its scenes and opens the channel after the fourth slip | Done | test_orders: 24 orders, conditional lines, Quay changes, a dropped island |  |
 | T-040 | Bellwake, the repair and the climb | Q40 to Q43 pass with real input | Done | test_play_bellwake, test_bellwake_town, test_bellwake_climb | Up to 230 draw calls with the interface, see T-043 |
 | T-041 | The Registrar | Three phases, retry at the phase, 120 s or more, no camera needed | Todo |  |  |

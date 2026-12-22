@@ -47,31 +47,29 @@ func _draw() -> void:
 		px -= 1
 	var base: float = 6.0 + px
 	BandBox.wash(get_canvas_item(), Vector2(mid, base - px * 0.32), f.get_string_size(boss.display_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 30.0, px * 1.3, 0.45)
-	_say(f, boss.display_name(), Vector2(mid, base), px, room)
 	var bar: Rect2 = Rect2(mid - w / 2.0, base + 7, w, 11)
 	var line: Color = Color.WHITE if Ui.strong() else Color(Ui.col("brass_light"), 0.8).lerp(Color.WHITE, _open)
-	draw_style_box(Ui.box(Color(Ui.glass(), 0.85), 6, 0, line, 1), bar.grow(1.5))
+	var to: RID = get_canvas_item()
+	HudInk.pill(to, bar.grow(1.5), Color(Ui.glass(), 0.85))
+	HudInk.pill(to, bar.grow(1.5), line, "rim")
 	if _ghost > _shown + 0.004:
-		draw_style_box(Ui.box(Color(Ui.ink(), 0.8), 4, 0), Rect2(bar.position + Vector2(1.5, 1.5), Vector2((w - 3) * _ghost, 8)))
+		HudInk.pill(to, Rect2(bar.position + Vector2(1.5, 1.5), Vector2((w - 3) * _ghost, 8)), Color(Ui.ink(), 0.8))
 	if _shown > 0.01:
 		var fill: Rect2 = Rect2(bar.position + Vector2(1.5, 1.5), Vector2(maxf((w - 3) * _shown, 8), 8))
-		draw_style_box(Ui.box(Ui.col("boss"), 4, 0), fill)
-		draw_style_box(Ui.box(Color(1, 1, 1, 0.3), 1, 0), Rect2(fill.position + Vector2(3, 1.2), Vector2(maxf(fill.size.x - 6, 1), 2.4)))
+		HudInk.pill(to, fill, Ui.col("boss"))
+		HudInk.pill(to, Rect2(fill.position + Vector2(3, 1.2), Vector2(maxf(fill.size.x - 6, 1), 2.4)), Color(1, 1, 1, 0.3))
 	var c: Vector2 = Vector2(mid, bar.get_center().y)
 	for mark: float in boss.bar_marks():
-		_diamond(Vector2(bar.position.x + w * mark, c.y))
+		for d: Array in [[8.5, Ui.col("night")], [6.5, Color.WHITE if Ui.strong() else Ui.col("brass_light")]]:
+			HudInk.diamond(to, Vector2(bar.position.x + w * mark, c.y), Vector2(d[0] * 0.75, d[0]), d[1])
 	for side: float in [-1.0, 1.0]:
 		# A thread runs out from each end of the bar and finishes in a knot.
 		var from: Vector2 = Vector2(mid + side * (w / 2.0 + 3), c.y)
-		draw_line(from, from + Vector2(side * 14, 0), line, 1.4, true)
-		draw_circle(from + Vector2(side * 16, 0), 2.6, line, true, -1.0, true)
+		HudInk.block(to, Rect2(minf(from.x, from.x + side * 14), from.y - 0.7, 14, 1.4), line)
+		HudInk.disc(to, from + Vector2(side * 16, 0), 2.6, line)
+	_say(f, boss.display_name(), Vector2(mid, base), px, room)
 	if _open > 0.02:
 		_draw_opening(boss, bar.end.y + 7.0, w * 0.6, mid)
-
-
-func _diamond(c: Vector2) -> void:
-	for d: Array in [[8.5, Ui.col("night")], [6.5, Color.WHITE if Ui.strong() else Ui.col("brass_light")]]:
-		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -d[0]), c + Vector2(d[0] * 0.75, 0), c + Vector2(0, d[0]), c + Vector2(-d[0] * 0.75, 0)]), d[1])
 
 
 func _draw_opening(boss: Node, y: float, w: float, mid: float) -> void:
@@ -83,12 +81,13 @@ func _draw_opening(boss: Node, y: float, w: float, mid: float) -> void:
 	var px: int = Ui.px(14)
 	var wide: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 28
 	var box: Rect2 = Rect2(mid - wide / 2.0 - 8, y, wide + 16, px + 9)
-	draw_style_box(Ui.box(Color(Ui.glass(), 0.85 * _open), 10, 0), box)
-	draw_texture_rect(Ui.icon("clasp"), Rect2(box.position.x + 7, box.get_center().y - 9, 18, 18), false, ink)
+	var to: RID = get_canvas_item()
+	HudInk.pill(to, box, Color(Ui.glass(), 0.85 * _open))
+	HudInk.icon(to, "clasp", Vector2(box.position.x + 16, box.get_center().y), 18.0, ink)
 	draw_string(f, Vector2(box.position.x + 31, box.get_center().y + px * 0.34), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
 	var low: float = box.end.y + 5.0
-	draw_line(Vector2(mid - w / 2.0, low), Vector2(mid + w / 2.0, low), Color(Ui.col("night"), 0.6 * _open), 5.0, true)
-	draw_line(Vector2(mid - w / 2.0 * left, low), Vector2(mid + w / 2.0 * left, low), ink, 3.0, true)
+	HudInk.pill(to, Rect2(mid - w / 2.0, low - 2.5, w, 5), Color(Ui.col("night"), 0.6 * _open))
+	HudInk.pill(to, Rect2(mid - w / 2.0 * left, low - 1.5, w * left, 3), ink)
 
 
 func _say(f: Font, text: String, at: Vector2, px: int, w: float) -> void:

@@ -203,6 +203,8 @@ func test_load_before_decision_opens_the_question_again() -> String:
 		return "Load does not offer Before Decision"
 	b.pressed.emit()
 	App.stack[-1]._confirm()
+	while App.loading:
+		await get_tree().process_frame
 	SaveStore.state["scene_queue"].clear()
 	App.pop_all()
 	await _place_hall()

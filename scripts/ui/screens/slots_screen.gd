@@ -44,7 +44,7 @@ func _add_before(v: VBoxContainer) -> void:
 func _ask_before(n: int) -> void:
 	App.push_screen("confirm", {"text": Data.text("load_before_ask"), "yes": Data.text("load"), "action": func() -> void:
 		if Decision.load_before(n):
-			App.continue_slot(n)
+			App.open_voyage(n)
 		else:
 			Events.toast.emit(Data.text("load_failed"))})
 
@@ -80,9 +80,9 @@ func _slot(n: int, fresh: bool, stacked: bool) -> Control:
 
 func _pick(n: int, used: bool) -> void:
 	if screen_id == "load":
-		App.continue_slot(n)
+		App.open_voyage(n)
 	elif used:
 		App.push_screen("confirm", {"text": Data.text("replace_ask", [SlotText.summary(n)]),
-			"yes": Data.text("replace"), "action": App.new_voyage.bind(n, _difficulty)})
+			"yes": Data.text("replace"), "action": App.open_voyage.bind(n, _difficulty)})
 	else:
-		App.new_voyage(n, _difficulty)
+		App.open_voyage(n, _difficulty)

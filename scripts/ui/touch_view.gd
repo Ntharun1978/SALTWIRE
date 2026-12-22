@@ -94,6 +94,7 @@ func _draw() -> void:
 		_draw_keys(player)
 		return
 	var a: float = Settings.get_value("button_opacity")
+	var said: Array[Array] = []
 	TouchPaint.stick(self, logic.stick_centre, logic.layout["move"]["diameter"] / 2.0, logic.stick, a)
 	for id: String in LABELS:
 		if logic.hidden.get(id, false):
@@ -109,10 +110,14 @@ func _draw() -> void:
 			look *= 0.5
 		# Strike, Dodge and Drink lose their words once the player has used them a few times.
 		var words: String = "" if id in ["strike", "dodge", "heal"] and _uses.get(id, 0) > TEACH else text
-		TouchPaint.button(self, c["centre"], c["diameter"] / 2.0, _icon(id, player), words, look, _press.get(id, 0.0), live, id == "strike")
+		TouchPaint.face(self, c["centre"], c["diameter"] / 2.0, _icon(id, player), words != "", look, _press.get(id, 0.0), live, id == "strike")
+		said.append([c["centre"], c["diameter"] / 2.0, words, look, _press.get(id, 0.0)])
 		match id:
 			"dodge": TouchPaint.charge(self, c["centre"], c["diameter"] / 2.0, player.dodge_charge / player.max_dodges(), look)
 			"heal": TouchPaint.badge(self, c["centre"] + Vector2(0.72, -0.72) * c["diameter"] / 2.0, str(player.flasks), look)
+	for edge: bool in [true, false]:
+		for s: Array in said:
+			TouchPaint.words(self, s[0], s[1], s[2], s[3], s[4], edge)
 
 
 func _icon(id: String, player: Node) -> String:
