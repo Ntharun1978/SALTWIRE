@@ -122,6 +122,8 @@ static func _add_souvenirs(v: VBoxContainer, single: bool) -> void:
 			if not TECHS.has(grant) and not SLIPS.has(grant) and Data.file("strings").has(key):
 				var icon_id: String = "skiff" if grant in ["skiff", "hull_decal", "sail_square"] else "travel" if grant == "tuck" else "thread" if grant == "spool" else "people" if grant.begins_with("volunteer") else "credits"
 				g.add_child(Ui.grow(_line(icon_id, Data.text(key), true)))
-	if g.get_child_count() > 0:
-		v.add_child(LettersPage.heading(Data.text("gear_keepsakes"), "gear"))
-		v.add_child(g)
+	if g.get_child_count() == 0:
+		g.free()
+		return
+	v.add_child(LettersPage.heading(Data.text("gear_keepsakes"), "gear"))
+	v.add_child(g)

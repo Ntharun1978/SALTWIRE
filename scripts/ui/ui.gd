@@ -210,6 +210,22 @@ static func icon_button(icon_id: String, action: Callable, kind: String = "quiet
 	return b
 
 
+static func tab(text: String, icon_id: String, on: bool, action: Callable) -> Button:
+	## One of a row of pages. The open one is underlined.
+	var h: HBoxContainer = row(8)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	if icon_id != "":
+		h.add_child(glyph(icon_id, 22))
+	var l: Label = label(text, 16, true, false)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(l)
+	var b: CardButton = CardButton.make(h, action, 6, "tab")
+	b.toggle_mode = true
+	b.set_pressed_no_signal(on)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return b
+
+
 static func dress(b: Button, kind: String) -> void:
 	var tone: Color = ink() if kind in ["main", "glass"] else pen()
 	for state: String in ["color", "hover_color", "focus_color", "hover_pressed_color", "pressed_color"]:

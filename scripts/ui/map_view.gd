@@ -69,7 +69,7 @@ func home() -> void:
 # Drawing
 
 func _draw() -> void:
-	_taken.clear()
+	_reserve_marks()
 	var sea: Color = Color.WHITE if Ui.strong() else Ui.col("map_sea")
 	var ink: Color = Color.BLACK if Ui.strong() else Ui.col("map_ink")
 	draw_rect(Rect2(Vector2.ZERO, size), sea)
@@ -88,6 +88,20 @@ func _draw() -> void:
 			_name(put * (c["mid"] as Vector2), Data.text("region_" + str(c["id"])), 15, ink, Ui.capitals(800))
 	_draw_marks(ink)
 	_draw_frame(ink)
+
+
+func _reserve_marks() -> void:
+	## Names keep clear of posts, the goal, Iri and the zoom buttons.
+	_taken = [Rect2(0, 0, 70, 186)]
+	if App.world == null:
+		return
+	var spots: Array[Vector2] = [to_screen(App.world.player.global_position)]
+	for id: String in Travel.posts():
+		spots.append(to_screen(Travel.pad(id)))
+	if App.world.tracked_point() is Vector3:
+		spots.append(to_screen(App.world.tracked_point()))
+	for p: Vector2 in spots:
+		_taken.append(Rect2(p - Vector2(12, 12), Vector2(24, 24)))
 
 
 func _draw_rhumbs(ink: Color) -> void:
@@ -181,8 +195,9 @@ func _draw_marks(ink: Color) -> void:
 		draw_texture_rect(Ui.icon("stamp" if on else "lock"), Rect2(p - Vector2(7.5, 7.5), Vector2(15, 15)), false, Ui.col("card") if on else brass)
 		if id == chosen:
 			draw_arc(p, 17.0, 0, TAU, 32, ink, 2.0, true)
-		if (on and _scale >= NAMES_AT) or id == chosen:
-			_name(p + Vector2(0, -18), Travel.posts()[id]["name"], 13, ink, Ui.font(true))
+		var same: bool = Travel.posts()[id]["name"] == Data.text("region_" + str(Travel.posts()[id]["region"])) and _scale < 0.75
+		if (on and _scale >= NAMES_AT and not same) or id == chosen:
+			_name(p, Travel.posts()[id]["name"], 13, ink, Ui.font(true), true)
 	var goal: Variant = App.world.tracked_point()
 	if goal is Vector3:
 		_draw_goal(to_screen(goal))
@@ -219,13 +234,20 @@ func _draw_frame(ink: Color) -> void:
 			draw_rect(Rect2(6 + i * w, size.y - 5, w, 3), Color(ink, 0.6))
 
 
-func _name(at: Vector2, text: String, base: float, ink: Color, f: Font) -> void:
+func _name(at: Vector2, text: String, base: float, ink: Color, f: Font, beside: bool = false) -> void:
 	## Names never print over each other. The first one drawn keeps the place.
+	## A post's name stays right beside its own mark, or is left out.
 	var px: int = Ui.px(base)
 	var wide: Vector2 = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+	if at.x < -60.0 or at.x > size.x + 60.0:
+		return
+	at.x = clampf(at.x, wide.x / 2.0 + 10.0, maxf(size.x - wide.x / 2.0 - 10.0, wide.x / 2.0 + 10.0))
 	var box: Rect2 = Rect2(at - Vector2(wide.x / 2.0, px * 0.9), Vector2(wide.x, px * 1.2))
-	for nudge: float in [0.0, px * 1.2, -px * 1.2, px * 2.6]:
-		var tried: Rect2 = Rect2(box.position + Vector2(0, nudge), box.size)
+	var tries: Array[Vector2] = [Vector2.ZERO, Vector2(0, px * 1.3), Vector2(0, -px * 1.3), Vector2(0, px * 2.8), Vector2(0, -px * 2.8)]
+	if beside:
+		tries = [Vector2(0, -18), Vector2(0, 16 + px), Vector2(18 + wide.x / 2.0, px * 0.35), Vector2(-18 - wide.x / 2.0, px * 0.35)]
+	for nudge: Vector2 in tries:
+		var tried: Rect2 = Rect2(box.position + nudge, box.size)
 		if not _taken.any(func(r: Rect2) -> bool: return r.intersects(tried)):
 			_taken.append(tried)
 			var from: Vector2 = Vector2(tried.position.x, tried.position.y + px * 0.9)

@@ -30,7 +30,7 @@ func build() -> void:
 		stamp.size = stamp.custom_minimum_size
 		var back_mark: ReturnedMark = ReturnedMark.new()
 		corner.add_child(back_mark)
-		back_mark.position = Vector2(-10, 148)
+		back_mark.position = Vector2(0, 148)
 		back_mark.size = Vector2(140, 44)
 		if not _shown:
 			Motion.thump(back_mark, 0.45)

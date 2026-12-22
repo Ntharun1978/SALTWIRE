@@ -96,6 +96,10 @@ func _world(done: Array = ["Q_00", "Q_A1", "B_MA", "S_A1"], area: String = "rain
 		App.world.set_meta("ui", true)
 	App.pop_all()
 	App.router.mode = mode
+	App.world.boss = null
+	Events.boss_changed.emit(null)
+	App.world.player.combat.health = 100.0
+	App.world.player.combat.dodge_charge = 2.0
 	for q: String in done:
 		if not QuestBook.is_done(q):
 			QuestBook.complete(q)
@@ -110,8 +114,10 @@ func _world(done: Array = ["Q_00", "Q_A1", "B_MA", "S_A1"], area: String = "rain
 	for i: int in 5:
 		await get_tree().physics_frame
 	App.world.player.place(Data.point(area, id) + Vector3.UP * 0.1, deg_to_rad(yaw_deg))
-	for i: int in 60:
+	for i: int in 30:
 		await get_tree().physics_frame
+	App.hud.moments.clear()
+	App.hud.notes.clear()
 
 
 func hud() -> void:
@@ -140,13 +146,15 @@ func hud_boss() -> void:
 	h.state = Boss.State.EXPOSED
 	h.open_s = 5.0
 	h.time = 1.6
-	for i: int in 200:
+	for i: int in 50:
 		await get_tree().physics_frame
+	App.hud.moments.clear()
 
 
 func boss_card() -> void:
 	await _world(["Q_00", "Q_A1"], "rainroot", "MA_PAD", 60)
 	App.world.boss = null
+	App.world.regions["A"].hem.health = App.world.regions["A"].hem.max_health
 	for i: int in 5:
 		await get_tree().process_frame
 	App.world.boss = App.world.regions["A"].hem
@@ -160,7 +168,7 @@ func talk() -> void:
 	Dialogue.current = "A1_ARRIVE"
 	Dialogue.line_index = 0
 	Events.line_shown.emit("Lio", "It’s what the sign says. It said Thursday a minute ago.")
-	for i: int in 70:
+	for i: int in 40:
 		await get_tree().process_frame
 
 
@@ -181,23 +189,20 @@ func notes() -> void:
 
 func banner_quest() -> void:
 	await _world()
-	App.hud.moments.clear()
 	Events.quest_completed.emit("Q_A1")
-	for i: int in 40:
+	for i: int in 10:
 		await get_tree().process_frame
 
 
 func banner_post() -> void:
 	await _world()
-	App.hud.moments.clear()
 	Events.post_stamped.emit("POST_A0")
-	for i: int in 40:
+	for i: int in 10:
 		await get_tree().process_frame
 
 
 func banner_place() -> void:
 	await _world()
-	App.hud.moments.clear()
 	App.hud.moments.place("A")
 	for i: int in 40:
 		await get_tree().process_frame
@@ -206,7 +211,7 @@ func banner_place() -> void:
 func sail() -> void:
 	await _world(["Q_00"], "quay", "SPAWN", 0)
 	App.world.player.enter_skiff(App.world.skiff)
-	for i: int in 60:
+	for i: int in 30:
 		await get_tree().physics_frame
 
 
@@ -280,5 +285,5 @@ func people() -> void:
 func cover() -> void:
 	await _world()
 	App.travel_cover(true)
-	for i: int in 70:
+	for i: int in 40:
 		await get_tree().process_frame

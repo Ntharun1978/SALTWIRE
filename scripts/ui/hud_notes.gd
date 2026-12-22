@@ -1,48 +1,113 @@
 extends Control
-## Captions, short notes and spoken barks. They stack above the bottom edge, clear of both thumbs.
+## Captions, short notes and spoken barks. They stack upwards from the bottom, clear of both thumbs.
 
 const KEEP_S: float = 2.6
 
+## The lowest line the stack may use. The HUD moves it for the speech strip and the weapon button.
+var floor_y: float = 0.0
 var _notes: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	floor_y = size.y - 14.0
 	Events.caption.connect(func(t: String) -> void:
 		if Settings.get_value("captions"):
-			add(t, 1.6))
-	Events.toast.connect(func(t: String) -> void: add(t, KEEP_S + t.length() * 0.03))
+			_put(t.trim_prefix("[").trim_suffix("]"), 1.6, "caption"))
+	Events.toast.connect(func(t: String) -> void:
+		# A finished letter gets a banner of its own.
+		if not t.begins_with(Data.text("quest_done").split("%s")[0]):
+			_put(t, KEEP_S + t.length() * 0.03, "note"))
 	Events.line_shown.connect(func(who: String, t: String) -> void:
 		if Dialogue.is_bark(Dialogue.current) and Settings.get_value("subtitles"):
-			add("%s: %s" % [who, t], 2.0 + t.length() * 0.045))
+			_put(t, 2.0 + t.length() * 0.045, "bark", who))
 
 
 func add(text: String, keep: float) -> void:
+	_put(text, keep, "note")
+
+
+func clear() -> void:
+	for n: Dictionary in _notes:
+		n["box"].queue_free()
+	_notes.clear()
+
+
+func _put(text: String, keep: float, kind: String, who: String = "") -> void:
 	for n: Dictionary in _notes:
 		if n["text"] == text:
 			n["left"] = keep
 			return
-	_notes.append({"text": text, "left": keep})
+	var box: PanelContainer = _strip(text, kind, who)
+	add_child(box)
+	_notes.append({"text": text, "left": keep, "box": box})
 	if _notes.size() > 4:
-		_notes.pop_front()
+		_notes.pop_front()["box"].queue_free()
+	_stack()
+	Motion.enter(box, 0, Vector2(0, 10))
+
+
+func _strip(text: String, kind: String, who: String) -> PanelContainer:
+	var h: HBoxContainer = Ui.row(8)
+	var p: PanelContainer = PanelContainer.new()
+	var paper: bool = kind == "note"
+	var ink: Color = Ui.pen() if paper else Ui.ink()
+	if kind == "bark":
+		h.add_child(Portrait.make(who, 40))
+		var words: VBoxContainer = Ui.column(-2)
+		words.add_child(Ui.light(Ui._label(who, Ui.capitals(), 13, ink, false), Ui.ink() if Ui.strong() else Ui.col("speaker")))
+		words.add_child(_words(text, Ui.serif(500), 16, ink))
+		h.add_child(words)
+	else:
+		h.add_child(Ui.glyph("caption" if kind == "caption" else "letters", 18, ink))
+		h.add_child(_words(text, Ui.italic(600) if kind == "caption" else Ui.font(true), 14.5, ink))
+	var box: InkBox = InkBox.card(8) if paper else InkBox.plate(8, 6)
+	box.content_margin_left = 12.0
+	box.content_margin_right = 14.0
+	box.content_margin_top = 5.0
+	box.content_margin_bottom = 6.0
+	p.add_theme_stylebox_override("panel", box)
+	p.add_child(h)
+	_quiet(p)
+	return p
+
+
+func _quiet(c: Control) -> void:
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for k: Node in c.get_children():
+		if k is Control:
+			_quiet(k)
+
+
+func _words(text: String, f: Font, base: float, ink: Color) -> Label:
+	## As wide as the words, up to the space between the thumbs. Longer notes wrap.
+	var l: Label = Ui._label(text, f, base, ink, false)
+	var room: float = minf(App.safe_rect().size.x * 0.44, 440.0) - 54.0
+	if f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.px(base)).x > room:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = room
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
 
 
 func _process(delta: float) -> void:
-	for n: Dictionary in _notes:
+	if _notes.is_empty():
+		return
+	for n: Dictionary in _notes.duplicate():
 		n["left"] -= delta
-	_notes = _notes.filter(func(n: Dictionary) -> bool: return n["left"] > 0.0)
-	queue_redraw()
+		if n["left"] < 0.3:
+			n["box"].modulate.a = clampf(n["left"] / 0.3, 0.0, 1.0)
+		if n["left"] <= 0.0:
+			n["box"].queue_free()
+			_notes.erase(n)
+	_stack()
 
 
-func _draw() -> void:
-	var y: float = size.y - 22.0
-	var w: float = minf(size.x * 0.44, 420.0)
+func _stack() -> void:
+	var y: float = floor_y
 	for i: int in range(_notes.size() - 1, -1, -1):
-		var n: Dictionary = _notes[i]
-		var a: float = clampf(n["left"] * 3.0, 0.0, 1.0)
-		var f: Font = Ui.font(true)
-		var s: Vector2 = f.get_multiline_string_size(n["text"], HORIZONTAL_ALIGNMENT_CENTER, w, Ui.px(14))
-		var r: Rect2 = Rect2(size.x / 2.0 - s.x / 2.0 - 10, y - s.y - 6, s.x + 20, s.y + 8)
-		draw_style_box(Ui.box(Color(Ui.back(), 0.72 * a), 8, 0), r)
-		draw_multiline_string(f, Vector2(size.x / 2.0 - w / 2.0, r.position.y + 4 + f.get_ascent(Ui.px(14))), n["text"], HORIZONTAL_ALIGNMENT_CENTER, w, Ui.px(14), -1, Color(Ui.ink(), a))
-		y = r.position.y - 6
+		var box: PanelContainer = _notes[i]["box"]
+		box.size = box.get_combined_minimum_size()
+		y -= box.size.y
+		box.position = Vector2(roundf((size.x - box.size.x) / 2.0), y)
+		y -= 6.0

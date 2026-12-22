@@ -1,6 +1,6 @@
 extends SceneTree
 ## Renders interface views. Works like tests/shots.gd, with a size and settings first:
-## xvfb-run -a godot --path . --script res://tests/ui_shots.gd -- 16x9 [text=1.5] [contrast] [left] view...
+## xvfb-run -a godot --path . --script res://tests/ui_shots.gd -- 16x9 [text=1.5] [contrast] [left] [keys] [fast] view...
 ## Sizes: 16x9, 20x9, 4x3, or any width x height in dp such as 568x320.
 
 const SIZES: Dictionary = {"16x9": Vector2(711, 400), "20x9": Vector2(889, 400), "4x3": Vector2(1024, 768)}
@@ -39,11 +39,13 @@ func _run() -> void:
 			app.router.mode = "keyboard"
 			views.mode = "keyboard"
 			tag += "_keys"
+		elif w == "fast":
+			root.scaling_3d_scale = 0.35
 		else:
 			root.content_scale_factor = factor
 			await views.call(w)
 			root.content_scale_factor = factor
-			for k: int in 45:
+			for k: int in 20:
 				await process_frame
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("res://build/shots/%s_%s.png" % [w, tag])

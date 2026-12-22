@@ -26,7 +26,7 @@ func _slot(n: int, fresh: bool, stacked: bool) -> Control:
 	## Each voyage is a letter: its stamp shows the island where it rests.
 	var s: Dictionary = SaveStore.peek(n)
 	var used: bool = not s.is_empty()
-	var body_box: BoxContainer = Ui.row(12) if stacked else Ui.column(4)
+	var body_box: BoxContainer = Ui.row(20) if stacked else Ui.column(4)
 	var region: String = s["region"] if used else "SEA"
 	var stamp: StampView = StampView.make("stamp_" + region, Ui.region_ink(region) if used else Ui.pen_soft(), 58 if stacked else 74, "", Data.text("region_" + region) if used else "")
 	stamp.empty = not used

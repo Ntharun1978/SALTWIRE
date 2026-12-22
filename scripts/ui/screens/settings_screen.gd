@@ -13,12 +13,7 @@ func build() -> void:
 	var tabs: HBoxContainer = Ui.row(8)
 	var roomy: bool = not narrow(560.0)
 	for g: String in GROUPS:
-		var b: Button = Ui.button(g, _show.bind(g), 15, "tab", GROUPS[g] if roomy else "")
-		b.toggle_mode = true
-		b.set_pressed_no_signal(g == _group)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tabs.add_child(b)
+		tabs.add_child(Ui.tab(g, GROUPS[g] if roomy else "", g == _group, _show.bind(g)))
 	v.add_child(tabs)
 	var list: VBoxContainer = Ui.column(2)
 	if _group == "Assists" and SaveStore.slot > 0:

@@ -17,11 +17,7 @@ func build() -> void:
 	out.set_meta("back", true)
 	tabs.add_child(out)
 	for t: String in TABS:
-		var b: Button = Ui.button(Data.text("tab_" + t), show_tab.bind(t), 16, "tab", t if roomy else "")
-		b.toggle_mode = true
-		b.set_pressed_no_signal(t == tab)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tabs.add_child(b)
+		tabs.add_child(Ui.tab(Data.text("tab_" + t), t if roomy else "", t == tab, show_tab.bind(t)))
 	v.add_child(tabs)
 	var list: Control = null
 	match tab:
@@ -156,5 +152,6 @@ func _build_people() -> Control:
 		h.add_child(Ui.grow(words))
 		grid.add_child(Ui.grow(Ui.card(h)))
 	if grid.get_child_count() == 0:
+		grid.free()
 		return Ui.centre(Ui.note(Data.text("log_empty"), 17))
 	return grid
