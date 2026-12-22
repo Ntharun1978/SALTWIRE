@@ -1,0 +1,24 @@
+{
+  "scenery": {
+    "bell_night": "#152F42",
+    "bell_air": "#7384B4",
+    "bell_haze": "#5A5F86",
+    "bell_foam": "#8F93B5",
+    "bell_lantern": "#D9C8EE",
+    "bell_window": "#F0DFC4",
+    "bell_moon": "#C9CFF2",
+    "bell_bronze": "#8E7C74",
+    "bell_bronze_dark": "#574F58",
+    "bell_stone": "#8C8AA0",
+    "bell_timber": "#5D5257",
+    "bell_deck": "#8D8078",
+    "bell_tar": "#2C343F",
+    "hull_navy": "#34506C",
+    "hull_mint": "#7FAEA2",
+    "hull_rose": "#A5838F",
+    "hull_lilac": "#9A90B8",
+    "hull_cream": "#D6CDBB",
+    "bell_canvas": "#C7BFD0",
+    "porcelain": "#E9E7EE"
+  }
+}

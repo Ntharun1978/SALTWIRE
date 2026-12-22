@@ -20,7 +20,7 @@ func _find() -> Interactable:
 	var best_score: float = INF
 	var fighting: bool = player.world.in_combat()
 	for i: Interactable in get_tree().get_nodes_in_group("interact"):
-		if not i.is_usable() or (fighting and not i.in_combat):
+		if i.afloat or not i.is_usable() or (fighting and not i.in_combat):
 			continue
 		var to: Vector3 = i.global_position - player.global_position
 		var d: float = Geo.flat(to).length()

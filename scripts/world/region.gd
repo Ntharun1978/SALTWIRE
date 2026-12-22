@@ -23,8 +23,8 @@ func build() -> void:
 	add_child(solids)
 	_layout()
 	_place_rings()
-	for p: String in Travel.posts():
-		if Travel.posts()[p]["area"] == area:
+	for p: String in Travel.all_posts():
+		if Travel.all_posts()[p]["area"] == area:
 			var post: StampPost = StampPost.make(p)
 			add_child(post)
 	_dress()
@@ -37,6 +37,21 @@ func set_awake(on: bool) -> void:
 	awake = on
 	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 	visible = on
+
+
+func is_open() -> bool:
+	## A closed place is not charted, docked at or named. Nothing outside it may show that it exists.
+	return true
+
+
+func outline() -> PackedVector3Array:
+	## The coastline, for the chart.
+	return terrain.outline()
+
+
+func turn_back(_at: Vector3) -> Vector3:
+	## The way out for a skiff this place will not let in yet, or zero.
+	return Vector3.ZERO
 
 
 func _layout() -> void:
