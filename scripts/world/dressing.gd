@@ -44,6 +44,7 @@ func begin(r: Region) -> void:
 		r.solids.pillar(t["at"] - Vector3.UP, 6.0, float(spec.get("trunk_m", 0.4)) * float(t["size"]))
 	for w: Dictionary in spec.get("weather", []):
 		var n: Weather = Weather.make(w, weather.size() + 60)
+		n.home = r.terrain
 		add_child(n)
 		weather.append(n)
 	_shafts()

@@ -5,6 +5,8 @@ extends MultiMeshInstance3D
 const COUNT: int = 60
 
 var follows: bool = true
+## The island this weather belongs to. Out at sea it stops.
+var home: Terrain
 
 
 static func make(spec: Dictionary, seed_value: int) -> Weather:
@@ -40,6 +42,8 @@ func turn(sign_y: float) -> void:
 
 func _process(_delta: float) -> void:
 	var c: Camera3D = get_viewport().get_camera_3d()
+	if home != null and c != null:
+		visible = Geo.flat_distance(c.global_position, home.centre) < home.half + 25.0
 	if follows and c != null:
 		global_position = c.global_position - c.global_basis.z * 14.0
 	material_override.set_shader_parameter("middle", global_position)
