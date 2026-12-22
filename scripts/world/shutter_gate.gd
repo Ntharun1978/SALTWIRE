@@ -57,7 +57,7 @@ func set_open(on: bool, at_once: bool = false) -> void:
 	if at_once:
 		_shown = 1.0 if on else 0.0
 	else:
-		Audio.play("shutter_palm" if on else "shutter_bar", global_position, 0.7)
+		Audio.play("shutter_open" if on else "shutter_close", global_position)
 	_apply()
 
 

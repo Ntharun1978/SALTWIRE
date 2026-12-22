@@ -58,7 +58,7 @@ func _layout() -> void:
 	s.position.y = 2.0
 	gate.add_child(s)
 	var k: MeshKit = MeshKit.new()
-	k.box(Vector3(0, 2.0, 0), Vector3(0.5, 5.0, 8.0), Art.c("wood_dark"))
+	PropKit.gate(k)
 	gate.add_child(k.node())
 	add_child(gate)
 	gate.global_position = site("GATE")
@@ -150,3 +150,7 @@ func open_gate() -> void:
 	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(gate, "global_position:y", site("GATE").y - 6.0, 1.8).set_trans(Tween.TRANS_SINE)
 	gate_open = 1.0
+
+
+func _dress() -> void:
+	RainrootDressing.build(self)

@@ -83,3 +83,21 @@ func deep_wall() -> void:
 func deep_hollow() -> void:
 	await _open()
 	await _stand(deep(-7, -21, 3), deep(0, 0, 8))
+
+
+func audit() -> void:
+	var by: Dictionary = {}
+	for n: Node in App.world.find_children("*", "GeometryInstance3D", true, false):
+		if not n.is_visible_in_tree(): continue
+		var key: String = ""
+		var q: Node = n
+		while q != null and q.get_script() == null: q = q.get_parent()
+		key = q.get_script().get_global_name() if q != null else "?"
+		var par: Node = q.get_parent()
+		while par != null and par.get_script() == null: par = par.get_parent()
+		key += " < " + (par.get_script().get_global_name() if par != null else "?")
+		if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: key += " +shadow"
+		by[key] = by.get(key, 0) + 1
+	var keys: Array = by.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return by[a] > by[b])
+	for k: String in keys.slice(0, 40): print(by[k], "  ", k)

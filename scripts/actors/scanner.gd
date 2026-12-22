@@ -59,7 +59,7 @@ func _entered(next: State) -> void:
 			_grounded = false
 			_sent = false
 			_side = -_side
-			Audio.play("tell_scan", global_position)
+			Audio.play("scanner_trace", global_position)
 		State.EXPOSED:
 			if _grounded:
 				Audio.play("clasp_open", global_position)

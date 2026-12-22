@@ -131,7 +131,7 @@ func _tell_flag() -> void:
 func light(i: int) -> void:
 	var n: int = home()
 	_power[i] = 1.4
-	Audio.play("motif_%d" % (i + 1), lamps[i].global_position)
+	Audio.play("lamp_light", lamps[i].global_position)
 	var boat: Node3D = boats[n]
 	if ORDERS[n][progress] != SIDES[i]:
 		progress = 0

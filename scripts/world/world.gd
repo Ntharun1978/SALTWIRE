@@ -14,7 +14,6 @@ var photo_mode: bool = false
 var region_now: String = "H"
 var _autosave: float = 0.0
 var _pursuit: float = 99.0
-var _music_region: String = ""
 var _last_safe: Dictionary = {}
 
 
@@ -27,7 +26,10 @@ func _ready() -> void:
 		var spec: Dictionary = Data.region(id)
 		if int(spec["release"]) <= Data.max_release() and ResourceLoader.exists(spec["script"]) and (Region.only.is_empty() or id in Region.only):
 			_add_region(id, load(spec["script"]).new(), id.to_lower())
-	add_child(Landmarks.new())
+	var horizon: Landmarks = Landmarks.new()
+	add_child(horizon)
+	for id: String in regions:
+		horizon.hide_one(id)
 	player = Player.new()
 	player.world = self
 	add_child(player)
@@ -42,6 +44,9 @@ func _ready() -> void:
 	story = StoryDirector.new()
 	story.world = self
 	add_child(story)
+	var film: Film = Film.new()
+	film.world = self
+	add_child(film)
 	for r: Region in regions.values():
 		r.restore_bridges()
 	_place_from_save()
@@ -92,15 +97,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _music() -> void:
-	var fight: bool = in_combat()
-	Audio.set_layer("danger_layer", 0.8 if fight else 0.0)
+	## Bed, travel pulse and one fight layer. data/regions.json says which layer each kind of boss brings.
+	var kind: String = Data.boss(boss.boss_id).get("kind", "") if boss != null else ""
+	var layers: Dictionary = Data.file("regions")["fight_music"]
+	for k: String in layers:
+		var on: bool = k == kind and in_combat()
+		Audio.set_layer(layers[k]["layer"], float(layers[k]["level"]) if on else 0.0, 0.5 if on else Audio.FADE_S)
 	Audio.set_layer("travel_layer", 0.5 if player.skiff != null or player.mover.sprinting else 0.0)
-	if _music_region != region_now:
-		_music_region = region_now
-		for id: String in regions:
-			if Audio.has_cue(Data.region(id)["music"]):
-				Audio.set_layer(Data.region(id)["music"], 0.7 if region_now == id else 0.0)
-		Audio.set_layer("sea_loop", 0.6)
+	Audio.set_layer("sea_loop", 0.6)
+	Audio.set_region_music(Data.region(region_now)["music"], float(layers[kind]["bed"]))
 
 
 # Ground and regions

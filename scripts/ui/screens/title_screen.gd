@@ -7,7 +7,7 @@ func build() -> void:
 	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scene)
 	Audio.set_layer("sea_loop", 0.7)
-	Audio.set_layer("quay_loop", 0.5)
+	Audio.set_region_music("title_loop", 0.6)
 	var f: Rect2 = frame(16)
 	var v: VBoxContainer = Ui.column(6)
 	v.add_child(Ui.outline(Ui.label(Data.title(), 46, true, false)))

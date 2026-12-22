@@ -34,4 +34,4 @@ Run `tools/check.sh` before every commit. It is the validator, the import and al
 ## Map of the code
 `scripts/core` autoloads and helpers · `scripts/player` Iri, camera, combat, thread tool · `scripts/actors` creatures, bosses, people, Tuck ·
 `scripts/world` regions, terrain, posts, skiff, quest directors · `scripts/art` mesh builders and shaders · `scripts/ui` HUD, touch, screens · `tests` one file per area.
-Regions are built by script from `data/layout_r1.json` and `data/terrain_r1.json`, so there are few `.tscn` files.
+Regions are built by script from `data/regions.json`, `layout_r1.json` and `terrain_r1.json`, so there are few `.tscn` files. `docs/ISLAND_GUIDE.md` is the contract for new islands.

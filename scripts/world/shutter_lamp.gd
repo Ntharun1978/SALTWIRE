@@ -100,9 +100,9 @@ func show_sign(next: Sign, loud: bool = true) -> void:
 	waiting = false
 	if loud and is_inside_tree():
 		if next == Sign.PALM:
-			Audio.play("shutter_palm", global_position)
+			Audio.play("palm_lamp", global_position)
 		elif next == Sign.BARRED:
-			Audio.play("shutter_bar", global_position)
+			Audio.play("shutter_close", global_position)
 
 
 func snap() -> void:

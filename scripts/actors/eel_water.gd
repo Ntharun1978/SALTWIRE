@@ -105,7 +105,8 @@ func jet(i: int, at: Vector3) -> void:
 func splash(at: Vector3) -> void:
 	jet(_next_splash, Vector3(at.x, at.y, at.z))
 	_jets[_next_splash].global_position.y = _boss.arena_centre.y + LocksmithEel.WATER - 0.1
-	Audio.play("dodge", at, 0.55)
+	Audio.play("eel_breach", at)
+	Burst.at(self, Vector3(at.x, _boss.arena_centre.y + LocksmithEel.WATER, at.z), "splash")
 
 
 func _process(delta: float) -> void:

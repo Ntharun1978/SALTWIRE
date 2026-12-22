@@ -82,7 +82,7 @@ func entered(next: State) -> void:
 			model.settle(head, Vector3.FORWARD)
 		State.INTRO:
 			head = course.spot(150.0, tune["lane_ring"])
-			Audio.play("tell_ripple", head)
+			Audio.play("eel_ripple", head)
 			course.route(head, course.spot(36.0, tune["lane_ring"]))
 			Dialogue.request("MD_START")
 		State.EXPOSED:
@@ -115,29 +115,29 @@ func next_move(_delta: float) -> void:
 			course.route(head, _entry)
 			_swim_s = maxf(float(tune["glide_s" if _move == "glide" else "dash_s"]), course.path.get_baked_length() / float(tune["swim_speed"]))
 			if _move == "feint":
-				Audio.play("tell_key", head)
+				Audio.play("reed_1", head)
 				go_move(State.TELL)
 			else:
-				Audio.play("tell_key", _entry)
+				Audio.play("reed_1", _entry)
 				go_move(State.ACT)
 		"tail":
 			_tail_spot = course.ground_spot(p, 5.0)
 			model.tail_root = course.channel_near(_tail_spot)
-			Audio.play("tell_claw", model.tail_root)
+			Audio.play("crank_rail", model.tail_root)
 			go_move(State.TELL)
 		"chord":
 			_jets.clear()
-			Audio.play("tell_ripple", head, 1.25)
+			Audio.play("eel_ripple", head, 1.25)
 			go_move(State.TELL)
 		"breach":
 			_aim()
-			Audio.play("tell_ripple", head)
+			Audio.play("eel_ripple", head)
 			go_move(State.TELL)
 		"spark":
 			_entry = course.spot(region.PLATFORMS[course.platform_at(p)], 3.4)
 			course.route(head, _entry)
 			_swim_s = maxf(float(tune["dash_s"]), course.path.get_baked_length() / float(tune["swim_speed"]))
-			Audio.play("tell_key", _entry, 1.2)
+			Audio.play("reed_1", _entry, 1.2)
 			go_move(State.TELL)
 
 
@@ -225,7 +225,7 @@ func _run_chord() -> void:
 	if _jets.size() < 3 and time >= _jets.size() * gap:
 		_jets.append(course.ground_spot(world.player.global_position, 5.2))
 		if _jets.size() > 1:
-			Audio.play("tell_key", _jets[-1], 1.0 + 0.2 * _jets.size())
+			Audio.play("reed_1", _jets[-1], 1.0 + 0.2 * _jets.size())
 	model.raised = clampi(int(time / gap), 0, 2) * 2 + 1
 	for i: int in _jets.size():
 		var t: float = (time - i * gap) / tell
@@ -302,7 +302,7 @@ func _run_breach() -> void:
 		return
 	if caught:
 		Events.shake.emit(0.4)
-		Audio.play("strike_heavy", head)
+		Audio.play("jaw_catch", head)
 		open_clasp()
 		caught = true
 	else:
@@ -371,14 +371,14 @@ func take_hit(damage: float, from: Vector3) -> void:
 	if state == State.EXPOSED and not _extra_key and from.distance_to(model.key_point()) < 2.6:
 		_extra_key = true
 		open_s += float(tune["key_bonus_s"])
-		Audio.play("tell_key", head, 1.4)
+		Audio.play("reed_1", head, 1.4)
 
 
 func _on_linked(from: String, to: String, _kind: String) -> void:
 	if from == "EEL_JAW" and to == "EEL_LATCH" and state == State.EXPOSED and not _extra_palm:
 		_extra_palm = true
 		open_s += float(tune["palm_bonus_s"])
-		Audio.play("shutter_palm", head)
+		Audio.play("palm_lamp", head)
 
 
 func _run_recoil() -> void:

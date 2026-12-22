@@ -170,7 +170,7 @@ static func pool(r: float, tint: Color, clear: float = 0.35) -> MeshInstance3D:
 	c.cap_bottom = false
 	m.mesh = c
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat: ShaderMaterial = Art.own("pool")
+	var mat: ShaderMaterial = Art.own("tide_pool")
 	mat.set_shader_parameter("tint", tint)
 	mat.set_shader_parameter("body", clear)
 	m.material_override = mat

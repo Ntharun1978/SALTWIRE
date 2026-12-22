@@ -29,7 +29,7 @@ static func build(on: Node3D) -> void:
 	glass.mesh = c
 	glass.position.y = 1.2
 	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat: ShaderMaterial = Art.own("pool")
+	var mat: ShaderMaterial = Art.own("tide_pool")
 	mat.set_shader_parameter("tint", Art.c("coldbeam"))
 	mat.set_shader_parameter("body", 0.1)
 	glass.material_override = mat

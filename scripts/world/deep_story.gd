@@ -177,7 +177,7 @@ func _ride_lift(down: bool) -> void:
 	if not down:
 		pts.reverse()
 	region.lift.global_position = top if down else foot
-	Audio.play("shutter_palm", foot, 0.6)
+	Audio.play("lift_glass", foot)
 	world.player.ride(pts, 5.0)
 	while world.player.state == Player.State.TALK:
 		region.lift.global_position = Vector3(foot.x, clampf(world.player.global_position.y - 0.06, foot.y - 0.06, top.y), foot.z)

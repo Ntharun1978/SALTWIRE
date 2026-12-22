@@ -118,7 +118,7 @@ func _turn_slat() -> void:
 	var open: bool = flag("sd1_closed") and not flag("sd1_now_open")
 	QuestBook.set_puzzle("sd1_now_open", open)
 	QuestBook.set_puzzle("sd1_open" if open else "sd1_closed", true)
-	Audio.play("shutter_palm" if open else "shutter_bar", _window.global_position)
+	Audio.play("palm_lamp" if open else "shutter_close", _window.global_position)
 	Events.toast.emit(Data.text("shutter_open" if open else "shutter_closed"))
 	_refresh()
 	if _tested() and QuestBook.is_open("S_D1"):

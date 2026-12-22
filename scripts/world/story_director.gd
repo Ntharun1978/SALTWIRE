@@ -53,7 +53,7 @@ func on_landed(_region: String) -> void:
 
 func _on_quest(id: String) -> void:
 	if QuestBook.is_open(QuestBook.tracked()) or not QuestBook.tracked().is_empty():
-		Events.toast.emit(Data.text("quest_done", [Data.quest(id)["title"]]))
+		Events.toast.emit(Data.text("quest_done", [Data.quest_title(id)]))
 
 
 func _on_scene(id: String) -> void:

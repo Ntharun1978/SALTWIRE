@@ -30,7 +30,7 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(70, 17.6)
 	_water.mesh = plane
-	var mat: ShaderMaterial = Art.own("pool")
+	var mat: ShaderMaterial = Art.own("tide_pool")
 	mat.set_shader_parameter("tint", Art.c("slate"))
 	mat.set_shader_parameter("body", 0.55)
 	_water.material_override = mat
@@ -153,7 +153,7 @@ func _tide(delta: float) -> void:
 				clock = 0.0
 			elif clock >= float(tune["tide_calm_s"]):
 				_next(Wave.RISE)
-				Audio.play("tell_tide", world.player.global_position)
+				Audio.play("tide_rise", world.player.global_position)
 		Wave.RISE:
 			if clock >= float(tune["tide_rise_s"]):
 				_next(Wave.EAST)
