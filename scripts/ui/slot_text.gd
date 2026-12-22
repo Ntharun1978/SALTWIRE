@@ -7,8 +7,11 @@ static func summary(n: int) -> String:
 	if s.is_empty():
 		return Data.text("slot_empty", [n])
 	var place: String = Data.text("region_" + s["region"])
-	var goal: String = Data.quest(s["tracked"]).get("title", Data.text("free_sailing"))
-	return Data.text("slot_line", [n, place, goal, clock(s["playtime_s"]), date(s["saved_at"])])
+	return Data.text("slot_line", [n, place, goal(s), clock(s["playtime_s"]), date(s["saved_at"])])
+
+
+static func goal(s: Dictionary) -> String:
+	return Data.text("free_sailing") if str(s["tracked"]) == "" or Data.quest(s["tracked"]).is_empty() else LetterText.title(s["tracked"])
 
 
 static func clock(seconds: float) -> String:
