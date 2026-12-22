@@ -1,0 +1,42 @@
+{
+ "deep": {
+  "DOCK": [142, 150, 1.6],
+  "POST_D0": [127, 140, 2.2],
+  "OMI": [136, 122, 2.4],
+  "OMI_WINDOW": [137.2, 125.6, 2.4],
+  "OLD_SHUTTER": [133, 157, 0.9],
+  "PRACTICE_SOURCE": [118, 134, 2.7],
+  "PRACTICE_LAMP": [110, 128, 3],
+  "KEEPER_BOOTH": [96, 50, 14],
+  "NIGHT_GATE": [66, 61, 8],
+  "KNOCK_LAMP": [69.2, 60.6, 8],
+  "HALL": [54, 50, 8],
+  "CATWALK": [44, 50.4, 8.2],
+  "TIDE_CAVE": [28, 41, 1.2],
+  "SAFE_LADDER": [2, 47.6, 1.2],
+  "PALM_HALL": [-50, 42, 12],
+  "LAMP_SOURCE_FISH": [-44, 41, 12],
+  "LAMP_SOURCE_BELL": [-48, 35, 12],
+  "PALM_BELL": [-49, 50, 12],
+  "PALM_FISH": [-59, 46, 12],
+  "PALM_SHUT": [-59, 35, 12],
+  "SIDE_DOOR": [-55, 29, 12],
+  "MD_PAD": [-60, 19, 14],
+  "MD_ARENA": [-62, 0, 14],
+  "GLASS_LIFT": [-40, -22, 3],
+  "SWITCH_WALL": [-25, -36, 3],
+  "POST_D1": [-13, -33, 3],
+  "GD_PAD": [-7.5, -22, 3],
+  "GD_ARENA": [0, 0, 3],
+  "SEA_GATE": [18.5, 0, 2.6],
+  "REEF_LIGHT": [204, 20, 1.6],
+  "SHADE_BEAM": [-112, 108, 3],
+  "BLACK_MIRROR": [-117, 95, 3],
+  "DISC_REEF_SHELF": [112, 30, 19],
+  "DISC_BRASS_EYELID": [-172, -74, 1.4],
+  "DISC_BREATHING_CAVE": [-118, 74, 3]
+ },
+ "thread_pairs": [
+  ["deep", "SHADE_BEAM", "BLACK_MIRROR", "shade"]
+ ]
+}

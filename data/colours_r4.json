@@ -1,0 +1,24 @@
+{
+ "scenery": {
+  "reef": "#3A4152",
+  "reef_dark": "#242A3A",
+  "reef_light": "#5A6478",
+  "reef_wet": "#2C3850",
+  "nacre": "#D5DCDD",
+  "shutter": "#6F7F93",
+  "shutter_dark": "#465467",
+  "lampglow": "#FFE2B0",
+  "lampwarm": "#F2B872",
+  "coldbeam": "#D9EEF2",
+  "tile": "#8FA6A8",
+  "coral": "#8E6C7E",
+  "weed": "#4E6B62",
+  "key_white": "#F1EBDD",
+  "key_black": "#23252F",
+  "eelskin": "#8C7446",
+  "eelbelly": "#C4A66B",
+  "crabshell": "#5C6B86",
+  "crablimb": "#7D6A78",
+  "tower": "#E3E0D6"
+ }
+}

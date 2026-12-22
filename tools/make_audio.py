@@ -1,8 +1,9 @@
-"""Builds every sound in data/audio_r1.json and presentation_r1.json extra_cues into assets/audio.
+"""Builds every sound in data/audio_r1.json and the extra_cues of every presentation_r*.json into assets/audio.
 
 Usage: python3 tools/make_audio.py [id ...]      needs numpy and scipy, run from the project root
 The output is the same on every run. Check it with tools/check_audio.py.
 """
+import importlib
 import json
 import pathlib
 import sys
@@ -13,6 +14,10 @@ import numpy as np
 import audio_cues
 import audio_music
 from audio_dsp import SR, master, n_of, rng_for
+
+# Each island may add a module of its own, such as audio_cues_deep.py.
+for extra in sorted(pathlib.Path(__file__).parent.glob("audio_cues_*.py")):
+    importlib.import_module(extra.stem)
 
 OUT = pathlib.Path("assets/audio")
 IMPORT = """[remap]
@@ -41,7 +46,9 @@ compress/mode={mode}
 
 def cue_list():
     cues = json.loads(pathlib.Path("data/audio_r1.json").read_text(encoding="utf-8"))
-    return cues + json.loads(pathlib.Path("data/presentation_r1.json").read_text(encoding="utf-8"))["extra_cues"]
+    for more in sorted(pathlib.Path("data").glob("presentation_r*.json")):
+        cues += json.loads(more.read_text(encoding="utf-8")).get("extra_cues", [])
+    return cues
 
 
 def write(name, x, loop):

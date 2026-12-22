@@ -1,0 +1,109 @@
+{
+ "posts": {
+  "POST_D0": {
+   "name": "Lantern Deep Landing",
+   "area": "deep",
+   "dock": "DOCK",
+   "region": "D",
+   "face": "NIGHT_GATE",
+   "hint": "Up from Omi’s dock, on the north-east shore of Lantern Deep."
+  },
+  "POST_D1": {
+   "name": "The Hollow",
+   "area": "deep",
+   "dock": "DOCK",
+   "region": "D",
+   "face": "SWITCH_WALL",
+   "hint": "Below the glass lift, beside the wall of switches."
+  }
+ },
+ "barks": [
+  "D1_ARRIVE",
+  "D1_SIGN",
+  "D1_BAR",
+  "D1_RUSHED",
+  "D1_ROOMS",
+  "D1_TIDE",
+  "D1_BOUNCE",
+  "MD_START",
+  "MD_HALF",
+  "GD_START",
+  "GD_HALF",
+  "SD1_FIT",
+  "SD2_LOOP"
+ ],
+ "region_fallback": {
+  "D": "POST_D0"
+ },
+ "people": {
+  "Una": "Keeper of Lantern Deep. Opens doors only when asked.",
+  "Omi": "Lamplighter at the outer dock. Prefers a small light.",
+  "Neighbour": "Lives behind the barred shutter. Left the side door open for you.",
+  "Inward Light": "A lighthouse on legs. It was turned round, and has been looking in ever since."
+ },
+ "extra_cues": [
+  {
+   "id": "knock",
+   "bus": "sfx",
+   "seconds": 0.5,
+   "sound": "three knuckles on a wooden shutter",
+   "caption": "Knock, knock."
+  },
+  {
+   "id": "shutter_bar",
+   "bus": "sfx",
+   "seconds": 0.4,
+   "sound": "wooden bar dropping into its bracket",
+   "caption": "A bar drops."
+  },
+  {
+   "id": "shutter_palm",
+   "bus": "sfx",
+   "seconds": 0.7,
+   "sound": "shutter slats folding open with a soft glass note",
+   "caption": "A shutter opens."
+  },
+  {
+   "id": "tell_tide",
+   "bus": "sfx",
+   "seconds": 3.0,
+   "sound": "stones ticking while water climbs a wall",
+   "caption": "The tide marks rise."
+  },
+  {
+   "id": "tell_ripple",
+   "bus": "sfx",
+   "seconds": 1.5,
+   "sound": "piano run bubbling up under water",
+   "caption": "A ripple widens."
+  },
+  {
+   "id": "tell_key",
+   "bus": "sfx",
+   "seconds": 0.9,
+   "sound": "one damp piano key held down",
+   "caption": "A piano key sounds."
+  },
+  {
+   "id": "tell_beam",
+   "bus": "sfx",
+   "seconds": 1.8,
+   "sound": "iris blades closing over a rising glass hum",
+   "caption": "The eye narrows."
+  },
+  {
+   "id": "tell_claw",
+   "bus": "sfx",
+   "seconds": 1.4,
+   "sound": "heavy shell joint winding back",
+   "caption": "A claw lifts."
+  },
+  {
+   "id": "tell_scan",
+   "bus": "sfx",
+   "seconds": 1.4,
+   "sound": "wet glass rim, two notes closing in",
+   "caption": "A glass ray hums."
+  }
+ ]
+}
