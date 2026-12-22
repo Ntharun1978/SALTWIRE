@@ -259,3 +259,39 @@ func arms() -> void:
 			n.position = Vector3(x, 0.65, 0)
 			n.rotation = Vector3(-0.2, 0.5, 0.25)
 			x -= 0.45
+
+
+func cost() -> void:
+	## Prints the script time of one animated frame.
+	await _studio(Vector3(0, 1.0, -5.0), Vector3(0, 0.9, 0), 24)
+	var m: Puppet = _iri()
+	m.velocity = Vector3(0, 0, -5.5)
+	var t: int = Time.get_ticks_usec()
+	m.run(10.0)
+	print("iri frame ", (Time.get_ticks_usec() - t) / 600.0, " us")
+	t = Time.get_ticks_usec()
+	for i: int in 600:
+		m.model.cape.tick(1.0 / 60.0)
+	print("cape ", (Time.get_ticks_usec() - t) / 600.0, " us")
+
+
+func tuck() -> void:
+	## Tuck gliding, beating, perched, pointing and folded.
+	await _studio(Vector3(0, 1.35, -1.9), Vector3(0, 1.0, 0), 34)
+	var list: Array = [[0.15, 1.0, 0.0, 0.0], [0.8, 1.0, 0.0, 0.0], [-0.6, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.8], [0.0, 0.0, 1.0, 0.0], [0.15, 1.0, 0.0, 0.0]]
+	for i: int in list.size():
+		var t: TuckModel = TuckModel.new()
+		stage.add_child(t)
+		t.position = Vector3(0.62 - (i % 3) * 0.62, 1.22 if i < 3 else 0.80, 0)
+		t.rotation = Vector3(0.1, 0.6, 0.1) if i < 5 else Vector3(-0.9, 2.4, 0)
+		t.pose(list[i][0], list[i][1], list[i][2], Vector2(list[i][3], 0.2), list[i][3], 0.25, 1.0 if i == 3 else 0.0)
+		print("tuck triangles ", t.get_meta("triangles"))
+
+
+func bursts() -> void:
+	await _studio(Vector3(0, 1.3, -5.2), Vector3(0, 1.0, 0), 34)
+	var kinds: Array = Burst.LOOKS.keys()
+	for i: int in kinds.size() * 2:
+		var b: Burst = Burst.at(stage, Vector3(2.2 - (i % kinds.size()) * 0.88, 1.6 if i < kinds.size() else 0.5, 0), kinds[i % kinds.size()])
+		b.set_process(false)
+		b.material_override.set_shader_parameter("age", 0.18 if i < kinds.size() else 0.5)

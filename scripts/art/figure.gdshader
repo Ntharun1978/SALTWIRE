@@ -5,7 +5,7 @@ render_mode specular_disabled;
 uniform float flash = 0.0;
 uniform vec3 flash_colour : source_color = vec3(1.0);
 uniform vec3 warm : source_color = vec3(0.62, 0.36, 0.28);
-uniform float rim_strength = 0.55;
+uniform float rim_strength = 0.75;
 varying float gloss;
 varying float glow;
 
