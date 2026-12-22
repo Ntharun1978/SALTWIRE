@@ -50,6 +50,7 @@ pointing/emulate_mouse_from_touch=true
 3d_physics/layer_9="Trigger"
 3d_physics/layer_10="Water"
 3d_physics/layer_11="Temporary bridge"
+3d_physics/layer_12="Camera only"
 
 [physics]
 

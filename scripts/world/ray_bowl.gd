@@ -47,6 +47,7 @@ func _make_receiver(i: int) -> void:
 	add_child(base)
 	base.global_position = at
 	region.solids.pillar(at + foot, 2.4, 0.5)
+	region.solids.screen(at + foot + Vector3(0, 2.9, 0) - back * 0.7, 1.05)
 	# The cloth over its mouth swells when it holds a pulse.
 	var cover: Node3D = Node3D.new()
 	add_child(cover)

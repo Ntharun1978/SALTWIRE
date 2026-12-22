@@ -25,6 +25,8 @@ func _run() -> void:
 		load("res://scripts/world/region.gd").only = []
 		if id.begins_with("figure."):
 			await studio.call(id.trim_prefix("figure."))
+		if id.begins_with("spot"):
+			await load("res://tests/spot_view.gd").show_spot(sets, int(id.trim_prefix("spot")))
 		for views: Node in sets:
 			if views.has_method(id):
 				await views.call(id)

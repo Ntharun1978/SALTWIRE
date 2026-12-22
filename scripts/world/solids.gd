@@ -6,12 +6,14 @@ extends Node3D
 const STONE: Array[String] = ["stone", "stone_dark", "stone_warm"]
 const TIMBER: Array[String] = ["wood", "wood_light", "wood_dark"]
 const BOARD_M: float = 0.34
+const CAMERA_ONLY: int = 1 << 11
 
 var kit: MeshKit = MeshKit.new()
 ## Edging that is too flat to need a shadow.
 var skin: MeshKit = MeshKit.new(3)
 var _rim: StaticBody3D
 var _plain: StaticBody3D
+var _screen: StaticBody3D
 
 
 func _init() -> void:
@@ -109,6 +111,19 @@ func solid(centre: Vector3, size: Vector3, turn: Basis = Basis.IDENTITY, rim: bo
 	s.shape = b
 	s.transform = Transform3D(turn, centre)
 	(_rim if rim else _plain).add_child(s)
+
+
+func screen(centre: Vector3, radius: float) -> void:
+	## Stops the camera and nothing else, for things that stand over Iri's head and would hide her.
+	if _screen == null:
+		_screen = _body()
+		_screen.collision_layer = CAMERA_ONLY
+	var s: CollisionShape3D = CollisionShape3D.new()
+	var b: SphereShape3D = SphereShape3D.new()
+	b.radius = radius
+	s.shape = b
+	s.position = centre
+	_screen.add_child(s)
 
 
 func pillar(foot: Vector3, height: float, radius: float) -> void:

@@ -184,7 +184,9 @@ func _yard() -> void:
 			var b: float = a + (j - 1) * 0.085
 			var foot: Vector3 = c + Vector3(cos(b), 0, -sin(b)) * (17.3 + 0.5 * absf(sin(deg + j * 2.1)))
 			foot.y = region.terrain.height_at(foot) - 0.8
-			KilnParts.hex(s.kit, foot, 1.05 + h * (0.35 + 0.4 * absf(sin(deg * 0.7 + j * 1.9))), 0.72, Art.c("basalt").lerp(Art.c("basalt_light"), 0.45 * absf(cos(deg + j))), a + 0.4 * j, Art.c("moss" if (i + j) % 4 == 0 else "basalt_light"))
+			var tall: float = 1.05 + h * (0.35 + 0.4 * absf(sin(deg * 0.7 + j * 1.9)))
+			s.pillar(foot, tall, 0.68)
+			KilnParts.hex(s.kit, foot, tall, 0.72, Art.c("basalt").lerp(Art.c("basalt_light"), 0.45 * absf(cos(deg + j))), a + 0.4 * j, Art.c("moss" if (i + j) % 4 == 0 else "basalt_light"))
 		s.pillar(at - Vector3.UP * 1.0, h + 1.0, 1.4)
 	_yard_kerb(c)
 	var wall: Vector3 = region.pt("COLD_WALL") + Vector3(0, 0, -0.9)

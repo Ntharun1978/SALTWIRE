@@ -17,6 +17,9 @@
 **Attacks.** Each weapon has its own chain. Strike right after a dodge is a dash attack. Strike in the air is a falling attack.
 Enemies take damage only while their clasp is open.
 
+**Techniques.** Each guardian teaches one. *Rootline* threads the far rings. *Heatstep*: Step on a striped vent to rise.
+*Sailskin*: Step again in the air to glide. *Shade*: Thread at a dark mirror turns a light away.
+
 **In the skiff.** The stick steers, holding Strike opens the sail, Dodge brakes, Step lands at a dock.
 
 **Comfort.** Settings has text size, high contrast, reduced motion, left-handed layout, button positions, automatic pairing, longer warnings and more.

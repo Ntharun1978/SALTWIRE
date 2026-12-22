@@ -12,9 +12,13 @@ Then, from the repository root:
     tools/shots.sh town arena # pictures in build/shots
     tools/ui_shots.sh 16x9 title chart gear
 
-The endurance run takes about seven minutes for thirty minutes of play:
+    tools/make_film.sh        # build/film.mp4, scenes of real play. Slow without a graphics card
 
-    godot --headless --path . --fixed-fps 60 --script res://tests/loop_30min.gd -- 30
+One bot plays the whole game in one save, islands in any order: `VOYAGE=DCBA tools/check.sh test_full_voyage`
+
+The endurance run takes thirty minutes. Add `--fixed-fps 60` to run it faster than real time:
+
+    godot --headless --path . --script res://tests/loop_30min.gd -- 30
 
 Sound and textures are in the repository. To make them again: `python3 tools/make_audio.py`, `python3 tools/check_audio.py`,
 `python3 tools/make_textures.py`.

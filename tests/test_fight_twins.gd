@@ -23,7 +23,7 @@ func _begin(difficulty: String = "voyage") -> void:
 func _fight(reaction: float, low: float, high: float, may_hurt: float) -> String:
 	var h: CinderTwins = _twins()
 	var hurt: Array = [0.0]
-	var note: Callable = func(a: float) -> void: hurt[0] += a; print('DBG ', h._move, ' ', h.time, ' ', bot.p.position-h.arena_centre, ' real ', h.global_position-h.arena_centre, h._turn)
+	var note: Callable = func(a: float) -> void: hurt[0] += a
 	Events.player_hurt.connect(note)
 	await bot.walk_to(Data.point("kiln", "MB_ARENA"), 6.0)
 	if App.world.boss != h:

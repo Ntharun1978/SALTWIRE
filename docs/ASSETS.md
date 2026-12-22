@@ -29,11 +29,34 @@
 | Houses, roofs, bell tower | 2 | `scripts/art/town_kit.gd` | Project | one mesh per district, up to 14k with fine parts | – |
 | Harbour props: stalls, crates, lamps, nets, boats, rope rails | 2 | `scripts/art/prop_kit.gd` | Project | in the district meshes | – |
 | Post Office hall and sorting wheel | 2 | `scripts/world/post_office.gd` | Project | 1.8k and the hall mesh | – |
+| Town square and market paving: wind rose, borders, bands | 2 | `scripts/world/quay_floor.gd` | Project | 2k | brush |
 | Upside-down tree | 2 | `scripts/world/upside_tree.gd` | Project | 12.1k | leaves |
-| Horizon islands: Kiln Sound, The Fold, Lantern Deep | 2 | `scripts/world/landmarks.gd` | Project | 3.9k together | none |
+| Far views of islands that are resting: Kiln Sound, The Fold, Lantern Deep | 2 | `scripts/world/landmarks.gd` | Project | 3.9k together | none |
 | Skiff with lateen sail | 2 | `scripts/art/skiff_model.gd` | Project | 2.1k | brush |
 | Stamp post, thread ring stand, ladder | 2 | `scripts/world/post.gd`, `thread_ring.gd`, `ladder.gd` | Project | 1.3k, 0.4k, 0.3k | brush |
 | One-shot sounds for the other islands, 47 cues (`data/audio_r2.json`) | 1 | Synthesised by `tools/audio_cues_isles.py` and `tools/audio_cues_home.py`; no samples | Project | – | – |
 | Kiln Sound, Fold, Lantern Deep, Bellwake and title music | 1 | Composed and synthesised by `tools/audio_islands.py`; no samples | Project | – | – |
 | Boss layers, Registrar's waltz and ending music | 1 | Composed and synthesised by `tools/audio_bosses.py`; no samples | Project | – | – |
 | Glide wind loop | 1 | Synthesised by `tools/audio_cues_home.py`; no samples | Project | – | – |
+| Interface atlas | 2 | Baked by `tools/make_atlas.gd` from the project's own icons and shapes | Project | – | `assets/ui/hud_atlas.png` |
+| Cloud shadows over land and sea | 2 | `under_clouds` in `scripts/art/paint.gdshaderinc` | Project | none | brush |
+| Hem, the Sailcloth Heron | 2 | `scripts/art/hem_model.gd` | Project | 4,200 | none |
+| Clerk of Withheld Rain | 2 | `scripts/art/clerk_model.gd` | Project | 8,330 | none |
+| Cinder Twins, two hares | 2 | `scripts/art/hare_model.gd` | Project | 3,512 each | none |
+| Glassmother | 2 | `scripts/art/glassmother_model.gd` | Project | 5,172 | none |
+| Bellram | 2 | `scripts/art/bellram_model.gd` | Project | 8,372 | none |
+| Chorus Ray | 2 | `scripts/art/ray_model.gd` | Project | 1,816 | none |
+| Locksmith Eel | 2 | `scripts/art/eel_model.gd` | Project | 2,662 | none |
+| The Inward Light | 2 | `scripts/art/crab_model.gd` | Project | 7,094 | none |
+| The Registrar of Lost Things | 2 | `scripts/art/registrar_model.gd`, `registrar_face.gd`, `registrar_mirrors.gd` | Project | 21,932 | none |
+| Field creatures: nipper, misprint, drummer, scanner, repeater, knot | 2 | `scripts/art/*_model.gd` | Project | 636, 604, 1,580, 1,008, 748, 1,060 | none |
+| Kiln Sound: kilns, molten river, tiled yard, glassworks | 2 | `scripts/world/kiln_*.gd`, `scripts/art/kiln_*.gd`, `molten.gdshader`, `kiln_ground.gdshader` | Project | shared meshes | brush |
+| The Fold: paper cliffs, fans, kites, bandstand | 2 | `scripts/world/fold_*.gd`, `scripts/art/fold_kit.gd`, `fold_cloth.gdshader` | Project | shared meshes | brush |
+| Lantern Deep: reef, caves, lighthouse, lift | 2 | `scripts/world/deep_*.gd`, `scripts/world/reef_tower.gd`, `scripts/art/cave_kit.gd`, `deep_*.gd` | Project | shared meshes | brush |
+| Bellwake: raft town, market, bell tower, night | 2 | `scripts/world/bell_*.gd`, `scripts/art/bell_tower_model.gd`, `boat_kit.gd` | Project | shared meshes | brush |
+| Sorting Hall and festival dock for the endings | 2 | `scripts/world/sorting_hall.gd`, `ending_stage.gd`, `scripts/art/hall_*.gd`, `festival_art.gd` | Project | shared meshes | brush |
+| Ferry | 2 | `scripts/art/ferry_model.gd` | Project | 400 | none |
+| Sounds for the finale | 1 | Synthesised by `tools/make_audio_r6.py`; no samples | Project | – | – |
+
+Triangles come from `tests/count_models.gd`. Nothing here was downloaded except the two typefaces and the engine.
+Stage 1 means that a person has not judged it yet. Every sound is at stage 1, because nobody has listened to it.

@@ -113,7 +113,7 @@ func _dress() -> void:
 
 func _draw_near() -> void:
 	## Small moving things are not drawn from the other end of the island.
-	for pair: Array in [[twins, 90.0], [twins.image, 90.0], [mother, 130.0], [mother.ground, 110.0]]:
+	for pair: Array in [[twins, 90.0], [twins.image, 90.0], [mother, 90.0], [mother.ground, 90.0]]:
 		for n: Node in (pair[0] as Node).find_children("*", "GeometryInstance3D", true, false):
 			(n as GeometryInstance3D).visibility_range_end = pair[1]
 

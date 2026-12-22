@@ -145,7 +145,7 @@ func _apply(delta: float) -> void:
 func _clear_distance(from: Vector3, dir: Vector3, length: float) -> float:
 	var q: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	q.shape = _probe
-	q.collision_mask = 1
+	q.collision_mask = 1 | Solids.CAMERA_ONLY
 	q.transform = Transform3D(Basis.IDENTITY, from)
 	q.motion = dir * length
 	var hit: PackedFloat32Array = get_world_3d().direct_space_state.cast_motion(q)

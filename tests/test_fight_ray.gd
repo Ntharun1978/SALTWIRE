@@ -20,11 +20,15 @@ func _fight(lag: float, limit: float) -> Dictionary:
 	var hurt: Array = [0.0]
 	var note: Callable = func(a: float) -> void: hurt[0] += a
 	Events.player_hurt.connect(note)
+	var watch: ViewWatch = ViewWatch.new()
+	add_child(watch)
 	var pilot: RayPilot = RayPilot.new(bot, r, lag)
 	var time: float = await pilot.play(limit)
 	Events.player_hurt.disconnect(note)
+	var view: String = watch.worst_in_a_fight()
+	watch.queue_free()
 	print("  Chorus Ray, reaction %.2f s: %.1f s, %d openings, %.0f damage taken, %d links" % [lag, time, r.opening_count, hurt[0], pilot.links])
-	var out: Dictionary = {"why": "", "time": time, "hurt": hurt[0]}
+	var out: Dictionary = {"why": view, "time": time, "hurt": hurt[0]}
 	if not QuestBook.is_done("B_GC"):
 		out["why"] = "not won in %.0f s, health %.0f, half %d, state %d %s" % [time, r.health, r.half, r.state, r._move]
 	return out
