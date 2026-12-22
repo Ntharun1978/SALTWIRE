@@ -127,3 +127,8 @@ func fold_after_near() -> void:
 func fold_wave() -> void:
 	await _look("GC_PAD", -130, [], [], ["Q_00", "Q_C1", "B_MC", "Q_C2"], 0)
 	await _fight(App.world.regions["C"].bowl.ray, "GC_ARENA", "GC", "wave", [92, -72, 32], [122, -104, 40])
+
+
+func fold_vanes() -> void:
+	## The restored cliff: the Ray's kites stand on their poles as weather vanes.
+	await _look("POST_C0", -100, [-170, 118, 6], [-120, 96, 12], ["Q_00", "Q_C1", "B_MC", "Q_C2", "B_GC", "Q_C3"])
