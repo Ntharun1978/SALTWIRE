@@ -6,7 +6,7 @@ func test_every_data_file_has_a_value() -> String:
 		"bosses": Data.boss("MA")["health"] == 240, "enemies": Data.enemy("nipper")["health"] == 30,
 		"upgrades": Data.file("upgrades")["sail"]["cost"] == 2, "layout_r1": Data.point("quay", "SPAWN") == Vector3(0, 3, 10),
 		"hud": Data.file("hud")["min_hit_dp"] == 48, "palette": Data.file("palette")["min_delta_e"] == 20,
-		"dialogue": Data.scene("Q00_SCALE")["lines"].size() == 3, "audio_r1": Data.file("audio_r1").size() == 33,
+		"dialogue": Data.scene("Q00_SCALE")["lines"].size() == 3, "audio_r1": Data.file("audio_r1").size() == 33 + 57 and Data.file("audio_r1")[32]["id"] == "danger_layer",
 		"save_example": Data.file("save_example")["slot"] == 1,
 	}
 	for id: String in probes:
