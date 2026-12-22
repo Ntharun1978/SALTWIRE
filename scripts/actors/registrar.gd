@@ -85,7 +85,7 @@ func begin(_rank: int) -> void:
 func set_stage(on: bool) -> void:
 	## From outside, nobody can make out the trays. They come out once Iri is in the room.
 	for n: RegistrarPhase in phases:
-		n.show_props(on and n == current() and not QuestBook.is_done("B_BF"))
+		n.show_props(on and n == current() and (practice or not QuestBook.is_done("B_BF")))
 
 
 func reset() -> void:

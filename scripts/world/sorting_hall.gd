@@ -306,4 +306,4 @@ func on_fight(on: bool) -> void:
 	core.set_deferred("disabled", is_open() and not on)
 	# The door is shut during the fight, so the town far below need not be drawn.
 	if get_parent() is RegionBellwake:
-		(get_parent() as RegionBellwake).town.visible = not on
+		(get_parent() as RegionBellwake).town.visible = not on and get_parent().is_open()
