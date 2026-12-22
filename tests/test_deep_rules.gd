@@ -177,15 +177,18 @@ func test_shade_blinds_a_scanner() -> String:
 		await bot.frames(1)
 		if c._grounded:
 			break
-	var ok: bool = c._grounded and bot.p.health == 100.0
+	var health: float = bot.p.health
+	var grounded: bool = c._grounded
 	bot.stop()
-	return "" if ok else "grounded %s, health %.0f" % [c._grounded if is_instance_valid(c) else false, 0.0]
+	return "" if grounded and health == 100.0 else "grounded %s, health %.0f" % [grounded, health]
 
 
 func test_camps_can_be_freed() -> String:
 	for id: String in ["D_POOLS", "D_WEST", "D_SOUTH", "D_REEF"]:
 		var camp: Dictionary = Data.file("fights_r1")["camps"].filter(func(c: Dictionary) -> bool: return c["id"] == id)[0]
 		await bot.start("deep_rules", ["Q_00"], at(camp["at"][0] + 6, camp["at"][1] - 6, 9))
+		for other: Dictionary in Data.file("fights_r1")["camps"]:
+			App.world.fights._awake[other["id"] + "_cleared"] = true
 		for entry: Array in camp["creatures"]:
 			App.world.fights.add_creature(entry[0], App.world.fights._camp_point(camp, entry), id)
 		var free: bool = await CampPilot.new(bot).play(75.0)

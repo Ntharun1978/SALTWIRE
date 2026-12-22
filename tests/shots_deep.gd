@@ -147,6 +147,7 @@ func deep_spark() -> void:
 
 
 func audit() -> void:
+	await deep_hollow()
 	var by: Dictionary = {}
 	for n: Node in App.world.find_children("*", "GeometryInstance3D", true, false):
 		if not n.is_visible_in_tree():
@@ -154,8 +155,20 @@ func audit() -> void:
 		var q: Node = n
 		while q.get_script() == null:
 			q = q.get_parent()
-		var key: String = q.get_script().get_global_name() + (" +shadow" if n.cast_shadow != 0 else "") + (" lim" if n.visibility_range_end > 0.0 else "")
-		by[key] = by.get(key, 0) + 1
+		var key: String = q.get_script().get_global_name() + ("+S" if n.cast_shadow != 0 else "") + (" lim%d" % n.visibility_range_end if n.visibility_range_end > 0.0 else "")
+		var tris: int = 0
+		var count: int = 1
+		var mesh: Mesh = null
+		if n is MeshInstance3D: mesh = n.mesh
+		if n is MultiMeshInstance3D and n.multimesh != null:
+			mesh = n.multimesh.mesh
+			count = n.multimesh.instance_count
+		if mesh != null:
+			for f: int in mesh.get_surface_count():
+				var a: Array = mesh.surface_get_arrays(f)
+				tris += (a[Mesh.ARRAY_INDEX].size() if a[Mesh.ARRAY_INDEX] != null else a[Mesh.ARRAY_VERTEX].size()) / 3 * count
+		var had: Array = by.get(key, [0, 0])
+		by[key] = [had[0] + 1, had[1] + tris]
 	for k: String in by:
-		if by[k] > 3:
-			print("AUD ", by[k], " ", k)
+		if by[k][0] > 3 or by[k][1] > 3000:
+			print("AUD ", by[k][0], " tris ", by[k][1], "  ", k)
