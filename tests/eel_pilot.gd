@@ -64,7 +64,7 @@ func _think() -> void:
 				if e.state == Boss.State.TELL and e.time > e.tell_for("breach") - 0.12:
 					Input.action_press("dodge")
 		"tail", "chord":
-			var dangers: Array = [e._tail_spot] if e._move == "tail" else e._jets
+			var dangers: Array = [e._tail_spot] if e._move == "tail" else e.chord.spots
 			var r: float = float(e.tune["tail_r" if e._move == "tail" else "chord_r"]) + 0.8
 			if e._move == "chord" or e.time > 0.6 * e.slow(e.tune["tail_tell_s"]):
 				_leave(dangers, r)

@@ -17,7 +17,7 @@ var clock: float = 0.0
 var _open: float = 0.0
 var _barred: float = 0.0
 var _glow: ShaderMaterial
-var _slats: Array[Node3D] = []
+var _slats: MultiMesh
 var _bar: Node3D
 var _hand: Node3D
 var _light: OmniLight3D
@@ -27,6 +27,7 @@ static func make(tall: float = 1.7, size: float = 1.0, lit: bool = true) -> Shut
 	## `tall` is the height of the lamp's middle. Zero hangs it on a wall.
 	var l: ShutterLamp = ShutterLamp.new()
 	l._build(tall, size, lit)
+	l._apply()
 	return l
 
 
@@ -57,14 +58,20 @@ func _build(tall: float, size: float, lit: bool) -> void:
 	h.box(Vector3(0, 0, -0.03), Vector3(1.04, 1.28, 0.02), Art.c("lampwarm").darkened(0.45))
 	draw_hand(h, 1.0, Art.c("lampglow"))
 	_hand.add_child(h.node(_glow, false))
+	var m: MeshKit = MeshKit.new()
+	m.box(Vector3.ZERO, Vector3(1.03, 0.205, 0.035), Color.WHITE)
+	_slats = MultiMesh.new()
+	_slats.transform_format = MultiMesh.TRANSFORM_3D
+	_slats.use_colors = true
+	_slats.mesh = m.commit()
+	_slats.instance_count = 6
 	for i: int in 6:
-		var slat: Node3D = Node3D.new()
-		slat.position = Vector3(0, -0.525 + i * 0.21, 0.04)
-		var m: MeshKit = MeshKit.new(i)
-		m.box(Vector3.ZERO, Vector3(1.03, 0.205, 0.035), wood if i % 2 else wood.lightened(0.06))
-		slat.add_child(m.node(null, false))
-		head.add_child(slat)
-		_slats.append(slat)
+		_slats.set_instance_color(i, wood if i % 2 else wood.lightened(0.06))
+	var blind: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	blind.multimesh = _slats
+	blind.custom_aabb = AABB(Vector3(-0.6, -0.8, -0.2), Vector3(1.2, 1.7, 0.5))
+	blind.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	head.add_child(blind)
 	_bar = Node3D.new()
 	var b: MeshKit = MeshKit.new(2)
 	b.box(Vector3(0, 0, 0.17), Vector3(1.5, 0.17, 0.1), Art.c("coral"))
@@ -147,10 +154,9 @@ func _process(delta: float) -> void:
 
 
 func _apply() -> void:
-	for i: int in _slats.size():
-		_slats[i].position.y = lerpf(-0.525 + i * 0.21, 0.56 + i * 0.012, _open)
-		_slats[i].position.z = 0.04 + i * 0.008 * _open
-		_slats[i].rotation.x = 1.2 * sin(_open * PI)
+	for i: int in _slats.instance_count:
+		var at: Vector3 = Vector3(0, lerpf(-0.525 + i * 0.21, 0.56 + i * 0.012, _open), 0.04 + i * 0.008 * _open)
+		_slats.set_instance_transform(i, Transform3D(Basis(Vector3.RIGHT, 1.2 * sin(_open * PI)), at))
 	_bar.position.y = lerpf(0.95, 0.0, _barred * _barred)
 	_bar.rotation.z = lerpf(0.5, 0.32, _barred)
 	_bar.visible = _barred > 0.02

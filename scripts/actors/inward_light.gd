@@ -5,7 +5,6 @@ extends Boss
 ## with the open palm, and the light turns the shell until the winding key shows. Below half it breaks hiding
 ## places, and a barred lamp lights first.
 
-const WALK: float = 5.5
 
 var region: RegionDeep
 var model: CrabModel
@@ -26,14 +25,13 @@ var _palm: int = 0
 var _last_screen: int = 0
 var _aim: Vector3 = Vector3.ZERO
 var _drops: Array[Vector3] = []
-var _trail: Array[Vector3] = []
-var _at_sea: bool = false
+var home: CrabHome = CrabHome.new(self)
 
 
 func _ready() -> void:
 	super()
 	model = CrabModel.new()
-	model.ground = _floor
+	model.ground = floor_at
 	add_child(model)
 	yard = LightYard.new()
 	yard.boss = self
@@ -56,14 +54,15 @@ func _ready() -> void:
 	model.stand(spot, yaw)
 	entered(State.DORMANT)
 	if QuestBook.is_done("B_GD"):
-		_settle_at_sea()
+		_wall.collision_layer = 0
+		home.settle()
 
 
 func can_begin() -> bool:
 	return QuestBook.is_done("Q_D2") and not QuestBook.is_done("B_GD")
 
 
-func _floor(at: Vector3) -> float:
+func floor_at(at: Vector3) -> float:
 	return region.terrain.height_at(at)
 
 
@@ -92,7 +91,7 @@ func entered(next: State) -> void:
 	match next:
 		State.DORMANT:
 			yard.raise_all()
-			if not _at_sea:
+			if not home.at_sea:
 				spot = arena_centre
 		State.INTRO:
 			Audio.play("light_sweep", model.eye_point(), 0.8)
@@ -176,24 +175,24 @@ func run(delta: float) -> void:
 				"claw": _act_claw()
 				"scuttle": _act_scuttle()
 		State.EXPOSED: turn_to = Geo.yaw_to(world.player.global_position, spot) if time < 1.2 else yaw
-		State.RELEASED: _walk_out(delta)
+		State.RELEASED: home.walk(delta)
 	if state in [State.PATTERN, State.CAPPED, State.HALF_BREAK, State.INTRO] or (state == State.ACT and _move == "scuttle" and time > float(tune["scuttle_s"]) + 0.5):
-		spot = spot.move_toward(arena_centre, WALK * delta)
+		spot = spot.move_toward(arena_centre, CrabHome.WALK * delta)
 	if state in [State.PATTERN, State.INTRO]:
 		turn_to = Geo.yaw_to(spot, world.player.global_position)
-	if state != State.RELEASED and not _at_sea:
+	if state != State.RELEASED and not home.at_sea:
 		yaw = lerp_angle(yaw, turn_to, 1.0 - exp(-(5.0 if state == State.EXPOSED else 3.0) * delta))
 	global_position = spot
-	if not _at_sea:
+	if not home.at_sea:
 		_wall.global_position = spot
 		_acting.pose(delta)
 
 
 func _look_around(delta: float) -> void:
 	## Untouched, the eye wanders along the windows, and the rooms go dark one by one.
-	if _at_sea:
+	if home.at_sea:
 		if world.region_now == "D":
-			_turn_at_sea(delta)
+			home.look_out(delta)
 		return
 	beam_deg += delta * 14.0
 	model.eye_yaw = Geo.yaw_to(arena_centre, yard.at_angle(beam_deg, 5.0))
@@ -343,46 +342,8 @@ func _run_glass() -> void:
 
 func on_set_free() -> void:
 	Dialogue.request("GD_FREE")
-	_trail = [arena_centre + Geo.to_world(13, 0, 0), arena_centre + Geo.to_world(26, 0, 0), region.enu(70, 0, 0), region.enu(130, 6, 0), region.pt("REEF_LIGHT")]
+	home.leave()
 	_wall.collision_layer = 0
-
-
-func _walk_out(delta: float) -> void:
-	if not _set_free or _trail.is_empty():
-		return
-	var to: Vector3 = Geo.flat(_trail[0] - spot)
-	yaw = lerp_angle(yaw, atan2(-to.x, -to.z), 1.0 - exp(-2.5 * delta))
-	spot += to.limit_length(WALK * delta)
-	spot.y = lerpf(spot.y, _floor(spot), 1.0 - exp(-4.0 * delta))
-	if to.length() < 1.0:
-		_trail.pop_front()
-		if _trail.is_empty():
-			_settle_at_sea()
-
-
-func _settle_at_sea() -> void:
-	## Home: on the outer reef, looking outwards. It hangs from the ground so that ships see it from far away.
-	_at_sea = true
-	_wall.collision_layer = 0
-	spot = region.pt("REEF_LIGHT")
-	spot.y = _floor(spot)
-	yaw = -PI / 2.0
-	if model.get_parent() == self:
-		remove_child(model)
-		region.keep_far(model)
-	CaveKit.limit(model, 0.0)
-	model.stand(spot, yaw)
-	if state != State.DORMANT:
-		go(State.DORMANT)
-
-
-func _turn_at_sea(delta: float) -> void:
-	model.eye_yaw = yaw + 1.1 * sin(time * 0.25)
-	model.narrow = 0.1
-	model.power = 1.2
-	model.warm = 1.0
-	model.duck = 0.0
-	model.pose(delta)
 
 
 # What combat asks

@@ -224,7 +224,7 @@ func light() -> String:
 	await LightPilot.new(bot, g).play(300.0)
 	if not QuestBook.is_done("B_GD"):
 		return "the Light was not freed (health %.0f)" % bot.p.health
-	if not await wait_for(func() -> bool: return g._at_sea, 90.0):
+	if not await wait_for(func() -> bool: return g.home.at_sea, 90.0):
 		return "the Light never reached the reef (%s)" % Geo.from_world(g.spot)
 	await settle()
 	return ""

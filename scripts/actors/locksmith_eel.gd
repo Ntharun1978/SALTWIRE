@@ -26,7 +26,7 @@ var _hit: bool = false
 var _extra_key: bool = false
 var _extra_palm: bool = false
 var _tail_spot: Vector3
-var _jets: Array[Vector3] = []
+var chord: EelChord = EelChord.new(self)
 var _frame: Vector3
 var _idle_turn: float = 0.0
 
@@ -127,7 +127,7 @@ func next_move(_delta: float) -> void:
 			Audio.play("crank_rail", model.tail_root)
 			go_move(State.TELL)
 		"chord":
-			_jets.clear()
+			chord.spots.clear()
 			Audio.play("eel_ripple", head, 1.25)
 			go_move(State.TELL)
 		"breach":
@@ -196,7 +196,7 @@ func _run_tell(_delta: float) -> void:
 			water.circle(0, _tail_spot, tune["tail_r"], t)
 			if t >= 1.0:
 				go_move(State.ACT)
-		"chord": _run_chord()
+		"chord": chord.run()
 		"breach":
 			var t: float = time / tell_for("breach")
 			if t < float(tune["breach_lock"]):
@@ -217,28 +217,6 @@ func _run_tell(_delta: float) -> void:
 func slow(seconds: float) -> float:
 	## Extra warnings follow the same assist as the ones in bosses.json.
 	return seconds * (float(Data.file("feel_r1")["combat"]["longer_tell_mult"]) if Settings.get_value("longer_tells") else 1.0)
-
-
-func _run_chord() -> void:
-	## Three keys, three spots, one after the other.
-	var tell: float = slow(tune["chord_tell_s"])
-	var gap: float = tune["chord_gap_s"]
-	if _jets.size() < 3 and time >= _jets.size() * gap:
-		_jets.append(course.ground_spot(world.player.global_position, 5.2))
-		if _jets.size() > 1:
-			Audio.play("reed_1", _jets[-1], 1.0 + 0.2 * _jets.size())
-	model.raised = clampi(int(time / gap), 0, 2) * 2 + 1
-	for i: int in _jets.size():
-		var t: float = (time - i * gap) / tell
-		water.circle(i, _jets[i], tune["chord_r"], t)
-		if t >= 1.0 and not water.has_jet(i):
-			water.jet(i, _jets[i])
-			Audio.play("dodge", _jets[i], 0.6)
-			var p: Player = world.player
-			if Geo.flat_distance(p.global_position, _jets[i]) < float(tune["chord_r"]) and p.global_position.y < arena_centre.y + 1.4:
-				p.combat.hurt("light")
-	if time >= tell + 2.0 * gap + float(tune["chord_rest_s"]):
-		go(State.PATTERN)
 
 
 func _run_act(_delta: float) -> void:

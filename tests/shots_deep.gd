@@ -6,6 +6,9 @@ func _ready() -> void:
 
 
 func _open(done: Array = ["Q_00"]) -> void:
+	if App.world != null and "B_GD" in done and not QuestBook.is_done("B_GD"):
+		App.leave_world()
+		await get_tree().process_frame
 	if App.world == null:
 		TestKit.fresh(get_tree(), "shots")
 		App.router.mode = "touch"
@@ -17,6 +20,8 @@ func _open(done: Array = ["Q_00"]) -> void:
 		App.enter_world()
 		for i: int in 5:
 			await get_tree().physics_frame
+	App.world.process_mode = Node.PROCESS_MODE_INHERIT
+	App.world.player.camera.shot = {}
 
 
 func deep(e: float, n: float, up: float) -> Vector3:
@@ -120,7 +125,6 @@ func deep_light() -> void:
 
 func deep_claw() -> void:
 	await _open(["Q_00", "Q_D1", "B_MD", "Q_D2"])
-	App.world.process_mode = Node.PROCESS_MODE_INHERIT
 	var b: InwardLight = App.world.regions["D"].light
 	App.world.player.camera.shot = {"from": b.yard.at_angle(-72, 15.5) + Vector3.UP * 3.6, "look": b.yard.at_angle(-30, 3) + Vector3.UP * 3.8}
 	await _duel("late", b, b.yard.at_angle(-45, 10.4))
@@ -138,12 +142,37 @@ func deep_eel() -> void:
 
 func deep_spark() -> void:
 	await _open(["Q_00", "Q_D1"])
-	App.world.process_mode = Node.PROCESS_MODE_INHERIT
 	var b: LocksmithEel = App.world.regions["D"].eel
 	App.world.player.camera.shot = {"from": b.course.spot(128, 14.5, 4.4), "look": b.course.spot(300, 3, 1.0)}
 	await _duel("late", b, b.region.platform(0))
 	b._lock_one()
 	await _hold(b, "spark", Boss.State.ACT, 1.5)
+
+
+func deep_camp() -> void:
+	## A Scanner sweeps while Iri stands behind the mirror.
+	await _open()
+	await _stand(deep(33.5, 148.5, 4), deep(36, 142, 4), 5)
+	App.world.fights._awake = {"D_POOLS_cleared": true}
+	var c: Scanner = App.world.fights.add_creature("scanner", App.world.regions["D"].on_ground(39, 140, 0.2), "D_POOLS")
+	App.world.player.camera.shot = {"from": deep(28, 151, 7), "look": deep(38, 141, 3.4)}
+	for i: int in 500:
+		await get_tree().physics_frame
+		if c.state == Creature.State.ACT and c.time > 0.5:
+			break
+	App.world.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func deep_boats() -> void:
+	await _open(["Q_00", "Q_D1", "B_MD"])
+	await _stand(deep(88, 141, 2.4), deep(76, 150, 0.6))
+
+
+func deep_free() -> void:
+	## After the guardian: the crab on its reef, the lighthouse looking out to sea.
+	await _open(["Q_00", "Q_D1", "B_MD", "Q_D2", "B_GD", "Q_D3"])
+	var home: Vector3 = Data.point("deep", "REEF_LIGHT")
+	await _shot(home + Geo.to_world(46, 40, 9), home + Geo.to_world(-40, -12, 18), home + Geo.to_world(-14, 10, 1))
 
 
 func audit() -> void:

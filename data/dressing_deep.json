@@ -17,7 +17,7 @@
   "ground": {},
   "air": {
    "fog": "mist",
-   "density": 0.0011,
+   "density": 0.0009,
    "mist_m": 4.0,
    "mist": 0.008,
    "ambient": "lilac",

@@ -94,7 +94,7 @@ func _switch_wall() -> void:
 		var e: float = -36.4 + col * 0.44
 		var tilt: Basis = Basis(Vector3.BACK, rng.randf_range(-0.05, 0.05))
 		mm.set_instance_transform(i, Transform3D(tilt.scaled(Vector3.ONE * rng.randf_range(0.8, 0.98)), Geo.to_world(e, -36.56, 3.8 + row * 0.72 + 0.04 * sin(e * 1.3))))
-		mm.set_instance_color(i, Art.c("brass").lightened(rng.randf() * 0.35).lerp(Art.c("coral"), 0.25 * rng.randf()))
+		mm.set_instance_color(i, Color(Art.c("brass").lightened(0.15 + rng.randf() * 0.4).lerp(Art.c("coral"), 0.2 * rng.randf()), Art.BRASS))
 	var n: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	n.multimesh = mm
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

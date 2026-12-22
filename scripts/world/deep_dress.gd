@@ -2,7 +2,12 @@ class_name DeepDress
 extends Node3D
 ## Everything on Lantern Deep that is only for the eye: basalt, windows, lamps, reeds and the tower. The rooms people live in are in deep_rooms.gd.
 
+## Rooms with no view of the outer reef: east, north, radius. Inside them the outer dressing is not drawn.
+const INSIDE: Array = [[-8, 6, 50], [-62, 0, 18], [-50, 42, 14], [-23, -32, 18]]
+
 var region: RegionDeep
+var village: DeepVillage
+var _outer: Array[Node3D] = []
 var windows: ShaderMaterial
 var rooms: DeepRooms
 var tower: ReefTower
@@ -68,11 +73,11 @@ func _reef_outside() -> void:
 		for p: Vector2 in CaveKit.rim_points({"t": "circle", "c": [-8, 6], "r": 80}, ring[0], ring[1], gaps):
 			quarters[(1 if p.x > -8.0 else 0) + (2 if p.y > 6.0 else 0)].append(p)
 		for q: int in 4:
-			_add(CaveKit.columns(quarters[q], ground, ring[2], ring[3], ring[4] + q))
+			_outer.append(_add(CaveKit.columns(quarters[q], ground, ring[2], ring[3], ring[4] + q)))
 	for i: int in 9:
 		var hill: Array = [[-150, 24, 18], [-112, -110, 24], [22, -138, 20], [128, -70, 18], [-36, 146, 17], [150, 74, 11], [-118, 74, 26], [60, -120, 12], [-186, 96, 8]][i]
 		var open: Array = [[-115, 102, 8]] if i == 6 else []
-		_add(CaveKit.columns(CaveKit.rim_points({"t": "circle", "c": [hill[0], hill[1]], "r": hill[2]}, 3.6, 2.0, open), ground, Vector2(4.0, 10.0), Vector2(1.4, 2.4), 20 + i))
+		_outer.append(_add(CaveKit.columns(CaveKit.rim_points({"t": "circle", "c": [hill[0], hill[1]], "r": hill[2]}, 3.6, 2.0, open), ground, Vector2(4.0, 10.0), Vector2(1.4, 2.4), 20 + i)))
 	var stones: Array[Vector2] = []
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 5
@@ -83,7 +88,7 @@ func _reef_outside() -> void:
 		if clear_of_paths(p, 7.0) and ground(p.x, p.y) > -2.5:
 			for i: int in 3:
 				stones.append(p + Vector2(rng.randf_range(-2.4, 2.4), rng.randf_range(-2.4, 2.4)))
-	_add(CaveKit.columns(stones, ground, Vector2(1.2, 4.0), Vector2(0.8, 1.6), 9))
+	_outer.append(_add(CaveKit.columns(stones, ground, Vector2(1.2, 4.0), Vector2(0.8, 1.6), 9)))
 
 
 func _paving() -> void:
@@ -112,7 +117,7 @@ func _paving() -> void:
 	var out: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	out.multimesh = mm
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_add(out)
+	_outer.append(_add(out))
 
 
 func clear_of_paths(p: Vector2, wide: float) -> bool:
@@ -186,7 +191,16 @@ func _windows() -> void:
 func _window(into: Array[Transform3D], at: Vector3, face: float, out: float, rng: RandomNumberGenerator) -> void:
 	## `face` is the ENU angle the window looks along.
 	var dir: Vector3 = Geo.to_world(cos(face), sin(face))
+	if not _is_steep(at, Vector2(cos(face), sin(face)), out):
+		return
 	into.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)).scaled(Vector3.ONE * rng.randf_range(0.9, 1.25)), Geo.to_world(at.x, at.y, at.z) + dir * out))
+
+
+func _is_steep(at: Vector3, face: Vector2, out: float) -> bool:
+	## A window needs rock over its back edge and open air in front, or its frame would hang free on a slope.
+	var back: Vector2 = Vector2(at.x, at.y) + face * (out - 3.0)
+	var front: Vector2 = Vector2(at.x, at.y) + face * (out + 0.4)
+	return ground(back.x, back.y) > at.z + 0.9 and ground(front.x, front.y) < at.z - 0.9
 
 
 func watch(from_angle: float, on: float) -> void:
@@ -306,10 +320,30 @@ func _scatter() -> void:
 		_add(n)
 		if set_i == 2:
 			_slivers = n
+		else:
+			_outer.append(n)
+
+
+func is_inside(at: Vector3) -> bool:
+	## The open sea gate gives the hollow a view out, so there only the rooms west of it count.
+	var p: Vector3 = Geo.from_world(at - Data.origin(region.area))
+	if p.z > 20.0 or (region.sea_gate.is_open and p.x > -28.0):
+		return false
+	return INSIDE.any(func(c: Array) -> bool: return Vector2(p.x - c[0], p.y - c[1]).length() < float(c[2]))
+
+
+func _show_outside(on: bool) -> void:
+	if village.visible == on:
+		return
+	village.visible = on
+	village.forest.visible = on
+	for n: Node3D in _outer:
+		n.visible = on
 
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_show_outside(not is_inside(App.world.player.global_position))
 	windows.set_shader_parameter("restored", tower.restored)
 	var mm: MultiMesh = _slivers.multimesh
 	for i: int in mm.instance_count:
