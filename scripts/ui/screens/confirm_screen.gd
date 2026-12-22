@@ -6,13 +6,15 @@ func _init() -> void:
 
 
 func build() -> void:
-	var v: VBoxContainer = Ui.column(14)
-	v.add_child(Ui.label(args["text"], 17))
-	var h: HBoxContainer = Ui.row(12)
-	h.add_child(Ui.button(Data.text("back"), on_back))
-	h.add_child(Ui.button(args["yes"], _confirm))
+	dim = 0.6
+	var v: VBoxContainer = Ui.column(12)
+	v.add_child(Ui.centre(Ui.title(args["text"], 19)))
+	v.add_child(ThreadRule.make())
+	var h: BoxContainer = Ui.column(8) if narrow(330.0) else Ui.row(12)
+	h.add_child(Ui.grow(Ui.button(Data.text("back"), on_back)))
+	h.add_child(Ui.grow(Ui.button(args["yes"], _confirm, 16, "main")))
 	v.add_child(h)
-	centred(v, 420, 210)
+	centred(v, 440, 220)
 
 
 func _confirm() -> void:
