@@ -4,7 +4,11 @@
   "GA_START",
   "GA_HALF"
  ],
- "extra_cues": [],
+ "extra_cues": [
+  {"id": "strike_heavy", "bus": "sfx", "seconds": 0.45, "sound": "big wooden spool thud", "caption": ""},
+  {"id": "strike_quick", "bus": "sfx", "seconds": 0.14, "sound": "needle flick", "caption": ""},
+  {"id": "swap", "bus": "sfx", "seconds": 0.35, "sound": "brass click and ratchet", "caption": ""}
+ ],
  "posts": {
   "POST_H0": {
    "name": "Spindle Quay",

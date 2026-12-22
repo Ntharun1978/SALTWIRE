@@ -1,5 +1,5 @@
 extends Node
-## Buses, one-shot cues, music layers and captions.
+## Buses, one-shot cues, music layers and captions. The files come from tools/make_audio.py.
 
 const BUSES: Array[String] = ["sfx", "voice", "ui", "ambience", "music"]
 const VOICES: int = 12
@@ -7,6 +7,9 @@ const VOICES: int = 12
 var cues: Dictionary = {}
 var played: Dictionary = {}
 var _streams: Dictionary = {}
+var _takes: Dictionary = {}
+var _last_take: Dictionary = {}
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _flat: Array[AudioStreamPlayer] = []
 var _spatial: Array[AudioStreamPlayer3D] = []
 var _layers: Dictionary = {}
@@ -19,6 +22,11 @@ func _ready() -> void:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	if AudioServer.get_bus_effect_count(0) == 0:
+		# Catches the rare moment when a boss hit, a warning and all layers peak together.
+		var guard: AudioEffectHardLimiter = AudioEffectHardLimiter.new()
+		guard.ceiling_db = -1.0
+		AudioServer.add_bus_effect(0, guard)
 	for cue: Dictionary in Data.file("audio_r1"):
 		cues[cue["id"]] = cue
 	for cue: Dictionary in Data.file("presentation_r1").get("extra_cues", []):
@@ -34,6 +42,13 @@ func _ready() -> void:
 		_spatial.append(q)
 	Events.settings_changed.connect(func(_k: String) -> void: apply_volumes())
 	apply_volumes()
+
+
+func _exit_tree() -> void:
+	for p: Node in get_children():
+		p.stop()
+		p.stream = null
+	_streams.clear()
 
 
 func apply_volumes() -> void:
@@ -53,8 +68,39 @@ func stream_for(id: String) -> AudioStream:
 		return _streams[id]
 	var res: String = "res://assets/audio/%s.wav" % id
 	var s: AudioStream = load(res) if ResourceLoader.exists(res) else null
+	if s is AudioStreamWAV and is_loop(id):
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		# Loop files carry one extra sample, a copy of the first, because the engine plays loop_end itself.
+		s.loop_end = roundi(s.get_length() * s.mix_rate) - 1
 	_streams[id] = s
 	return s
+
+
+func is_loop(id: String) -> bool:
+	return cues.has(id) and cues[id]["bus"] in ["music", "ambience"]
+
+
+func takes(id: String) -> Array[String]:
+	## File names for one cue: "step_wood", then "step_wood_2" and so on when they exist.
+	if not _takes.has(id):
+		var found: Array[String] = [id]
+		while ResourceLoader.exists("res://assets/audio/%s_%d.wav" % [id, found.size() + 1]):
+			found.append("%s_%d" % [id, found.size() + 1])
+		_takes[id] = found
+	return _takes[id]
+
+
+func pick_take(id: String) -> String:
+	## Random, but never the same take twice in a row.
+	var all: Array[String] = takes(id)
+	if all.size() == 1:
+		return id
+	var i: int = _rng.randi_range(0, all.size() - 1)
+	if i == int(_last_take.get(id, -1)):
+		i = (i + _rng.randi_range(1, all.size() - 1)) % all.size()
+	_last_take[id] = i
+	return all[i]
 
 
 func play(cue_id: String, at: Variant = null, pitch: float = 1.0) -> void:
@@ -65,7 +111,7 @@ func play(cue_id: String, at: Variant = null, pitch: float = 1.0) -> void:
 	played[cue_id] = int(played.get(cue_id, 0)) + 1
 	if cue["caption"] != "":
 		Events.caption.emit(cue["caption"])
-	var stream: AudioStream = stream_for(cue_id)
+	var stream: AudioStream = stream_for(pick_take(cue_id))
 	if stream == null:
 		return
 	if at is Vector3:
@@ -95,9 +141,6 @@ func set_layer(cue_id: String, level: float) -> void:
 		played[cue_id] = int(played.get(cue_id, 0)) + 1
 		if stream == null:
 			return
-		if stream is AudioStreamWAV:
-			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			stream.loop_end = int(stream.get_length() * stream.mix_rate)
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		p.stream = stream
 		p.bus = cues[cue_id]["bus"]
