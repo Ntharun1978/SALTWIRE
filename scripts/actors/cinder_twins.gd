@@ -50,7 +50,7 @@ func _ready() -> void:
 	_make_vents()
 	Events.pulse_returned.connect(_on_pulse)
 	Events.quest_completed.connect(func(id: String) -> void:
-		if id == "B_MB" and state == State.DORMANT:
+		if id == "B_MB" and state == State.DORMANT and is_inside_tree():
 			entered(State.DORMANT))
 	entered(State.DORMANT)
 

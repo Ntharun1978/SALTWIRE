@@ -1,5 +1,5 @@
 {
- "barks": ["MB_START", "MB_HALF", "GB_START", "GB_HALF"],
+ "barks": ["MB_START", "MB_HALF", "GB_START", "GB_HALF", "B1_ARRIVE", "SB1_GO", "SB1_HOT", "B2_VIEW"],
  "extra_cues": [
   {"id": "kiln_gate", "bus": "sfx", "seconds": 1.6, "sound": "iron shutter rolling away", "caption": "[Shutter opens]"},
   {"id": "bowl_break", "bus": "sfx", "seconds": 2.2, "sound": "a bowl breaks, then a laugh", "caption": "[A bowl breaks. She laughs.]"},

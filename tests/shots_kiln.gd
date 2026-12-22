@@ -144,3 +144,46 @@ func twins_frost() -> void:
 func _settle(n: int) -> void:
 	for i: int in n:
 		await get_tree().physics_frame
+
+
+func _mother(done: Array = ["Q_B1", "B_MB", "Q_B2"]) -> Glassmother:
+	await _look(_e(44, 101, 26.1), _e(39.5, 98.5, 29.6), _e(58, 106, 28.6), done)
+	return App.world.regions["B"].mother
+
+
+func mother_sleep() -> void:
+	await _mother()
+
+
+func mother_fan() -> void:
+	var m: Glassmother = await _mother()
+	m.world.fights.begin_boss(m)
+	m.step = 2
+	m.go(Boss.State.PATTERN)
+	await _settle(125)
+
+
+func mother_gobs() -> void:
+	var m: Glassmother = await _mother()
+	m.world.fights.begin_boss(m)
+	m.step = 0
+	m.go(Boss.State.PATTERN)
+	await _settle(70)
+
+
+func mother_open() -> void:
+	var m: Glassmother = await _mother()
+	m.world.fights.begin_boss(m)
+	m._aim = Geo.yaw_to(m.global_position, App.world.player.global_position)
+	m.ground.quench(2, 2)
+	m.open_clasp()
+	await _settle(70)
+
+
+func mother_image() -> void:
+	var m: Glassmother = await _mother()
+	m.world.fights.begin_boss(m)
+	m.half = 2
+	m.step = 1
+	m.go(Boss.State.PATTERN)
+	await _settle(165)

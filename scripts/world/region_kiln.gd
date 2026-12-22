@@ -45,7 +45,7 @@ func _layout() -> void:
 	works = KilnWorks.new(self)
 	works.build()
 	var done: Callable = QuestBook.is_done
-	_gate("back_door", site("BACK_DOOR"), PI / 2.0, Vector3(0.2, 2.6, 2.2), done.call("Q_B1"))
+	_gate("back_door", site("BACK_DOOR"), PI / 2.0, Vector3(0.2, 2.6, 2.2), done.call("Q_B1") or int(QuestBook.puzzle("b1_step", 0)) >= 2)
 	_gate("cart", site("CART_GATE"), -0.85, Vector3(0.4, 3.4, 7.6), QuestBook.puzzle("cart_left", false))
 	_gate("upper", site("UPPER_GATE"), 1.0, Vector3(0.4, 3.6, 7.6), done.call("Q_B2"))
 	_gate("ramp", site("RAMP_GATE"), 0.0, Vector3(0.5, 3.6, 7.6), done.call("B_GB"))

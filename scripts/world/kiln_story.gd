@@ -33,7 +33,9 @@ func _ready() -> void:
 	region.add_child(rumi)
 	rumi.on_talk(_talk, _can_talk)
 	Events.scene_finished.connect(_on_scene)
-	Events.quest_completed.connect(func(_id: String) -> void: _restore())
+	Events.quest_completed.connect(func(_id: String) -> void:
+		if is_inside_tree():
+			_restore())
 	_restore()
 
 
@@ -97,6 +99,13 @@ func _make_vents() -> void:
 	var vent: PulseSource = PulseSource.make(region.rings["VENT_RING"], region.rings["WINDOW_RING"], func() -> bool: return step() < 2)
 	vent.returned.connect(_steam_up)
 	region.add_child(vent)
+	# By the dock: the same trick with nothing at stake.
+	var practice: PulseSource = PulseSource.make(region.rings["PRACTICE_VENT"], region.rings["PRACTICE_PANE"], func() -> bool: return not QuestBook.puzzle("kiln_practice", false))
+	practice.returned.connect(func() -> void:
+		QuestBook.set_puzzle("kiln_practice", true)
+		Audio.play("steam_hiss", at("PRACTICE_PANE"))
+		Events.toast.emit(Data.text("practice_done")))
+	region.add_child(practice)
 
 
 func _steam_up() -> void:
