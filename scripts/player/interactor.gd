@@ -8,7 +8,7 @@ var _call_ready: bool = false
 
 
 func _physics_process(_delta: float) -> void:
-	current = _find()
+	current = _find() if not Dialogue.is_blocking() else null
 	_call_ready = current == null and player.state in [Player.State.GROUND, Player.State.SWIM] and player.world.can_call_skiff() and not player.world.in_combat() \
 		and (player.state == Player.State.SWIM or player.idle_time > 1.2)
 

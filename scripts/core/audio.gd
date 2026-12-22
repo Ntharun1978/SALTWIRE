@@ -3,6 +3,7 @@ extends Node
 
 const BUSES: Array[String] = ["sfx", "voice", "ui", "ambience", "music"]
 const VOICES: int = 12
+const FADE_S: float = 1.5
 
 var cues: Dictionary = {}
 var played: Dictionary = {}
@@ -14,6 +15,8 @@ var _flat: Array[AudioStreamPlayer] = []
 var _spatial: Array[AudioStreamPlayer3D] = []
 var _layers: Dictionary = {}
 var _targets: Dictionary = {}
+var _fades: Dictionary = {}
+var _region_music: String = ""
 
 
 func _ready() -> void:
@@ -137,12 +140,14 @@ func play(cue_id: String, at: Variant = null, pitch: float = 1.0) -> void:
 				return
 
 
-func set_layer(cue_id: String, level: float) -> void:
-	## Fades a looping layer in or out over half a second.
+func set_layer(cue_id: String, level: float, fade_s: float = FADE_S) -> void:
+	## Fades a looping layer in or out. A layer only has a player, and so only costs decoding, while it can be heard.
+	if level == layer_level(cue_id) and (level <= 0.0 or _layers.has(cue_id)):
+		return
 	_targets[cue_id] = level
 	if level > 0.0 and not _layers.has(cue_id):
-		var stream: AudioStream = stream_for(cue_id)
 		played[cue_id] = int(played.get(cue_id, 0)) + 1
+		var stream: AudioStream = stream_for(cue_id)
 		if stream == null:
 			return
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -156,22 +161,44 @@ func set_layer(cue_id: String, level: float) -> void:
 				offset = fmod(_layers[other].get_playback_position(), stream.get_length())
 		p.play(offset)
 		_layers[cue_id] = p
+	if _layers.has(cue_id):
+		_fades[cue_id] = absf(level * level - _power(_layers[cue_id])) / maxf(fade_s, 0.05)
+
+
+func set_region_music(cue_id: String, level: float) -> void:
+	## One calm loop at a time. Naming another cross-fades to it on the same beat.
+	if _region_music != cue_id and _region_music != "":
+		set_layer(_region_music, 0.0)
+	_region_music = cue_id
+	if cue_id != "":
+		set_layer(cue_id, level)
 
 
 func layer_level(cue_id: String) -> float:
 	return _targets.get(cue_id, 0.0)
 
 
-func stop_layers() -> void:
-	for id: String in _targets:
-		_targets[id] = 0.0
+func stop_layers(fade_s: float = FADE_S) -> void:
+	_targets.clear()
+	for id: String in _layers:
+		_fades[id] = _power(_layers[id]) / maxf(fade_s, 0.05)
+	_region_music = ""
+
+
+func _power(p: AudioStreamPlayer) -> float:
+	return db_to_linear(p.volume_db * 2.0)
 
 
 func _process(delta: float) -> void:
+	## Loudness adds up as power, so power is what moves evenly. Two loops that swap places never leave a dip.
 	for id: String in _layers.keys():
 		var p: AudioStreamPlayer = _layers[id]
-		var now: float = move_toward(db_to_linear(p.volume_db), float(_targets.get(id, 0.0)), delta * 2.0)
-		p.volume_db = linear_to_db(maxf(now, 0.001))
-		if now <= 0.001 and float(_targets.get(id, 0.0)) <= 0.0:
+		var goal: float = layer_level(id) ** 2
+		var now: float = move_toward(_power(p), goal, delta * float(_fades[id]))
+		# Only on a real change: each write makes the mixer thread swap its settings for this sound.
+		var db: float = linear_to_db(maxf(now, 0.000001)) / 2.0
+		if not is_equal_approx(db, p.volume_db):
+			p.volume_db = db
+		if now <= 0.000001 and goal <= 0.0:
 			p.queue_free()
 			_layers.erase(id)

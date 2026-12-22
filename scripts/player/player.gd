@@ -77,6 +77,12 @@ func _physics_process(delta: float) -> void:
 	state_time += delta
 	combat.tick(delta)
 	air.tick(delta)
+	if Dialogue.is_blocking() and state in [State.GROUND, State.AIR, State.SWIM]:
+		if state != State.SWIM:
+			mover.drift(delta)
+		thread.cancel()
+		visual.animate(self, delta)
+		return
 	idle_time = 0.0 if Geo.flat(velocity).length() > 0.4 else idle_time + delta
 	match state:
 		State.GROUND, State.AIR:
