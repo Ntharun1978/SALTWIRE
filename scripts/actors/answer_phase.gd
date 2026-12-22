@@ -98,11 +98,19 @@ func start() -> void:
 		b.model.limp[i] = true
 		houses[i].wake = 0.0
 		houses[i].gone = false
+		_show_rings(i, true)
 		houses[i].palm = 0.0
 		houses[i].bar = 0.0
 		houses[i].set_meta("held", 0.0)
 	Audio.play("scanner_trace", b.global_position)
 	go("eye")
+
+
+func _show_rings(i: int, on: bool) -> void:
+	## An answered house takes its rings along, so nothing stands in front of what comes next.
+	for r: ThreadRing in [_lines[i], _shades[i], _beams[i]]:
+		r.visible = on
+	_harbour.visible = on or i < 2
 
 
 func stop() -> void:
@@ -234,6 +242,7 @@ func _answered() -> void:
 
 func _next_call() -> void:
 	houses[call_at].gone = true
+	_show_rings(call_at, false)
 	Audio.play("hold_lever", home())
 	call_at += 1
 	if call_at < 3:

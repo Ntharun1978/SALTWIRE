@@ -172,7 +172,7 @@ func end_confirm() -> void:
 	var desk: DecisionDesk = await _desk(HallKit.SIDES)
 	if App.stack.is_empty():
 		desk.open()
-	App.stack[-1].find_child("PickB", true, false).pressed.emit()
+	HallKit.buttons(Data.text("decide_pick"))[1].pressed.emit()
 	await _wait(0.5)
 
 

@@ -55,6 +55,7 @@ func _ready() -> void:
 	add_child(door)
 	door.position = local("DOOR")
 	add_child(DecisionDesk.make(self))
+	registrar.set_stage(false)
 	_open_gate(is_open())
 	if Decision.chosen() == "C":
 		show_clock(1.0)
@@ -199,6 +200,7 @@ func _process(delta: float) -> void:
 	if here != inside:
 		inside = here
 		_outer.visible = not here
+		registrar.set_stage(here)
 		_apply_mood()
 	elif here and App.world.sky.room.is_empty():
 		_apply_mood()
@@ -218,6 +220,8 @@ func _holds_view() -> bool:
 func _apply_mood() -> void:
 	_lamp.light_energy = 1.7 * mood
 	_key.light_energy = 2.4 * mood
+	_lamp.visible = mood > 0.01
+	_key.visible = mood > 0.01
 	if App.world == null or not App.world.sky is SeaSky:
 		return
 	App.world.sky.room = Data.file("fights_r1")["hall_air"]["fight" if mood_goal > 0.8 else "after"] if inside else {}
@@ -300,3 +304,6 @@ func on_fight(on: bool) -> void:
 	## Called by the Registrar when a fight starts or ends.
 	_open_gate(is_open() and not on)
 	core.set_deferred("disabled", is_open() and not on)
+	# The door is shut during the fight, so the town far below need not be drawn.
+	if get_parent() is RegionBellwake:
+		(get_parent() as RegionBellwake).town.visible = not on
