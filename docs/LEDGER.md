@@ -33,10 +33,10 @@ Status words: Todo, Doing, Done, Blocked. The commit is the one whose message ca
 | T-027 | Side stories S-A1 and S-A2 | Each works before or after the guardian and gives one seal once. | Done | test_side: both stories before and after the guardian, one seal each |  |
 | T-028 | Three discoveries, bench and first upgrade | Two seals buy one upgrade. Both of its fittings work and swap for free. | Done | test_side: three discoveries, two seals buy one upgrade, fittings swap for free |  |
 | T-029 | Map, letters, gear, people and the return recap | Every open quest shows its `next_step`. The recap matches the last saved event. | Doing | test_recovery: every_open_quest_has_a_next_step_and_a_place | UI redesign in progress |
-| T-030 | First-pass art for the whole route | Every asset is at stage 1 and within budget. No scenery uses a reserved colour. | Doing |  | World art and characters in progress |
-| T-031 | Sound, music layers and captions | Every cue in `audio_r1.json` plays. The route can be finished with sound off. | Doing | test_audio: 6 tests; tools/check_audio.py PASS | Nobody has listened to it. Finishing with sound off is not tested |
+| T-030 | First-pass art for the whole route | Every asset is at stage 1 and within budget. No scenery uses a reserved colour. | Doing | Screenshots in build/shots; test_colours; triangle table in ASSETS.md | Views are over the 150k triangle target. See T-043 |
+| T-031 | Sound, music layers and captions | Every cue in `audio_r1.json` plays. The route can be finished with sound off. | Doing | test_audio: 9 tests; tools/check_audio.py PASS | Nobody has listened to it. Finishing with sound off is not tested |
 | T-032 | Difficulty, assists and accessibility | Tests cover each difficulty and assist, text size, mirroring and reduced motion. | Doing | test_recovery: difficulty and assists; test_touch: mirroring | Reduced motion and text size need tests |
-| T-033 | Performance and recovery | A 30-minute loop is logged. Forced closes during travel, a reward and a boss recover correctly. | Doing | test_recovery: forced closes during travel, a reward and a boss | 30-minute loop not run. No phone here |
+| T-033 | Performance and recovery | A 30-minute loop is logged. Forced closes during travel, a reward and a boss recover correctly. | Doing | test_recovery: forced closes; loop_30min: 3 full runs steady at 713 nodes, 125 MB | One engine crash in the first run, see KNOWN_ISSUES.md. No phone here |
 | T-034 | Release 1 package, then stop | The package below is complete and the owner has the report. | Todo |  |  |
 
 ## After Release 1

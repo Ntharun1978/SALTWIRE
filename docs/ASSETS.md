@@ -26,3 +26,7 @@
 | Horizon islands: Kiln Sound, The Fold, Lantern Deep | 2 | `scripts/world/landmarks.gd` | Project | 3.9k together | none |
 | Skiff with lateen sail | 2 | `scripts/art/skiff_model.gd` | Project | 2.1k | brush |
 | Stamp post, thread ring stand, ladder | 2 | `scripts/world/post.gd`, `thread_ring.gd`, `ladder.gd` | Project | 1.3k, 0.4k, 0.3k | brush |
+| One-shot sounds for the other islands, 47 cues (`data/audio_r2.json`) | 1 | Synthesised by `tools/audio_cues_isles.py` and `tools/audio_cues_home.py`; no samples | Project | – | – |
+| Kiln Sound, Fold, Lantern Deep, Bellwake and title music | 1 | Composed and synthesised by `tools/audio_islands.py`; no samples | Project | – | – |
+| Boss layers, Registrar's waltz and ending music | 1 | Composed and synthesised by `tools/audio_bosses.py`; no samples | Project | – | – |
+| Glide wind loop | 1 | Synthesised by `tools/audio_cues_home.py`; no samples | Project | – | – |
