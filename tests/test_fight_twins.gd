@@ -14,7 +14,7 @@ func _twins() -> CinderTwins:
 func _begin(difficulty: String = "voyage") -> void:
 	bot.regions = ["H", "B"]
 	bot.up_to = 5
-	await bot.start("boss", ["Q_00", "Q_B1"])
+	await bot.start("kiln_fight_twins", ["Q_00", "Q_B1"])
 	SaveStore.state["difficulty"] = difficulty
 	bot.p.place(Data.point("kiln", "MB_PAD") + Vector3.UP * 0.1, deg_to_rad(-60))
 	await bot.frames(20)

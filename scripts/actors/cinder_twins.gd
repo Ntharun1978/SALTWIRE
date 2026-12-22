@@ -77,7 +77,7 @@ func entered(next: State) -> void:
 		m.visible = false
 	_move = ""
 	if next != State.TELL and next != State.ACT:
-		_stop_vents()
+		_venting = -1.0
 	if next == State.PATTERN and half == 2:
 		frost.clear()
 	match next:
@@ -85,7 +85,7 @@ func entered(next: State) -> void:
 			_flight = -1.0
 			prints.clear()
 			frost.clear()
-			_fog(false)
+			YardVents.fog(self, false)
 			visible = not is_free()
 			for i: int in 2:
 				_to[i] = _place(arena_centre + Vector3(-6.5 if i == 0 else 6.5, 0, -2.5))
@@ -99,13 +99,8 @@ func entered(next: State) -> void:
 			_leap_to(arena_centre + Vector3(-3.4, 0, -7.6), arena_centre + Vector3(3.4, 0, -7.6))
 		State.CAPPED: _trade_places()
 		State.RELEASED:
-			_fog(false)
+			YardVents.fog(self, false)
 			model.frost(0.0)
-
-
-func _fog(on: bool) -> void:
-	for s: CPUParticles3D in _steam:
-		s.emitting = on
 
 
 # What they do
@@ -328,7 +323,7 @@ func _open_vents() -> void:
 	_next_hop = 0.2
 	_hiss = 0.0
 	if not _steam[0].emitting:
-		_fog(true)
+		YardVents.fog(self, true)
 
 
 func _run_vents(delta: float) -> void:
@@ -351,13 +346,9 @@ func _run_vents(delta: float) -> void:
 	if _venting > float(tune["vent_s"]) + signal_bonus() + (2.0 if linked != null else 0.0):
 		# Nobody caught the steam. It blows off harmlessly and the vents need a moment.
 		Audio.play("steam_hiss", arena_centre)
-		_stop_vents()
+		_venting = -1.0
 		_cool = float(tune["vent_reset_s"])
 		go(State.PATTERN)
-
-
-func _stop_vents() -> void:
-	_venting = -1.0
 
 
 func _on_pulse(id: String) -> void:
@@ -366,7 +357,7 @@ func _on_pulse(id: String) -> void:
 	_flight = -1.0
 	global_position = _to[0]
 	image.global_position = _to[1]
-	_stop_vents()
+	_venting = -1.0
 	Audio.play("cold_shock", frost.global_position)
 	open_clasp()
 

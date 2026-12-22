@@ -14,7 +14,7 @@ func _mother() -> Glassmother:
 func _begin(difficulty: String = "voyage") -> void:
 	bot.regions = ["H", "B"]
 	bot.up_to = 5
-	await bot.start("boss", ["Q_00", "Q_B1", "B_MB", "Q_B2"])
+	await bot.start("kiln_fight_glassmother", ["Q_00", "Q_B1", "B_MB", "Q_B2"])
 	SaveStore.state["difficulty"] = difficulty
 	bot.p.place(Data.point("kiln", "GB_PAD") + Vector3.UP * 0.1, deg_to_rad(-90))
 	await bot.frames(20)

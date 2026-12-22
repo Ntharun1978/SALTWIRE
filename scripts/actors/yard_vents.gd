@@ -26,3 +26,8 @@ static func _puff(region: Node3D, s: CPUParticles3D, at: Vector3) -> CPUParticle
 	region.add_child(s)
 	s.global_position = at
 	return s
+
+
+static func fog(t: CinderTwins, on: bool) -> void:
+	for s: CPUParticles3D in t._steam:
+		s.emitting = on

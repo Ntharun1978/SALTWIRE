@@ -13,7 +13,7 @@ func _ready() -> void:
 func _begin(done: Array, id: String, off: Vector3 = Vector3.ZERO) -> KilnRoute:
 	bot.regions = ["H", "B"]
 	bot.up_to = 5
-	await bot.start("kiln", done, Data.point("kiln", id) + off)
+	await bot.start("kiln_play_kiln", done, Data.point("kiln", id) + off)
 	SaveStore.state["scenes_heard"].append("B1_ARRIVE")
 	return KilnRoute.new(bot)
 
