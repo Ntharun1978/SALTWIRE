@@ -5,6 +5,8 @@ const BUSES: Array[String] = ["sfx", "voice", "ui", "ambience", "music"]
 const VOICES: int = 12
 const FADE_S: float = 1.5
 
+## Tests that only count cues turn the sound itself off. Run far faster than real time, the engine can crash while mixing.
+var real: bool = true
 var cues: Dictionary = {}
 var played: Dictionary = {}
 var _streams: Dictionary = {}
@@ -118,6 +120,8 @@ func play(cue_id: String, at: Variant = null, pitch: float = 1.0) -> void:
 	played[cue_id] = int(played.get(cue_id, 0)) + 1
 	if cue["caption"] != "":
 		Events.caption.emit(cue["caption"])
+	if not real:
+		return
 	var stream: AudioStream = stream_for(pick_take(cue_id))
 	if stream == null:
 		return
@@ -147,7 +151,7 @@ func set_layer(cue_id: String, level: float, fade_s: float = FADE_S) -> void:
 	_targets[cue_id] = level
 	if level > 0.0 and not _layers.has(cue_id):
 		played[cue_id] = int(played.get(cue_id, 0)) + 1
-		var stream: AudioStream = stream_for(cue_id)
+		var stream: AudioStream = stream_for(cue_id) if real else null
 		if stream == null:
 			return
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()

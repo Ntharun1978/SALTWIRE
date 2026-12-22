@@ -18,6 +18,8 @@ func _run() -> void:
 			root.add_child(sets.back())
 	var studio: Node = load("res://tests/figure_views.gd").new()
 	root.add_child(studio)
+	var census: Node = load("res://tests/census.gd").new()
+	root.add_child(census)
 	for id: String in OS.get_cmdline_user_args():
 		_quiet()
 		if id.begins_with("figure."):
@@ -31,6 +33,8 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://build/shots/%s.png" % id)
 		print("shot %s: %s" % [id, _cost()])
+		if OS.has_environment("CENSUS"):
+			census.report()
 	quit()
 
 

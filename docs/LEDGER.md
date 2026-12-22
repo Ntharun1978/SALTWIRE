@@ -36,7 +36,7 @@ Status words: Todo, Doing, Done, Blocked. The commit is the one whose message ca
 | T-030 | First-pass art for the whole route | Every asset is at stage 1 and within budget. No scenery uses a reserved colour. | Doing | Screenshots in build/shots; test_colours; triangle table in ASSETS.md | Views are over the 150k triangle target. See T-043 |
 | T-031 | Sound, music layers and captions | Every cue in `audio_r1.json` plays. The route can be finished with sound off. | Doing | test_audio: 9 tests; tools/check_audio.py PASS | Nobody has listened to it. Finishing with sound off is not tested |
 | T-032 | Difficulty, assists and accessibility | Tests cover each difficulty and assist, text size, mirroring and reduced motion. | Done | test_recovery: difficulty and assists; test_touch: mirroring, sizes and scales; test_comfort: reduced motion, captions; test_ui_layout: text size | |
-| T-033 | Performance and recovery | A 30-minute loop is logged. Forced closes during travel, a reward and a boss recover correctly. | Doing | test_recovery: forced closes; loop_30min: 3 full runs steady at 713 nodes, 125 MB | One engine crash in the first run, see KNOWN_ISSUES.md. No phone here |
+| T-033 | Performance and recovery | A 30-minute loop is logged. Forced closes during travel, a reward and a boss recover correctly. | Doing | test_recovery: forced closes; loop_30min: 3 runs at 15 times speed and 3 at normal speed, all steady (five regions: 2,686 nodes, 195 MB) | The engine can crash in its sound mixer, see KNOWN_ISSUES.md. No phone here |
 | T-034 | Release 1 package, then stop | The package below is complete and the owner has the report. | Todo |  |  |
 
 ## After Release 1
@@ -44,7 +44,7 @@ Status words: Todo, Doing, Done, Blocked. The commit is the one whose message ca
 | Task | Build | Done when | Status | Proof | Remaining problem |
 | --- | --- | --- | --- | --- | --- |
 | T-035 | Region table, release data, techniques | Heatstep, Sailskin and Shade have tests, distant islands rest | Done | test_techniques: 4 tests |  |
-| T-036 | Kiln Sound | Route with relaunches, two boss pilots, side stories and discoveries pass | Doing |  |  |
+| T-036 | Kiln Sound | Route with relaunches, two boss pilots, side stories and discoveries pass | Done | Kiln Sound tests: route, stepping stones, side stories; Cinder Twins 94.7 s, Glassmother 129.6 s; full run 190 tests, 0 failures | Up to 390 draw calls near the twins, see T-043 |
 | T-037 | The Fold | Same as T-036 | Done | test_route_fold, test_play_fold, test_fold_side; Bellram 65.7 s, Chorus Ray 145.9 s | Up to 246 draw calls and 281k triangles, see T-043. Drummers join after T-036 |
 | T-038 | Lantern Deep | Same as T-036 | Done | test_play_deep, test_deep_rules, test_deep_side; Locksmith Eel 76.0 s, Inward Light 142 to 184 s | Up to 307 draw calls, see T-043 |
 | T-039 | Order-dependent lines, all 24 island orders | Every order plays its scenes and opens the channel after the fourth slip | Done | test_orders: 24 orders, conditional lines, Quay changes, a dropped island |  |

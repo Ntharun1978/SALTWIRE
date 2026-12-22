@@ -33,7 +33,9 @@ func _ready() -> void:
 	region.add_child(una)
 	una.on_talk(_talk_una, func() -> bool: return _una_scene() != "")
 	Events.scene_finished.connect(_on_scene)
-	Events.quest_completed.connect(func(_id: String) -> void: _restore(false))
+	Events.quest_completed.connect(func(_id: String) -> void:
+		if is_inside_tree():
+			_restore(false))
 	Events.thread_linked.connect(_on_linked)
 	_catch_up()
 	_restore(true)

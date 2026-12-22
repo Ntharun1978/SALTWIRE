@@ -25,6 +25,8 @@ func _run() -> void:
 			if not test_name.begins_with("test_"):
 				continue
 			count += 1
+			# Only the sound tests make sound. See the engine crash in docs/KNOWN_ISSUES.md.
+			root.get_node("Audio").set("real", "audio" in file)
 			var test: Node = script.new()
 			root.add_child(test)
 			var error: String = str(await test.call(test_name))
@@ -38,5 +40,6 @@ func _run() -> void:
 	await create_timer(0.3).timeout
 	OS.delay_msec(120)  # the mixer runs in real time and lets go of stopped loops on its next pass
 	await create_timer(0.1).timeout
+	load("res://tests/kit.gd").sweep()
 	print("%d tests, %d failures" % [count, failures])
 	quit(1 if failures > 0 or count == 0 else 0)
