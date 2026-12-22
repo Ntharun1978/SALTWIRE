@@ -310,9 +310,9 @@ func _visit_rooms(delta: float) -> void:
 	var i: int = int(turn)
 	var t: float = smoothstep(0.55, 1.0, turn - i)
 	var look: Vector3 = spots[i].lerp(spots[(i + 1) % 3], t)
-	region.dress.look_in(look, not free)
+	region.dress.rooms.look_in(look, not free)
 	for j: int in 3:
-		region.dress.set_kitchen(j, free or look.distance_to(spots[j]) > 3.4)
+		region.dress.rooms.set_kitchen(j, free or look.distance_to(spots[j]) > 3.4)
 	if look.distance_to(spots[i]) < 0.5 and world.player.global_position.distance_to(spots[i]) < 9.0 and step() >= 3:
 		Dialogue.request("D1_ROOMS")
 

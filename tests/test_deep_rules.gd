@@ -293,3 +293,15 @@ func test_restored_world_after_a_relaunch() -> String:
 	var gates: bool = island().sea_gate.is_open and island().night_gate.is_open
 	bot.stop()
 	return "" if home and tower and gates else "crab home %s, tower %s, gates %s" % [home, tower, gates]
+
+
+func test_the_lighthouse_is_seen_while_the_island_rests() -> String:
+	await bot.start("deep_rules", ["Q_00"], Data.point("quay", "POST_H0") + Vector3(0, 0.2, 1.4))
+	App.world.skiff.global_position = at(700, 620)
+	App.world.skiff.board()
+	await bot.seconds(1.0)
+	var resting: bool = not island().awake
+	var seen: bool = island().dress.tower.is_visible_in_tree()
+	var far: float = Geo.flat_distance(bot.p.global_position, Data.origin("deep"))
+	bot.stop()
+	return "" if resting and seen and far > 800.0 else "resting %s, tower seen %s from %.0f m" % [resting, seen, far]

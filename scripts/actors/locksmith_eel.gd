@@ -46,6 +46,7 @@ func _ready() -> void:
 	Events.pulse_returned.connect(_on_pulse)
 	Events.thread_linked.connect(_on_linked)
 	entered(State.DORMANT)
+	CaveKit.limit.call_deferred(self, 70.0)
 
 
 func can_begin() -> bool:

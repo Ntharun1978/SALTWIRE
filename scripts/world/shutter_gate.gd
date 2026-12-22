@@ -6,7 +6,7 @@ var wide: float = 5.0
 var tall: float = 5.0
 var is_open: bool = false
 var _shown: float = 0.0
-var _slats: Array[Node3D] = []
+var _slats: MultiMesh
 var _shape: CollisionShape3D
 
 
@@ -38,15 +38,19 @@ func _ready() -> void:
 	f.cyl(Vector3(-wide / 2.0, tall + 0.4, 0.3), Vector3(wide / 2.0, tall + 0.4, 0.3), 0.3, 0.3, Art.c("shutter"), 10)
 	add_child(f.node())
 	var n: int = int(tall / 0.42)
+	var k: MeshKit = MeshKit.new(2)
+	k.box(Vector3.ZERO, Vector3(wide - 0.3, tall / n - 0.03, 0.12), Color.WHITE)
+	_slats = MultiMesh.new()
+	_slats.transform_format = MultiMesh.TRANSFORM_3D
+	_slats.use_colors = true
+	_slats.mesh = k.commit()
+	_slats.instance_count = n
 	for i: int in n:
-		var slat: Node3D = Node3D.new()
-		var k: MeshKit = MeshKit.new(i)
-		k.box(Vector3.ZERO, Vector3(wide - 0.3, tall / n - 0.03, 0.12), Art.c("shutter") if i % 3 else Art.c("shutter").darkened(0.12))
-		if i == 2:
-			k.box(Vector3(0, 0, 0.1), Vector3(0.9, 0.12, 0.1), Art.c("brass"))
-		slat.add_child(k.node())
-		add_child(slat)
-		_slats.append(slat)
+		_slats.set_instance_color(i, Art.c("brass_dark") if i == 2 else Art.c("shutter") if i % 3 else Art.c("shutter").darkened(0.12))
+	var curtain: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	curtain.multimesh = _slats
+	curtain.custom_aabb = AABB(Vector3(-wide / 2.0, 0, -0.5), Vector3(wide, tall + 1.0, 1.0))
+	add_child(curtain)
 	_apply()
 
 
@@ -72,8 +76,9 @@ func _apply() -> void:
 	if _shape == null:
 		return
 	_shape.disabled = is_open
-	var step: float = tall / _slats.size()
-	for i: int in _slats.size():
+	var step: float = tall / _slats.instance_count
+	for i: int in _slats.instance_count:
 		var y: float = (i + 0.5) * step + _shown * tall
-		_slats[i].position = Vector3(0, minf(y, tall + 0.3), 0.0)
-		_slats[i].visible = y < tall + 0.25
+		# Rolled-up slats are drawn at no size.
+		var shown: Basis = Basis.IDENTITY if y < tall + 0.25 else Basis.from_scale(Vector3.ONE * 0.001)
+		_slats.set_instance_transform(i, Transform3D(shown, Vector3(0, minf(y, tall + 0.3), 0.0)))

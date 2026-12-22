@@ -110,7 +110,7 @@ static func columns(points: Array[Vector2], foot: Callable, height: Vector2, wid
 	## Six-sided basalt, one draw call for the whole wall. `foot` gives the ground height at a point.
 	var k: MeshKit = MeshKit.new(3)
 	k.jitter = 0.1
-	k.lathe([Vector2(1.0, 0.0), Vector2(1.0, 0.94), Vector2(0.84, 1.0), Vector2(0.0, 0.985)], 6, [Color(0.86, 0.86, 0.86), Color(1, 1, 1)], false)
+	k.lathe([Vector2(1.0, 0.0), Vector2(0.96, 0.97), Vector2(0.0, 0.985)], 6, [Color(0.86, 0.86, 0.86), Color(1, 1, 1)], false)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var mm: MultiMesh = MultiMesh.new()
@@ -152,10 +152,16 @@ static func shaft(from: Vector3, to: Vector3, r0: float, r1: float, tint: Color,
 
 
 static func limit(root: Node, metres: float) -> void:
-	## Small things in rooms are not drawn from far away. Anything longer than 30 m is left alone.
+	## Small things in rooms are not drawn from far away, and the smallest cast no shadow.
+	## Anything longer than 30 m is left alone. Zero metres means always drawn.
 	for n: Node in [root] + root.find_children("*", "GeometryInstance3D", true, false):
-		if n is GeometryInstance3D and n.get_aabb().size.length() < 30.0:
-			n.visibility_range_end = metres
+		if not n is GeometryInstance3D:
+			continue
+		var size: float = n.get_aabb().size.length()
+		if size < 30.0:
+			n.visibility_range_end = metres * (0.6 if size < 7.0 else 1.0)
+		if size < 2.2:
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 static func aim(m: Node3D, from: Vector3, to: Vector3) -> void:
