@@ -122,7 +122,7 @@ func _landmark(k: MeshKit) -> void:
 	var foot: Vector3 = Terrain.site("TREE")
 	foot.y = region.terrain.height_at(foot)
 	tree = UpsideTree.make(foot)
-	add_child(tree)
+	region.keep_far(tree)
 	region.solids.pillar(foot - Vector3.UP * 2.0, 14.0, 7.0)
 	# Living struts from the trunk to the two landings.
 	var bark: Color = Art.mat("bark_light", Art.BARK)

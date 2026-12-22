@@ -87,6 +87,13 @@
   "kind": "bool"
  },
  {
+  "id": "rich_detail",
+  "group": "Display",
+  "label": "Rich plants and far shadows",
+  "default": true,
+  "kind": "bool"
+ },
+ {
   "id": "left_handed",
   "group": "Controls",
   "label": "Left-handed layout",
