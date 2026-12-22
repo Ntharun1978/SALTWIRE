@@ -71,7 +71,7 @@ func _fan(f: Array) -> void:
 	var at: Vector3 = region.on_ground(f[0], f[1], -1.5)
 	# Colours run in rings, so each fan reads as one painted sheet.
 	var warm: bool = int(f[2]) % 4 == 0
-	var bands: Array = [[0.2, Art.c("fold_plum_deep")], [0.52, Art.c("fold_cream") if warm else Art.c("fold_sky_pale")], [0.62, Art.c("fold_plum")], [0.88, Art.c("fold_cream")], [1.0, Art.c("fold_sky") if warm else Art.c("fold_plum_pale")]]
+	var bands: Array = [[0.2, Art.c("fold_plum_deep")], [0.46, Art.c("fold_cream") if warm else Art.c("fold_sky")], [0.60, Art.c("fold_plum")], [0.80, Art.c("fold_cream")], [1.0, Art.c("fold_sky_deep") if warm else Art.c("fold_plum_deep")]]
 	_k.push(Transform3D(Basis(Vector3.UP, deg_to_rad(f[4])) * Basis(Vector3.RIGHT, -float(f[5])), at))
 	FoldKit.fan(_k, f[2], deg_to_rad(f[3]), 17, bands, 0.035)
 	_k.ball(Vector3.ZERO, Vector3.ONE * float(f[2]) * 0.09, Art.c("fold_plum_deep"), 10, 6)

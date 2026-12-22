@@ -1,9 +1,9 @@
 {
  "note": "Scenery of The Fold. See data/dressing_r1.json for what each key means.",
  "fold": {
-  "ground": {"cliff": "fold_cream", "cliff_warm": "fold_paper", "cliff_dark": "fold_plum_pale", "cliff_lilac": "lilac", "turf": "fold_mint", "turf_sun": "turf_pale", "turf_pale": "fold_paper", "path": "fold_paper", "path_edge": "sand"},
-  "air": {"fog": "fold_sky_pale", "density": 0.0011, "mist_m": 3.0, "mist": 0.006, "ambient_power": 0.56, "sun_power": 1.35},
-  "restored": {"air": {"density": 0.0009, "ambient_power": 0.62, "sun_power": 1.5}, "grow": {"flower": [1.0, 1.5], "grass": [1.0, 1.25]},
+  "ground": {"cliff": "fold_cream", "cliff_warm": "fold_paper", "cliff_dark": "fold_plum_pale", "cliff_lilac": "lilac", "turf": "fold_turf", "turf_sun": "fold_turf_sun", "turf_pale": "fold_mint", "turf_deep": "fold_turf_deep", "path": "fold_path", "path_edge": "fold_path_edge"},
+  "air": {"fog": "fold_sky_pale", "density": 0.0009, "mist_m": 2.0, "mist": 0.004, "ambient_power": 0.44, "sun_power": 1.4},
+  "restored": {"air": {"density": 0.0009, "ambient_power": 0.54, "sun_power": 1.55}, "grow": {"flower": [1.0, 1.5], "grass": [1.0, 1.25]},
    "weather": [{"tint": "blossom_pale", "power": 0.8, "box": [34, 16, 34], "drift": [1.6, -0.3, -0.8], "stretch": [0.5, 0.35], "wander": 1.2, "size": 0.05}]},
   "species": ["blossom", "cypress"],
   "cover": [{"shape": "grass", "count": 3600, "seed": 3, "span_m": 52, "size": 1.1, "want": 1.0}, {"shape": "flower", "count": 420, "seed": 5, "span_m": 58, "size": 1.1, "want": 0.8, "tints": ["pearl", "lilac"], "likes": [0.0, 0.95, -0.9]}, {"shape": "pebble", "count": 200, "seed": 6, "span_m": 44, "size": 1.0, "want": 0.5, "tints": ["fold_cream", "fold_paper"], "likes": [1.0, 0.12, 0.0]}],
