@@ -2,10 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://dbhiod3o1lom8"
+path="res://.godot/imported/shutter_palm.wav-88695970379dbdbce85cf101eab81ae5.sample"
 
 [deps]
 
 source_file="res://assets/audio/shutter_palm.wav"
+dest_files=["res://.godot/imported/shutter_palm.wav-88695970379dbdbce85cf101eab81ae5.sample"]
 
 [params]
 

@@ -2,10 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://cq1bcdjbu7o27"
+path="res://.godot/imported/knock.wav-310d14f4f09918c1ffd34788da9be3dd.sample"
 
 [deps]
 
 source_file="res://assets/audio/knock.wav"
+dest_files=["res://.godot/imported/knock.wav-310d14f4f09918c1ffd34788da9be3dd.sample"]
 
 [params]
 

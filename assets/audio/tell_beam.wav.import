@@ -2,10 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://bcqmx5bmydf6m"
+path="res://.godot/imported/tell_beam.wav-e6509a7da0d5d1086a19146ff3f0bd72.sample"
 
 [deps]
 
 source_file="res://assets/audio/tell_beam.wav"
+dest_files=["res://.godot/imported/tell_beam.wav-e6509a7da0d5d1086a19146ff3f0bd72.sample"]
 
 [params]
 

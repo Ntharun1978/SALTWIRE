@@ -2,10 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://r7ls0681fv0p"
+path="res://.godot/imported/shutter_bar.wav-acaa39b794d26c2a2d8baa571eeb7efb.sample"
 
 [deps]
 
 source_file="res://assets/audio/shutter_bar.wav"
+dest_files=["res://.godot/imported/shutter_bar.wav-acaa39b794d26c2a2d8baa571eeb7efb.sample"]
 
 [params]
 

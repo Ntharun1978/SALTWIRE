@@ -2,10 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://bcmf0r5hio6ry"
+path="res://.godot/imported/tell_scan.wav-92d85dc2fea7d510f367310476fdba1d.sample"
 
 [deps]
 
 source_file="res://assets/audio/tell_scan.wav"
+dest_files=["res://.godot/imported/tell_scan.wav-92d85dc2fea7d510f367310476fdba1d.sample"]
 
 [params]
 

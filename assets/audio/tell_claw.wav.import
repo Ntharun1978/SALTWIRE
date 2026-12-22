@@ -2,10 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://c1gkc80rlnp5q"
+path="res://.godot/imported/tell_claw.wav-46952c6945be57059310aefd415fece2.sample"
 
 [deps]
 
 source_file="res://assets/audio/tell_claw.wav"
+dest_files=["res://.godot/imported/tell_claw.wav-46952c6945be57059310aefd415fece2.sample"]
 
 [params]
 

@@ -131,9 +131,9 @@
   "intro_s": 2.6,
   "half_break_s": 3.2,
   "release_wait_s": 7.0,
-  "platform_r": 5.4,
+  "platform_r": 5.9,
   "platform_out": 7.8,
-  "lane_ring": 14.6,
+  "lane_ring": 14.9,
   "swim_speed": 13.0,
   "glide_s": 1.9,
   "gap_s": 0.7,
@@ -170,12 +170,16 @@
    "chord",
    "glide",
    "spark",
-   "glide",
+   "feint",
    "breach",
    "tail",
    "spark",
    "breach"
-  ]
+  ],
+  "feint_s": 0.7,
+  "dash_s": 1.0,
+  "entry_deg": 42,
+  "rest_in": 0.8
  },
  "GD": {
   "arena_r": 13.0,
