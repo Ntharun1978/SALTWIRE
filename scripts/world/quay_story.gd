@@ -20,6 +20,7 @@ var _tags: Node3D
 var _nipper: Creature
 var _bell: Node3D
 var _roll: float = -1.0
+var season: HomeSeason
 var _region: Region
 
 
@@ -39,6 +40,9 @@ func at(id: String) -> Vector3:
 
 func _ready() -> void:
 	_region = world.regions["H"]
+	season = HomeSeason.new()
+	season.region = _region
+	_region.add_child(season)
 	sela = Npc.make("Sela", at("SELA_DESK") + Vector3(0.6, 0, -1.0), PI, "work")
 	_region.add_child(sela)
 	seller = Npc.make("Fish seller", at("CANAL_RING_E") + Vector3(2.2, 0, -1.2), PI / 2.0)

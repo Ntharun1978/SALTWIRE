@@ -83,6 +83,9 @@ func _nearest_origin() -> ThreadRing:
 
 
 func _physics_process(delta: float) -> void:
+	if Dialogue.is_blocking():
+		cancel()
+		return
 	if player.state in [Player.State.SKIFF, Player.State.TALK, Player.State.DOWN, Player.State.CLIMB, Player.State.SWIM, Player.State.MANTLE]:
 		cancel()
 		return

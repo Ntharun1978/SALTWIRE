@@ -8,4 +8,5 @@ ls tests/test_*.gd | xargs -n1 basename | sed 's/\.gd$//' | xargs -P 4 -I{} sh -
 	'timeout 240 godot --headless --path . --fixed-fps 60 --script res://tests/run_all.gd -- {} > '"$out"'/{}.txt 2>&1'
 grep -h -E "FAIL|SCRIPT ERROR|Hem:|Clerk:" "$out"/*.txt | sort | uniq -c
 grep -L -E "tests, " "$out"/*.txt | sed 's/^/DID NOT FINISH /'
+grep -q "^SCRIPT ERROR" "$out"/*.txt && { echo "SCRIPT ERRORS: not a pass"; exit 1; }
 grep -h -E "tests, [0-9]+ failures" "$out"/*.txt | awk '{t+=$1; f+=$3} END {print "TOTAL " t " tests, " f " failures"; exit f>0}'

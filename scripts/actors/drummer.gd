@@ -47,12 +47,12 @@ func _entered(next: State) -> void:
 	_warn.visible = false
 	_ring.visible = false
 	if next == State.TELL:
-		Audio.play("tell_drum", global_position)
+		Audio.play("drum_mallet", global_position)
 	elif next == State.ACT:
 		_reach = 0.3
 		_passed = false
 		_hit = false
-		Audio.play("drum_hit", global_position)
+		Audio.play("drum_ring", global_position)
 
 
 func _tell(to: Vector3, delta: float) -> void:

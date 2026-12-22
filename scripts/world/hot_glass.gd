@@ -75,7 +75,7 @@ func _go(next: Phase) -> void:
 	time = 0.0
 	var near: bool = global_position.distance_to(App.world.player.global_position) < 26.0
 	if next == Phase.HISS and near:
-		Audio.play("glass_hiss", global_position)
+		Audio.play("hot_glass", global_position)
 
 
 func _physics_process(delta: float) -> void:

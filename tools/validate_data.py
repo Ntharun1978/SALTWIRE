@@ -57,7 +57,8 @@ for s in D["dialogue"]["scenes"]:
     earliest = max(s.get("min_slips", 0), sum(g.startswith("slip_") for h in held for g in Q[h]["grants"]))
     for f in s.get("facts", []):
         need(earliest >= D["dialogue"]["facts"][f], f"{s['id']} reveals {f} too early")
-    for who, line in s["lines"]:
+    for who, line, *only in s["lines"]:
+        need(all(o.lstrip("!") in Q for o in only), f"{s['id']}: unknown quest in {only}")
         need(len(line) <= D["dialogue"]["max_chars"], f"{s['id']}: line too long: {line[:30]}")
 
 # 4. Bosses: a player who starts 1.5 s late can still fill an opening's limit

@@ -1,19 +1,45 @@
 class_name IriModel
 extends Node3D
-## Grey-box Iri. Replaced by the rig in T-030.
+## Iri Sen. Body in iri_body and iri_hair, motion in iri_anim, cape in iri_cape, weapons in iri_arms.
+
+var rig: HumanRig
+var anim: IriAnim
+var cape: IriCape
+var arms: IriArms
+var skin_mesh: MeshInstance3D
+var _flash: float = 0.0
+
 
 func _ready() -> void:
-	var k: MeshKit = MeshKit.new()
-	k.box(Vector3(0, 0.4, 0), Vector3(0.36, 0.8, 0.26), Art.c("ink"))
-	k.box(Vector3(0, 1.05, 0.05), Vector3(0.6, 0.6, 0.36), Art.vermilion(), null, 0.6)
-	k.ball(Vector3(0, 1.48, 0), Vector3(0.16, 0.18, 0.16), Art.c("skin"))
-	k.ring(Vector3(0, 1.05, 0.28), Vector3.BACK, 0.15, 0.05, Art.c("brass"))
-	add_child(k.node())
+	var body: IriBody = IriBody.new()
+	rig = body.build()
+	add_child(rig)
+	skin_mesh = rig.dress(body.kit, Art.own("figure"))
+	set_meta("triangles", body.kit.triangles())
+	rig.hold(Pose.new())
+	cape = IriCape.new(rig)
+	add_child(cape)
+	arms = IriArms.new(rig)
+	add_child(arms)
+	anim = IriAnim.new(self, rig)
 
 
-func cue(_clip: String) -> void:
-	pass
+func cue(id: String) -> void:
+	## jump, land, lift, dodge, strike_1 to strike_5, strike_dash, strike_drop, swap, hurt, drink, cast, down.
+	anim.cue(id)
+	if id == "swap":
+		arms.swap_pop()
+	elif id == "hurt":
+		_flash = 1.0
 
 
-func animate(_p: Node, _delta: float) -> void:
-	pass
+func animate(p: Node, delta: float) -> void:
+	anim.tick(p, delta)
+	cape.spread = anim.glide
+	cape.tick(delta)
+	var free: bool = anim.mode in ["swim", "climb", "skiff", "talk", "mantle", "glide", "down", "drink"]
+	var ready_to_fight: bool = not free and anim.is_armed() and not anim.mode in ["cast", "dodge"]
+	arms.tick(anim.weapon, ready_to_fight, anim.slicing(), anim.mode == "drink", free and anim.weapon == "spool", delta)
+	if _flash > 0.0:
+		_flash = maxf(_flash - delta * 6.0, 0.0)
+		(skin_mesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("flash", _flash * 0.35)

@@ -84,11 +84,13 @@ func walk(delta: float) -> void:
 		p.set_state(Player.State.SWIM)
 		p.velocity.y = 0.0
 		Audio.play("step_wet", p.global_position)
+		Burst.at(p.get_parent(), Vector3(p.global_position.x, 0.05, p.global_position.z), "splash")
 		return
 	_try_mantle(wish, grounded)
 	if p.is_on_floor():
 		if not grounded:
 			p.visual.cue("land")
+			Burst.at(p.get_parent(), p.global_position, "dust")
 			_step_sound()
 		_step_dist += flat.length() * delta
 		if _step_dist > (1.1 if flat.length() < 3.0 else 1.9):

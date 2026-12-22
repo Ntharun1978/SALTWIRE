@@ -1,8 +1,10 @@
 """Measures every file made by make_audio.py. It cannot say whether a sound is pleasant, only whether it is sound.
 
 Usage: python3 tools/check_audio.py             table and pass or fail
+       python3 tools/check_audio.py id ...      only these cues
        python3 tools/check_audio.py --sheet     also draws build/audio/*.png (needs matplotlib)
 """
+import json
 import pathlib
 import sys
 import wave
@@ -11,23 +13,41 @@ import numpy as np
 from scipy import signal
 
 from audio_cues import CUES
-from audio_music import BEAT, FLUTE_TUNE, QUAY_TUNE, at
+from audio_music import BEAT, FLUTE_TUNE, LOOPS, QUAY_TUNE, at
 from audio_dsp import SR, hz, loudness, n_of, true_peak
+from audio_islands import BELLWAKE_TUNE, DEEP_TUNE, FOLD_TUNE, KILN_TUNE, TITLE_TUNE
+from audio_bosses import REGISTRAR_TUNE
 from make_audio import OUT, cue_list
 
 # Loudest 400 ms for one-shots, gated programme loudness for loops (LUFS)
 RANGE = {"sfx": (-31, -17), "voice": (-25, -20), "ui": (-35, -31), "ambience": (-31, -27), "music": (-28, -19)}
-RISING = {"thread_cast": 1, "tell_knot": 1, "tell_stitch": 1, "tell_ring": 1, "tell_stamp": 1, "tell_wing": -1}
-PITCH = {"thread_lock": "A4", "motif_1": "D5", "motif_2": "A4", "motif_3": "E5", "strike_1": "D4", "strike_2": "A4", "strike_3": "E5"}
-TUNES = {"quay_loop": QUAY_TUNE, "rainroot_loop": FLUTE_TUNE}
-LAYER_GAIN = {"quay_loop": 0.7, "rainroot_loop": 0.7, "travel_layer": 0.5, "danger_layer": 0.8}  # from scripts/world/world.gd
+RISING = {"thread_cast": 1, "tell_knot": 1, "tell_stitch": 1, "tell_ring": 1, "tell_stamp": 1, "tell_wing": -1,
+          "hot_glass": 1, "bellows_in": 1, "wind_gust": 1, "light_sweep": 1, "eel_ripple": 1, "tide_rise": 1, "ray_dive": -1, "heat_lift": 1}
+# notes a cue must hold: (from, to in seconds, note)
+PITCH = {"thread_lock": [(0, 0.2, "A4")], "motif_1": [(0, 0.35, "D5")], "motif_2": [(0, 0.35, "A4")], "motif_3": [(0, 0.9, "E5")],
+         "strike_1": [(0, 0.2, "D4")], "strike_2": [(0, 0.2, "A4")], "strike_3": [(0, 0.3, "E5")],
+         "reed_1": [(0.05, 0.5, "D5")], "reed_2": [(0.05, 0.5, "A4")], "glass_hum": [(0.2, 1.6, "A4")], "mirror_ring": [(0.05, 1.1, "E5")],
+         "boat_whistle": [(0.06, 0.32, "D5"), (0.41, 0.67, "A4"), (0.80, 1.55, "E5")], "knock": [(0, 0.3, "D4"), (0.33, 0.63, "A3"), (0.67, 1.1, "E4")],
+         "palm_lamp": [(0.25, 0.9, "D5"), (0.25, 0.9, "A5")], "horn_blast": [(0.2, 0.7, "A4")],
+         "quest_done": [(0.02, 0.32, "D5"), (0.35, 0.65, "A4"), (0.68, 1.3, "E5"), (1.36, 2.1, "D5")]}
+TUNES = {"quay_loop": QUAY_TUNE, "rainroot_loop": FLUTE_TUNE, "kiln_loop": KILN_TUNE, "fold_loop": FOLD_TUNE, "deep_loop": DEEP_TUNE,
+         "bellwake_loop": BELLWAKE_TUNE, "title_loop": TITLE_TUNE, "registrar_loop": REGISTRAR_TUNE,
+         "ending_loop": [q for q in QUAY_TUNE if q[0] < 9] + [q for q in BELLWAKE_TUNE if q[0] > 8] + [(q[0] + 12, *q[1:]) for q in BELLWAKE_TUNE]}
+BEDS = [r["music"] for r in json.loads(pathlib.Path("data/regions.json").read_text(encoding="utf-8"))["regions"].values()]
+FIGHTS = json.loads(pathlib.Path("data/regions.json").read_text(encoding="utf-8"))["fight_music"]
 
 
 def read(path):
+    """Samples at 44.1 kHz whatever the file uses. Loops are resampled on a circle, without their spare sample."""
     with wave.open(str(path), "rb") as w:
-        assert (w.getsampwidth(), w.getframerate()) == (2, SR), path
-        data = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels())
-    return data.T / 32767.0
+        rate = w.getframerate()
+        assert w.getsampwidth() == 2 and rate in (22050, 32000, SR), path
+        x = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).T / 32767.0
+    if path.stem in LOOPS:
+        assert np.abs(x[:, 0] - x[:, -1]).max() == 0, "%s has no guard sample" % path
+        x = x[:, :-1]
+        return x if rate == SR else signal.resample(x, round(x.shape[1] * SR / rate), axis=1)
+    return x if rate == SR else signal.resample_poly(x, SR // 50, rate // 50, axis=1)
 
 
 def centroid(x):
@@ -63,6 +83,7 @@ def tempo(x):
 
 def tune_heard(x, tune):
     """Share of written notes whose own partial is within 6 dB of the strongest one in the tune's octaves."""
+    low, high = min(hz(q[3]) for q in tune) * 0.955, max(hz(q[3]) for q in tune) * 1.063
     x, heard = np.concatenate([x, x]), 0
     f = np.fft.rfftfreq(1 << 17, 1 / SR)
     for bar, beat, length, name, _ in tune:
@@ -70,15 +91,12 @@ def tune_heard(x, tune):
         part = x[i:i + n_of(max(0.28, length * BEAT * 0.8))]
         p = np.abs(np.fft.rfft(part * np.hanning(len(part)), 1 << 17))
         near = np.abs(np.log2(np.maximum(f, 1) / hz(name))) < 0.5 / 12
-        heard += p[near].max() > 0.5 * p[(f > 420) & (f < 1050)].max()
+        heard += p[near].max() > 0.5 * p[(f > low) & (f < high)].max()
     return heard / len(tune)
 
 
 def check(cue, path):
     x, bad, loop = read(path), [], cue["bus"] in ("music", "ambience")
-    if loop:
-        if np.abs(x[:, 0] - x[:, -1]).max() > 0: bad.append("no guard sample")
-        x = x[:, :-1]
     mono = x.mean(axis=0)
     lufs, peak, lo_hi = loudness(x, loop), true_peak(x), RANGE[cue["bus"]]
     phone = loudness(signal.sosfilt(signal.butter(4, 400, "high", fs=SR, output="sos"), x), loop) - lufs
@@ -109,9 +127,9 @@ def check(cue, path):
         note = "centre %d to %d Hz" % (a, b)
         if (b / a - 1) * RISING[name] < 0.05: bad.append("does not rise or fall")
     if name in PITCH:
-        cents = main_pitch(mono, hz(PITCH[name]))
-        note = "%s %+.0f cents" % (PITCH[name], cents)
-        if abs(cents) > 12: bad.append("out of tune")
+        found = [(want, main_pitch(mono[n_of(a):n_of(b)], hz(want))) for a, b, want in PITCH[name]]
+        note = ", ".join("%s %+.0f cents" % q for q in found)
+        if max(abs(cents) for _, cents in found) > 12: bad.append("out of tune")
     if cue["bus"] == "music":
         note = "%.2f bpm" % tempo(mono)
         if abs(tempo(mono) - 90) > 0.3: bad.append("tempo")
@@ -125,32 +143,51 @@ def check(cue, path):
     return len(bad)
 
 
+def whole(name, seconds=24):
+    """A loop as stereo, cut or repeated to the wanted length."""
+    x = read(OUT / (name + ".wav"))
+    return np.take(x, np.arange(n_of(seconds)), axis=1, mode="wrap") * np.ones((2, 1))
+
+
 def check_mix():
-    """The loudest thing the game can ask for: calm layer, travel pulse, drums and sea at world.gd's levels."""
-    bad = 0
-    for calm in ("quay_loop", "rainroot_loop"):
-        n = n_of(24)
-        mix = sum(LAYER_GAIN[k] * read(OUT / (k + ".wav"))[:, :n] for k in (calm, "travel_layer", "danger_layer"))
-        mix = mix + 0.6 * np.take(read(OUT / "sea_loop.wav")[:, :-1], np.arange(n), axis=1, mode="wrap")
-        peak, lufs = true_peak(mix), loudness(mix, True)
-        print("mix of all layers over %-14s %6.1f LUFS  %6.1f dBTP" % (calm, lufs, peak))
-        bad += peak > -1.0
+    """The loudest thing the game can ask for, at the levels in data/regions.json: bed, travel pulse, fight layer and sea."""
+    bad, sea, travel = 0, 0.6 * whole("sea_loop"), 0.5 * whole("travel_layer")
+    for bed in BEDS:
+        for kind, spec in FIGHTS.items():
+            mix = spec["bed"] * whole(bed) + spec["level"] * whole(spec["layer"]) + travel + sea
+            peak, lufs = true_peak(mix), loudness(mix, True)
+            print("mix %-14s + %-19s %6.1f LUFS  %6.1f dBTP%s" % (bed, spec["layer"], lufs, peak, "  FAIL" if peak > -1 else ""))
+            bad += peak > -1.0
     return bad
 
 
-def sheet():
+def check_fades():
+    """Two calm loops half way through a cross-fade, at equal power. The level must not sag or jump."""
+    bad = 0
+    for i, a in enumerate(BEDS):
+        for b in BEDS[i + 1:]:
+            x, y = whole(a), whole(b)
+            step = loudness((x + y) * np.sqrt(0.5), True) - max(loudness(x, True), loudness(y, True))
+            print("fade %-14s to %-14s %+.1f LU half way" % (a, b, step))
+            bad += abs(step) > 1.5
+    return bad
+
+
+def sheet(wanted):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    files = [(c, OUT / (v + ".wav")) for c in cue_list() for v in names(c)]
+    files = [(c, OUT / (v + ".wav")) for c in cue_list() for v in names(c) if not wanted or c["id"] in wanted]
     groups = {"short": [f for f in files if f[0]["seconds"] < 10], "loops": [f for f in files if f[0]["seconds"] >= 10]}
     out = pathlib.Path("build/audio")
     out.mkdir(parents=True, exist_ok=True)
     (out / ".gdignore").touch()  # keeps Godot from importing the pictures
     for kind, items in groups.items():
+        if not items:
+            continue
         cols = 7 if kind == "short" else 1
         rows = -(-len(items) // cols)
-        fig, axes = plt.subplots(rows, cols, figsize=(20, 2.6 * rows) if cols > 1 else (20, 3.4 * rows), constrained_layout=True)
+        fig, axes = plt.subplots(rows, cols, figsize=(20, 2.6 * rows) if cols > 1 else (20, 3.4 * rows), constrained_layout=True, squeeze=False)
         for ax in axes.flat[len(items):]:
             ax.axis("off")
         for ax, (cue, path) in zip(axes.flat, items):
@@ -176,8 +213,10 @@ def names(cue):
 
 
 if __name__ == "__main__":
-    total = sum(check(c, OUT / (v + ".wav")) for c in cue_list() for v in names(c)) + check_mix()
+    wanted = [a for a in sys.argv[1:] if not a.startswith("--")]
+    total = sum(check(c, OUT / (v + ".wav")) for c in cue_list() for v in names(c) if not wanted or c["id"] in wanted)
+    total += 0 if wanted else check_mix() + check_fades()
     if "--sheet" in sys.argv:
-        sheet()
+        sheet(wanted)
     print("PASS" if total == 0 else "FAIL: %d problems" % total)
     sys.exit(total > 0)

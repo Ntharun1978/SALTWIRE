@@ -53,7 +53,7 @@ func can_switch() -> bool:
 
 func _switch(side: String) -> void:
 	QuestBook.set_puzzle("cart_rail", side)
-	Audio.play("rail_switch", rings["SWITCH_L" if side == "left" else "SWITCH_R"].global_position)
+	Audio.play("hold_lever", rings["SWITCH_L" if side == "left" else "SWITCH_R"].global_position)
 	Events.toast.emit(Data.text("rail_" + side))
 
 

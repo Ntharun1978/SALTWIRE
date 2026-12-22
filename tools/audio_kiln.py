@@ -1,4 +1,4 @@
-"""Sounds of Kiln Sound: steam, hot glass, the hares, the furnace, the two creatures and the island's music.
+"""Sounds of Kiln Sound: steam, hot glass, the hares, the furnace and the two creatures.
 
 Usage: python3 tools/audio_kiln.py [id ...]      run from the project root, like make_audio.py
 The list with lengths is extra_cues in data/presentation_r2.json.
@@ -9,11 +9,10 @@ import sys
 
 import numpy as np
 
-from audio_cues import CUES, bell, brass, click, cue, drop, wood
-from audio_dsp import (SR, add, add_loop, band, contact, filt, grains, hall_loop, hz, lerp_exp, master, modal, n_of, ramp, rng_for,
-                       room, stick_slip, tf_noise, times, tone)
-from audio_music import BAR, BEAT, CHORDS, add_pad, at, bamboo, drum, echo, human, pad, pad_notes
-from make_audio import OUT, write
+from audio_cues import CUES, brass, click, cue, drop, wood
+from audio_dsp import (SR, add, band, filt, grains, hz, lerp_exp, master, modal, n_of, ramp, rng_for, room, stick_slip, tf_noise,
+                       times, tone)
+from make_audio import fit_rate, write
 
 
 def glass(f, n, ring=1.4, bright=1.0):
@@ -38,22 +37,6 @@ def kiln_gate(n, rng):
     return room(x, 0.25, rng, 0.5)
 
 
-@cue("glass_hiss", -20)
-def glass_hiss(n, rng):
-    """Two seconds that can only mean one thing: a hiss that climbs, with ticks getting closer."""
-    x = hiss(n, rng, lambda u: 0.25 + 0.75 * u ** 1.4)
-    ev = [(2.0 * (1 - (1 - i / 22) ** 1.7), 0.3 + 0.03 * i, [(3300 + 160 * i, 1, 0.012), (5400 + 90 * i, 0.5, 0.006)]) for i in range(21)]
-    return x + 0.8 * grains(n, ev, rng)
-
-
-@cue("vent_blow", -20)
-def vent_blow(n, rng):
-    x = hiss(n, rng, lambda u: np.exp(-2.2 * u) * (1 - 0.4 * np.exp(-u * 60)), (4200, 1500), 0.7)
-    t = times(n)
-    whistle = tone(lerp_exp(620, 980, t / 0.5) * (1 + 0.008 * np.sin(2 * np.pi * 9 * t)), n, [1, 0.2, 0.1]) * ramp(t, 0.02, 0.2) * np.exp(-t / 0.5)
-    return room(x + 0.16 * whistle, 0.2, rng, 0.5)
-
-
 @cue("bowl_break", -19)
 def bowl_break(n, rng):
     x = glass(1240, n, 0.18) + 0.8 * click(n, rng, 3800, 3)
@@ -72,13 +55,6 @@ def bowl_break(n, rng):
 @cue("bowl_tap", -22)
 def bowl_tap(n, rng):
     return room(glass(hz("A5"), n, 0.7, 0.6) + 0.5 * glass(hz("A5") * 1.012, n, 0.5, 0.4), 0.2, rng)
-
-
-@cue("rail_switch", -20)
-def rail_switch(n, rng):
-    x = brass(n, 330, 1.0, 0.16) + 0.5 * wood(n, 240, rng, 0.08, 0.9)
-    add(x, brass(n, 262, 1.3, 0.22) + 0.6 * wood(n, 180, rng, 0.1, 0.9), 0.14)
-    return room(x, 0.2, rng, 0.35)
 
 
 @cue("cart_roll", -24)
@@ -118,33 +94,10 @@ def tell_hare(n, rng):
     return room(x + 0.5 * grains(n, ev, rng), 0.12, rng, 0.3)
 
 
-@cue("hare_land", -18)
-def hare_land(n, rng):
-    x = 1.1 * boom(n, 92, 0.4) + 0.9 * glass(610, n, 0.28, 0.8)
-    x += tf_noise(n, lambda t, f: band(f, 1500, 1.0) * np.exp(-np.maximum(t, 0) / 0.11) * (t > -0.003), rng, 256)
-    return room(x, 0.15, rng, 0.35)
-
-
 @cue("hare_puff", -24)
 def hare_puff(n, rng):
     x = drop(n, 900, 1900, 0.05, 0.25) * 0.4
     return x + hiss(n, rng, lambda u: np.exp(-6 * u), (1400, 3400))
-
-
-@cue("tell_drum", -19)
-def tell_drum(n, rng):
-    """Mallets go up: a roll on a barrel rim that slows into one long breath."""
-    x = np.zeros(n)
-    for i, start in enumerate([0.0, 0.11, 0.23, 0.36, 0.51, 0.68]):
-        add(x, wood(n_of(0.25), 260 + 34 * i, rng, 0.09, 0.8), start, 0.5 + 0.09 * i)
-    t = times(n)
-    x += 0.24 * tone(lerp_exp(120, 260, t / t[-1]), n, [0.4, 1, 0.8, 0.5, 0.3]) * ramp(t, 0.3, 1.1) * (1 - ramp(t, 1.14, 1.2))
-    return room(x, 0.15, rng, 0.3)
-
-
-@cue("drum_hit", -18)
-def drum_hit(n, rng):
-    return room(drum(1.0, rng, 82.4, n / SR) + 0.8 * boom(n, 60, 0.5), 0.2, rng, 0.4)
 
 
 @cue("tell_paper", -20)
@@ -166,26 +119,6 @@ def paper_pounce(n, rng):
 
 
 # --- Glassmother -----------------------------------------------------------------------------
-
-@cue("tell_inhale", -18)
-def tell_inhale(n, rng):
-    """A furnace breathes in: air rushing upward through a long pipe, and a held low note."""
-    t = times(n)
-    u = t / t[-1]
-    x = 1.1 * tf_noise(n, lambda t, f: band(f, lerp_exp(260, 2400, (t / 1.6)), 0.5) * ramp(t, 0, 1.45) ** 1.2 * (1 - ramp(t, 1.5, 1.6)), rng, 1024)
-    x += 0.3 * tone(lerp_exp(98, 196, u ** 1.6) * (1 + 0.01 * np.sin(2 * np.pi * 6 * t)), n, [0.5, 1, 0.7, 0.6, 0.35, 0.3, 0.2]) * ramp(t, 0.1, 1.3) * (1 - ramp(t, 1.5, 1.6))
-    ev = [(0.1 + 0.115 * i, 0.3 + 0.04 * i, [(1500 + 110 * i, 1, 0.04), (3700 + 100 * i, 0.4, 0.02)]) for i in range(13)]
-    return room(x + 0.35 * grains(n, ev, rng), 0.2, rng, 0.5)
-
-
-@cue("furnace_roar", -18)
-def furnace_roar(n, rng):
-    end = n / SR
-    flutter = filt(rng.standard_normal(n), "low", 18)
-    flutter = 1 + 0.35 * flutter / flutter.std()
-    x = tf_noise(n, lambda t, f: (band(f, 320, 1.0) + 0.45 * band(f, 1900, 0.9)) * ramp(t, 0, 0.12) * (1 - ramp(t, end - 0.35, end)), rng, 1024)
-    return x * flutter + 0.5 * boom(n, 74, 0.8)
-
 
 @cue("tell_finger", -19)
 def tell_finger(n, rng):
@@ -216,59 +149,12 @@ def cold_shock(n, rng):
     return room(x + 0.6 * grains(n, [e for e in ev if e[0] < 0.8], rng), 0.25, rng, 0.6)
 
 
-# --- Music -------------------------------------------------------------------------------------
-
-def wine_glass(f, vel, seconds, rng):
-    """A wet finger on a rim: slow to speak, almost pure, with a tiny scrape."""
-    n = n_of(seconds + 0.9)
-    t = times(n)
-    env = ramp(t, 0, 0.16) * (1 - ramp(t, seconds, seconds + 0.9))
-    beat = 1 + 0.10 * np.sin(2 * np.pi * rng.uniform(3.2, 4.4) * t + rng.uniform(0, 6)) * ramp(t, 0.2, 0.8)
-    body = tone(f * (1 + 0.0012 * np.sin(2 * np.pi * 4.1 * t)), n, [1, 0.10, 0.16, 0.03]) * beat
-    rub = tf_noise(n, lambda t, fr: band(fr, 2 * f, 0.05) + 0.25 * band(fr, 4200, 0.8), rng, 1024)
-    return vel * env * (body + 0.10 * rub)
-
-
-GLASS_TUNE = [
-    (1, 0, .5, "D5", .7), (1, .5, .5, "A4", .6), (1, 1, 2, "E5", .85), (2, 1, 1, "D5", .55), (2, 2, 1, "B4", .5),
-    (3, 0, .5, "D5", .65), (3, .5, .5, "A4", .55), (3, 1, 2, "F#5", .8), (4, 0, 2.5, "E5", .6),
-    (5, 1, .5, "D5", .55), (5, 1.5, .5, "E5", .6), (5, 2, 1, "A5", .8), (6, 0, 1.5, "E5", .62), (6, 1.5, 1.5, "C#5", .55),
-    (7, 0, .5, "D5", .6), (7, .5, .5, "B4", .55), (7, 1, 2, "F#5", .76), (8, 1, 2, "D5", .55),
-    (9, 0, .5, "D5", .7), (9, .5, .5, "A4", .6), (9, 1, 2, "F#5", .8), (10, 0, 1, "A5", .74), (10, 1, 2, "B5", .8),
-    (11, 0, 1.5, "F#5", .62), (11, 1.5, 1.5, "D5", .56), (12, 0, 2, "E5", .6),
-]
-
-
-def kiln_loop(n, rng):
-    """Glass harp over a slow pump: breath in on one bar, breath out on the next, small hammer pings between."""
-    lead, low, high = np.zeros((2, n)), np.zeros((2, n)), np.zeros((2, n))
-    for bar, beat, length, name, vel in GLASS_TUNE:
-        add_loop(lead, wine_glass(hz(name), vel, length * BEAT, rng), human(rng, at(bar, beat), 0.01), 0.30, -0.12)
-    for i, (_, bass, inner) in enumerate(CHORDS):
-        bar = i + 1
-        add_loop(low, bamboo(hz(bass), 0.8, 2.4, rng), human(rng, at(bar, 0)), 0.85, -0.1)
-        for beat, k in [(1, 0), (1.5, 2), (2.5, 1)] if i % 2 else [(.75, 1), (1.5, 0), (2, 2)]:
-            m = n_of(1.3)
-            ping = glass(hz(inner[k]) * 2, m, 0.8, 0.45) * (1 - ramp(times(m), 1.0, 1.3))
-            add_loop(high, ping, human(rng, at(bar, beat), 0.008), rng.uniform(0.09, 0.15), -0.5 + 0.35 * k)
-        breath = n_of(BAR)
-        rise = (1, 0) if i % 2 == 0 else (0, 1)
-        air = tf_noise(breath, lambda t, f: band(f, lerp_exp(420, 900, t / BAR) if rise[0] else lerp_exp(900, 380, t / BAR), 0.5) * np.sin(np.pi * np.clip(t / BAR, 0, 1)) ** 2, rng, 1024)
-        add_loop(low, air, at(bar, 0), 0.10, 0.2)
-        add_pad(high, pad(pad_notes(bar), BAR - 0.5, rng, [1, 0.10, 0.16, 0.04], 1.0, 1.5), at(bar, 0) - 0.3 + (n / SR if bar == 1 else 0), 0.026)
-    for bar, beat, name in [(2, 2.5, "A5"), (4, 2.5, "E6"), (6, 2.5, "A5"), (8, .5, "D6"), (12, 2, "A5"), (12, 2.5, "D6")]:
-        add_loop(high, bell(hz(name), n_of(2.0), 0.3, 1.6) * (1 - ramp(times(n_of(2.0)), 1.6, 2.0)), human(rng, at(bar, beat)), 0.035, 0.5)
-    return hall_loop(echo(lead, 1.5 * BEAT, 0.22) + low + high, 0.6, rng, 2.8, 1.0)
-
-
 if __name__ == "__main__":
     for entry in json.loads(pathlib.Path("data/presentation_r2.json").read_text(encoding="utf-8"))["extra_cues"]:
         name, size = entry["id"], n_of(entry["seconds"])
         if sys.argv[1:] and name not in sys.argv[1:]:
             continue
-        if name == "kiln_loop":
-            write(name, master(kiln_loop(size, rng_for(name)), -21, loop=True), True)
-        else:
-            fn, lufs, _ = CUES[name]
-            write(name, master(fn(size, rng_for(name)), lufs), False)
+        fn, lufs, _ = CUES[name]
+        x, rate = fit_rate(master(fn(size, rng_for(name)), lufs), False)
+        write(name, x, False, rate)
         print(name, flush=True)

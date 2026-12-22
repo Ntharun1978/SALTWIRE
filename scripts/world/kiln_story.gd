@@ -101,7 +101,7 @@ func _make_vents() -> void:
 
 func _steam_up() -> void:
 	QuestBook.set_puzzle("b1_step", 2)
-	Audio.play("vent_blow", region.site("WINDOW"))
+	Audio.play("steam_hiss", region.site("WINDOW"))
 	_steam.emitting = true
 	region.open_gate("back_door")
 	Dialogue.request("B1_STEAM")
