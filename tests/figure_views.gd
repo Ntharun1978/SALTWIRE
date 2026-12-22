@@ -366,3 +366,25 @@ func costs() -> void:
 	for i: int in 300:
 		one._step(1.0 / 60.0)
 	print("person step ", (Time.get_ticks_usec() - t) / 300.0, " us")
+
+
+func perch() -> void:
+	## Run after `quay`: Tuck resting on her shoulder in the real world.
+	await _wait_close(260, Vector3(-1.1, 1.75, -1.7))
+	print("tuck ", App.world.tuck.mode, " ", App.world.tuck.global_position - App.world.player.global_position)
+
+
+func point() -> void:
+	## Run after `quay`: Tuck hovers and points.
+	App.world.tuck.point_at(App.world.player.global_position + Vector3(6, 1, -6))
+	App.world.tuck.chirp()
+	await _wait_close(150, Vector3(-1.2, 1.9, 3.4))
+	print("tuck ", App.world.tuck.mode, " ", App.world.tuck.global_position - App.world.player.global_position)
+	App.world.tuck.point_at(null)
+
+
+func _wait_close(frames: int, from: Vector3) -> void:
+	var p: Player = App.world.player
+	p.camera.shot = {"from": p.global_position + from, "look": p.global_position + Vector3.UP * 1.45}
+	for i: int in frames:
+		await get_tree().physics_frame

@@ -145,7 +145,7 @@ func _extra(style: String, hatted: bool) -> void:
 				var h: float = 0.95 - i * 0.085
 				var r: float = sqrt(maxf(1.0 - h * h, 0.0))
 				var d: Vector3 = Vector3(cos(a) * r, h, sin(a) * r)
-				if hatted and d.y > 0.10:
+				if hatted and (d.y > 0.10 or d.z < 0.15):
 					continue
 				if d.z < -0.55 and d.y < 0.55:
 					d.y = 0.62

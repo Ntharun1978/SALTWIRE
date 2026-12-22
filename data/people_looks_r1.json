@@ -19,7 +19,7 @@
   "Hat owner": {"age": "young", "height": 1.0, "curve": 0.85, "skin": "skin", "hair": "curls", "hair_colour": "hair_brown", "top": "dress", "top_colour": "sky", "sleeves": "short", "scarf": "cream", "smile": 1.3},
   "Nurse": {"age": "adult", "height": 1.03, "curve": 0.75, "skin": "skin_b", "hair": "bun", "hair_colour": "hair", "hat": "headscarf", "hat_colour": "pearl", "top": "tunic", "top_colour": "mint", "apron": "pearl", "trousers": "teal", "sleeves": "rolled", "smile": 0.9},
   "Porter": {"age": "adult", "height": 1.10, "curve": 0.0, "girth": 1.18, "shoulders": 1.12, "skin": "skin_c", "hair": "short", "hair_colour": "hair_brown", "beard": "short", "hat": "cap", "hat_colour": "wood_dark", "top": "tunic", "top_colour": "wood_light", "sleeves": "rolled", "trousers": "slate_dark", "belt": "leather", "prop": "sack"},
-  "Baker": {"age": "adult", "height": 1.0, "curve": 0.6, "girth": 1.25, "belly": 0.04, "skin": "skin_d", "hair": "bun", "hair_colour": "hair_brown", "hat": "beanie", "hat_colour": "pearl", "top": "shirt", "top_colour": "plaster_b", "sleeves": "rolled", "apron": "pearl", "trousers": "rock", "prop": "tray", "smile": 1.5},
+  "Baker": {"age": "adult", "height": 1.0, "curve": 0.6, "girth": 1.25, "belly": 0.04, "skin": "skin_d", "hair": "bun", "hair_colour": "hair_brown", "hat": "beanie", "hat_colour": "pearl", "top": "shirt", "top_colour": "plaster_b", "sleeves": "rolled", "apron": "pearl", "trousers": "rock", "prop": "basket", "smile": 1.5},
   "Sailor": {"age": "young", "height": 1.08, "curve": 0.1, "skin": "skin_b", "hair": "curls", "hair_colour": "hair", "hat": "beanie", "hat_colour": "navy", "top": "jumper", "top_colour": "navy", "trim": "cream", "trousers": "linen", "boots": "wood_dark", "smile": 1.0},
   "Net mender": {"age": "older", "height": 0.97, "curve": 0.1, "girth": 1.0, "skin": "skin_e", "blush": 1.6, "hair": "bald", "beard": "full", "beard_colour": "hair_grey", "hat": "cap", "hat_colour": "slate", "top": "jumper", "top_colour": "moss", "sleeves": "long", "trousers": "mud", "boots": "slate_dark", "tall_boots": true, "stance": "stooped"},
   "Clerk's customer": {"age": "older", "height": 1.0, "curve": 0.8, "skin": "skin_b", "hair": "bun", "hair_colour": "hair_grey", "top": "coat", "top_colour": "wine", "trim": "brass", "trousers": "ink", "scarf": "rose", "prop": "basket", "stance": "stooped"},
@@ -48,5 +48,5 @@
   "girth": [0.9, 1.22],
   "curve": [0.0, 0.9]
  },
- "work": {"apron": ["leather", "linen", "apron"], "hat": ["cap", "headscarf", "beanie", ""], "sleeves": ["rolled"], "top": ["shirt", "tunic", "jumper"], "gloves": ["leather"], "prop": ["mallet", "sack", "tray", ""]}
+ "work": {"apron": ["leather", "linen", "apron"], "hat": ["cap", "headscarf", "beanie", ""], "sleeves": ["rolled"], "top": ["shirt", "tunic", "jumper"], "gloves": ["leather"], "prop": ["mallet", "sack", "basket", ""]}
 }

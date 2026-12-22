@@ -101,8 +101,8 @@ func _seat(p: Node3D) -> Transform3D:
 	if mode == Mode.FOLD:
 		return body.global_transform * body.rig.bone_at(HumanRig.HIPS) * Transform3D(Basis.from_euler(Vector3(0.15, 0.12, 1.35)), Vector3(-0.262, 0.035, 0.03))
 	var at: Transform3D = body.global_transform * body.rig.bone_at(HumanRig.CHEST)
-	at.origin = at * Vector3(-0.135, 0.180, 0.030)
-	at.basis = Basis(Vector3.UP, body.global_rotation.y + 0.25)
+	at.origin = at * Vector3(-0.150, 0.176, 0.030)
+	at.basis = Basis(Vector3.UP, body.global_rotation.y + 0.55)
 	at.origin.y += 0.078
 	return at
 
