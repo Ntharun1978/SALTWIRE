@@ -95,7 +95,7 @@ func _dark(over: String, big: String, stamp: StampView, size_px: float = 28.0) -
 	# Between the outer buttons, which stay in reach while the card shows.
 	var room: float = App.safe_rect().size.x - 176.0 - (74.0 if stamp != null else 0.0)
 	var name_label: Label = Ui.light(Ui._label(big, Ui.capitals(800), size_px, Ui.ink(), false))
-	while name_label.get_theme_font("font").get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, name_label.get_theme_font_size("font_size")).x > room and size_px > 14.0:
+	while name_label.get_theme_font("font").get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, name_label.get_theme_font_size("font_size")).x > room and Ui.px(size_px) > 16:
 		size_px -= 1.0
 		name_label.add_theme_font_size_override("font_size", Ui.px(size_px))
 	if over != "":

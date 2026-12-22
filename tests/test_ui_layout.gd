@@ -153,6 +153,11 @@ func test_speech_leaves_faces_free() -> String:
 			for i: int in 4:
 				await get_tree().process_frame
 			_check(App.hud.talk, "choice, " + where)
+			Dialogue.waiting_for_choice = true
+			App.hud.talk._build()
+			if not App.hud.talk._choices.visible or App.hud.talk._choices.get_child_count() != 2:
+				_faults.append("%s: a rebuild lost the question" % where)
+			await get_tree().process_frame
 			if t <= 1.0:
 				worst = maxf(worst, 1.0 - App.hud.talk.top_edge() / float(s[1]))
 			if App.hud.touch.visible or App.hud.status.visible:

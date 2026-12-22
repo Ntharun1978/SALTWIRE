@@ -12,6 +12,7 @@ var _face: MarginContainer
 var _next_button: Button
 var _speaker: String = ""
 var _shown: float = 0.0
+var _options: Array = []
 
 
 func _ready() -> void:
@@ -80,6 +81,9 @@ func _build() -> void:
 	_strip.offset_bottom = -8
 	_strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_set_face()
+	# A question stays open when the window or the text size changes.
+	if Dialogue.waiting_for_choice and not _options.is_empty():
+		_on_choice("", _options)
 
 
 func top_edge() -> float:
@@ -117,6 +121,7 @@ func _on_line(who: String, text: String) -> void:
 
 
 func _on_choice(_id: String, options: Array) -> void:
+	_options = options
 	for c: Node in _choices.get_children():
 		_choices.remove_child(c)
 		c.queue_free()

@@ -9,6 +9,8 @@ const NEAR: float = 1.8
 ## Post names appear from this zoom on. Further out only the chosen post keeps its name.
 const NAMES_AT: float = 0.30
 
+## Where an earlier map was looking, so a rebuild does not lose the place.
+var keep: Array = []
 var spot: Vector3 = Vector3.ZERO
 var chosen: String = ""
 var _centre: Vector2 = Vector2.ZERO
@@ -27,10 +29,17 @@ func _ready() -> void:
 	if App.world == null:
 		return
 	_centre = _flat(App.world.player.global_position)
+	if not keep.is_empty():
+		_centre = keep[0]
+		_scale = keep[1]
 	var ids: Array = App.world.regions.keys()
 	var lines: Array[PackedVector3Array] = App.world.map_outlines()
 	for i: int in lines.size():
 		_add_coast(lines[i], ids[i] if i < ids.size() else "")
+
+
+func view() -> Array:
+	return [_centre, _scale]
 
 
 func _add_coast(outline: PackedVector3Array, id: String) -> void:
@@ -248,6 +257,8 @@ func _name(at: Vector2, text: String, base: float, ink: Color, f: Font, beside: 
 		tries = [Vector2(0, -18), Vector2(0, 16 + px), Vector2(18 + wide.x / 2.0, px * 0.35), Vector2(-18 - wide.x / 2.0, px * 0.35)]
 	for nudge: Vector2 in tries:
 		var tried: Rect2 = Rect2(box.position + nudge, box.size)
+		if tried.position.y < 8.0 or tried.end.y > size.y - 8.0:
+			continue
 		if not _taken.any(func(r: Rect2) -> bool: return r.intersects(tried)):
 			_taken.append(tried)
 			var from: Vector2 = Vector2(tried.position.x, tried.position.y + px * 0.9)

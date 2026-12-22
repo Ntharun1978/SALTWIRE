@@ -49,7 +49,9 @@ func _change() -> void:
 func _build_map() -> Control:
 	var h: HBoxContainer = Ui.row(12)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var before: Array = _map.view() if is_instance_valid(_map) else []
 	_map = preload("res://scripts/ui/map_view.gd").new()
+	_map.keep = before
 	Ui.grow(_map, 2.1)
 	_map.picked.connect(_on_pick)
 	h.add_child(_map)

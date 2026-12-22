@@ -10,7 +10,7 @@ static func button(on: CanvasItem, at: Vector2, r: float, icon_id: String, text:
 	if live:
 		for i: int in 3:
 			on.draw_circle(at, r + 7.0 - i * 2.0, Color(Ui.col("focus"), 0.10 * a), true, -1.0, true)
-	on.draw_circle(at, r, Color(glass.lerp(Ui.col("plate_top"), press), a * lerpf(0.58, 0.9, press)), true, -1.0, true)
+	on.draw_circle(at, r, Color(glass.lerp(Ui.col("plate_top"), press), a * lerpf(0.66, 0.92, press)), true, -1.0, true)
 	on.draw_arc(at, r - 0.8, 0, TAU, 56, Color(Ui.col("focus") if live else brass, a * (1.0 if live or main else 0.7)), 2.6 if live else 1.6, true)
 	if main:
 		on.draw_arc(at, r - 4.6, 0, TAU, 56, Color(brass, a * 0.4), 1.0, true)
