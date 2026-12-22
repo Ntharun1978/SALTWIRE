@@ -85,7 +85,7 @@ func kiln_yard() -> void:
 
 
 func kiln_bowls() -> void:
-	await _look(_e(9, 52, 16.1), _e(16, 49.5, 19.0), _e(8.5, 62, 17.0), ["Q_B1", "B_MB"])
+	await _look(_e(9, 52, 16.1), _e(14.2, 51.6, 18.6), _e(8.5, 62, 17.0), ["Q_B1", "B_MB"])
 
 
 func kiln_chamber() -> void:
@@ -146,6 +146,15 @@ func _settle(n: int) -> void:
 		await get_tree().physics_frame
 
 
+func kiln_kilnhouse() -> void:
+	## After the fight: Glassmother fires everybody's bowls and the river is a blue road.
+	await _look(_e(44, 103, 26.1), _e(37, 100.5, 30.6), _e(58, 107, 28.0), ["Q_B1", "B_MB", "Q_B2", "B_GB"])
+
+
+func kiln_ramp() -> void:
+	await _look(_e(-30, 94, 17.4), _e(-22, 104, 24), _e(-66, 20, 10), ["Q_B1", "B_MB", "Q_B2", "B_GB"])
+
+
 func _mother(done: Array = ["Q_B1", "B_MB", "Q_B2"]) -> Glassmother:
 	await _look(_e(44, 101, 26.1), _e(39.5, 98.5, 29.6), _e(58, 106, 28.6), done)
 	return App.world.regions["B"].mother
@@ -183,7 +192,10 @@ func mother_open() -> void:
 func mother_image() -> void:
 	var m: Glassmother = await _mother()
 	m.world.fights.begin_boss(m)
+	App.world.player.camera.shot = {"from": _e(42, 97, 32), "look": _e(63, 109, 28.6)}
+	await _settle(240)
+	App.world.player.combat.health = 100.0
 	m.half = 2
-	m.step = 1
+	m.step = 2
 	m.go(Boss.State.PATTERN)
-	await _settle(165)
+	await _settle(185)

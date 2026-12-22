@@ -17,9 +17,9 @@ func _ready() -> void:
 	var rise: Array = []
 	for q: Array in [[0, 0, -2, 1.8], [-1, 8, 1, 2.0], [3, 22, 2, 2.3], [-7, 36, -4, 2.6], [-20, 47, -2, 2.9], [-34, 51, 8, 3.0], [-44, 45, 20, 2.8],
 			[-42, 34, 30, 2.5], [-28, 30, 33, 2.3], [-18, 38, 24, 2.3], [-24, 52, 10, 2.5], [-44, 62, 2, 2.6], [-68, 63, 6, 2.4], [-88, 54, 16, 2.0], [-96, 44, 22, 1.2], [-98, 39, 24, 0.2]]:
-		rise.append(Vector4(mouth.x + q[0], mouth.y + q[1], mouth.z + q[2], q[3] * 1.9 if q[1] > 0 else q[3]))
+		rise.append(Vector4(mouth.x + q[0], mouth.y + q[1], mouth.z + q[2], q[3] * 2.7 if q[1] > 0 else q[3]))
 	var ribbon: Array = GlassRibbon.smooth_path(rise, 2.2)
-	_band(ribbon, 1.2, TAU * 1.25, 1.0, true)
+	_band(ribbon, 1.7, TAU * 1.25, 1.0, true)
 	_river()
 	_mirror(ribbon, stack)
 

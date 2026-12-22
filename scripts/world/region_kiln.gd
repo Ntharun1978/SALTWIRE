@@ -11,6 +11,7 @@ var glass: KilnGlass
 var cart: KilnCart
 var twins: CinderTwins
 var mother: Glassmother
+var commons: KilnCommons
 var restored: bool = false
 var _gates: Dictionary = {}
 var _ground: ShaderMaterial
@@ -41,7 +42,7 @@ func _layout() -> void:
 	_paint_ground()
 	glass = KilnGlass.new()
 	glass.region = self
-	terrain.add_child(glass)
+	keep_far(glass)
 	works = KilnWorks.new(self)
 	works.build()
 	var done: Callable = QuestBook.is_done
@@ -102,7 +103,19 @@ func _paint_ground() -> void:
 
 func _dress() -> void:
 	KilnDressing.build(self)
+	commons = KilnCommons.new()
+	commons.region = self
+	add_child(commons)
+	commons.show_open(restored)
+	_draw_near.call_deferred()
 	_hide_stand_in.call_deferred()
+
+
+func _draw_near() -> void:
+	## Small moving things are not drawn from the other end of the island.
+	for pair: Array in [[twins, 90.0], [twins.image, 90.0], [mother, 130.0], [mother.ground, 110.0]]:
+		for n: Node in (pair[0] as Node).find_children("*", "GeometryInstance3D", true, false):
+			(n as GeometryInstance3D).visibility_range_end = pair[1]
 
 
 func _hide_stand_in() -> void:
@@ -151,6 +164,7 @@ func set_restored(on: bool) -> void:
 	if on == restored:
 		return
 	restored = on
+	commons.show_open(on)
 	open_gate("ramp")
 	open_gate("weir")
 	create_tween().tween_method(set_heat, 1.0, 0.0, 5.0).set_trans(Tween.TRANS_SINE)

@@ -26,7 +26,7 @@ static func make(boss: Glassmother) -> NeckImage:
 
 func _ready() -> void:
 	_mat = Art.own("recording")
-	_flame = Glassmother.make_flame(1.0)
+	_flame = KilnFire.flame(1.0)
 	add_child(_flame)
 	var k: MeshKit = MeshKit.new()
 	k.lathe([Vector2(0.9, 0), Vector2(1.2, 0.25), Vector2(0.9, 0.5), Vector2(1.2, 0.75), Vector2(0.9, 1.0)], 10, [Art.c("glass_light")])
@@ -87,7 +87,7 @@ func _lay(from: Vector3, tip: Vector3) -> void:
 		var p: Vector3 = from.bezier_interpolate(from + Geo.flat(tip - from) * 0.9 + Vector3.UP * 0.8, tip + Vector3.UP * 1.6, tip, (i + 1.0) / SPAN)
 		var y: Vector3 = p - last
 		var dir: Vector3 = y.normalized()
-		var side: Vector3 = dir.cross(Vector3.FORWARD if absf(dir.z) < 0.9 else Vector3.RIGHT).normalized() * 0.42 * _seen
+		var side: Vector3 = dir.cross(Vector3.FORWARD if absf(dir.z) < 0.9 else Vector3.RIGHT).normalized() * 0.68 * _seen
 		_neck.multimesh.set_instance_transform(i, _neck.global_transform.affine_inverse() * Transform3D(Basis(side, y, side.cross(dir)), last))
 		last = p
 	var way: Vector3 = Geo.flat(tip - from).normalized()

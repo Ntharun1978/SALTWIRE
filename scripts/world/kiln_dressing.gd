@@ -147,12 +147,15 @@ func _workshop(k: MeshKit, fine: MeshKit) -> void:
 	k.beam(e(-44, -44.5, f + 4.3), e(-28, -44.5, f + 4.3), 0.3, 0.3, dark)
 	for x: float in [-40.0, -36.0, -32.0]:
 		k.beam(e(x, -50.9, f + 4.2), e(x, -38.1, f + 4.2), 0.22, 0.26, dark)
-	var glow: OmniLight3D = OmniLight3D.new()
-	glow.light_color = Art.c("molten")
-	glow.light_energy = 1.6
-	glow.omni_range = 9.0
-	add_child(glow)
-	glow.global_position = e(-40.8, -45.5, f + 1.8)
+	for q: Array in [[-40.4, -45.5, 1.7, "molten", 3.2, 11.0], [-35.0, -42.6, 2.7, "lamp_warm", 1.8, 11.0]]:
+		var glow: OmniLight3D = OmniLight3D.new()
+		glow.light_color = Art.c(q[3])
+		glow.light_energy = q[4]
+		glow.omni_range = q[5]
+		glow.distance_fade_enabled = true
+		glow.distance_fade_begin = 50.0
+		add_child(glow)
+		glow.global_position = e(q[0], q[1], f + float(q[2]))
 	# Outside: a chimney, a rain gutter and glass hung in the eaves.
 	k.box(e(-42.6, -45.5, f + 6.6), Vector3(1.3, 4.0, 1.3), Art.mat("brick", Art.BLOCK))
 	k.box(e(-42.6, -45.5, f + 8.7), Vector3(1.6, 0.3, 1.6), Art.mat("brick_dark", Art.BLOCK))

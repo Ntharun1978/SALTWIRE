@@ -103,8 +103,8 @@ func _baffle(i: int) -> void:
 	var k: MeshKit = MeshKit.new(i + 3)
 	var w: float = float(tune["baffle_w"])
 	k.box(Vector3(0, 0.2, 0), Vector3(1.1, 0.5, w + 0.4), Art.mat("basalt", Art.BLOCK))
-	k.box(Vector3(0, 1.6, 0), Vector3(0.72, 2.6, w), Art.mat("stone_dark", Art.BLOCK), null, 0.94)
-	k.box(Vector3(0, 2.95, 0), Vector3(0.95, 0.24, w + 0.1), Art.mat("stone", Art.BLOCK))
+	k.box(Vector3(0, 1.6, 0), Vector3(0.72, 2.6, w), Art.mat("kiln_rock", Art.BLOCK), null, 0.94)
+	k.box(Vector3(0, 2.95, 0), Vector3(0.95, 0.24, w + 0.1), Art.mat("basalt_light", Art.BLOCK))
 	k.ring(Vector3(-0.40, 1.7, 0), Vector3.RIGHT, 0.55, 0.06, Art.mat("brass", Art.BRASS), 16, 5)
 	b.add_child(k.node())
 	add_child(b)
@@ -122,6 +122,13 @@ func reset() -> void:
 	heat.fill(0.0)
 	_ghost.fill(0.0)
 	_up.fill(true)
+
+
+func retire() -> void:
+	## Everybody's kiln now. The baffles sink and the rings go dark.
+	_up.fill(false)
+	for r: ThreadRing in panels + nozzles:
+		r.visible = false
 
 
 func cool() -> void:

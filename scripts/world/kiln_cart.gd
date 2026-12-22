@@ -56,6 +56,23 @@ func show_pumps() -> void:
 		pumps.append(h)
 
 
+func take_hares(real: Node3D, image: Node3D, after: Callable) -> void:
+	## Both of them jump aboard. The image has weight now: something finally holds it.
+	var starts: Array[Vector3] = [real.global_position, image.global_position]
+	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	t.tween_interval(1.6)
+	t.tween_method(func(v: float) -> void:
+		for i: int in 2:
+			var n: Node3D = real if i == 0 else image
+			n.global_position = starts[i].lerp(pump_seat(i), v) + Vector3.UP * 5.0 * sin(v * PI)
+			n.scale = Vector3.ONE * lerpf(1.0, PUMP_SIZE, v), 0.0, 1.0, 1.7)
+	t.tween_callback(func() -> void:
+		real.scale = Vector3.ONE
+		image.scale = Vector3.ONE
+		after.call()
+		show_pumps())
+
+
 func _process(delta: float) -> void:
 	## One breathes in while the other breathes out. On the move they stand and work.
 	_beat += delta * (5.0 if riding else 1.6)

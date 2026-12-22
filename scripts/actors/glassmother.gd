@@ -8,6 +8,7 @@ const SIZE: float = 1.2
 
 var region: RegionKiln
 var model: GlassmotherModel
+var _pose: MotherPose
 var ground: KilnFloor
 var image: NeckImage
 var yaw: float = 0.0
@@ -29,7 +30,6 @@ var _shaken: Array[bool] = [false, false, false, false]
 var _copied: bool = false
 var _panel: int = -1
 var _nozzle: int = -1
-var _taps: float = 0.0
 
 
 func _ready() -> void:
@@ -40,12 +40,13 @@ func _ready() -> void:
 	model = GlassmotherModel.new()
 	add_child(model)
 	model.scale = Vector3.ONE * SIZE
+	_pose = MotherPose.new(self)
 	global_position = arena_centre
 	yaw = Geo.yaw_to(arena_centre, region.pt("GB_PAD"))
 	rotation.y = yaw
-	_flame = make_flame(0.0)
+	_flame = KilnFire.flame(0.0)
 	add_child(_flame)
-	_shadow = _dark_wedge()
+	_shadow = KilnFire.shadow()
 	add_child(_shadow)
 	image = NeckImage.make(self)
 	region.add_child(image)
@@ -58,50 +59,10 @@ func _ready() -> void:
 		var m: FloorMark = FloorMark.make("circle", Vector2.ONE * float(tune["gob_r"]) * 2.0)
 		add_child(m)
 		_spots.append(m)
-		_gobs.append(_gob())
+		_gobs.append(KilnFire.gob())
+		add_child(_gobs[i])
 	Events.pulse_returned.connect(_on_pulse)
 	entered(State.DORMANT)
-
-
-static func make_flame(ghost: float) -> MeshInstance3D:
-	var k: MeshKit = MeshKit.new()
-	k.push(Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO))
-	k.lathe([Vector2(0.45, 0.0), Vector2(0.85, 0.12), Vector2(1.15, 0.35), Vector2(1.4, 0.65), Vector2(1.55, 1.0)], 16, [Color.WHITE])
-	k.pop()
-	var m: ShaderMaterial = Art.own("flame")
-	m.set_shader_parameter("ghost", ghost)
-	var n: MeshInstance3D = k.node(m, false)
-	n.top_level = true
-	n.visible = false
-	n.sorting_offset = 3.0
-	return n
-
-
-func _dark_wedge() -> MeshInstance3D:
-	## The moving shadow under the real neck. The image has none.
-	var k: MeshKit = MeshKit.new()
-	k.sheet(Vector3(-0.5, 0, 0), Vector3(0.5, 0, 0), Vector3(1.7, 0, -1), Vector3(-1.7, 0, -1), Color.WHITE)
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(Art.c("basalt"), 0.62)
-	var n: MeshInstance3D = k.node(m, false)
-	n.top_level = true
-	n.visible = false
-	n.sorting_offset = 1.0
-	return n
-
-
-func _gob() -> MeshInstance3D:
-	var k: MeshKit = MeshKit.new()
-	k.ball(Vector3.ZERO, Vector3(0.42, 0.42, 0.42), Art.mat("molten", Art.GLOW), 10, 7)
-	k.ball(Vector3(0, 0.1, 0), Vector3(0.3, 0.45, 0.3), Art.mat("molten_core", Art.GLOW), 8, 5)
-	var n: MeshInstance3D = k.node(Art.own("glaze"))
-	n.top_level = true
-	n.visible = false
-	add_child(n)
-	return n
 
 
 func can_begin() -> bool:
@@ -130,6 +91,8 @@ func entered(next: State) -> void:
 	match next:
 		State.DORMANT:
 			ground.reset()
+			if is_free():
+				ground.retire()
 			_panel = -1
 			_breaths = 0
 			_walk_to = arena_centre
@@ -229,7 +192,7 @@ func run(delta: float) -> void:
 	if state in [State.ACT, State.HALF_BREAK, State.RELEASED, State.DORMANT]:
 		var way: Vector3 = Geo.flat(_walk_to - global_position)
 		global_position += way.limit_length(float(tune["crawl_speed"]) * delta)
-	_run_pose(delta)
+	_pose.run(delta)
 
 
 func _run_tell() -> void:
@@ -394,88 +357,6 @@ func _on_pulse(id: String) -> void:
 	_aim = Geo.yaw_to(global_position, world.player.global_position)
 	_walk_to = global_position
 	open_clasp()
-
-
-# Pose
-
-func _run_pose(delta: float) -> void:
-	var eye: Vector3 = world.player.global_position + Vector3.UP
-	var look: float = Geo.yaw_to(global_position, eye)
-	var want: Dictionary = {"height": 2.9, "glow": 0.35}
-	var tip: Vector3 = Vector3(0.6 * sin(time * 1.1), 4.4 + 0.3 * sin(time * 1.9), -4.1)
-	var rate: float = 5.0
-	match state:
-		State.DORMANT:
-			look = Geo.yaw_to(arena_centre, region.pt("GB_PAD"))
-			if is_free():
-				want = {"height": 1.75, "wide": 0.5, "door": 1.0, "glow": 0.75, "lids": 0.45}
-				tip = Vector3(1.9, 5.6, -1.9)
-			else:
-				# She rocks the bowl and hums. The neck lies round it like an arm.
-				want = {"height": 2.0, "rock": 0.5, "lids": 0.8, "glow": 0.15}
-				tip = Vector3(2.5, 3.6, -1.7)
-		State.INTRO:
-			var up: float = smoothstep(0.3, 1.2, time)
-			want = {"height": lerpf(2.0, 3.5, up), "glow": 0.8 * up, "swell": 0.4 * up, "lids": 1.0 - up}
-			tip = Vector3(0, 5.4 * up + 1.0, -3.4)
-		State.TELL, State.ACT:
-			var pose: Array = _fight_pose(want, tip)
-			tip = pose[0]
-			rate = pose[1]
-			if _move == "fan":
-				look = _aim
-		State.EXPOSED:
-			# Shocked cold. She sinks onto her elbows and the door hangs open.
-			look = _aim
-			want = {"height": 1.62, "wide": 0.9, "door": 1.0, "glow": 0.9, "tilt": 0.10, "lids": 0.55 + 0.3 * sin(time * 9.0)}
-			tip = Vector3(2.5, 0.9 + 0.1 * sin(time * 6.0), -3.6)
-		State.CAPPED:
-			want = {"height": 3.3, "rock": 0.7, "glow": 0.2}
-			tip = Vector3(-1.2, 5.2, -2.6)
-		State.HALF_BREAK:
-			want = {"height": 3.4, "rock": 1.0, "swell": 0.5, "glow": 0.9}
-			tip = Vector3(1.8 * sin(time * 3.0), 5.5, -2.8)
-		State.RELEASED:
-			want = {"height": 2.2, "door": 0.6, "glow": 0.6, "rock": 0.4, "lids": 0.6}
-			tip = Vector3(1.9, 4.8, -2.1)
-	yaw = lerp_angle(yaw, look, 1.0 - exp(-3.6 * delta))
-	rotation.y = yaw
-	model.reach = tip
-	var taps: int = model.drive(want, eye, delta, rate)
-	_taps = maxf(_taps - delta, 0.0)
-	if taps > 0 and _taps <= 0.0 and state != State.DORMANT:
-		_taps = 0.16
-		Audio.play("bowl_tap", global_position, 0.7)
-
-
-func _fight_pose(want: Dictionary, tip: Vector3) -> Array:
-	var t: float = time / tell_length() if state == State.TELL else 1.0
-	match _move:
-		"fan":
-			if state == State.TELL:
-				# In goes the breath: up and back, everything swells, then the neck drops to the start of the sweep.
-				var down: float = smoothstep(0.55, 0.95, t)
-				want.merge({"swell": minf(t * 1.6, 1.0), "tilt": -0.14 * (1.0 - down), "glow": 0.4 + t, "height": lerpf(3.4, 2.4, down)}, true)
-				return [Vector3(0, 5.2, -3.0).lerp(_flat_reach(_aim + _side * _half_arc(), 1.5), down), 9.0]
-			var s: float = clampf(time / float(tune["sweep_s"]), 0.0, 1.0)
-			want.merge({"swell": 1.0 - s, "glow": 1.2, "height": 2.3, "wide": 0.4}, true)
-			return [_flat_reach(_aim + _side * _half_arc() * (1.0 - 2.0 * s), 1.5), 24.0]
-		"gobs":
-			want.merge({"swell": 0.7 * t if state == State.TELL else 0.2, "tilt": -0.1, "glow": 0.8}, true)
-			return [Vector3(0, 5.6, -3.2), 8.0]
-		"slam":
-			want.merge({"height": 3.3 if state == State.TELL else 2.5, "tilt": -0.05}, true)
-			return [Vector3(-1.4, 5.0, -3.0), 7.0]
-		"rest":
-			# Out of breath.
-			want.merge({"height": 2.4, "glow": 0.2, "lids": 0.45, "swell": 0.25 * maxf(sin(time * 5.0), 0.0)}, true)
-			return [Vector3(0.7, 2.2 + 0.2 * sin(time * 5.0), -4.6), 4.0]
-	return [tip, 5.0]
-
-
-func _flat_reach(a: float, high: float) -> Vector3:
-	var dir: Vector3 = Basis(Vector3.UP, -yaw) * Geo.yaw_dir(a)
-	return dir * 4.6 + Vector3.UP * high
 
 
 func flash() -> void:

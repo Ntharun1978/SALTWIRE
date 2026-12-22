@@ -8,6 +8,7 @@ const RIM: float = 11.6
 var region: RegionKiln
 var model: HareModel
 var image: TwinImage
+var _pose: TwinsPose
 var prints: HarePrints
 var frost: FrostWall
 var yaw: float = 0.0
@@ -35,6 +36,7 @@ func _ready() -> void:
 	super()
 	model = HareModel.make(false)
 	add_child(model)
+	_pose = TwinsPose.new(self)
 	image = TwinImage.new()
 	image.twins = self
 	region.add_child(image)
@@ -47,38 +49,12 @@ func _ready() -> void:
 		_lanes.append(FloorMark.make("lane", Vector2(tune["dash_w"], tune["dash_m"])))
 	for m: FloorMark in _marks + _waves + _lanes:
 		add_child(m)
-	_make_vents()
+	YardVents.build(self)
 	Events.pulse_returned.connect(_on_pulse)
 	Events.quest_completed.connect(func(id: String) -> void:
 		if id == "B_MB" and state == State.DORMANT and is_inside_tree():
 			entered(State.DORMANT))
 	entered(State.DORMANT)
-
-
-func _make_vents() -> void:
-	_wall = ThreadRing.make("COLD_WALL", "signal", ["MB_VENT_1", "MB_VENT_2"], "drum")
-	region.add_child(_wall)
-	_wall.global_position = region.pt("COLD_WALL")
-	for id: String in ["MB_VENT_1", "MB_VENT_2"]:
-		var r: ThreadRing = ThreadRing.make(id, "signal", ["COLD_WALL"], "drum")
-		r.is_source = true
-		r.enabled = func() -> bool: return _venting >= 0.0
-		region.add_child(r)
-		r.global_position = region.pt(id)
-		_vents.append(r)
-	for a: float in [0.4, 1.7, 2.9, 4.1, 5.4]:
-		var s: CPUParticles3D = Steam.make(9, 3.4, 0.35, 2.4)
-		region.add_child(s)
-		s.global_position = arena_centre + Vector3(cos(a), 0.05, sin(a)) * 7.0
-		_steam.append(s)
-	for r: ThreadRing in _vents:
-		var s: CPUParticles3D = Steam.make(12, 1.3, 2.6, 0.9)
-		region.add_child(s)
-		s.global_position = r.global_position + Vector3.UP * 0.4
-		_steam.append(s)
-	frost = FrostWall.new()
-	region.add_child(frost)
-	frost.global_position = region.pt("COLD_WALL") + Vector3(0, 0, -0.42)
 
 
 func can_begin() -> bool:
@@ -213,7 +189,7 @@ func run(delta: float) -> void:
 		_fly(delta)
 	if _venting >= 0.0:
 		_run_vents(delta)
-	_run_pose(delta)
+	_pose.run(delta)
 
 
 func tell_length() -> float:
@@ -402,50 +378,9 @@ func on_image_hit() -> void:
 	prints.point_out()
 
 
-# Pose
-
 func _stand() -> void:
 	global_position = _to[0]
 	image.global_position = _to[1]
-
-
-func _run_pose(delta: float) -> void:
-	if not visible:
-		image.tick(delta, false)
-		return
-	yaw = lerp_angle(yaw, _turn[0], 1.0 - exp(-9.0 * delta))
-	rotation.y = yaw
-	image.rotation.y = lerp_angle(image.rotation.y, _turn[1], 1.0 - exp(-9.0 * delta))
-	image.tick(delta, not (is_exposed() and half == 2) and state != State.RELEASED)
-	var want: Dictionary = {"lungs": 0.5 + 0.2 * sin(time * 2.4), "ears": 0.0}
-	var rate: float = 9.0
-	match state:
-		State.DORMANT: want = {"crouch": 1.0, "head": 0.4, "ears": 0.9, "lungs": 0.5 + 0.45 * sin(time * 1.6)}
-		State.INTRO: want = {"stand": smoothstep(0.2, 0.6, time), "ears": -0.3, "lungs": 1.0, "beat": 1.0 if time > 1.0 else 0.0}
-		State.TELL:
-			var t: float = time / tell_length()
-			if _move == "thump":
-				want = {"stand": 0.35, "stamp": t, "beat": 0.6, "ears": -0.2, "lungs": 0.8}
-			elif _move == "cross":
-				want = {"crouch": 0.7, "tip": -0.1, "head": 0.3, "ears": 1.2, "lungs": 0.4 + t, "stamp": 0.35}
-			else:
-				want = {"crouch": 1.0, "tip": -0.16 * t, "ears": 0.7, "lungs": 0.3 + 1.1 * t}
-		State.EXPOSED:
-			# Winded. The bellows work hard, and the chest hangs open.
-			want = {"crouch": 0.55, "tip": 0.12, "head": 0.25, "ears": 0.55, "lungs": 0.7 + 0.6 * sin(time * 8.0)}
-		State.CAPPED: want = {"stand": 0.5, "ears": -0.4, "lungs": 1.2}
-		State.HALF_BREAK: want = {"stand": 1.0, "beat": 1.0, "ears": -0.4, "lungs": 1.2}
-		State.RELEASED: want = {"crouch": 0.8, "head": 0.2, "ears": 0.5, "lungs": 0.5}
-	if _flight >= 0.0:
-		var t: float = minf(_flight, 1.0)
-		want.merge({"stretch": sin(minf(t * 1.25, 1.0) * PI), "stand": 0.0, "stamp": 0.0, "crouch": 0.0, "tip": lerpf(0.45, -0.40, t), "ears": 1.0}, true)
-		rate = 18.0
-	model.drive(want, delta, rate, is_exposed())
-	image.model.drive(want, delta, rate, is_exposed() and half == 1)
-	var seen: bool = is_exposed() and half == 2
-	model.frost(1.0 if seen else 0.0)
-	if seen:
-		frost.draw_hare(global_position)
 
 
 func flash() -> void:
@@ -455,21 +390,8 @@ func flash() -> void:
 func on_set_free() -> void:
 	## Both of them jump on the cart. The image has weight now: something finally holds it.
 	Dialogue.request("MB_FREE")
-	var seats: Array[Vector3] = [region.cart.pump_seat(0), region.cart.pump_seat(1)]
-	var starts: Array[Vector3] = [global_position, image.global_position]
 	image.model.visible = true
-	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	t.tween_interval(1.6)
-	t.tween_method(func(v: float) -> void:
-		for i: int in 2:
-			var n: Node3D = self if i == 0 else image
-			n.global_position = starts[i].lerp(seats[i], v) + Vector3.UP * 5.0 * sin(v * PI)
-			n.scale = Vector3.ONE * lerpf(1.0, KilnCart.PUMP_SIZE, v), 0.0, 1.0, 1.7)
-	t.tween_callback(func() -> void:
-		scale = Vector3.ONE
-		image.scale = Vector3.ONE
-		go(State.DORMANT)
-		region.cart.show_pumps())
+	region.cart.take_hares(self, image, go.bind(State.DORMANT))
 
 
 func clasp_point() -> Vector3:
