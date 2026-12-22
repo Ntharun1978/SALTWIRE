@@ -39,9 +39,26 @@ func setup(t: Terrain, ground: ImageTexture) -> void:
 			m.set_shader_parameter("likes", Vector3(k["likes"][0], k["likes"][1], k["likes"][2]))
 			m.set_shader_parameter("stiff", 1.0 if k["shape"] == "pebble" else 0.0)
 		i.material_override = m
+		i.set_meta("shape", k["shape"])
 		i.set_meta("span", float(k["span_m"]))
 		add_child(i)
 		_kinds.append(i)
+
+
+func bloom(after: Dictionary) -> void:
+	## {"air": {...}, "grow": {"flower": [share, size]}} for a restored island.
+	air = air.merged(after.get("air", {}), true)
+	for i: MultiMeshInstance3D in _kinds:
+		var g: Array = after.get("grow", {}).get(i.get_meta("shape"), [])
+		if not g.is_empty():
+			i.material_override.set_shader_parameter("want", g[0])
+			i.material_override.set_shader_parameter("size", g[1])
+
+
+func thin(share: float) -> void:
+	## Draws only a share of the plants, for phones that need it.
+	for i: MultiMeshInstance3D in _kinds:
+		i.multimesh.visible_instance_count = int(i.multimesh.instance_count * share)
 
 
 func set_calm(amount: float) -> void:
@@ -65,10 +82,16 @@ func follow(cam: Camera3D) -> void:
 
 
 static func seeds(n: int, seed_value: int) -> PackedFloat32Array:
-	## Places on a jittered grid, so the ground is covered evenly.
+	## Places on a jittered grid, so the ground is covered evenly. They are shuffled: any first part also covers it.
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var side: int = ceili(sqrt(n))
+	var order: Array = range(n)
+	for i: int in range(n - 1, 0, -1):
+		var j: int = rng.randi() % (i + 1)
+		var kept: int = order[i]
+		order[i] = order[j]
+		order[j] = kept
 	var out: PackedFloat32Array = []
 	out.resize(n * 16)
 	for i: int in n:
@@ -76,8 +99,8 @@ static func seeds(n: int, seed_value: int) -> PackedFloat32Array:
 		out[k] = 1.0
 		out[k + 5] = 1.0
 		out[k + 10] = 1.0
-		out[k + 12] = (i % side + rng.randf()) / side
-		out[k + 13] = (floorf(float(i) / side) + rng.randf()) / side
+		out[k + 12] = (order[i] % side + rng.randf()) / side
+		out[k + 13] = (floorf(float(order[i]) / side) + rng.randf()) / side
 		out[k + 14] = rng.randf()
 		out[k + 15] = rng.randf()
 	return out

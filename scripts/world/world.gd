@@ -41,6 +41,8 @@ func _ready() -> void:
 	story = StoryDirector.new()
 	story.world = self
 	add_child(story)
+	if OS.has_feature("mobile"):
+		add_child(Pace.new())
 	var film: Film = Film.new()
 	film.world = self
 	add_child(film)

@@ -67,6 +67,8 @@
   "trees": [[17, -21, 0.85, 3], [22.5, 18, 0.8, 3], [-28, 48, 0.9, 3], [41, -10, 0.8, 3], [44, 34, 0.9, 3]]
  },
  "rainroot": {
+    "restored": {"air": {"fog": "dew", "density": 0.0015, "ambient_power": 0.62, "sun_power": 1.5}, "grow": {"flower": [1.0, 1.45], "grass": [1.0, 1.4]},
+      "weather": [{"tint": "blossom_pale", "power": 0.8, "box": [34, 16, 34], "drift": [0.7, -0.45, 0.3], "stretch": [0.5, 0.35], "wander": 1.2, "size": 0.05}]},
   "ground": {"turf": "leaf", "turf_sun": "turf", "turf_pale": "turf_sun", "turf_deep": "leaf_deep"},
   "air": {"fog": "mist", "density": 0.0026, "mist_m": 7.0, "mist": 0.010, "ambient_power": 0.54, "sun_power": 1.25},
   "species": ["mangrove_a", "mangrove_b", "mangrove_a", "mangrove_b", "blossom"],
