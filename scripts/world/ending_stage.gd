@@ -141,7 +141,7 @@ func _build_crews() -> void:
 	for i: int in 4:
 		var n: Node3D = Node3D.new()
 		add_child(n)
-		n.position = Vector3(-12.6 + i * 8.4, 0, 17.0 + 2.5 * absf(i - 1.5))
+		n.position = Vector3(-8.9 + i * 5.93, 0, 17.0 + 2.5 * absf(i - 1.5))
 		n.rotation.y = 0.25 * (i - 1.5) + PI
 		n.add_child(FestivalArt.crew_boat(["teal_light", "cobalt", "plum", "moss"][i], 60 + i).node())
 		var lamp: MeshInstance3D = FestivalArt.mast_lamp().node(Art.own("hall_glow"), false)
@@ -297,7 +297,8 @@ func _cue_lamps() -> void:
 
 func _cue_ticket() -> void:
 	_ticket.visible = true
-	_ticket.position = _table() + Vector3(-0.42, 0.765, 0.02)
+	_ticket.scale = Vector3.ONE * 1.7
+	_ticket.position = _table() + Vector3(-0.32, 0.765, 0.34)
 	Audio.play("paper_fold", _ticket.global_position)
 
 
@@ -330,7 +331,7 @@ func _move(delta: float) -> void:
 	if _cues.has("clock") and _hall() != null:
 		_hall().show_clock(clampf(_cues["clock"] / 1.6, 0.0, 1.0))
 	if _cues.has("ticket"):
-		_ticket.position.x = _table().x + lerpf(-0.42, 0.36, smoothstep(0.8, 2.0, _cues["ticket"]))
+		_ticket.position.x = _table().x + lerpf(-0.32, 0.26, smoothstep(0.8, 2.0, _cues["ticket"]))
 	if _cues.has("arrive"):
 		_arrive(_cues["arrive"])
 	if _cues.has("whistle"):

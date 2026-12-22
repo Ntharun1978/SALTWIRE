@@ -17,14 +17,10 @@ func build() -> void:
 func _card(id: String) -> PanelContainer:
 	var missing: Array[String] = Decision.missing_carriers() if id == "C" else ([] as Array[String])
 	var v: VBoxContainer = Ui.column(8)
-	v.add_child(Ui.label(Data.quest_title(Decision.quest(id)), 18, true))
-	for line: String in Data.file("strings")["decision_facts"][id]:
-		v.add_child(Ui.label(line, 14))
-	if Decision.seen(id):
-		v.add_child(Ui.label(Data.text("decision_seen"), 13, true))
-	var push: Control = Control.new()
-	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(push)
+	var title: Label = Ui.label(Data.quest_title(Decision.quest(id)), 18, true)
+	title.custom_minimum_size.y = 50.0
+	v.add_child(title)
+	# The button stands above the text, so that it is on screen on every phone.
 	if missing.is_empty():
 		var b: Button = Ui.button(Data.text("decision_pick"), _ask.bind(id))
 		b.name = "Pick" + id
@@ -34,6 +30,10 @@ func _card(id: String) -> PanelContainer:
 		var back: Button = Ui.button(Data.text("decision_return"), App.pop_screen)
 		back.name = "Return"
 		v.add_child(back)
+	for line: String in Data.file("strings")["decision_facts"][id]:
+		v.add_child(Ui.label(line, 14))
+	if Decision.seen(id):
+		v.add_child(Ui.label(Data.text("decision_seen"), 13, true))
 	var p: PanelContainer = Ui.panel(v, Color(Ui.col("shade"), 0.55))
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return p

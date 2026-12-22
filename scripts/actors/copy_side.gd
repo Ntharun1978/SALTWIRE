@@ -91,7 +91,7 @@ func _ready() -> void:
 	w.add_child(_wheel_spin)
 	var wk: MeshKit = MeshKit.new(75)
 	CopyArt.cooling_wheel(wk)
-	_wheel_spin.add_child(wk.node())
+	_wheel_spin.add_child(wk.node(null, false))
 	_wheel_spin.position.y = 1.4
 	wheel = RegistrarPhase.ring("WHEEL_%d" % side, "signal", [], "wheel", w, Vector3(0, 0, 1.2))
 	wheel.enabled = func() -> bool: return _phase.panel_live(side)
@@ -124,7 +124,7 @@ func _build_deck(body: StaticBody3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, panel_at() - deck_at() + Vector3(0, 0, 0.5)))
 	CopyArt.hot_panel(k)
 	k.pop()
-	n.add_child(k.node())
+	n.add_child(k.node(null, false))
 	var hot: MeshKit = MeshKit.new(78)
 	CopyArt.hot_bars(hot)
 	_hot = hot.node(Art.own("hall_glow"), false)

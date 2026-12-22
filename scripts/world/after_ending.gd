@@ -60,6 +60,7 @@ func play_ending() -> void:
 	world.player.thread.retract_empty()
 	world.player.set_state(Player.State.TALK)
 	world.player.camera.shot = {}
+	world.player.visible = false
 	stage = EndingStage.make(Decision.chosen())
 	stage.finished.connect(_on_scene_done)
 	world.add_child(stage)
@@ -79,6 +80,7 @@ func _drop_stage() -> void:
 		stage.queue_free()
 		world.remove_child(stage)
 		stage = null
+	world.player.visible = true
 	if world.player.state == Player.State.TALK:
 		world.player.set_state(Player.State.GROUND)
 

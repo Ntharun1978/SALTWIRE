@@ -45,7 +45,7 @@ func _ready() -> void:
 	for i: int in 3:
 		var r: Node3D = Node3D.new()
 		r.position.y = [4.35, 6.7, 8.75][i]
-		r.add_child(_storey([3.05, 2.3, 2.75][i], [1.7, 2.0, 1.3][i], 20 - i * 3, i).node())
+		r.add_child(_storey([3.05, 2.3, 2.75][i], [1.7, 2.0, 1.3][i], 20 - i * 3, i).node(null, false))
 		cage.add_child(r)
 		_rings.append(r)
 	neck = Node3D.new()
@@ -210,7 +210,7 @@ func _limb(upper: bool) -> Node3D:
 	for y: float in [0.12, 0.45, 0.8]:
 		k.box(Vector3(0, BONE * y, 0), Vector3(w * 1.9, 0.15, w * 1.5), Art.mat("brass_dark", Art.BRASS))
 	k.ball(Vector3(0, BONE, 0), Vector3.ONE * (0.42 if upper else 0.34), Art.mat("brass", Art.BRASS), 10, 6)
-	var n: Node3D = k.node()
+	var n: Node3D = k.node(null, upper)
 	cage.add_child(n)
 	return n
 
@@ -235,14 +235,14 @@ func _press_head(i: int) -> Node3D:
 	plate.push(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, -PRESS_H - 0.0, 0)))
 	Etch.draw(plate, EMBLEMS[i], 0.98, Art.c("ink"))
 	plate.pop()
-	n.add_child(_own(plate))
+	n.add_child(_own(plate, false))
 	return n
 
 
-func _own(k: MeshKit) -> MeshInstance3D:
+func _own(k: MeshKit, shadows: bool = true) -> MeshInstance3D:
 	var m: ShaderMaterial = Art.own("solid")
 	_mats.append(m)
-	return k.node(m)
+	return k.node(m, shadows)
 
 
 func press_point(i: int) -> Vector3:

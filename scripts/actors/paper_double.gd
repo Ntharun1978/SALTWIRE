@@ -22,7 +22,7 @@ func _ready() -> void:
 	for s: float in [-1.0, 1.0]:
 		var l: MeshKit = MeshKit.new(7)
 		CopyArt.double_leg(l)
-		var n: MeshInstance3D = l.node()
+		var n: MeshInstance3D = l.node(null, false)
 		n.position = Vector3(s * 0.12, 0.66, 0)
 		_figure.add_child(n)
 		_legs.append(n)

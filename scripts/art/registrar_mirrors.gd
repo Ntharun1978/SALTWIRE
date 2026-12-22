@@ -19,7 +19,7 @@ func _ready() -> void:
 		f.push(Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(0.95, 0.95, 0.12)), Vector3(0, -1.05, 0.05)))
 		CopyArt.double_body(f)
 		f.pop()
-		arm.add_child(f.node())
+		arm.add_child(f.node(null, false))
 		var g: MeshKit = MeshKit.new(90 + i)
 		CopyArt.mirror(g)
 		var glass: MeshInstance3D = g.node(Art.own("hall_mirror"), false)

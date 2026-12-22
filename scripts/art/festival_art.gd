@@ -59,7 +59,7 @@ static func table(k: MeshKit) -> void:
 		for j: int in 3:
 			var a: float = TAU * j / 3.0
 			k.cyl(c + Vector3(cos(a) * 0.23, 0, sin(a) * 0.23), c + Vector3(cos(a) * 0.12, 0.4, sin(a) * 0.12), 0.03, 0.03, Art.c("wood_dark"), 5)
-		HallArt.mug(k, Vector3(s * 0.34, 0.76, 0.22), Art.c("teal_light" if s > 0.0 else "lilac"), s)
+		HallArt.mug(k, Vector3(s * 0.36, 0.76, -0.04), Art.c("teal_light" if s > 0.0 else "lilac"), s)
 	PropKit.lantern(k, Vector3(0.0, 1.38, -0.26), 0.13)
 	k.cyl(Vector3(0.0, 0.76, -0.34), Vector3(0.0, 1.4, -0.34), 0.02, 0.02, Art.c("trim"), 5)
 	k.beam(Vector3(0, 1.39, -0.34), Vector3(0, 1.39, -0.22), 0.03, 0.03, Art.c("trim"))

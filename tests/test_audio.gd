@@ -12,8 +12,8 @@ func _all_files() -> Array:
 
 
 func test_every_cue_has_a_stream_of_the_right_length() -> String:
-	# 33 for Release 1 and 57 for the other islands, folded together on load, plus 3 weapon cues. Equal only if no id repeats.
-	if Data.file("audio_r1").size() != 33 + 57 or Audio.cues.size() != 33 + 57 + 3:
+	# 33 for Release 1 and 57 for the other islands, folded together on load, plus 3 weapon cues and 16 for the last fight. Equal only if no id repeats.
+	if Data.file("audio_r1").size() != 33 + 57 or Audio.cues.size() != 33 + 57 + 3 + 16:
 		return "%d cues are registered" % Audio.cues.size()
 	for pair: Array in _all_files():
 		var s: AudioStream = Audio.stream_for(pair[1])
