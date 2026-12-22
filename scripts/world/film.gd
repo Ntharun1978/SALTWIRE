@@ -68,6 +68,7 @@ func _frame_pair(other: Npc, on_iri: bool) -> void:
 		if _sees(from, face):
 			world.player.camera.shot = {"from": from, "look": face.lerp(back, 0.12) - Vector3.UP * 0.4, "fov": 42.0}
 			_mine = true
+			other.speak(not on_iri)
 			_turn(other)
 			return
 		out = -out
@@ -83,6 +84,9 @@ func _turn(other: Npc) -> void:
 	## Both look at each other while they talk.
 	if world.player.state == Player.State.GROUND:
 		world.player.yaw = Geo.yaw_to(world.player.global_position, other.global_position)
+	for f: Node3D in _faces:
+		if is_instance_valid(f) and f != other:
+			f.speak(false)
 	_faces = [other]
 
 
@@ -90,6 +94,9 @@ func _cut() -> void:
 	if _mine:
 		world.player.camera.shot = {}
 	_mine = false
+	for f: Node3D in _faces:
+		if is_instance_valid(f):
+			f.speak(false)
 	_faces.clear()
 
 

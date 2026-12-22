@@ -255,6 +255,8 @@ func _land_hit() -> void:
 	hits.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _gap(a) < _gap(b))
 	for e: Node3D in hits if swing.get("all", false) else hits.slice(0, 1):
 		e.take_hit(float(swing["damage"]), p.global_position)
+		var spark: String = "heavy" if swing_kind == "drop" else str({"needles": "needle", "spool": "heavy"}.get(weapon(), "hit"))
+		Burst.at(p.get_parent(), e.clasp_point(), spark)
 
 
 func _gap(e: Node3D) -> float:

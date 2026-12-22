@@ -86,6 +86,7 @@ func take_hit(damage: float, _from: Vector3) -> void:
 	_flash()
 	if health <= 0.0:
 		_go(State.RELEASED)
+		Burst.at(get_parent(), clasp_point(), "paper")
 		Audio.play("clasp_open", global_position)
 		director.on_released(self)
 
