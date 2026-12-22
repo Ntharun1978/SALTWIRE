@@ -4,6 +4,9 @@ extends Region
 
 var gate: StaticBody3D
 var gate_open: float = 0.0
+var hem: Hem
+var wheel: Node3D
+var _arch: StaticBody3D
 
 
 func _init() -> void:
@@ -70,6 +73,65 @@ func _layout() -> void:
 	solids.block(ring - Vector3.UP * 0.25, Vector3(6.5, 0.5, 6.5), Art.c("bark"), 0.6, true, Art.c("bark_light"))
 	solids.plank(ring + (nest - ring).normalized() * 2.0, nest, 2.4, Art.c("bark_light"), 0.6)
 	solids.block(nest - Vector3.UP * 0.25, Vector3(7, 0.5, 7), Art.c("bark"), 0.6, true, Art.c("bark_light"))
+
+
+	_build_arena()
+
+
+func _build_arena() -> void:
+	## Three arches stand around the pool. The middle one falls at the halfway mark.
+	var centre: Vector3 = pt("MA_ARENA")
+	for i: int in 3:
+		var a: float = deg_to_rad([150.0, 205.0, 268.0][i])
+		var at: Vector3 = centre + Vector3(cos(a), 0, -sin(a)) * 15.0
+		var arch: StaticBody3D = StaticBody3D.new()
+		arch.collision_layer = 1
+		var k: MeshKit = MeshKit.new(20 + i)
+		ArchKit.arch(k, 7.0, 7.5, 1.6)
+		arch.add_child(k.node())
+		for x: float in [-3.5, 3.5]:
+			var s: CollisionShape3D = CollisionShape3D.new()
+			var b: BoxShape3D = BoxShape3D.new()
+			b.size = Vector3(1.6, 7.0, 1.6)
+			s.shape = b
+			s.position = Vector3(x, 3.5, 0)
+			arch.add_child(s)
+		add_child(arch)
+		arch.global_position = Vector3(at.x, 7.8, at.z)
+		arch.rotation.y = a - PI / 2.0
+		if i == 1:
+			_arch = arch
+	var w: ThreadRing = ThreadRing.make("WHEEL_RING", "signal", [], "wheel")
+	add_child(w)
+	w.global_position = pt("WHEEL_RING")
+	rings["WHEEL_RING"] = w
+	wheel = Node3D.new()
+	var kw: MeshKit = MeshKit.new()
+	kw.ring(Vector3.ZERO, Vector3.BACK, 1.3, 0.1, Art.c("brass"), 22, 6)
+	for i: int in 6:
+		kw.push(Transform3D(Basis(Vector3.BACK, TAU * i / 6.0), Vector3.ZERO))
+		kw.cyl(Vector3.ZERO, Vector3(0, 1.3, 0), 0.05, 0.05, Art.c("brass_dark"), 5)
+		kw.pop()
+	wheel.add_child(kw.node())
+	add_child(wheel)
+	wheel.global_position = pt("WHEEL_RING") + Vector3(-1.4, 1.6, -0.9)
+	hem = Hem.new()
+	hem.region = self
+	hem.wheel = w
+	hem.setup("MA", pt("MA_ARENA"))
+	hem.world = App.world
+	add_child(hem)
+
+
+func drop_arch() -> void:
+	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	t.tween_property(_arch, "rotation:x", 1.35, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.parallel().tween_property(_arch, "position:y", _arch.position.y - 1.6, 1.1).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void: Events.shake.emit(0.6))
+
+
+func spin_wheel() -> void:
+	create_tween().tween_property(wheel, "rotation:z", wheel.rotation.z + TAU, 1.6).set_ease(Tween.EASE_OUT)
 
 
 func open_gate() -> void:

@@ -100,6 +100,8 @@ func _start_action() -> bool:
 		return true
 	if thread.is_previewing():
 		return false
+	if Input.is_action_just_pressed("swap"):
+		combat.swap()
 	if Input.is_action_just_pressed("strike") and combat.try_strike():
 		return true
 	if Input.is_action_just_pressed("heal") and combat.try_drink():
@@ -188,6 +190,7 @@ func show_heal() -> bool:
 
 func label_for(id: String) -> String:
 	match id:
+		"swap": return Data.file("weapons_r1")[combat.weapon()]["name"]
 		"step": return interactor.label()
 		"thread": return thread.label()
 		"strike": return Data.text("act_strike_sail" if skiff != null else "act_strike")

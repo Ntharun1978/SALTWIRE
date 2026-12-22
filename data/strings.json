@@ -168,5 +168,6 @@
   "Design brief by the project owner. Code, models, animation and sound made for this project.",
   "Typeface: Alegreya Sans by Juan Pablo del Peral, Huerta Tipográfica. SIL Open Font License 1.1.",
   "Made with Godot Engine. MIT License. godotengine.org/license"
- ]
+ ],
+ "act_swap": "Weapon"
 }

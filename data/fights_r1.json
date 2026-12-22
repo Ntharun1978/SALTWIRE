@@ -1,0 +1,206 @@
+{
+ "note": "Encounter tuning the brief leaves open. Seconds end in _s, metres in _m.",
+ "creature": {
+  "notice_m": 13,
+  "notice_s": 0.7,
+  "walk": 2.4,
+  "exposed_s": 2.6,
+  "recover_s": 0.9,
+  "cooldown_s": 1.4,
+  "release_s": 2.2,
+  "return_speed": 3.2
+ },
+ "nipper": {
+  "lunge_from_m": 6.0,
+  "lunge_m": 7.5,
+  "lunge_s": 0.42,
+  "lane_w_m": 1.5,
+  "aim_lock": 0.72
+ },
+ "knot": {
+  "reach_m": 3.4,
+  "snare_s": 1.6,
+  "exposed_s": 3.4
+ },
+ "camps": [
+  {
+   "id": "PIER",
+   "region": "A",
+   "at": [
+    126,
+    -92
+   ],
+   "creatures": [
+    [
+     "nipper",
+     0,
+     0
+    ],
+    [
+     "nipper",
+     4,
+     3
+    ]
+   ],
+   "when": "Q_00"
+  },
+  {
+   "id": "ROOTS",
+   "region": "A",
+   "at": [
+    74,
+    -90
+   ],
+   "creatures": [
+    [
+     "knot",
+     0,
+     0
+    ],
+    [
+     "nipper",
+     -7,
+     2
+    ]
+   ],
+   "when": "Q_00"
+  },
+  {
+   "id": "SOUTH",
+   "region": "A",
+   "at": [
+    116,
+    -110
+   ],
+   "creatures": [
+    [
+     "nipper",
+     0,
+     0
+    ]
+   ],
+   "when": "Q_00"
+  },
+  {
+   "id": "ORCHARD_EDGE",
+   "region": "A",
+   "at": [
+    -8,
+    60
+   ],
+   "creatures": [
+    [
+     "knot",
+     0,
+     0
+    ],
+    [
+     "nipper",
+     -7,
+     -3
+    ]
+   ],
+   "when": "B_MA"
+  },
+  {
+   "id": "WEST",
+   "region": "A",
+   "at": [
+    -168,
+    96
+   ],
+   "creatures": [
+    [
+     "nipper",
+     0,
+     0
+    ],
+    [
+     "nipper",
+     5,
+     -4
+    ],
+    [
+     "knot",
+     -6,
+     3
+    ]
+   ],
+   "when": "B_GA"
+  }
+ ],
+ "MA": {
+  "arena_r": 12.5,
+  "intro_s": 2.4,
+  "half_break_s": 3.0,
+  "hop_s": 1.5,
+  "gap_s": 0.8,
+  "stitch_len": 20.0,
+  "stitch_w": 1.7,
+  "stitch_act_s": 0.22,
+  "stitch_lock": 0.7,
+  "seam_reach": 1.9,
+  "wing_reach": 8.0,
+  "wing_arc_deg": 100,
+  "wing_act_s": 0.45,
+  "stuck_s": 1.4,
+  "spark_s": 3.8,
+  "pulse_early_s": 0.4,
+  "half_one": [
+   "hop",
+   "wing",
+   "hop",
+   "wing",
+   "hop",
+   "stitch",
+   "stitch",
+   "stitch"
+  ],
+  "half_two": [
+   "hop",
+   "wing",
+   "hop",
+   "stitch_spark",
+   "stitch_spark"
+  ],
+  "release_wait_s": 7.0
+ },
+ "GA": {
+  "arena_r": 13.5,
+  "intro_s": 3.0,
+  "half_break_s": 3.2,
+  "gap_s": 0.9,
+  "foot_r": 3.0,
+  "stamp_act_s": 0.18,
+  "stamp_lock": 0.78,
+  "step_s": 1.5,
+  "jet_r": 2.8,
+  "charge_s": 4.4,
+  "ring_speed": 7.0,
+  "ring_w": 0.9,
+  "wave_max": 15.0,
+  "drain_shift_s": 2.2,
+  "jets_wait_s": 1.2,
+  "release_wait_s": 7.0,
+  "half_one": [
+   "stamp",
+   "step",
+   "stamp",
+   "step",
+   "jets",
+   "stamp_jet",
+   "stamp_jet",
+   "stamp_jet"
+  ],
+  "half_two": [
+   "shift",
+   "double",
+   "step",
+   "wave",
+   "jets",
+   "stamp_jet",
+   "stamp_jet",
+   "stamp_jet"
+  ]
+ }
+}

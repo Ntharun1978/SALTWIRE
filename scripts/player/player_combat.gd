@@ -4,6 +4,11 @@ extends RefCounted
 
 var p: Player
 var feel: Dictionary = Data.file("feel_r1")["combat"]
+var arms: Dictionary = Data.file("weapons_r1")
+var swing: Dictionary = {}
+var swing_kind: String = "chain"
+var _since_dodge: float = 99.0
+var _strike_after_dodge: bool = false
 var health: float = 100.0
 var flasks: int = 3
 var dodge_charge: float = 2.0
@@ -34,6 +39,7 @@ func refill() -> void:
 func tick(delta: float) -> void:
 	protection = maxf(protection - delta, 0.0)
 	_since_hit += delta
+	_since_dodge += delta
 	var full: float = float(Data.tune("dodge", "charges"))
 	var wait: float = float(Data.tune("dodge", "recharge_s")) + QuestBook.fitting_value("dodge_recharge_add", 0.0)
 	if p.state != Player.State.DODGE:
@@ -105,34 +111,114 @@ func best_target(reach: float, cone_deg: float) -> Node3D:
 
 # Strike
 
+func weapon() -> String:
+	var id: String = QuestBook.puzzle("weapon", "shuttle")
+	return id if id in owned() else "shuttle"
+
+
+func owned() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in arms["order"]:
+		if arms[id]["from"] == "" or QuestBook.is_done(arms[id]["from"]):
+			out.append(id)
+	return out
+
+
+func swap(step: int = 1) -> void:
+	## The next weapon Iri owns. A swing in progress finishes first.
+	var have: Array[String] = owned()
+	if have.size() < 2 or p.state == Player.State.STRIKE:
+		return
+	QuestBook.set_puzzle("weapon", have[posmod(have.find(weapon()) + step, have.size())], false)
+	chain = 0
+	p.visual.cue("swap")
+	Audio.play("thread_lock", p.global_position)
+
+
 func try_strike() -> bool:
-	if _since_hit > float(Data.tune("strike", "chain_reset_s")):
-		chain = 0
-	_begin_swing()
+	## The same button gives a chain on the ground, a dash attack out of a dodge and a falling attack in the air.
+	var arm: Dictionary = arms[weapon()]
+	if p.state == Player.State.AIR:
+		if _height() < float(arms["drop_min_height"]):
+			return false
+		_begin_swing("drop", arm["drop"])
+	elif _since_dodge < float(arms["dash_window_s"]):
+		_begin_swing("dash", arm["dash"])
+	else:
+		if _since_hit > float(Data.tune("strike", "chain_reset_s")):
+			chain = 0
+		_begin_swing("chain", arm["chain"][chain % arm["chain"].size()])
 	p.set_state(Player.State.STRIKE)
 	return true
 
 
-func _swing_length() -> float:
-	var hits: Array = Data.tune("strike", "hit_at_s")
-	return float(hits[chain]) - (float(hits[chain - 1]) if chain > 0 else 0.0)
+func _height() -> float:
+	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(p.global_position + Vector3.UP * 0.2, p.global_position + Vector3.DOWN * 3.0, p.collision_mask)
+	var hit: Dictionary = p.get_world_3d().direct_space_state.intersect_ray(q)
+	return 3.0 if hit.is_empty() else p.global_position.y - hit["position"].y
 
 
-func _begin_swing() -> void:
+func _begin_swing(kind: String, move: Dictionary) -> void:
 	_swing_time = 0.0
 	_struck = false
 	_queued = false
-	p.visual.cue("strike_%d" % (chain + 1))
+	_since_dodge = 99.0
+	swing_kind = kind
+	swing = move
+	p.visual.cue("strike_%d" % (chain + 1) if kind == "chain" else "strike_" + kind)
 
 
 func strike(delta: float) -> void:
 	_swing_time += delta
-	if Input.is_action_just_pressed("dodge") and try_dodge():
+	if swing_kind != "drop" and Input.is_action_just_pressed("dodge") and try_dodge():
 		return
 	if Input.is_action_just_pressed("strike"):
 		_queued = true
 	if Settings.get_value("hold_to_attack") and Input.is_action_pressed("strike"):
 		_queued = true
+	if swing_kind == "drop":
+		_fall(delta)
+		return
+	_drive_swing(delta)
+	var length: float = float(swing["at_s"])
+	if not _struck and _swing_time >= length - 0.0001:
+		_finish_hit()
+		if _queued:
+			_begin_swing("chain", arms[weapon()]["chain"][chain])
+	elif _struck and _swing_time >= length + float(feel["strike_recover_s"]):
+		p.set_state(Player.State.GROUND)
+
+
+func _finish_hit() -> void:
+	_struck = true
+	_since_hit = 0.0
+	Audio.play("strike_%d" % (mini(chain, 2) + 1), p.global_position)
+	_land_hit()
+	if swing_kind == "chain":
+		chain = (chain + 1) % arms[weapon()]["chain"].size()
+	else:
+		chain = 0
+
+
+func _fall(delta: float) -> void:
+	## Straight down, then one hit where Iri lands.
+	if not _struck:
+		p.mover.plunge(float(arms["drop_speed"]), delta)
+		if p.is_on_floor():
+			_finish_hit()
+			_swing_time = 0.0
+			Events.shake.emit(0.2)
+		elif p.global_position.y < 0.0 or _swing_time > 2.0:
+			p.set_state(Player.State.AIR)
+	else:
+		p.mover.drift(delta)
+		if _swing_time >= float(arms["drop_recover_s"]):
+			p.set_state(Player.State.GROUND)
+
+
+func _drive_swing(delta: float) -> void:
+	## Turns to the target and closes the last step.
+	var speed: float = swing.get("lunge", feel["strike_lunge_speed"])
 	var target: Node3D = best_target(float(feel["target_seek_m"]), float(Data.tune("lock", "cone_deg")))
 	var push: Vector3 = Vector3.ZERO
 	if target != null:
@@ -140,24 +226,13 @@ func strike(delta: float) -> void:
 		if to.length() > 0.05:
 			p.turn_to(atan2(-to.x, -to.z), delta, 16.0)
 		if to.length() - target.hit_radius() > float(feel["strike_stop_gap"]):
-			push = to.normalized() * float(feel["strike_lunge_speed"])
-	elif p.wish_dir().length() > 0.3:
-		push = p.wish_dir() * float(feel["strike_lunge_speed"]) * 0.6
+			push = to.normalized() * speed
+	elif p.wish_dir().length() > 0.3 or swing_kind == "dash":
+		push = (p.wish_dir() if p.wish_dir().length() > 0.3 else Geo.yaw_dir(p.yaw)) * speed * 0.6
 		p.turn_to(atan2(-push.x, -push.z), delta, 10.0)
-	if push != Vector3.ZERO and not _ground_ahead(push.normalized()):
+	if _struck or (push != Vector3.ZERO and not _ground_ahead(push.normalized())):
 		push = Vector3.ZERO
 	p.mover.dash(push, delta)
-	var length: float = _swing_length()
-	if not _struck and _swing_time >= length - 0.0001:
-		_struck = true
-		_since_hit = 0.0
-		Audio.play("strike_%d" % (chain + 1), p.global_position)
-		_land_hit()
-		chain = (chain + 1) % Data.tune("strike", "damage").size()
-		if _queued:
-			_begin_swing()
-	elif _struck and _swing_time >= length + float(feel["strike_recover_s"]):
-		p.set_state(Player.State.GROUND)
 
 
 func _ground_ahead(dir: Vector3) -> bool:
@@ -167,21 +242,22 @@ func _ground_ahead(dir: Vector3) -> bool:
 
 
 func _land_hit() -> void:
-	var damage: float = float(Data.tune("strike", "damage")[chain])
-	var best: Node3D = null
-	var best_d: float = INF
+	## Most moves hit the nearest enemy. Moves marked "all" hit everyone in the arc.
+	var hits: Array[Node3D] = []
 	for e: Node3D in p.get_tree().get_nodes_in_group("hittable"):
 		var to: Vector3 = e.clasp_point() - p.global_position
-		var d: float = Geo.flat(to).length() - e.hit_radius()
-		if d > float(Data.tune("strike", "reach_m")) or absf(to.y) > 4.5:
+		if Geo.flat(to).length() - e.hit_radius() > float(swing["reach"]) or absf(to.y) > 4.5:
 			continue
-		if Geo.flat(to).length() > 0.6 and rad_to_deg(Geo.yaw_dir(p.yaw).angle_to(Geo.flat(to))) > float(feel["strike_arc_deg"]):
+		if Geo.flat(to).length() > 0.6 and rad_to_deg(Geo.yaw_dir(p.yaw).angle_to(Geo.flat(to))) > float(swing["arc"]):
 			continue
-		if d < best_d:
-			best = e
-			best_d = d
-	if best != null:
-		best.take_hit(damage, p.global_position)
+		hits.append(e)
+	hits.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _gap(a) < _gap(b))
+	for e: Node3D in hits if swing.get("all", false) else hits.slice(0, 1):
+		e.take_hit(float(swing["damage"]), p.global_position)
+
+
+func _gap(e: Node3D) -> float:
+	return Geo.flat(e.clasp_point() - p.global_position).length() - e.hit_radius()
 
 
 # Dodge
@@ -190,6 +266,7 @@ func try_dodge() -> bool:
 	if dodge_charge < 1.0 or not (p.is_on_floor() or p.state == Player.State.STRIKE):
 		return false
 	dodge_charge -= 1.0
+	_strike_after_dodge = false
 	var wish: Vector3 = p.wish_dir()
 	var dir: Vector3 = wish.normalized() if wish.length() > 0.25 else -Geo.yaw_dir(p.yaw)
 	var length: float = QuestBook.fitting_value("dodge_distance_set", float(Data.tune("dodge", "distance_m")))
@@ -203,9 +280,15 @@ func try_dodge() -> bool:
 
 
 func dodge(delta: float) -> void:
+	if Input.is_action_just_pressed("strike"):
+		_strike_after_dodge = true
 	p.mover.dash(_dash, delta)
 	if p.state_time >= float(Data.tune("dodge", "time_s")) - 0.0001:
 		p.velocity = _dash.limit_length(3.0)
+		_since_dodge = 0.0
+		if _strike_after_dodge:
+			try_strike()
+			return
 		p.set_state(Player.State.GROUND)
 
 

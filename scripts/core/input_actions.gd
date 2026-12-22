@@ -4,13 +4,13 @@ class_name InputActions
 
 const KEYS: Dictionary = {
 	"move_left": [KEY_A], "move_right": [KEY_D], "move_up": [KEY_W], "move_down": [KEY_S],
-	"dodge": [KEY_SHIFT], "thread": [KEY_E], "step": [KEY_SPACE], "heal": [KEY_Q],
+	"dodge": [KEY_SHIFT], "thread": [KEY_E], "step": [KEY_SPACE], "heal": [KEY_Q], "swap": [KEY_R],
 	"lock": [KEY_TAB], "chart": [KEY_M], "pause": [KEY_ESCAPE], "strike": [KEY_J],
 	"look_left": [KEY_LEFT], "look_right": [KEY_RIGHT], "look_up": [KEY_UP], "look_down": [KEY_DOWN],
 }
 const PAD: Dictionary = {
 	"strike": JOY_BUTTON_X, "dodge": JOY_BUTTON_B, "thread": JOY_BUTTON_Y, "step": JOY_BUTTON_A,
-	"heal": JOY_BUTTON_DPAD_UP, "lock": JOY_BUTTON_RIGHT_STICK, "chart": JOY_BUTTON_BACK, "pause": JOY_BUTTON_START,
+	"heal": JOY_BUTTON_DPAD_UP, "swap": JOY_BUTTON_DPAD_RIGHT, "lock": JOY_BUTTON_RIGHT_STICK, "chart": JOY_BUTTON_BACK, "pause": JOY_BUTTON_START,
 }
 const AXES: Dictionary = {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -18,7 +18,7 @@ const AXES: Dictionary = {
 	"look_left": [JOY_AXIS_RIGHT_X, -1.0], "look_right": [JOY_AXIS_RIGHT_X, 1.0],
 	"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
 }
-const PLAY: Array[String] = ["strike", "dodge", "thread", "step", "heal", "lock"]
+const PLAY: Array[String] = ["strike", "dodge", "thread", "step", "heal", "lock", "swap"]
 
 
 static func register() -> void:

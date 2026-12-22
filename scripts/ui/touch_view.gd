@@ -1,7 +1,7 @@
 extends Control
 ## Draws the touch controls and feeds fingers to TouchLogic.
 
-const LABELS: Array[String] = ["strike", "dodge", "thread", "step", "heal"]
+const LABELS: Array[String] = ["strike", "dodge", "thread", "step", "heal", "swap"]
 
 var logic: TouchLogic = TouchLogic.new()
 var _press: Dictionary = {}
@@ -52,6 +52,7 @@ func _process(delta: float) -> void:
 	var player: Node = App.world.player if App.world != null else null
 	if player != null:
 		logic.hidden["heal"] = not player.show_heal()
+		logic.hidden["swap"] = player.skiff != null or player.combat.owned().size() < 2
 	for id: String in LABELS:
 		var down: float = 1.0 if Input.is_action_pressed(id) else 0.0
 		_press[id] = move_toward(_press.get(id, 0.0), down, delta * 9.0)
@@ -107,7 +108,22 @@ func _icon(id: String, c: Vector2, r: float, ink: Color, player: Node) -> void:
 			draw_line(c + Vector2(-r * 0.2, 0), c + Vector2(r * 0.2, 0), ink, 2.5)
 		"step":
 			draw_polyline(PackedVector2Array([c + Vector2(-r * 0.7, r * 0.3), c + Vector2(0, -r * 0.6), c + Vector2(r * 0.7, r * 0.3)]), ink, 3.0, true)
+		"swap": _weapon_icon(player.combat.weapon(), c, r, ink)
 		"heal":
 			draw_circle(c + Vector2(0, r * 0.15), r * 0.55, ink)
 			draw_rect(Rect2(c + Vector2(-r * 0.2, -r * 0.8), Vector2(r * 0.4, r * 0.6)), ink)
 			draw_string(Ui.font(true), c + Vector2(-10, r * 0.15 + 5), str(player.flasks), HORIZONTAL_ALIGNMENT_CENTER, 20, Ui.px(13), Ui.col("button"))
+
+
+func _weapon_icon(id: String, c: Vector2, r: float, ink: Color) -> void:
+	match id:
+		"shuttle":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-r, 0), c + Vector2(0, -r * 0.4), c + Vector2(r, 0), c + Vector2(0, r * 0.4)]), ink)
+		"needles":
+			for s: float in [-1.0, 1.0]:
+				draw_line(c + Vector2(-r * 0.7 * s, r * 0.8), c + Vector2(r * 0.7 * s, -r * 0.8), ink, 3.0, true)
+				draw_arc(c + Vector2(-r * 0.7 * s, r * 0.8), r * 0.2, 0, TAU, 12, ink, 2.0, true)
+		"spool":
+			draw_rect(Rect2(c + Vector2(-r * 0.8, -r * 0.9), Vector2(r * 1.6, r * 0.4)), ink)
+			draw_rect(Rect2(c + Vector2(-r * 0.8, r * 0.5), Vector2(r * 1.6, r * 0.4)), ink)
+			draw_rect(Rect2(c + Vector2(-r * 0.45, -r * 0.5), Vector2(r * 0.9, r)), Color(ink, ink.a * 0.7))

@@ -2,7 +2,7 @@
 
 Read `docs/BRIEF.md` sections 01 and 30–36 once. Then use this file, the ledger and the section a task points to.
 
-**Resume:** open `docs/LEDGER.md`, take the first task that is not Done or Blocked, continue. Stop after T-034.
+**Resume:** open `docs/LEDGER.md`, take the first task that is not Done or Blocked, continue. The owner said on 2026-12-22 not to stop after T-034: go on through M3, M4 and M5, and treat graphics and UI quality as a top priority.
 
 ## Pinned versions
 Godot `4.8.stable.official.6b1d9928d` · GDScript · Mobile renderer · Jolt · OpenJDK 21 on this machine · target API 36, min API 24.

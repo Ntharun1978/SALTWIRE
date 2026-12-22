@@ -118,6 +118,10 @@ func dash(flat: Vector3, delta: float) -> void:
 	_integrate(flat, minf(p.velocity.y, 0.0), delta, p.is_on_floor())
 
 
+func plunge(speed: float, delta: float) -> void:
+	_integrate(Geo.flat(p.velocity) * 0.9, -speed, delta, false)
+
+
 func _step_sound() -> void:
 	var wet: bool = p.global_position.y < 0.15
 	Audio.play("step_wet" if wet else "step_wood", p.global_position, randf_range(0.9, 1.12))
