@@ -8,6 +8,7 @@ var region: Region
 var spec: Dictionary
 var forest: Forest
 var weather: Array[Weather] = []
+var restored: bool = false
 var _groups: Dictionary = {}
 
 
@@ -37,6 +38,8 @@ func begin(r: Region) -> void:
 	region = r
 	spec = block(r.area)
 	r.add_child(self)
+	Events.quest_completed.connect(func(_id: String) -> void: _heal())
+	_heal.call_deferred()
 	forest = Forest.new()
 	add_child(forest)
 	forest.plant_grove(r.terrain.cover.trees, spec.get("species", ["broadleaf"]))
@@ -48,6 +51,28 @@ func begin(r: Region) -> void:
 		add_child(n)
 		weather.append(n)
 	_shafts()
+
+
+func _heal() -> void:
+	## Once the island's guardian is free, the island shows it: the `restored` block in the data changes its light
+	## and plants, and on_restored() does what only this island has.
+	if restored or App.world == null or App.world.sky == null or not QuestBook.has_grant("world_%s_restored" % region.id):
+		return
+	restored = true
+	var after: Dictionary = spec.get("restored", {})
+	for g: GroundCover in App.world.sky.plants:
+		if g.terrain == region.terrain:
+			g.bloom(after)
+	for w: Dictionary in after.get("weather", []):
+		var n: Weather = Weather.make(w, weather.size() + 60)
+		n.home = region.terrain
+		add_child(n)
+		weather.append(n)
+	on_restored()
+
+
+func on_restored() -> void:
+	pass
 
 
 func kit(group: String) -> MeshKit:

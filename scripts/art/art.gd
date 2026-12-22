@@ -70,6 +70,12 @@ static func own(id: String) -> ShaderMaterial:
 	return shader(id).duplicate()
 
 
+static func hide_beyond(root: Node, metres: float) -> void:
+	## Stops drawing small moving things that are far away.
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		n.visibility_range_end = metres
+
+
 static func set_calm(amount: float) -> void:
 	## Reduced motion slows wind and water everywhere.
 	for m: ShaderMaterial in _mats.values():
