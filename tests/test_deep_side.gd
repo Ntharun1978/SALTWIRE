@@ -22,8 +22,10 @@ func at(e: float, n: float, up: float = 0.0) -> Vector3:
 	return Data.origin("deep") + Geo.to_world(e, n, up)
 
 
-func _stages(done: Array, start: Vector3, stages: Array) -> String:
-	await bot.start("deep_rules", done, start)
+func _stages(done: Array, start: Vector3, stages: Array, before: Callable = Callable()) -> String:
+	await bot.start("deep_side", done, start)
+	if before.is_valid():
+		before.call()
 	App.world.fights._awake = {"D_SHORE_cleared": true, "D_POOLS_cleared": true, "D_WEST_cleared": true}
 	var route: DeepRoute = DeepRoute.new(bot)
 	for s: String in stages:
@@ -33,6 +35,10 @@ func _stages(done: Array, start: Vector3, stages: Array) -> String:
 			return s + ": " + why
 	bot.stop()
 	return ""
+
+
+func test_low_road() -> String:
+	return await _stages(["Q_00"], deep("HALL"), ["tide_path"], func() -> void: QuestBook.set_puzzle("d1_step", 2))
 
 
 func test_a_lamp_for_one_person() -> String:

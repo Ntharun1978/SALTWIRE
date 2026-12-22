@@ -173,31 +173,3 @@ func deep_free() -> void:
 	await _open(["Q_00", "Q_D1", "B_MD", "Q_D2", "B_GD", "Q_D3"])
 	var home: Vector3 = Data.point("deep", "REEF_LIGHT")
 	await _shot(home + Geo.to_world(46, 40, 9), home + Geo.to_world(-40, -12, 18), home + Geo.to_world(-14, 10, 1))
-
-
-func audit() -> void:
-	await deep_hollow()
-	var by: Dictionary = {}
-	for n: Node in App.world.find_children("*", "GeometryInstance3D", true, false):
-		if not n.is_visible_in_tree():
-			continue
-		var q: Node = n
-		while q.get_script() == null:
-			q = q.get_parent()
-		var key: String = q.get_script().get_global_name() + ("+S" if n.cast_shadow != 0 else "") + (" lim%d" % n.visibility_range_end if n.visibility_range_end > 0.0 else "")
-		var tris: int = 0
-		var count: int = 1
-		var mesh: Mesh = null
-		if n is MeshInstance3D: mesh = n.mesh
-		if n is MultiMeshInstance3D and n.multimesh != null:
-			mesh = n.multimesh.mesh
-			count = n.multimesh.instance_count
-		if mesh != null:
-			for f: int in mesh.get_surface_count():
-				var a: Array = mesh.surface_get_arrays(f)
-				tris += (a[Mesh.ARRAY_INDEX].size() if a[Mesh.ARRAY_INDEX] != null else a[Mesh.ARRAY_VERTEX].size()) / 3 * count
-		var had: Array = by.get(key, [0, 0])
-		by[key] = [had[0] + 1, had[1] + tris]
-	for k: String in by:
-		if by[k][0] > 3 or by[k][1] > 3000:
-			print("AUD ", by[k][0], " tris ", by[k][1], "  ", k)
