@@ -102,7 +102,7 @@ func _music() -> void:
 		Audio.set_layer(layers[k]["layer"], float(layers[k]["level"]) if on else 0.0, 0.5 if on else Audio.FADE_S)
 	Audio.set_layer("travel_layer", 0.5 if player.skiff != null or player.mover.sprinting else 0.0)
 	Audio.set_layer("sea_loop", 0.6)
-	Audio.set_region_music(Data.region(region_now)["music"], float(layers[kind]["bed"]))
+	Audio.set_region_music(Data.region(region_now)["music"], float(layers[kind]["bed"]) * regions[region_now].music_level(player.global_position))
 
 
 # Ground and regions

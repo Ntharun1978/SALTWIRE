@@ -16,6 +16,8 @@ uniform vec2 mouth;
 uniform float wave = 0.0;
 uniform vec3 lamp : source_color = vec3(0.90, 0.80, 0.86);
 uniform vec3 hearth : source_color = vec3(1.0, 0.80, 0.60);
+uniform sampler2D glow_map : filter_linear, repeat_disable, hint_default_black; // Lamplight on the ground, seen from above. Half strength.
+uniform vec4 glow_rect = vec4(0.0, 0.0, 1.0, 1.0); // west edge x, north edge z, width, depth
 varying float lit;
 varying vec3 wp;
 #endif
@@ -142,10 +144,11 @@ void fragment() {
 	EMISSION += ALBEDO * rim * (0.10 + metal * 0.5) + flash_colour * flash * 0.5;
 #ifdef TOWN
 	if (kind != 2) {
-		// Lamplight lies on the timber in soft pools, warm close to the ground, lilac higher up.
+		// Lamplight falls where the lamps really hang. High on the tower only loose pools are left.
+		vec3 near_lamps = texture(glow_map, (wp.xz - glow_rect.xy) / glow_rect.zw).rgb * 2.0 * smoothstep(12.0, 2.5, wp.y);
 		float spot = texture(paint, wp.xz * 0.021 + wp.y * 0.013).r * 0.7 + texture(paint, wp.zx * 0.053).a * 0.3;
-		float pool = smoothstep(0.38, 0.66, spot) * smoothstep(20.0, 1.0, wp.y);
-		EMISSION += ALBEDO * mix(lamp, hearth, pool * smoothstep(9.0, 2.0, wp.y)) * min(lit, 1.4) * (0.10 + pool * 0.85);
+		vec3 loose = lamp * (0.06 + 0.5 * smoothstep(0.42, 0.66, spot) * smoothstep(6.0, 16.0, wp.y));
+		EMISSION += ALBEDO * (near_lamps + loose) * min(lit, 1.4);
 	}
 #endif
 }

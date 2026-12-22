@@ -6,24 +6,18 @@ uniform float dusk = 0.0;
 uniform float calm = 0.0;
 uniform float high = 150.0;
 uniform float layer = 0.0;
-uniform vec3 day : source_color = vec3(0.93, 0.95, 0.92);
-uniform vec3 day_low : source_color = vec3(0.66, 0.80, 0.82);
+uniform vec3 cloud_lit : source_color;
+uniform vec3 cloud_shade : source_color;
+uniform vec3 low : source_color;
 uniform vec3 night : source_color = vec3(0.45, 0.44, 0.62);
+#include "paint.gdshaderinc"
 varying float up;
 varying float round_at;
 varying float fold;
 
-float hash(vec2 p) {
-	p = fract(p * vec2(0.1031, 0.1030));
-	p += dot(p, p.yx + 33.33);
-	return fract((p.x + p.y) * p.x);
-}
-
-float noise(vec2 x) {
-	vec2 i = floor(x);
-	vec2 f = fract(x);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+// The same heaped cloud as in the painted sky, so the bank belongs to the weather.
+float heap(vec2 p) {
+	return texture(paint, p).a * 0.62 + texture(paint, p * 2.0 + 0.37).a * 0.38;
 }
 
 void vertex() {
@@ -44,20 +38,23 @@ void vertex() {
 
 void fragment() {
 	float t = TIME * (1.0 - calm);
-	float drift = noise(vec2(round_at * 9.0 + t * 0.03 + layer * 4.0, up * 5.0 - t * 0.02));
-	float fine = noise(vec2(round_at * 19.0 - t * 0.05, up * 19.0 + layer * 9.0 + drift * 1.5));
-	// Heaped billows, lit from the left like the clouds above them.
-	float puff = noise(vec2(round_at * 8.0 + t * 0.03, up * 9.0 + layer * 3.0)) * 0.6 + fine * 0.4;
-	float puff_b = noise(vec2(round_at * 8.0 + 0.4 + t * 0.03, up * 9.0 - 0.5 + layer * 3.0)) * 0.6 + fine * 0.4;
-	vec3 col = mix(day_low, day, smoothstep(0.0, 0.5, up + drift * 0.2) * 0.7 + clamp((puff - puff_b) * 2.2, -0.45, 0.5));
-	col = mix(col, night * (0.75 + 0.55 * up), dusk);
-	col += (fold * 0.05 * smoothstep(0.0, 0.3, lift) + (fine - 0.5) * 0.05);
-	float crown = smoothstep(0.84, 0.40, up + (drift - 0.5) * 0.5 + (puff - 0.5) * 0.5);
-	float hem = smoothstep(0.0, 0.10, up + fine * 0.05 - 0.02 * lift);
-	hem = mix(1.0, hem, smoothstep(0.02, 0.2, lift));
-	col += vec3(0.85, 0.78, 0.93) * smoothstep(0.16, 0.0, up) * smoothstep(0.05, 0.25, lift) * 0.35;
+	// Eight repeats round the ring: whole numbers keep the join invisible.
+	vec2 p = vec2((round_at / 6.28318 + 0.5) * 8.0 + t * 0.0025 + layer * 0.31, up * 1.03 - t * 0.0015 + layer * 0.17);
+	float d = heap(p);
+	float shift = heap(p + vec2(0.030, 0.048));
+	float broad = texture(paint, p * vec2(0.5, 0.31) + 0.2).r;
+	float lit = clamp(smoothstep(-0.10, 0.16, d - shift) * 0.6 + smoothstep(0.05, 0.85, up) * 0.5, 0.0, 1.0);
+	vec3 col = mix(cloud_shade, cloud_lit, lit);
+	// The foot dissolves in the same haze as the horizon.
+	col = mix(low, col, smoothstep(0.02, 0.34, up + (broad - 0.5) * 0.2) * 0.9);
+	col = mix(col, night * (0.62 + 0.45 * up + 0.35 * lit), dusk);
+	col += fold * 0.05 * smoothstep(0.0, 0.3, lift);
+	float crown = smoothstep(0.0, 0.07, d + broad * 0.35 - 0.30 - max(up - 0.42, 0.0) * 1.5);
+	float hem = mix(1.0, smoothstep(0.0, 0.10, up + (d - 0.5) * 0.10), smoothstep(0.02, 0.2, lift));
+	// Lamplight from the town catches the lifting hem.
+	col += vec3(0.85, 0.74, 0.90) * smoothstep(0.18, 0.0, up) * smoothstep(0.05, 0.25, lift) * 0.4;
 	ALBEDO = col;
 	// The bank thins towards its sides, so it reads as weather and not as a wall.
-	float side = smoothstep(0.10, 0.62, abs(dot(NORMAL, VIEW)) + (puff - 0.5) * 0.35);
-	ALPHA = side * clamp(crown * hem * (0.86 + 0.14 * drift), 0.0, 1.0) * (1.0 - smoothstep(0.62, 1.0, lift));
+	float side = smoothstep(0.12, 0.60, abs(dot(NORMAL, VIEW)) + (d - 0.5) * 0.5);
+	ALPHA = side * clamp(crown * hem, 0.0, 1.0) * (1.0 - smoothstep(0.62, 1.0, lift));
 }

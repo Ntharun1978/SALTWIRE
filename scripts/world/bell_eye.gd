@@ -90,6 +90,8 @@ func _physics_process(delta: float) -> void:
 		Events.toast.emit(Data.text("eye_away"))
 	_hushed = shaded
 	var caught: bool = on_gallery(p.global_position) and not climb.riding and not is_blocked() and not ShadeCorridor.covers(get_tree(), p.global_position)
+	if caught and seen <= 0.0:
+		Audio.play("light_sweep", global_position)
 	seen = clampf(seen + delta * (1.0 / float(region.spec["eye_catch_s"]) if caught else -2.0), 0.0, 1.0)
 	var want: Vector3
 	if shaded or is_blocked():
@@ -112,7 +114,7 @@ func _file() -> void:
 	seen = 0.0
 	climb.riding = true
 	climb.count_miss()
-	Audio.play("thread_fail" if Audio.has_cue("thread_fail") else "hurt", global_position)
+	Audio.play("paper_fold", global_position)
 	if not climb.helped(5):
 		Events.toast.emit(Data.text("eye_caught"))
 	var p: Player = App.world.player

@@ -317,6 +317,7 @@ func _ride_rope() -> void:
 func haul() -> void:
 	## The rope crew brings Iri back to the highest ledge she has reached.
 	riding = true
+	Audio.play("bridge_cross", App.world.player.global_position, 0.8)
 	var a: Vector3 = App.world.player.global_position
 	var top: Vector3 = top_of(best)
 	var side: Vector3 = region.enu(24.5, 58, 0)
@@ -369,7 +370,7 @@ func _park_lift() -> void:
 
 func _lower_lift() -> void:
 	QuestBook.set_puzzle("bell_lift", true)
-	Audio.play("clasp_open", region.pt("LIFT_TOP"))
+	Audio.play("lift_glass", region.pt("LIFT_TOP"))
 	Events.toast.emit(Data.text("lift_down"))
 	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(_lift, "global_position", region.pt("LIFT_LOW") + Vector3.UP * 0.35, 6.0).set_trans(Tween.TRANS_SINE)
@@ -382,7 +383,7 @@ func _ride_lift(down: bool) -> void:
 	var pts: Array[Vector3] = [a, a.lerp(b, 0.5) - Vector3.UP * 1.2, b]
 	if not down:
 		pts.reverse()
-	Audio.play("clasp_open", pts[0])
+	Audio.play("lift_glass", pts[0])
 	App.world.player.ride(pts, region.spec["lift_s_ride"])
 	while App.world.player.state == Player.State.TALK:
 		_lift.global_position = App.world.player.global_position - Vector3.UP * 0.55

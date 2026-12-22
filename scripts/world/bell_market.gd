@@ -9,6 +9,8 @@ var region: RegionBellwake
 var people: Dictionary = {}
 var _kit: MeshKit = MeshKit.new(23)
 var _voices: float = 6.0
+var _thin: float = 0.0
+var _hum: float = 2.0
 var _said: Dictionary = {}
 
 
@@ -43,7 +45,7 @@ func _string(a: Vector3, b: Vector3, n: int, sag: float) -> void:
 	for i: int in n + 1:
 		_kit.beam(pts[i], pts[i + 1], 0.03, 0.03, c("bell_tar"))
 	for i: int in range(1, n + 1):
-		region.town.lamp(pts[i] - Vector3.UP * 0.4, 1.25, i % 3 == 0, true)
+		region.town.lamp(pts[i] - Vector3.UP * 0.4, 1.25, i % 2 == 0, true)
 
 
 func _pier() -> void:
@@ -107,10 +109,9 @@ func _striped(path: PackedVector3Array, r: float) -> void:
 func _parcels() -> void:
 	## A windbreak of four hundred identical parcels, each with somebody's own handwriting on it.
 	var k: MeshKit = MeshKit.new(77)
-	k.box(Vector3.ZERO, Vector3(0.78, 0.5, 0.5), Color(1, 1, 1, 1))
-	k.box(Vector3(0, 0, 0), Vector3(0.06, 0.52, 0.52), Color(0.55, 0.5, 0.52, 1))
-	k.box(Vector3(0, 0, 0), Vector3(0.8, 0.06, 0.52), Color(0.55, 0.5, 0.52, 1))
-	k.box(Vector3(0.18, 0.1, 0.255), Vector3(0.26, 0.16, 0.01), Color(1, 1, 1, 1))
+	k.box(Vector3.ZERO, Vector3(0.78, 0.5, 0.62), Color(1, 1, 1, 1))
+	k.box(Vector3(0, 0, 0), Vector3(0.06, 0.52, 0.64), Color(0.55, 0.5, 0.52, 1))
+	k.quad(Vector3(0.06, 0.02, 0.314), Vector3(0.32, 0.02, 0.314), Vector3(0.32, 0.18, 0.314), Vector3(0.06, 0.18, 0.314), Art.c("cream"))
 	var items: Array = []
 	var p: Vector3 = region.pt("PARCEL_WALL") + Vector3(0, 0, -1.7)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -118,12 +119,12 @@ func _parcels() -> void:
 	var tones: Array[Color] = [Art.c("wood_light"), Art.c("paper"), Art.c("hull_cream"), Art.c("wood_light").darkened(0.12)]
 	for row: int in 9:
 		for col: int in 21:
-			for deep: int in 2:
-				if row > 6 and (col * 7 + row * 3) % 5 < row - 6:
-					continue
-				var q: Vector3 = p + Vector3(-8.2 + col * 0.82 + (row % 2) * 0.3, 0.26 + row * 0.51, -deep * 0.54 + rng.randf_range(-0.05, 0.05))
-				items.append([Transform3D(Basis(Vector3.UP, rng.randf_range(-0.07, 0.07)), q), tones[rng.randi() % 4]])
+			if row > 6 and (col * 7 + row * 3) % 5 < row - 6:
+				continue
+			var q: Vector3 = p + Vector3(-8.2 + col * 0.82 + (row % 2) * 0.3, 0.26 + row * 0.51, rng.randf_range(-0.06, 0.06))
+			items.append([Transform3D(Basis(Vector3.UP, rng.randf_range(-0.07, 0.07)), q), tones[rng.randi() % 4]])
 	var m: MultiMeshInstance3D = BellTown.many(k.commit(region.paint), items)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
 	region.solids.solid(p + Vector3(0.2, 2.2, -0.27), Vector3(17.4, 4.4, 1.1), Basis.IDENTITY, false)
 	region.town.lamp(p + Vector3(-5.5, 5.1, 0.6), 2.0, false, true)
@@ -169,7 +170,7 @@ func _envelopes() -> void:
 
 func _envelope(q: Vector3, a: float) -> void:
 	_kit.at(q, a)
-	_kit.box(Vector3.ZERO, Vector3(0.36, 0.26, 0.2), Color(Art.c("bell_window"), 0.2), null, 0.8)
+	_kit.box(Vector3.ZERO, Vector3(0.36, 0.26, 0.2), Color(Art.c("bell_hearth"), 0.2), null, 0.8)
 	_kit.tri(Vector3(-0.18, 0.13, 0.105), Vector3(0, -0.02, 0.115), Vector3(0.18, 0.13, 0.105), Art.c("paper"))
 	_kit.pop()
 
@@ -195,9 +196,9 @@ func _people() -> void:
 	_add("Child 3", region.pt("CHILDREN") + Vector3(0.9, 0, -1.6), 2.8, "work")
 	_add("Sailor", at(-9.8, -7.6), PI, "work")
 	_add("Sailor 2", at(-14.4, -26.6), 0.4, "talk")
-	_add("Stallholder", at(-15.4, -30.9), PI, "work")
-	_add("Stallholder 2", at(-9.2, -31.2), PI, "wave")
-	_add("Stallholder 3", at(17.0, -31.4), PI, "work")
+	_add("Stallholder", at(-8.6, -27.0), -PI / 2.0, "work")
+	_add("Stallholder 2", at(-8.6, -14.6), -PI / 2.0, "wave")
+	_add("Stallholder 3", at(8.8, -27.4), PI / 2.0, "work")
 	_add("Neighbour", at(14.6, -14.6), 0.0, "sit")
 	_add("Neighbour 2", at(13.4, -12.6), -PI / 2.0, "sit")
 	_add("Neighbour 3", at(-13.0, -25.8), 2.4, "talk")
@@ -205,6 +206,18 @@ func _people() -> void:
 	_add("Porter 2", at(0.8, 30.0), 0.0)
 	_loop(people["Porter"], [at(-17, -14), at(-4, -26), at(0, -14), at(0, 10), at(0, 30), at(0, 10), at(0, -14)])
 	_loop(people["Porter 2"], [at(0.8, 30), at(1, 41), at(-20, 42), at(-31, 34), at(-31, 14), at(-31, 34), at(-20, 42), at(1, 41)])
+
+
+func _thin_out() -> void:
+	## People cost a draw call each, and one more for their shadow. Far ones are not worth either.
+	var eye: Vector3 = App.world.player.global_position
+	for n: Node in get_tree().get_nodes_in_group("people"):
+		if not (n is Npc and region.is_ancestor_of(n)):
+			continue
+		var d: float = n.global_position.distance_to(eye)
+		n.model.visible = d < 48.0
+		for m: Node in n.model.find_children("*", "MeshInstance3D", true, false):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if d < 11.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _add(who: String, where: Vector3, yaw: float, clip: String = "idle") -> void:
@@ -220,6 +233,14 @@ func _loop(n: Npc, way: Array) -> void:
 
 func _process(delta: float) -> void:
 	## Community voices replace the sorting rhythm. One line at a time, only near the person.
+	_thin -= delta
+	if _thin <= 0.0:
+		_thin = 0.5
+		_thin_out()
+		_hum -= 0.5
+		if _hum <= 0.0 and App.world.player.global_position.distance_to(at(0, -18)) < 24.0:
+			_hum = 45.0
+			Audio.play("crowd_murmur", at(-6, -20))
 	_voices -= delta
 	if _voices > 0.0 or Dialogue.current != "" or not App.world.player.is_settled():
 		return

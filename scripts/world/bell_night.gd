@@ -85,7 +85,7 @@ func _blend(k: float) -> void:
 	sky.sun.light_color = (_day["sun"] as Color).lerp(Art.c("bell_moon"), k)
 	sky.sun.light_energy = lerpf(_day["sun_energy"], 0.42, k)
 	sky.env.ambient_light_color = (_day["ambient"] as Color).lerp(Art.c("bell_air"), k)
-	sky.env.ambient_light_energy = lerpf(_day["ambient_energy"], 0.50, k)
+	sky.env.ambient_light_energy = lerpf(_day["ambient_energy"], 0.40, k)
 	sky.env.fog_light_color = (_day["fog"] as Color).lerp(Art.c("bell_haze"), k)
 	sky.env.fog_density = lerpf(_day["fog_density"], 0.0016, k)
 	sky.env.background_color = (_day["back"] as Color).lerp(Art.c("bell_night"), k)

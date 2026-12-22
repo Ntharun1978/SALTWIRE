@@ -9,8 +9,15 @@ static func build(r: RegionBellwake) -> BellDressing:
 	d.begin(r)
 	var cloth: MeshKit = d.kit("cloth")
 	d.stalls(d.kit("market"), d.kit("market_fine"), cloth)
-	d.harbour_props(d.kit("market"), d.kit("market_fine"), cloth)
 	d._tables(d.kit("market"), d.kit("market_fine"))
+	# The square and the streets round the tower are two meshes, so only one of them is drawn in full.
+	var all: Dictionary = d.spec
+	for part: String in ["market", "streets"]:
+		d.spec = all.duplicate()
+		for list: String in ["nets", "clutter", "lamps", "bunting", "bollards", "tubs", "boats"]:
+			d.spec[list] = all.get(list, []).filter(func(q: Array) -> bool: return (float(q[1]) < 0.0) == (part == "market"))
+		d.harbour_props(d.kit(part), d.kit(part + "_fine"), cloth)
+	d.spec = all
 	d._lamps(r.town)
 	d.finish()
 	return d
@@ -21,6 +28,8 @@ func finish() -> void:
 	for n: Node in get_children():
 		if n is MeshInstance3D and n.mesh != null and n.mesh.get_surface_count() > 0 and n.mesh.surface_get_material(0) == Art.solid():
 			n.material_override = region.paint
+			if n.name.ends_with("fine"):
+				n.visibility_range_end = 78.0
 
 
 func deck(e: float, n: float) -> Vector3:

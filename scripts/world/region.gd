@@ -39,6 +39,11 @@ func set_awake(on: bool) -> void:
 	visible = on
 
 
+func music_level(_at: Vector3) -> float:
+	## How much of the region's music is heard at a place. A quiet doorway can turn it down.
+	return 1.0
+
+
 func is_open() -> bool:
 	## A closed place is not charted, docked at or named. Nothing outside it may show that it exists.
 	return true

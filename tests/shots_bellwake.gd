@@ -63,11 +63,11 @@ func _reply(seconds: float) -> void:
 
 
 func bell_second_note() -> void:
-	await _reply(4.4)
+	await _reply(5.0)
 
 
 func bell_third_note() -> void:
-	await _reply(9.5)
+	await _reply(10.5)
 
 
 func bell_revealed() -> void:

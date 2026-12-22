@@ -23,6 +23,7 @@ var _whistle: float = 3.0
 var _note: int = 9
 var _swing: float = 0.0
 var _bob: float = 0.0
+var _voices_at: float = INF
 
 
 func _ready() -> void:
@@ -130,6 +131,10 @@ func _play(delta: float) -> void:
 		c.material_override.set_shader_parameter("dusk", smoothstep(0.0, 0.5, lift))
 		c.visible = lift < 1.0
 	region.glow.set_wave(maxf(clock - third, 0.0) / float(spec["wave_s"]) * BellGlow.FULL)
+	if clock >= _voices_at:
+		# First a ferry whistle from the pier, then the town itself.
+		Audio.play("boat_whistle" if _voices_at < third + 2.0 else "crowd_murmur", _toward_town())
+		_voices_at += 3.4
 	if beat == Beat.FIRST and clock >= second:
 		beat = Beat.SECOND
 		_sound(1, _buoys[1 - _from].global_position)
@@ -150,7 +155,14 @@ func _answer() -> void:
 	Events.shake.emit(0.12)
 	_swing = 1.0
 	launch.sail()
+	_voices_at = clock + 1.1
 	Dialogue.request("Q41_TOWN")
+
+
+func _toward_town() -> Vector3:
+	## Close enough to be heard, and from the right side.
+	var at: Vector3 = App.world.player.global_position
+	return at + Geo.flat(region.middle() - at).normalized() * 16.0
 
 
 func _settle_after() -> void:

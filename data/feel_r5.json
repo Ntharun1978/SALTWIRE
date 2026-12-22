@@ -3,7 +3,7 @@
     "note": "Bellwake. Distances in metres, times in seconds. Rectangles are [east, north, east, north].",
     "veil_m": 166, "curtain_m": 158, "curtain_h": 128,
     "hail_m": 15, "whistle_m": 170, "whistle_every_s": 7.5, "whistle_gap_s": 0.62,
-    "second_note_s": 1.5, "third_note_s": 5.2, "lift_s": 6.5, "wave_s": 11.0,
+    "second_note_s": 1.5, "third_note_s": 5.2, "lift_s": 9.5, "wave_s": 11.0,
     "dusk_full_m": 300, "dusk_none_m": 520,
     "centre": [0, 14], "radius": 112, "mouth": [0, -118],
     "ring_from": 27, "ring_step": 6.3,

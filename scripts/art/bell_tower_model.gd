@@ -67,7 +67,7 @@ static func _leg(k: MeshKit, sx: float, sz: float, stone: Color) -> void:
 	for d: float in [-1.0, 1.0]:
 		k.box(Vector3(sx * 12.0 + d * 2.95, 0.6, sz * 12.0), Vector3(0.3, 3.4, 4.6), Color(Art.c("bell_tar"), PLANK))
 	for q: float in [6.0, 19.5, 31.0]:
-		k.box(Vector3(sx * 12.0, q, sz * 12.0 + sz * 2.75), Vector3(0.5, 0.95, 0.08), Color(Art.c("bell_window"), GLASS))
+		k.box(Vector3(sx * 12.0, q, sz * 12.0 + sz * 2.75), Vector3(0.5, 0.95, 0.08), Color(Art.c("bell_hearth"), GLASS))
 
 
 static func _arch(k: MeshKit, face: float, spring: float, top: float, stone: Color) -> void:
@@ -94,7 +94,7 @@ static func _corner_turret(k: MeshKit, at: Vector3) -> void:
 	k.lathe([Vector2(1.7, 0), Vector2(1.7, 5.4), Vector2(2.2, 5.7), Vector2(2.2, 6.2), Vector2(1.2, 8.8), Vector2(0.5, 11.6), Vector2(0.0, 14.5)], 8, [Color(Art.c("bell_stone"), STONE), Color(Art.c("bell_stone"), STONE), Color(Art.c("bell_timber"), PLANK), Color(Art.c("roof_b"), TILE)], false)
 	for i: int in 4:
 		k.push(Transform3D(Basis(Vector3.UP, PI / 2.0 * i + PI / 8.0), Vector3.ZERO))
-		k.box(Vector3(0, 3.1, 1.6), Vector3(0.7, 2.1, 0.12), Color(Art.c("bell_window"), GLASS))
+		k.box(Vector3(0, 3.1, 1.6), Vector3(0.7, 2.1, 0.12), Color(Art.c("bell_hearth"), GLASS))
 		k.pop()
 	k.pop()
 

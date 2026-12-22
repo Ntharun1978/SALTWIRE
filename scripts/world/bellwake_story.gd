@@ -5,6 +5,7 @@ extends Chapter
 var region: RegionBellwake
 var _crate: Node3D
 var _door: Interactable
+var _wheel: float = 0.0
 
 
 func _ready() -> void:
@@ -54,7 +55,7 @@ func _make_crate_spot() -> void:
 
 func _take_crate() -> void:
 	QuestBook.set_puzzle("bell_crate", true)
-	Audio.play("step_wood", world.player.global_position)
+	Audio.play("tray_click", world.player.global_position, 0.7)
 	Events.toast.emit(Data.text("crate_taken"))
 	_show()
 
@@ -146,7 +147,16 @@ func enter_hall() -> void:
 		Events.toast.emit(Data.text("hall_shut"))
 
 
-func _process(_delta: float) -> void:
+func _click(delta: float) -> void:
+	## Behind the door a sorting wheel turns.
+	_wheel -= delta
+	if _wheel <= 0.0 and world.player.global_position.y > 40.0 and near("BF_PAD", 13.0) and not world.in_combat():
+		_wheel = 1.15
+		Audio.play("tray_click", at("BF_PAD") + Vector3(0, 1.0, -4.0), 0.8)
+
+
+func _process(delta: float) -> void:
+	_click(delta)
 	if not region.is_open() or not world.player.is_settled():
 		return
 	if QuestBook.is_open("Q_41"):

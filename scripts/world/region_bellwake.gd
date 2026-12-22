@@ -56,6 +56,12 @@ func turn_back(at: Vector3) -> Vector3:
 	return away.normalized()
 
 
+func music_level(at: Vector3) -> float:
+	## The town's music stays behind on the landing. At the hall door only a sorting wheel is left.
+	var door: float = Geo.flat_distance(at, pt("BF_PAD"))
+	return 1.0 if at.y < 40.0 else smoothstep(4.0, 13.0, door)
+
+
 func middle() -> Vector3:
 	return enu(spec["centre"][0], spec["centre"][1], 0)
 
@@ -115,7 +121,7 @@ func _decks() -> void:
 				var axis: Vector3 = Vector3(0, 0, 0.62) if along else Vector3(0.62, 0, 0)
 				k.cyl(side - axis, side + axis, 0.42, 0.42, Color(Art.c("bell_timber"), PLANK), 7)
 		k.pop()
-	var node: MeshInstance3D = k.node(paint)
+	var node: MeshInstance3D = k.node(paint, false)
 	node.name = "Decks"
 	add_child(node)
 
@@ -171,6 +177,10 @@ func _dress() -> void:
 	BellDressing.build(self)
 	town.build()
 	town.light_up()
+	_hide_small_things_far_away()
+	var hearth: BellLamplight = BellLamplight.new()
+	hearth.region = self
+	add_child(hearth)
 	reveal = BellReveal.new()
 	reveal.region = self
 	get_parent().add_child(reveal)
@@ -197,3 +207,10 @@ func _raise_tower() -> void:
 		town.lamp(foot + Vector3(cos(a + PI / 4) * 16.4, 51.0, sin(a + PI / 4) * 16.4), 4.0, true)
 	town.lamp(foot + Vector3.UP * 102.6, 9.0)
 	town.lamp(foot + Vector3(0, 24.4, 0), 6.0, true)
+
+
+func _hide_small_things_far_away() -> void:
+	## Rings, ropes and winches are not seen from the harbour, but each would still cost a draw call.
+	for n: Node in find_children("*", "MeshInstance3D", true, false):
+		if n.mesh != null and n.mesh.get_aabb().get_longest_axis_size() < 7.0 and n.visibility_range_end == 0.0 and not market.is_ancestor_of(n):
+			n.visibility_range_end = 85.0

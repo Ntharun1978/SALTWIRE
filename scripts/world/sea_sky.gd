@@ -39,7 +39,8 @@ func _ready() -> void:
 	_environment()
 	var dir: Vector3 = sun.basis.z
 	dome = _follower(_dome_mesh(), "sky_dome")
-	dome.material_override.render_priority = 100
+	# It writes no depth, so it draws with the see-through things: first, or it would paint over light and cloth in front of it.
+	dome.material_override.render_priority = -110
 	sea = _follower(_sea_mesh(), "sea")
 	var m: ShaderMaterial = sea.material_override
 	_shore_size = Vector2i(int((WORLD_M[1] - WORLD_M[0]) / TEXEL_M), int((WORLD_M[3] - WORLD_M[2]) / TEXEL_M))

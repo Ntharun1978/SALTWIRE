@@ -18,6 +18,7 @@ var _level: float = 0.0
 var _ropes: Array[Node3D] = []
 var _spec: Dictionary
 var _hinted: bool = false
+var _creak: float = 0.0
 
 
 func _ready() -> void:
@@ -70,6 +71,10 @@ func start() -> void:
 		Events.toast.emit(Data.text("brace_hint"))
 
 
+func here_now() -> Vector3:
+	return spot(_along)
+
+
 func let_go() -> void:
 	holding = false
 	App.world.player.camera.shot = {}
@@ -95,7 +100,7 @@ func _hold(delta: float) -> void:
 	if p.state != Player.State.TALK or done() >= 3:
 		let_go()
 		return
-	if Input.is_action_just_pressed("dodge"):
+	if Input.is_action_just_pressed("dodge") and not Dialogue.is_blocking():
 		let_go()
 		return
 	var goal: float = _spec["stops"][done()]
@@ -104,6 +109,10 @@ func _hold(delta: float) -> void:
 	var moving: bool = absf(push) > 0.25
 	if moving:
 		_along = clampf(_along + signf(push) * float(_spec["speed"]) * delta / wide, start_along(), goal)
+	_creak -= delta
+	if moving and _creak <= 0.0:
+		_creak = 1.3
+		Audio.play("bridge_cross", here_now(), 0.7)
 	var ready: bool = absf(_along - goal) < 0.02
 	tie = tie + delta / float(_spec["tie_s"]) if ready else 0.0
 	var here: Vector3 = p.global_position.lerp(spot(_along), 1.0 - exp(-10.0 * delta))
@@ -131,7 +140,7 @@ func _teo_to(along: float, delta: float) -> void:
 func _finish_one() -> void:
 	var n: int = done() + 1
 	QuestBook.set_puzzle("bell_brace", n)
-	Audio.play("clasp_cap", teo.global_position)
+	Audio.play("hold_lever", teo.global_position)
 	_show()
 	tied.emit(n)
 

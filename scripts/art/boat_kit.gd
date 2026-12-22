@@ -46,7 +46,7 @@ static func window(k: MeshKit, at: Vector3, out: Vector3, w: float, h: float) ->
 	## A lit pane in a pale frame, set on a wall that faces `out`.
 	k.push(Transform3D(Basis.looking_at(-out), at))
 	k.box(Vector3.ZERO, Vector3(w + 0.16, h + 0.16, 0.05), Color(Art.c("hull_cream"), PLANK))
-	k.quad(Vector3(-w / 2, -h / 2, 0.04), Vector3(w / 2, -h / 2, 0.04), Vector3(w / 2, h / 2, 0.04), Vector3(-w / 2, h / 2, 0.04), Color(Art.c("bell_window"), GLASS))
+	k.quad(Vector3(-w / 2, -h / 2, 0.04), Vector3(w / 2, -h / 2, 0.04), Vector3(w / 2, h / 2, 0.04), Vector3(-w / 2, h / 2, 0.04), Color(Art.c("bell_hearth"), GLASS))
 	k.box(Vector3(0, 0, 0.045), Vector3(0.05, h, 0.02), Color(Art.c("wood_dark"), PLANK))
 	k.pop()
 
@@ -201,7 +201,7 @@ static func far(k: MeshKit, b: Dictionary, place: Transform3D) -> void:
 		k.box(Vector3(0, 0.5 + h / 2.0, 0.8), Vector3(x * 2.0, h, z * 2.0), _by(t, "hull_cream"))
 		var peak: float = 0.5 + h + (1.7 if h > 2.5 else 0.5)
 		k.box(Vector3(0, (0.5 + h + peak) / 2.0, 0.8), Vector3(x * 2.0 + 0.7, peak - h - 0.5, z * 2.0 + 0.6), _by(t, "bell_tar"), null, 0.35)
-		var glass: Color = Color(Art.c("bell_window"), GLASS)
+		var glass: Color = Color(Art.c("bell_hearth"), GLASS)
 		for s: float in [-1.0, 1.0]:
 			for f: int in (2 if h > 4.0 else 1):
 				var y: float = 1.6 + f * 2.7
