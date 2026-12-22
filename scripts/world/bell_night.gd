@@ -72,7 +72,6 @@ func _read() -> Dictionary:
 		"sun": sky.sun.light_color, "sun_energy": sky.sun.light_energy, "ambient": sky.env.ambient_light_color,
 		"ambient_energy": sky.env.ambient_light_energy, "fog": sky.env.fog_light_color, "fog_density": sky.env.fog_density,
 		"back": sky.env.background_color, "back_energy": sky.env.background_energy_multiplier, "sea": {}, "glint": _sea().get_shader_parameter("sun_dir"),
-		"far_fog": Art.sky("fog"), "far_mid": Art.sky("mid"),
 	}
 	for id: String in SEA:
 		var v: Variant = _sea().get_shader_parameter(id)
@@ -96,6 +95,14 @@ func _blend(k: float) -> void:
 		_sea().set_shader_parameter(id, (_day["sea"][id] as Color).lerp(Art.c(SEA[id]) * (0.55 if id == "sun" else 1.0), k))
 	if _day["glint"] is Vector3:
 		_sea().set_shader_parameter("sun_dir", (_day["glint"] as Vector3).slerp(MOON.normalized(), k))
-	# The other islands stand on the same evening horizon.
-	Art.shader("far").set_shader_parameter("fog", (_day["far_fog"] as Color).lerp(Art.c("bell_low"), k))
-	Art.shader("far").set_shader_parameter("mid", (_day["far_mid"] as Color).lerp(Art.c("bell_low"), k))
+	_tint_islands(k)
+
+
+func _tint_islands(k: float) -> void:
+	## The other islands stand on the same evening horizon. Their material is shared and outlives this world.
+	for id: String in ["fog", "mid"]:
+		Art.shader("far").set_shader_parameter(id, Art.sky(id).lerp(Art.c("bell_low"), k))
+
+
+func _exit_tree() -> void:
+	_tint_islands(0.0)

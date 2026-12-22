@@ -19,6 +19,8 @@ void vertex() {
 	power = lit * (0.92 + 0.08 * sin(TIME * (1.0 - calm) * 2.3 + ph * 5.0)) * smoothstep(1400.0, 300.0, d);
 	float grow = max(1.0, d / 85.0);
 	power /= mix(1.0, grow, 0.55);
+	// A card right in front of the lens would only be a veil.
+	power *= smoothstep(1.0, 9.0, d);
 	vec3 w;
 	if (streak) {
 		vec2 dir = normalize(to.xz);

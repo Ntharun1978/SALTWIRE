@@ -32,7 +32,7 @@ void vertex() {
 	VERTEX.xz *= 1.0 + 0.07 * pow(1.0 - up, 7.0) + fold * 0.012 * gather + sin(a * 9.0 + t * 0.12 + layer) * 0.02;
 	float start = 0.16 * (0.5 + 0.5 * sin(a * 7.0 + layer * 1.7)) + layer * 0.05;
 	float go = clamp((lift - start) / (1.0 - start), 0.0, 1.0);
-	go = go * go * (3.0 - 2.0 * go);
+	go = pow(go, 2.4); // Slow at first: on the third note only hulls and feet show under the hem.
 	VERTEX.y = mix(VERTEX.y, high * (0.98 + up * 0.35), go);
 }
 

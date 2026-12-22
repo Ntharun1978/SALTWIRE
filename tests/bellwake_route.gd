@@ -37,6 +37,8 @@ func begin(name_id: String, more: Array = [], puzzle: Dictionary = {}) -> void:
 	SaveStore.state["scenes_heard"].append_array(["RADIO_1", "RADIO_2", "RADIO_3", "RADIO_4"])
 	for k: String in puzzle:
 		QuestBook.set_puzzle(k, puzzle[k])
+	if region.is_open():
+		region.reveal.settle()
 
 
 func stand(at: Vector3, yaw: float = 0.0) -> void:

@@ -36,7 +36,7 @@ func _ready() -> void:
 	launch.region = region
 	add_child(launch)
 	if region.is_open():
-		_settle()
+		settle()
 
 
 func is_calling() -> bool:
@@ -49,7 +49,7 @@ func buoy_near(at: Vector3) -> Vector3:
 	return Geo.flat(a if Geo.flat_distance(a, at) < Geo.flat_distance(b, at) else b)
 
 
-func _settle() -> void:
+func settle() -> void:
 	## Everything as the reply left it.
 	beat = Beat.DONE
 	night.fallen = 1.0

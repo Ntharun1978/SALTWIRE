@@ -7,6 +7,7 @@ uniform vec3 low : source_color = vec3(0.42, 0.40, 0.58);
 uniform vec3 mid : source_color = vec3(0.12, 0.23, 0.35);
 uniform vec3 high : source_color = vec3(0.05, 0.10, 0.18);
 uniform vec3 moon_dir = vec3(-0.52, 0.42, -0.74);
+#include "paint.gdshaderinc"
 varying vec3 dir;
 
 float hash(vec2 p) {
@@ -15,20 +16,9 @@ float hash(vec2 p) {
 	return fract((p.x + p.y) * p.x);
 }
 
-float noise(vec2 x) {
-	vec2 i = floor(x);
-	vec2 f = fract(x);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-
-float around(float turns, float y, float n) {
-	// Noise that closes on itself after `n` cells, so the sky has no seam.
-	float x = turns * n;
-	float i = floor(x);
-	float f = fract(x);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(noise(vec2(mod(i, n), y)), noise(vec2(mod(i + 1.0, n), y)), f);
+// Whole numbers of repeats round the sky keep the join invisible.
+float heap(vec2 p) {
+	return textureLod(paint, p, 0.0).a * 0.62 + textureLod(paint, p * 2.0 + 0.37, 0.0).a * 0.38;
 }
 
 void vertex() {
@@ -44,9 +34,11 @@ void fragment() {
 	float a = atan(d.x, d.z);
 	// Long lilac banks, lit from below by the town.
 	float turns = a / 6.28318 + 0.5;
-	float bank = around(turns + t * 0.0002, y * 11.0, 17.0) * 0.6 + around(turns - t * 0.0001, y * 26.0 + 9.0, 47.0) * 0.4;
-	float cloud = smoothstep(0.52, 0.72, bank) * smoothstep(0.55, 0.05, y);
-	col = mix(col, mix(low, vec3(0.60, 0.54, 0.74), 0.35), cloud * 0.55);
+	vec2 drift = vec2(turns * 3.0 + t * 0.0006, y * 2.1);
+	float bank = heap(drift) * 0.7 + textureLod(paint, vec2(turns * 2.0 - t * 0.0003, y * 0.8 + 0.3), 0.0).r * 0.45;
+	float cloud = smoothstep(0.57, 0.74, bank) * smoothstep(0.62, 0.05, y);
+	float lip = smoothstep(-0.06, 0.12, heap(drift) - heap(drift + vec2(0.018, 0.05)));
+	col = mix(col, mix(low, vec3(0.60, 0.54, 0.74), 0.2 + 0.4 * lip), cloud * 0.5);
 	// Stars, few and large enough to read on a phone.
 	vec2 g = vec2(turns * 163.0, asin(clamp(d.y, -1.0, 1.0)) * 26.0);
 	vec2 c = floor(g);
