@@ -287,3 +287,10 @@ func cover() -> void:
 	App.travel_cover(true)
 	for i: int in 40:
 		await get_tree().process_frame
+
+
+func chart_far() -> void:
+	await _chart("map")
+	for i: int in 4:
+		await get_tree().process_frame
+	App.stack.back()._map.zoom(0.45)
