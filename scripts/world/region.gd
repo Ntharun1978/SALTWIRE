@@ -15,8 +15,9 @@ var awake: bool = true
 
 
 func build() -> void:
+	# The ground hangs beside the region, so a resting island keeps its far silhouette.
 	terrain = Terrain.new()
-	add_child(terrain)
+	get_parent().add_child(terrain)
 	terrain.setup(area)
 	solids = Solids.new()
 	add_child(solids)
@@ -35,14 +36,7 @@ func set_awake(on: bool) -> void:
 		return
 	awake = on
 	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
-	for n: Node in get_children():
-		if n is Node3D and n != terrain:
-			if not on:
-				n.set_meta("was_visible", n.visible)
-				n.visible = false
-			elif n.has_meta("was_visible"):
-				n.visible = n.get_meta("was_visible")
-				n.remove_meta("was_visible")
+	visible = on
 
 
 func _layout() -> void:

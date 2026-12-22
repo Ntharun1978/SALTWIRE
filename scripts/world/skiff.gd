@@ -77,9 +77,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _steer(delta: float) -> void:
-	var wish: Vector3 = rider.wish_dir()
-	var sailing: bool = Input.is_action_pressed("strike")
-	var braking: bool = Input.is_action_pressed("dodge")
+	var wish: Vector3 = rider.wish_dir() if not Dialogue.is_blocking() else Vector3.ZERO
+	var sailing: bool = Input.is_action_pressed("strike") and not Dialogue.is_blocking()
+	var braking: bool = Input.is_action_pressed("dodge") or Dialogue.is_blocking()
 	var top: float = float(Data.tune("skiff", "push"))
 	if sailing:
 		top = float(Data.tune("skiff", "sail")) * QuestBook.fitting_value("skiff_speed_mult", 1.0)

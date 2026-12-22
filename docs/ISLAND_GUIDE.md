@@ -50,7 +50,7 @@ must. If you must, keep the change small and list it in your report.
 The owner wants the level of a professional 2026 game. Work from big shapes to small: one landmark readable from 800 m, a strong ground
 silhouette with height differences, a clear path framed by props, then clusters of detail, then motion (cloth, water, steam, birds, light).
 Budget per typical view: 150 draw calls and 150,000 triangles on a phone. MultiMesh for anything repeated, shared materials, vertex colours.
-A second art pass follows, so keep dressing in its own file and gameplay collision in another.
+Colours, ground and shared shaders are being repainted by the art pass, so keep dressing in its own file and gameplay collision in another.
 
 ## Loop
 
@@ -58,3 +58,8 @@ A second art pass follows, so keep dressing in its own file and gameplay collisi
 `tools/shots.sh <view>` renders views to `build/shots/*.png`. Look at them with the Read tool and improve what looks weak.
 Keep single commands to about a minute, run independent ones side by side. The machine has four cores and others are working on it.
 Commit in your own worktree in small steps. Do not push.
+
+## Scene lines that depend on earlier choices
+
+A dialogue line may carry a third entry, a quest id that must be done, or `!Q_D3` for one that must not be done yet:
+`["Sela", "So you saw the copies.", "Q_B3"]`.

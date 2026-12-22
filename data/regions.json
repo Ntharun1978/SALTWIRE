@@ -9,5 +9,11 @@
   },
   "lanes": [["H", "A"], ["H", "B"], ["H", "C"], ["H", "D"], ["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]],
   "northern_channel": ["H", "E"],
+  "fight_music": {
+    "": {"layer": "danger_layer", "level": 0.8, "bed": 0.7},
+    "mid": {"layer": "boss_mid_loop", "level": 0.8, "bed": 0.3},
+    "guardian": {"layer": "boss_guardian_loop", "level": 0.8, "bed": 0.3},
+    "final": {"layer": "registrar_loop", "level": 1.0, "bed": 0.0}
+  },
   "wake_m": 560
 }

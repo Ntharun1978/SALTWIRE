@@ -79,6 +79,12 @@ func quest(id: String) -> Dictionary:
 	return files["quests"].get(id, {})
 
 
+func quest_title(id: String) -> String:
+	## Fights are listed under the name of who is waiting there.
+	var q: Dictionary = quest(id)
+	return boss(q["boss"])["name"] if q.has("boss") else q["title"]
+
+
 func scene(id: String) -> Dictionary:
 	for entry: Dictionary in files["dialogue"]["scenes"]:
 		if entry["id"] == id:
