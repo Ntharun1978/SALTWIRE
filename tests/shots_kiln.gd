@@ -101,3 +101,46 @@ func kiln_beasts() -> void:
 		c._go(Creature.State.TELL)
 	for i: int in 30:
 		await get_tree().physics_frame
+
+
+func _twins(done: Array = ["Q_B1"]) -> CinderTwins:
+	await _look(_e(29, 1.5, 9.1), _e(24, -4.5, 13.0), _e(33, 13, 9.4), done)
+	return App.world.regions["B"].twins
+
+
+func twins_print() -> void:
+	## Just landed: one of them has left prints and throws a shadow.
+	var t: CinderTwins = await _twins()
+	t.world.fights.begin_boss(t)
+	t._leap_to(_e(28.6, 9.5, 9.0), _e(36.5, 9.5, 9.0))
+	t._move = "spring"
+	t.go(Boss.State.ACT)
+	t._move = "spring"
+	await _settle(48)
+
+
+func twins_spring() -> void:
+	var t: CinderTwins = await _twins()
+	t.world.fights.begin_boss(t)
+	t.step = 2
+	t.go(Boss.State.PATTERN)
+	await _settle(45)
+
+
+func twins_frost() -> void:
+	var t: CinderTwins = await _twins()
+	App.world.player.camera.shot = {"from": _e(27, 2, 12.4), "look": _e(33, 18, 10.6)}
+	t.world.fights.begin_boss(t)
+	t.half = 2
+	t._to = [_e(29.5, 14, 9.0), _e(37, 13, 9.0)] as Array[Vector3]
+	t._stand()
+	t._open_vents()
+	t.go_move("vent", Boss.State.ACT)
+	await _settle(30)
+	t._on_pulse("COLD_WALL")
+	await _settle(50)
+
+
+func _settle(n: int) -> void:
+	for i: int in n:
+		await get_tree().physics_frame

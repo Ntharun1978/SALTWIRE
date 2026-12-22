@@ -22,8 +22,10 @@ func _ready() -> void:
 	var c: Color = Art.c("glass_deep")
 	for b: Array in [[-0.45, 1.05, 1.0, 0.75], [0.5, 1.25, 0.75, 0.6], [1.15, 1.95, 0.42, 0.34], [1.45, 1.85, 0.3, 0.22], [-1.45, 1.2, 0.24, 0.24], [-0.7, 0.35, 0.65, 0.2], [0.85, 0.5, 0.14, 0.5]]:
 		k.ball(Vector3(b[0], b[1], 0.03), Vector3(b[2], b[3], 0.02), c, 14, 6)
-	for x: float in [0.72, 1.0]:
-		k.beam(Vector3(x + 0.1, 2.15, 0.03), Vector3(x - 0.35, 3.35, 0.03), 0.3, 0.02, c)
+	for x: float in [0.62, 0.95]:
+		k.push(Transform3D(Basis(Vector3.BACK, 0.32), Vector3(x + 0.05, 2.85, 0.03)))
+		k.ball(Vector3.ZERO, Vector3(0.17, 0.72, 0.02), c, 12, 6)
+		k.pop()
 	_hare = k.node(_paint(c), false)
 	add_child(_hare)
 	clear()
