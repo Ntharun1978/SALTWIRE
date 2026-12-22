@@ -8,6 +8,8 @@ var label_key: String = "step_use"
 var radius: float = 2.2
 var height: float = 2.0
 var priority: int = 0
+## Answered from the tiller of the skiff instead of on foot, such as a buoy.
+var afloat: bool = false
 ## Stays available during a fight, such as Release.
 var in_combat: bool = false
 var enabled: Callable = Callable()

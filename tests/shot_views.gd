@@ -267,3 +267,10 @@ func healed() -> void:
 func boards() -> void:
 	await healed()
 	await skiff()
+
+
+func loading() -> void:
+	App.push_screen("title")
+	await App._cover.run(true, "unfolding")
+	App._cover.show_progress(0.62)
+	await get_tree().process_frame

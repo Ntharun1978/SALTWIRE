@@ -166,3 +166,21 @@ func test_speech_leaves_faces_free() -> String:
 	if worst > 0.36:
 		_faults.append("the strip takes %d%% of the height" % roundi(worst * 100.0))
 	return _done()
+
+
+func test_only_the_newest_place_is_named() -> String:
+	var bot: TestBot = TestBot.new()
+	add_child(bot)
+	await bot.start("places", ["Q_00"], Data.point("quay", "SPAWN"))
+	var m: Control = App.hud.moments
+	m.clear()
+	m.place("H")
+	m.place("A")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var words: PackedStringArray = []
+	for l: Node in m.find_children("*", "Label", true, false):
+		words.append(l.text)
+	bot.stop()
+	bot.queue_free()
+	return "" if words.has(Data.text("region_A")) and not words.has(Data.text("region_H")) else "the banner says %s" % ", ".join(words)

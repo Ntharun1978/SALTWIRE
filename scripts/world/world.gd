@@ -12,6 +12,10 @@ var tuck: Node3D
 var pin: Variant = null
 var photo_mode: bool = false
 var region_now: String = "H"
+## Set before the world enters the tree: build one island per frame instead of all at once.
+var in_steps: bool = false
+signal progress(share: float)
+signal built
 var _autosave: float = 0.0
 var _pursuit: float = 99.0
 var _last_safe: Dictionary = {}
@@ -20,13 +24,42 @@ var _last_safe: Dictionary = {}
 func _ready() -> void:
 	App.world = self
 	Travel.world = self
-	sky = SeaSky.new()
-	add_child(sky)
+	var steps: Array[Callable] = _steps()
+	if not in_steps:
+		for step: Callable in steps:
+			step.call()
+		return
+	# One step a frame, so a phone never thinks the game has stopped. Nothing moves until the last one.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	for i: int in steps.size():
+		steps[i].call()
+		progress.emit((i + 1.0) / steps.size())
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	process_mode = Node.PROCESS_MODE_INHERIT
+	built.emit()
+
+
+func _steps() -> Array[Callable]:
+	var out: Array[Callable] = [func() -> void:
+		sky = SeaSky.new()
+		add_child(sky)]
 	for id: String in Data.file("regions")["regions"]:
 		var spec: Dictionary = Data.region(id)
 		if int(spec["release"]) <= Data.max_release() and ResourceLoader.exists(spec["script"]) and (Region.only.is_empty() or id in Region.only):
-			_add_region(id, load(spec["script"]).new(), id.to_lower())
-	add_child(Landmarks.new())
+			out.append(func() -> void: _add_region(id, load(spec["script"]).new(), id.to_lower()))
+	out.append(func() -> void:
+		var horizon: Landmarks = Landmarks.new()
+		add_child(horizon)
+		for id: String in regions:
+			horizon.hide_one(id))
+	out.append(_people)
+	return out
+
+
+func _people() -> void:
+	## Iri, the skiff and everything that needs the islands to be there.
 	player = Player.new()
 	player.world = self
 	add_child(player)
@@ -104,7 +137,7 @@ func _music() -> void:
 		Audio.set_layer(layers[k]["layer"], float(layers[k]["level"]) if on else 0.0, 0.5 if on else Audio.FADE_S)
 	Audio.set_layer("travel_layer", 0.5 if player.skiff != null or player.mover.sprinting else 0.0)
 	Audio.set_layer("sea_loop", 0.6)
-	Audio.set_region_music(Data.region(region_now)["music"], float(layers[kind]["bed"]))
+	Audio.set_region_music(Data.region(region_now)["music"], float(layers[kind]["bed"]) * regions[region_now].music_level(player.global_position))
 
 
 # Ground and regions
@@ -114,7 +147,7 @@ func region_at(at: Vector3) -> String:
 	var best_d: float = INF
 	for id: String in regions:
 		var d: float = Geo.flat_distance(at, Data.origin(Data.area_of(id)))
-		if d < best_d:
+		if d < best_d and regions[id].is_open():
 			best = id
 			best_d = d
 	return best
@@ -160,7 +193,8 @@ func is_pad_safe(at: Vector3) -> bool:
 func map_outlines() -> Array[PackedVector3Array]:
 	var out: Array[PackedVector3Array] = []
 	for r: Region in regions.values():
-		out.append(r.terrain.outline())
+		if r.is_open():
+			out.append(r.outline())
 	return out
 
 
@@ -176,7 +210,8 @@ func bridge_line_at(at: Vector3) -> Variant:
 func berths() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r: Region in regions.values():
-		out.append(r.berth())
+		if r.is_open():
+			out.append(r.berth())
 	return out
 
 
@@ -222,6 +257,10 @@ func call_skiff() -> void:
 
 func fog_return(at: Vector3) -> Vector3:
 	## Zero inside the open water, otherwise the direction back.
+	for r: Region in regions.values():
+		var out: Vector3 = r.turn_back(at)
+		if out != Vector3.ZERO:
+			return out
 	var lanes: Array = Data.file("regions")["lanes"].duplicate()
 	if QuestBook.has_grant("northern_channel"):
 		lanes.append(Data.file("regions")["northern_channel"])
