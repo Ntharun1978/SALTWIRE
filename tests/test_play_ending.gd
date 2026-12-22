@@ -100,3 +100,24 @@ func test_from_the_door_through_every_ending_and_a_relaunch() -> String:
 		await bot.talk()
 		await bot.walk_path([route.pt("BF_PAD") + Vector3(0, 0, -2.4), _hall().spot("ENTRY")], 1.0)
 	return _done("")
+
+
+func test_the_scheduled_ferry_can_be_ridden_or_ignored() -> String:
+	await route.begin("ferry", ["Q_41", "Q_42", "Q_43", "B_BF", "Q_50A"], {"bell_reply": true})
+	SaveStore.state["choices"]["ENDING"] = "A"
+	SaveStore.state["choices"]["ENDING_STEP"] = "done"
+	SaveStore.state["scenes_heard"].append("AFTER_A")
+	var after: AfterEnding = App.world.story.after
+	after.refresh()
+	await route.stand(Data.point("quay", "DOCK"))
+	await bot.seconds(QuayFerry.MOORED_S + QuayFerry.SAIL_S + 2.0)
+	if after.ferry.leg != QuayFerry.Leg.AWAY or Geo.flat_distance(bot.p.global_position, Data.point("quay", "DOCK")) > 1.0:
+		return _done("the ferry did not leave without her")
+	if not await route.help.wait_for(func() -> bool: return after.ferry.leg == QuayFerry.Leg.MOORED, 60.0):
+		return _done("the ferry never came back")
+	var why: String = await bot.walk_path([Data.point("quay", "DOCK") + Vector3(0.6, 0, 2.4)], 0.6)
+	if why == "": why = await route.help.use("step_ferry")
+	if why != "":
+		return _done(why)
+	var there: bool = await route.help.wait_for(func() -> bool: return Geo.flat_distance(bot.p.global_position, route.pt("DOCK")) < 3.0 and bot.p.is_settled(), 40.0)
+	return _done("" if there else "the ride ended at %s" % Geo.from_world(bot.p.global_position))
