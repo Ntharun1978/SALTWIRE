@@ -10,6 +10,7 @@ var count: int
 var half: float
 var centre: Vector3
 var heights: PackedFloat32Array = []
+var cover: CoverMap
 var _spec: Dictionary
 var _noise: FastNoiseLite = FastNoiseLite.new()
 
@@ -26,6 +27,7 @@ func setup(id: String) -> void:
 	_fill_base()
 	for f: Dictionary in _spec["features"]:
 		_apply(f)
+	cover = CoverMap.new(self)
 	_add_collision()
 	_add_mesh()
 
@@ -36,11 +38,11 @@ static func site(id: String) -> Vector3:
 	return Data.origin("rainroot") + Geo.to_world(s[0], s[1], s[2])
 
 
-func _east(i: int) -> float:
+func east(i: int) -> float:
 	return float(_spec["centre"][0]) - half + i * cell
 
 
-func _north(j: int) -> float:
+func north(j: int) -> float:
 	# Row 0 is the northern edge, which is -Z in Godot.
 	return float(_spec["centre"][1]) + half - j * cell
 
@@ -49,9 +51,9 @@ func _fill_base() -> void:
 	heights.resize(count * count)
 	var b: Dictionary = _spec["base"]
 	for j: int in count:
-		var n: float = _north(j)
+		var n: float = north(j)
 		for i: int in count:
-			var e: float = _east(i)
+			var e: float = east(i)
 			var de: float = e - b["c"][0]
 			var dn: float = n - b["c"][1]
 			var r: float = sqrt(de * de + dn * dn)
@@ -84,13 +86,13 @@ func _apply(f: Dictionary) -> void:
 				hi = hi.max(Vector2(q[0], q[1]))
 			lo -= Vector2.ONE * (float(f["w"]) + pad)
 			hi += Vector2.ONE * (float(f["w"]) + pad)
-	var i0: int = clampi(floori((lo.x - _east(0)) / cell), 0, count - 1)
-	var i1: int = clampi(ceili((hi.x - _east(0)) / cell), 0, count - 1)
-	var j0: int = clampi(floori((_north(0) - hi.y) / cell), 0, count - 1)
-	var j1: int = clampi(ceili((_north(0) - lo.y) / cell), 0, count - 1)
+	var i0: int = clampi(floori((lo.x - east(0)) / cell), 0, count - 1)
+	var i1: int = clampi(ceili((hi.x - east(0)) / cell), 0, count - 1)
+	var j0: int = clampi(floori((north(0) - hi.y) / cell), 0, count - 1)
+	var j1: int = clampi(ceili((north(0) - lo.y) / cell), 0, count - 1)
 	for j: int in range(j0, j1 + 1):
 		for i: int in range(i0, i1 + 1):
-			var p: Vector2 = Vector2(_east(i), _north(j))
+			var p: Vector2 = Vector2(east(i), north(j))
 			var d: float
 			var h: float = f.get("h", 0.0)
 			match f["t"]:
@@ -120,6 +122,10 @@ func _path_at(pts: Array, p: Vector2) -> Vector2:
 		if d < best.x:
 			best = Vector2(d, lerpf(pts[k][2], pts[k + 1][2], t))
 	return best
+
+
+func features() -> Array:
+	return _spec["features"]
 
 
 func covers(at: Vector3) -> bool:
@@ -180,7 +186,8 @@ func _add_collision() -> void:
 
 
 func _add_mesh() -> void:
-	var mat: Material = Art.shader("ground")
+	var mat: ShaderMaterial = Art.own("ground")
+	Dressing.tint(mat, Dressing.block(area))
 	for cj: int in range(0, count - 1, CHUNK):
 		for ci: int in range(0, count - 1, CHUNK):
 			var top: float = -99.0
@@ -189,7 +196,7 @@ func _add_mesh() -> void:
 					top = maxf(top, heights[j * count + i])
 			if top < -4.5:
 				continue
-			for lod: Array in [[1, 0.0, 190.0], [4, 190.0, 0.0]]:
+			for lod: Array in [[1, 0.0, 100.0], [2, 100.0, 230.0], [4, 230.0, 0.0]]:
 				var m: MeshInstance3D = MeshInstance3D.new()
 				m.mesh = _chunk(ci, cj, lod[0])
 				m.material_override = mat
@@ -203,6 +210,7 @@ func _add_mesh() -> void:
 func _chunk(ci: int, cj: int, step: int) -> ArrayMesh:
 	var v: PackedVector3Array = []
 	var n: PackedVector3Array = []
+	var c: PackedColorArray = []
 	var idx: PackedInt32Array = []
 	var w: int = int(mini(CHUNK, count - 1 - ci) / float(step)) + 1
 	var d: int = int(mini(CHUNK, count - 1 - cj) / float(step)) + 1
@@ -210,11 +218,12 @@ func _chunk(ci: int, cj: int, step: int) -> ArrayMesh:
 		for i: int in w:
 			var gi: int = ci + i * step
 			var gj: int = cj + j * step
-			v.append(Vector3((i * step - CHUNK / 2.0) * cell, heights[gj * count + gi] - (0.35 if step > 1 else 0.0), (j * step - CHUNK / 2.0) * cell))
+			v.append(Vector3((i * step - CHUNK / 2.0) * cell, heights[gj * count + gi] - 0.12 * (step - 1), (j * step - CHUNK / 2.0) * cell))
 			var l: float = heights[gj * count + maxi(gi - 1, 0)]
 			var r: float = heights[gj * count + mini(gi + 1, count - 1)]
 			var u: float = heights[maxi(gj - 1, 0) * count + gi]
 			var o: float = heights[mini(gj + 1, count - 1) * count + gi]
+			c.append(cover.colours[gj * count + gi])
 			n.append(Vector3(l - r, 2.0 * cell, u - o).normalized())
 	for j: int in d - 1:
 		for i: int in w - 1:
@@ -224,16 +233,25 @@ func _chunk(ci: int, cj: int, step: int) -> ArrayMesh:
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = c
 	arr[Mesh.ARRAY_INDEX] = idx
 	var m: ArrayMesh = ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
 
 
-func depth_texture() -> ImageTexture:
-	## Ground height packed into 8 bits from -6 to +2 m, so the sea shader knows where the shore is.
-	var bytes: PackedByteArray = []
-	bytes.resize(count * count)
-	for k: int in heights.size():
-		bytes[k] = clampi(roundi((heights[k] + 6.0) / 8.0 * 255.0), 0, 255)
-	return ImageTexture.create_from_image(Image.create_from_data(count, count, false, Image.FORMAT_R8, bytes))
+func height_texture() -> ImageTexture:
+	## Ground height in metres, for plants that place themselves.
+	var img: Image = Image.create_from_data(count, count, false, Image.FORMAT_RF, heights.to_byte_array())
+	img.convert(Image.FORMAT_RH)
+	return ImageTexture.create_from_image(img)
+
+
+func shore_bytes(low: float, high: float) -> PackedByteArray:
+	## Height packed into 8 bits between two levels, one byte per sample, north row first.
+	var out: PackedByteArray = []
+	out.resize(count * count)
+	var k: float = 255.0 / (high - low)
+	for i: int in heights.size():
+		out[i] = clampi(int((heights[i] - low) * k + 0.5), 0, 255)
+	return out

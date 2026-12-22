@@ -138,3 +138,7 @@ func open_gate() -> void:
 	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(gate, "global_position:y", site("GATE").y - 6.0, 1.8).set_trans(Tween.TRANS_SINE)
 	gate_open = 1.0
+
+
+func _dress() -> void:
+	RainrootDressing.build(self)
