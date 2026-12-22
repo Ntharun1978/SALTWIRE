@@ -5,22 +5,50 @@ var _difficulty: String = ""
 
 
 func build() -> void:
-	dim = 0.7
+	dim = 0.45
 	var fresh: bool = screen_id == "voyage"
 	if _difficulty == "":
 		_difficulty = Settings.get_value("default_difficulty")
-	var v: VBoxContainer = Ui.column()
-	v.add_child(header(Data.text("new_voyage" if fresh else "load")))
+	var v: VBoxContainer = Ui.column(10)
+	var stacked: bool = narrow(500.0)
+	var slots: BoxContainer = Ui.column(8) if stacked else Ui.row(10)
+	for n: int in range(1, int(Data.tune("save", "slots")) + 1):
+		slots.add_child(_slot(n, fresh, stacked))
+	v.add_child(slots)
 	if fresh:
 		v.add_child(DifficultyRow.make(_difficulty, func(d: String) -> void: _difficulty = d))
-	for n: int in range(1, int(Data.tune("save", "slots")) + 1):
-		var used: bool = not SaveStore.peek(n).is_empty()
-		var b: Button = Ui.button(SlotText.summary(n), _pick.bind(n, used))
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.disabled = not fresh and not used
-		v.add_child(b)
-	centred(v, 560)
+	centred(v, 640, 380, header(Data.text("new_voyage" if fresh else "load")))
+	if not _shown:
+		Motion.stagger(slots, 2, Vector2(0, 26))
+
+
+func _slot(n: int, fresh: bool, stacked: bool) -> Control:
+	## Each voyage is a letter: its stamp shows the island where it rests.
+	var s: Dictionary = SaveStore.peek(n)
+	var used: bool = not s.is_empty()
+	var body_box: BoxContainer = Ui.row(12) if stacked else Ui.column(4)
+	var region: String = s["region"] if used else "SEA"
+	var stamp: StampView = StampView.make("stamp_" + region, Ui.region_ink(region) if used else Ui.pen_soft(), 58 if stacked else 74, "", Data.text("region_" + region) if used else "")
+	stamp.empty = not used
+	body_box.add_child(stamp)
+	var words: VBoxContainer = Ui.column(0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	Ui.grow(words)
+	body_box.add_child(words)
+	if used:
+		words.add_child(Ui.title(Data.text("region_" + region), 18))
+		words.add_child(Ui.note(SlotText.goal(s), 14.5))
+		words.add_child(Ui.soft(Data.text("slot_time", [n, SlotText.clock(s["playtime_s"])]), 13))
+		words.add_child(Ui.soft(Data.text("slot_date", [Data.text("name_" + str(s["difficulty"])), SlotText.date(s["saved_at"])]), 13))
+	else:
+		words.add_child(Ui.title(Data.text("slot_free"), 18))
+		words.add_child(Ui.soft(Data.text("slot_free_note" if fresh else "slot_free_load", [n]), 13.5))
+	if not stacked:
+		for l: Node in words.get_children():
+			Ui.centre(l)
+	var b: CardButton = CardButton.make(body_box, _pick.bind(n, used), 12)
+	b.disabled = not fresh and not used
+	return Ui.grow(b)
 
 
 func _pick(n: int, used: bool) -> void:
