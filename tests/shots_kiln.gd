@@ -90,3 +90,14 @@ func kiln_bowls() -> void:
 
 func kiln_chamber() -> void:
 	await _look(_e(34, 99, 26.1), _e(30, 96, 30.0), _e(60, 107, 28))
+
+
+func kiln_beasts() -> void:
+	## One of each, in the middle of its warning, on the yard sand.
+	await _look(_e(29, 1.5, 9.1), _e(31.2, -4.2, 13.6), _e(30.5, 5, 9.2), ["Q_B1", "B_MB"])
+	var pack: Array[Creature] = [App.world.fights.add_creature("misprint", _e(27, 6, 9.1)), App.world.fights.add_creature("drummer", _e(34, 6, 9.1))]
+	await get_tree().physics_frame
+	for c: Creature in pack:
+		c._go(Creature.State.TELL)
+	for i: int in 30:
+		await get_tree().physics_frame

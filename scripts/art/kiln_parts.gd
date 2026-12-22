@@ -133,3 +133,24 @@ static func medicine_case(k: MeshKit) -> void:
 	k.box(Vector3(0, 0.02, -0.215), Vector3(0.22, 0.07, 0.02), Art.c("teal"))
 	k.box(Vector3(0, 0.02, -0.215), Vector3(0.07, 0.22, 0.02), Art.c("teal"))
 	k.tube(PackedVector3Array([Vector3(0.1, 0.225, -0.2), Vector3(0.16, 0.05, -0.222), Vector3(0.11, -0.05, -0.222), Vector3(0.2, -0.2, -0.222)]), [0.008], 3, [Art.c("ink")])
+
+
+static func newspaper(k: MeshKit, size: Vector2) -> void:
+	## One flat page: a headline, a picture and four columns, a little curled at the corners.
+	var paper: Color = Art.c("news")
+	var ink: Color = Art.c("news_ink")
+	var w: float = size.x / 2.0
+	var h: float = size.y / 2.0
+	k.sheet(Vector3(-w, 0.05, -h), Vector3(0, 0, -h), Vector3(0, 0, h), Vector3(-w, 0.01, h), paper)
+	k.sheet(Vector3(0, 0, -h), Vector3(w, 0.02, -h), Vector3(w, 0.07, h), Vector3(0, 0, h), paper.darkened(0.05))
+	var line: Callable = func(x0: float, x1: float, z0: float, z1: float, c: Color) -> void:
+		var up: float = 0.055
+		k.sheet(Vector3(x0 * w, up, z0 * h), Vector3(x1 * w, up, z0 * h), Vector3(x1 * w, up, z1 * h), Vector3(x0 * w, up, z1 * h), c)
+	line.call(-0.86, 0.80, -0.86, -0.66, ink)
+	line.call(0.08, 0.86, -0.52, 0.10, ink.lerp(paper, 0.45))
+	for col: int in 4:
+		for row: int in 9:
+			var x: float = -0.88 + col * 0.45
+			if (col >= 2 and row < 4):
+				continue
+			line.call(x, x + 0.36 - 0.1 * float(row % 4 == 3), -0.5 + row * 0.155, -0.44 + row * 0.155, ink.lerp(paper, 0.35))

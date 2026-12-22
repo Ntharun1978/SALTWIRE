@@ -3,7 +3,28 @@
   "misprint": "res://scripts/actors/misprint.gd",
   "drummer": "res://scripts/actors/drummer.gd"
  },
- "camps": [],
+ "misprint": {
+  "ring_m": 5.2,
+  "trot": 3.4,
+  "page_w": 2.0,
+  "page_h": 2.8,
+  "aim_lock": 0.66,
+  "leap_s": 0.42,
+  "exposed_s": 2.8
+ },
+ "drummer": {
+  "beat_from_m": 4.6,
+  "walk": 2.1,
+  "ring_m": 7.6,
+  "ring_speed": 8.0,
+  "exposed_s": 3.2
+ },
+ "camps": [
+  {"id": "BARGES_B", "region": "B", "at": [62, -66], "creatures": [["misprint", 0, 0], ["misprint", 5, 4]], "when": "Q_00"},
+  {"id": "FLATS_B", "region": "B", "at": [-22, -128], "creatures": [["drummer", 0, 0]], "when": "Q_00"},
+  {"id": "SHELF_B", "region": "B", "at": [-104, -34], "creatures": [["misprint", 0, 0], ["drummer", -6, 4]], "when": "Q_00"},
+  {"id": "SHORE_B", "region": "B", "at": [104, -96], "creatures": [["drummer", 0, 0], ["misprint", -6, -4], ["misprint", 6, -5]], "when": "B_MB"}
+ ],
  "hot_glass": {
   "cool_s": 2.6,
   "hiss_s": 2.0,
