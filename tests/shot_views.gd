@@ -20,3 +20,45 @@ func settings() -> void:
 
 func voyage() -> void:
 	App.push_screen("voyage")
+
+
+func _world(area: String, id: String, yaw_deg: float, back: float = 0.0, up: float = 0.0) -> void:
+	if App.world == null:
+		TestKit.fresh(get_tree(), "shots")
+		App.router.mode = "touch"
+		SaveStore.new_game(1)
+		QuestBook.complete("Q_00")
+		SaveStore.state["scene_queue"].clear()
+		App.enter_world()
+	for i: int in 5:
+		await get_tree().physics_frame
+	App.world.player.place(Data.point(area, id) + Vector3.UP * 0.1, deg_to_rad(yaw_deg))
+	for i: int in 30:
+		await get_tree().physics_frame
+	if back > 0.0:
+		var p: Vector3 = App.world.player.global_position
+		App.world.player.camera.shot = {"from": p - Geo.yaw_dir(deg_to_rad(yaw_deg)) * back + Vector3.UP * up, "look": p + Vector3.UP * 2.0}
+	else:
+		App.world.player.camera.shot = {}
+	for i: int in 50:
+		await get_tree().physics_frame
+
+
+func quay() -> void:
+	await _world("quay", "SPAWN", 0)
+
+
+func quay_wide() -> void:
+	await _world("quay", "MARKET", -60, 45, 28)
+
+
+func rain_dock() -> void:
+	await _world("rainroot", "POST_A0", 60)
+
+
+func rain_wide() -> void:
+	await _world("rainroot", "MA_ARENA", 50, 230, 95)
+
+
+func arena() -> void:
+	await _world("rainroot", "MA_PAD", 60)

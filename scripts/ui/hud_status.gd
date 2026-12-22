@@ -5,6 +5,7 @@ var _shown_health: float = 0.0
 var _boss_shown: float = 1.0
 var _chart: Button
 var _pause: Button
+var _icons: Control
 
 
 func _ready() -> void:
@@ -15,6 +16,11 @@ func _ready() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = ""
 		add_child(b)
+	var icons: Control = Control.new()
+	icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icons.draw.connect(_draw_icons.bind(icons))
+	add_child(icons)
+	_icons = icons
 
 
 func _process(delta: float) -> void:
@@ -27,6 +33,7 @@ func _process(delta: float) -> void:
 	if player != null:
 		_shown_health = lerpf(_shown_health, player.health, minf(1.0, delta * 8.0))
 	queue_redraw()
+	_icons.queue_redraw()
 
 
 func _draw() -> void:
@@ -53,19 +60,18 @@ func _draw() -> void:
 		_draw_boss(world.boss, s)
 	else:
 		_draw_compass(world, player, s)
-	_draw_icons()
 
 
-func _draw_icons() -> void:
+func _draw_icons(on: Control) -> void:
 	var ink: Color = Ui.ink()
 	var c: Vector2 = _chart.position + Vector2(24, 24)
 	for i: int in 3:
 		var x: float = -11.0 + i * 7.5
 		var skew: float = 3.0 if i % 2 == 0 else -3.0
-		draw_polyline(PackedVector2Array([c + Vector2(x, -8 + skew), c + Vector2(x + 7.5, -8 - skew), c + Vector2(x + 7.5, 8 - skew), c + Vector2(x, 8 + skew), c + Vector2(x, -8 + skew)]), ink, 2.0, true)
+		on.draw_polyline(PackedVector2Array([c + Vector2(x, -8 + skew), c + Vector2(x + 7.5, -8 - skew), c + Vector2(x + 7.5, 8 - skew), c + Vector2(x, 8 + skew), c + Vector2(x, -8 + skew)]), ink, 2.0, true)
 	var p: Vector2 = _pause.position + Vector2(24, 24)
-	draw_rect(Rect2(p + Vector2(-8, -9), Vector2(5, 18)), ink)
-	draw_rect(Rect2(p + Vector2(3, -9), Vector2(5, 18)), ink)
+	on.draw_rect(Rect2(p + Vector2(-8, -9), Vector2(5, 18)), ink)
+	on.draw_rect(Rect2(p + Vector2(3, -9), Vector2(5, 18)), ink)
 
 
 func _draw_boss(boss: Node, s: Rect2) -> void:

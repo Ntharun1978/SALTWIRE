@@ -1,0 +1,78 @@
+class_name RegionRainroot
+extends Region
+## Rainroot: the landing, two routes to the drum sluice, Hem's arches, the orchard, the cistern and the crown.
+
+var gate: StaticBody3D
+var gate_open: float = 0.0
+
+
+func _init() -> void:
+	area = "rainroot"
+
+
+func ring_spec() -> Dictionary:
+	return {
+		"PLANTER_RING_1": ["rope", "leaf", ""], "PLANTER_RING_2": ["rope", "leaf", ""],
+		"SLUICE_RING": ["signal", "drum", ""], "DRUM_RING": ["signal", "drum", ""],
+		"SHORTCUT_RING_TOP": ["bridge", "ring", "BR_A_SHORTCUT"], "SHORTCUT_RING_LOW": ["bridge", "ring", "BR_A_SHORTCUT"],
+		"CROWN_RING_1": ["bridge", "leaf", "BR_A_CROWN"], "CROWN_RING_2": ["bridge", "leaf", "BR_A_CROWN"],
+	}
+
+
+func site(id: String) -> Vector3:
+	return Terrain.site(id)
+
+
+func berth() -> Dictionary:
+	return {"pos": enu(203.5, -137.5, 0), "yaw": deg_to_rad(45), "step": enu(199.0, -133.6, 1.0)}
+
+
+func _layout() -> void:
+	var wood: Color = Art.c("wood_light")
+	# The pier runs south-east from the landing.
+	solids.plank(enu(188.5, -124.0, 1.9), enu(192, -127, 1.02), 4.0, wood)
+	solids.plank(enu(192, -127, 1.0), enu(200.5, -135, 1.0), 4.0, wood, 0.5)
+	# Canopy route: a ladder, three platforms and rope walks down to the sluice.
+	add_child(Ladder.make(site("LADDER_CANOPY"), 9.0, Geo.to_world(1, -0.9)))
+	var a: Vector3 = site("CANOPY_A")
+	var b: Vector3 = site("CANOPY_B")
+	var c: Vector3 = site("CANOPY_C")
+	var d: Vector3 = site("CANOPY_D")
+	for p: Vector3 in [a, b, c]:
+		solids.block(p - Vector3.UP * 0.2, Vector3(4.6, 0.4, 4.6), Art.c("wood"), 0.62, true, wood)
+	solids.plank(a, b, 1.5, wood)
+	solids.plank(b, c, 1.5, wood)
+	solids.plank(c, d, 1.5, wood)
+	# The drum gate closes the ramp up to the arches.
+	gate = StaticBody3D.new()
+	gate.collision_layer = 1
+	var s: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(0.6, 5.0, 8.0)
+	s.shape = box
+	s.position.y = 2.0
+	gate.add_child(s)
+	var k: MeshKit = MeshKit.new()
+	k.box(Vector3(0, 2.0, 0), Vector3(0.5, 5.0, 8.0), Art.c("wood_dark"))
+	gate.add_child(k.node())
+	add_child(gate)
+	gate.global_position = site("GATE")
+	gate.rotation.y = 0.12
+	if QuestBook.is_done("Q_A1"):
+		gate_open = 1.0
+		gate.global_position.y -= 6.0
+	# The aqueduct from the arches to the orchard, and a ladder back up for anyone who falls.
+	solids.plank(site("AQUEDUCT_START"), site("AQUEDUCT_END"), 3.2, Art.c("stone"), 1.0)
+	add_child(Ladder.make(on_ground(8.6, 16.6), 14.0 - on_ground(8.6, 16.6).y, Geo.to_world(0.65, -0.76), func() -> bool: return QuestBook.puzzle("orchard_seen", false)))
+	# The crown: a landing on a branch and a root path up to the nest.
+	var ring: Vector3 = pt("CROWN_RING_2")
+	var nest: Vector3 = pt("DISC_CROWN_NEST")
+	solids.block(ring - Vector3.UP * 0.25, Vector3(6.5, 0.5, 6.5), Art.c("bark"), 0.6, true, Art.c("bark_light"))
+	solids.plank(ring + (nest - ring).normalized() * 2.0, nest, 2.4, Art.c("bark_light"), 0.6)
+	solids.block(nest - Vector3.UP * 0.25, Vector3(7, 0.5, 7), Art.c("bark"), 0.6, true, Art.c("bark_light"))
+
+
+func open_gate() -> void:
+	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	t.tween_property(gate, "global_position:y", site("GATE").y - 6.0, 1.8).set_trans(Tween.TRANS_SINE)
+	gate_open = 1.0
