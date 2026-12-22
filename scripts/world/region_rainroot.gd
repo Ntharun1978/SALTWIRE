@@ -4,6 +4,7 @@ extends Region
 
 var gate: StaticBody3D
 var gate_open: float = 0.0
+var restored: bool = false
 var hem: Hem
 var clerk: RootClerk
 var wheel: Node3D
@@ -37,7 +38,7 @@ func _layout() -> void:
 	solids.plank(enu(188.5, -124.0, 1.9), enu(192, -127, 1.02), 4.0, wood)
 	solids.plank(enu(192, -127, 1.0), enu(200.5, -135, 1.0), 4.0, wood, 0.5)
 	# Canopy route: a ladder, three platforms and rope walks down to the sluice.
-	add_child(Ladder.make(site("LADDER_CANOPY"), 9.0, Geo.to_world(1, -0.9)))
+	add_child(Ladder.make(site("LADDER_CANOPY"), 9.0, Geo.to_world(1, 0)))
 	var a: Vector3 = site("CANOPY_A")
 	var b: Vector3 = site("CANOPY_B")
 	var c: Vector3 = site("CANOPY_C")
@@ -138,6 +139,11 @@ func drop_arch() -> void:
 
 func spin_wheel() -> void:
 	create_tween().tween_property(wheel, "rotation:z", wheel.rotation.z + TAU, 1.6).set_ease(Tween.EASE_OUT)
+
+
+func set_restored(on: bool) -> void:
+	## Rain falls downhill again once the guardian is free.
+	restored = on
 
 
 func open_gate() -> void:

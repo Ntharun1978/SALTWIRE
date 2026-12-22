@@ -88,7 +88,7 @@ func add_creature(kind: String, at: Vector3, camp: String = "") -> Creature:
 
 
 func on_released(c: Creature) -> void:
-	if c.camp != "" and not creatures.any(func(o: Creature) -> bool: return is_instance_valid(o) and o != c and o.camp == c.camp and not o.is_released()):
+	if c.camp != "" and not creatures.any(func(o: Variant) -> bool: return is_instance_valid(o) and o != c and o.camp == c.camp and not o.is_released()):
 		_awake[c.camp + "_cleared"] = true
 
 
@@ -123,7 +123,7 @@ func preparing() -> int:
 # Fights
 
 func is_hunted() -> bool:
-	return world.boss != null or creatures.any(func(c: Creature) -> bool: return c.is_hunting())
+	return world.boss != null or creatures.any(func(c: Variant) -> bool: return is_instance_valid(c) and c.is_hunting())
 
 
 func is_fighting() -> bool:
