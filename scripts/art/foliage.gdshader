@@ -32,7 +32,7 @@ void fragment() {
 	}
 	ALBEDO = col;
 	if (!FRONT_FACING) {
-		NORMAL = -NORMAL;
+		NORMAL = -NORMAL; // Undo the engine's flip: both faces share the soft normal.
 	}
 	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 	AO = sky_open(dot(NORMAL, up));

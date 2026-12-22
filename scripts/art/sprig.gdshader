@@ -51,7 +51,7 @@ void fragment() {
 	}
 	ALBEDO = col;
 	if (!FRONT_FACING) {
-		NORMAL = -NORMAL;
+		NORMAL = -NORMAL; // Undo the engine's flip: both faces share the soft normal.
 	}
 	AO = 0.85;
 	AO_LIGHT_AFFECT = 0.0;

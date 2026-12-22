@@ -20,8 +20,8 @@ static func release() -> void:
 	_meshes.clear()
 
 
-func plant(species: String, spots: Array[Transform3D], lods: int = 3, far: float = 0.0, shadows: bool = true) -> void:
-	## Groups the spots by square and adds one MultiMesh per square and level.
+func plant(species: String, spots: Array[Transform3D], lods: int = 3, far: float = 0.0, shadows: bool = true, first: int = 0) -> void:
+	## Groups the spots by square and adds one MultiMesh per square and level, from level `first`.
 	var squares: Dictionary = {}
 	for t: Transform3D in spots:
 		var key: Vector2i = Vector2i(floori(t.origin.x / SQUARE), floori(t.origin.z / SQUARE))
@@ -33,7 +33,7 @@ func plant(species: String, spots: Array[Transform3D], lods: int = 3, far: float
 		var mid: Vector3 = Vector3.ZERO
 		for t: Transform3D in group:
 			mid += t.origin / group.size()
-		for lod: int in lods:
+		for lod: int in range(first, lods):
 			var mm: MultiMesh = MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = mesh(species, lod)
@@ -64,5 +64,9 @@ func plant_grove(trees: Array[Dictionary], species: Array) -> void:
 		if not by.has(s):
 			by[s] = [] as Array[Transform3D]
 		by[s].append(Transform3D(Basis(Vector3.UP, t["turn"]).scaled(Vector3.ONE * float(t["size"])), t["at"]))
+	var all: Array[Transform3D] = []
 	for s: String in by:
-		plant(s, by[s])
+		plant(s, by[s], 2, MID_M)
+		all.append_array(by[s])
+	# Far away every kind shares one silhouette, which saves a draw call per kind and square.
+	plant(species[0], all, 3, 0.0, false, 2)

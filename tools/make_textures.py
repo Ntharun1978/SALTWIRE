@@ -149,7 +149,7 @@ def leaves():
                 for k in range(5):
                     b = turn + k * 2 * math.pi / 5
                     leaf(d, x, y, b, size, size * 0.42, 0.55 + 0.42 * q + r.uniform(-0.05, 0.05), s)
-                d.ellipse([(x - 3.4) * s, (y - 3.4) * s, (x + 3.4) * s, (y + 3.4) * s], fill=(100, 255))
+                d.ellipse([(x - 3.4) * s, (y - 3.4) * s, (x + 3.4) * s, (y + 3.4) * s], fill=(168, 255))
         else:
             for i in range(24):
                 t = i / 23

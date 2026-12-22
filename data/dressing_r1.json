@@ -7,7 +7,7 @@
   "broadleaf": {"shape": "broadleaf", "kind": 0, "low": "leaf_deep", "high": "turf_sun", "bark": "wood_dark"},
   "blossom": {"shape": "broadleaf", "kind": 1, "low": "rose", "high": "blossom_pale", "bark": "wood_dark"},
   "cypress": {"shape": "cypress", "low": "leaf_deep", "high": "leaf", "bark": "bark"},
-  "bamboo": {"shape": "bamboo", "low": "leaf", "high": "turf_pale", "bark": "vine"},
+  "bamboo": {"shape": "bamboo", "low": "leaf", "high": "vine", "bark": "vine"},
   "reeds": {"shape": "reeds", "low": "leaf", "high": "vine", "bark": "bark"},
   "boulder": {"shape": "boulder", "low": "cliff", "high": "moss"},
   "rock": {"shape": "boulder", "low": "cliff_warm", "high": "cliff"}
@@ -68,7 +68,7 @@
  },
  "rainroot": {
   "ground": {"turf": "leaf", "turf_sun": "turf", "turf_pale": "turf_sun", "turf_deep": "leaf_deep"},
-  "air": {"fog": "mist", "density": 0.0032, "mist_m": 7.0, "mist": 0.010, "ambient": "mist", "ambient_power": 0.50, "sun_power": 1.25},
+  "air": {"fog": "mist", "density": 0.0026, "mist_m": 7.0, "mist": 0.010, "ambient_power": 0.54, "sun_power": 1.25},
   "species": ["mangrove_a", "mangrove_b", "mangrove_c", "mangrove_a", "blossom"],
   "cover": [
    {"shape": "grass", "count": 4600, "seed": 3, "span_m": 52, "size": 1.3, "want": 1.0},
@@ -83,7 +83,7 @@
    {"w": 2.6, "p": [[188, -124], [184, -119], [174, -108]]},
    {"w": 2.2, "p": [[186, -124], [180, -134], [170, -139]]},
    {"w": 2.2, "p": [[166, -114], [150, -124], [138, -137], [122, -138], [106, -128]]},
-   {"w": 3.0, "p": [[-2, 29], [-12, 36], [-20, 40], [-34, 50], [-46, 60]]},
+   {"w": 3.0, "p": [[4, 23], [-2, 29], [-12, 36], [-20, 40], [-34, 50], [-46, 60]]},
    {"w": 2.6, "p": [[-57, 72], [-60, 78], [-64, 84], [-74, 97]]},
    {"w": 2.4, "p": [[-62, 82], [-72, 88]]},
    {"w": 2.0, "p": [[186, -119], [198, -104], [204, -96]]},

@@ -8,7 +8,7 @@ const SUN_PITCH: float = -41.0
 const WORLD_M: Array[float] = [-1000.0, 1100.0, -900.0, 1200.0]
 const SUN: float = 1.34
 const AMBIENT: float = 0.52
-const FOG: float = 0.00125
+const FOG: float = 0.0009
 const TEXEL_M: float = 3.0
 const SHORE_LOW: float = -6.0
 const SHORE_HIGH: float = 2.0
@@ -73,7 +73,7 @@ func _environment() -> void:
 	env.tonemap_exposure = 1.0
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.10
-	env.adjustment_saturation = 1.22
+	env.adjustment_saturation = 1.12
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.03

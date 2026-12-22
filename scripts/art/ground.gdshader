@@ -26,8 +26,8 @@ void fragment() {
 	vec3 n = normalize(wn);
 	vec4 mid = texture(paint, wp.xz * 0.061);
 	vec4 fine = texture(paint, wp.xz * 0.29 + 0.17);
-	float brush = mid.g * 0.55 + fine.g * 0.45;
-	vec3 col = turf_tone(wp.xz, cover) * (0.86 + 0.28 * brush);
+	float brush = mid.g * 0.30 + fine.g * 0.45 + mid.r * 0.25;
+	vec3 col = turf_tone(wp.xz, cover) * (0.90 + 0.20 * brush);
 
 	// Paths: packed earth with pale stones and a ragged grass edge.
 	float worn = smoothstep(0.40, 0.62, cover.r + (brush - 0.5) * 0.42 + (mid.r - 0.5) * 0.25);
@@ -64,7 +64,7 @@ void fragment() {
 	col = mix(col, rock, steep);
 
 	// Bumps from the same marks, by screen derivatives, so no extra texture is read.
-	float bump = steep * (facet * 0.55 + b * 0.30) + (1.0 - steep) * mid.g * 0.03;
+	float bump = steep * (facet * 0.55 + b * 0.30) + (1.0 - steep) * fine.r * 0.05;
 	vec3 dpx = dFdx(VERTEX);
 	vec3 dpy = dFdy(VERTEX);
 	vec3 r1 = cross(dpy, NORMAL);

@@ -116,6 +116,40 @@ func forest_floor() -> void:
 	await fly([-440, 290, 5], [-500, 330, 5])
 
 
+func landmarks() -> void:
+	await fly([120, 90, 24], [490, 600, 80])
+
+
+func fold() -> void:
+	await fly([240, -60, 14], [710, -350, 66])
+
+
+func lantern() -> void:
+	await fly([-160, -170, 14], [-520, -590, 50])
+
+
+func skiff() -> void:
+	await _world("quay", "DOCK", 90)
+	if App.hud != null:
+		App.hud.visible = false
+	var s: Node3D = App.world.skiff
+	s.global_position = Geo.to_world(-90, 20)
+	s.rotation.y = 0.9
+	s.set_physics_process(false)
+	App.world.player.camera.shot = {"from": Geo.to_world(-96.5, 15, 2.2), "look": s.global_position + Vector3.UP * 1.3}
+	for i: int in 70:
+		s._model.set_sail(1.0, 13.0)
+		await get_tree().physics_frame
+
+
+func post() -> void:
+	await fly([2.6, -3.2, 4.8], [-0.2, 1, 4.2])
+
+
+func plants() -> void:
+	await fly([-611, 440, 15.6], [-618, 446, 14.4])
+
+
 func budget() -> void:
 	## Prints what each part of the world adds to the last view.
 	var parts: Dictionary = {}

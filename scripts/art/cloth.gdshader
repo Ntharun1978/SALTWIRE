@@ -21,7 +21,7 @@ void fragment() {
 	vec4 weave = texture(paint, thread * 0.31);
 	ALBEDO = COLOR.rgb * (0.93 + 0.12 * weave.g);
 	if (!FRONT_FACING) {
-		NORMAL = -NORMAL;
+		NORMAL = -NORMAL; // Undo the engine's flip: both faces share the soft normal.
 	}
 	AO = 0.95;
 	ROUGHNESS = 1.0;

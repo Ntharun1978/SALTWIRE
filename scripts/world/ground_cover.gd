@@ -104,7 +104,7 @@ func _tuft() -> ArrayMesh:
 	rng.seed = 8
 	var v: PackedVector3Array = []
 	var uv: PackedVector2Array = []
-	for i: int in 8:
+	for i: int in 10:
 		var a: float = i * 2.4 + rng.randf()
 		var foot: Vector3 = Vector3(cos(a), 0, sin(a)) * sqrt(rng.randf()) * 0.46
 		var tall: float = rng.randf_range(0.26, 0.52)

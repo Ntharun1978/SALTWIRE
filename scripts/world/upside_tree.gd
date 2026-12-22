@@ -3,7 +3,7 @@ extends Node3D
 ## The landmark of Rainroot. Its crown is pressed into the ground, its trunk climbs out of it as a cable of
 ## twisted strands, and its roots spread across the sky with rain running up them.
 
-const TOP: float = 58.0
+const TOP: float = 68.0
 
 
 static func make(foot: Vector3) -> UpsideTree:
@@ -35,16 +35,16 @@ func _trunk() -> void:
 			var r: float = _radius(maxf(y, 0.0)) * (0.74 + 0.08 * sin(i * 2.0 + u * 6.0))
 			pts.append(Vector3(cos(a) * r, y, sin(a) * r))
 			rad.append(_radius(maxf(y, 0.0)) * (0.36 if i % 2 == 0 else 0.29))
-		k.tube(pts, rad, 7, [bark if i % 3 != 1 else dark], true, false)
+		k.tube(pts, rad, 7, [bark if i % 3 == 1 else dark], true, false)
 	k.cyl(Vector3(0, -5, 0), Vector3(0, TOP, 0), 4.4, 3.0, dark, 8)
 	# Roots against the sky. Each forks twice and trails threads.
 	var glow: MeshKit = MeshKit.new(42)
 	for i: int in 13:
 		var a: float = TAU * i / 13.0 + k.rng.randf_range(-0.16, 0.16)
 		var out: Vector3 = Vector3(cos(a), 0, sin(a))
-		var reach: float = k.rng.randf_range(20.0, 34.0) if i % 2 == 0 else k.rng.randf_range(12.0, 20.0)
-		var rise: float = k.rng.randf_range(4.0, 10.0) if i % 2 == 0 else k.rng.randf_range(12.0, 24.0)
-		_root(k, glow, Vector3(0, TOP - 4.0, 0) + out * 3.6, out, reach, rise, 1.7 if i % 2 == 0 else 1.25, 0, bark if i % 3 != 0 else dark)
+		var reach: float = k.rng.randf_range(30.0, 46.0) if i % 2 == 0 else k.rng.randf_range(16.0, 28.0)
+		var rise: float = k.rng.randf_range(5.0, 14.0) if i % 2 == 0 else k.rng.randf_range(16.0, 32.0)
+		_root(k, glow, Vector3(0, TOP - 4.0, 0) + out * 3.6, out, reach, rise, 2.5 if i % 2 == 0 else 1.9, 0, bark if i % 3 == 0 else dark)
 	_climbing_light(glow)
 	var body: MeshInstance3D = k.node()
 	add_child(body)

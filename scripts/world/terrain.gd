@@ -2,7 +2,7 @@ class_name Terrain
 extends Node3D
 ## One island's ground, built from data/terrain_r1.json: heights, collision and two levels of mesh detail.
 
-const CHUNK: int = 32
+const CHUNK: int = 40
 
 var area: String
 var cell: float
@@ -196,7 +196,7 @@ func _add_mesh() -> void:
 					top = maxf(top, heights[j * count + i])
 			if top < -4.5:
 				continue
-			for lod: Array in [[1, 0.0, 100.0], [2, 100.0, 230.0], [4, 230.0, 0.0]]:
+			for lod: Array in [[1, 0.0, 105.0], [2, 105.0, 230.0], [4, 230.0, 0.0]]:
 				var m: MeshInstance3D = MeshInstance3D.new()
 				m.mesh = _chunk(ci, cj, lod[0])
 				m.material_override = mat

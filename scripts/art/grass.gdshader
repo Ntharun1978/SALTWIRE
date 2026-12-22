@@ -30,7 +30,8 @@ void vertex() {
 	vec3 n = normalize(vec3(ground_at(xz - vec2(e, 0.0)) - ground_at(xz + vec2(e, 0.0)), 2.0 * e, ground_at(xz - vec2(0.0, e)) - ground_at(xz + vec2(0.0, e))));
 	tone = turf_tone(xz, cover);
 	float gleam = clamp(wind(xz, t).x * 0.55, 0.0, 0.5);
-	tone = mix(tone * 0.80, mix(tone, turf_pale, 0.30 + gleam * 0.5) * 1.06, tall);
+	float vary = fract(seed.w * 23.1);
+	tone = mix(tone * 0.66, mix(tone, turf_pale, 0.12 + 0.30 * vary + gleam * 0.5) * (0.86 + 0.26 * vary), smoothstep(0.0, 0.8, tall));
 	if (grow <= 0.0) {
 		at = vec3(0.0, -50.0, 0.0);
 	}
@@ -41,7 +42,7 @@ void vertex() {
 void fragment() {
 	ALBEDO = tone;
 	if (!FRONT_FACING) {
-		NORMAL = -NORMAL;
+		NORMAL = -NORMAL; // Undo the engine's flip: both faces share the soft normal.
 	}
 	AO = 0.72 + 0.28 * tall;
 	AO_LIGHT_AFFECT = 0.0;
