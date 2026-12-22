@@ -190,6 +190,9 @@ func test_camps_can_be_freed() -> String:
 		await bot.start("deep_rules", ["Q_00"], at(camp["at"][0] + 6, camp["at"][1] - 6, 9))
 		for other: Dictionary in Data.file("fights_r1")["camps"]:
 			App.world.fights._awake[other["id"] + "_cleared"] = true
+		for c: Creature in App.world.fights.creatures:
+			c.queue_free()
+		await bot.frames(2)
 		for entry: Array in camp["creatures"]:
 			App.world.fights.add_creature(entry[0], App.world.fights._camp_point(camp, entry), id)
 		var free: bool = await CampPilot.new(bot).play(75.0)

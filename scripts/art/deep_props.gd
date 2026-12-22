@@ -147,6 +147,6 @@ static func switch(k: MeshKit) -> void:
 	## One room's switch: a plate, a slot and a handle worn to its owner's hand.
 	k.box(Vector3.ZERO, Vector3(0.3, 0.52, 0.05), Color(0.62, 0.6, 0.56))
 	k.box(Vector3(0, 0, 0.03), Vector3(0.09, 0.34, 0.03), Color(0.2, 0.2, 0.24))
-	k.cyl(Vector3(0, -0.04, 0.03), Vector3(0, -0.14, 0.2), 0.03, 0.024, Color(0.85, 0.82, 0.74), 6)
-	k.ball(Vector3(0, -0.15, 0.22), Vector3(0.055, 0.055, 0.055), Color.WHITE, 7, 4)
+	k.cyl(Vector3(0, -0.04, 0.03), Vector3(0, -0.14, 0.2), 0.03, 0.024, Color(0.85, 0.82, 0.74), 4)
+	k.ball(Vector3(0, -0.15, 0.22), Vector3(0.055, 0.055, 0.055), Color.WHITE, 5, 3)
 	k.box(Vector3(0, 0.36, 0.01), Vector3(0.24, 0.12, 0.06), Color(0.75, 0.8, 0.9))
