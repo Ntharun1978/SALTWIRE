@@ -8,8 +8,8 @@
   "plumtree": {"shape": "broadleaf", "kind": 1, "low": "plum", "high": "lilac", "bark": "wood_dark"}
  },
  "kiln": {
-  "ground": {"turf": "moss", "turf_sun": "sage", "turf_pale": "mist", "turf_deep": "apron"},
-  "air": {"fog": "kiln_haze", "density": 0.0020, "mist_m": 4.0, "mist": 0.006, "ambient_power": 0.60, "sun_power": 1.32},
+  "ground": {"turf": "kiln_turf", "turf_sun": "kiln_turf_sun", "turf_pale": "kiln_ground", "turf_deep": "kiln_turf_deep"},
+  "air": {"fog": "kiln_haze", "density": 0.0014, "mist_m": 3.0, "mist": 0.005, "ambient_power": 0.48, "sun_power": 1.32},
   "grass": 0.75,
   "species": ["windtree", "windtree", "plumtree"],
   "cover": [

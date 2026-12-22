@@ -37,6 +37,7 @@ func set_awake(on: bool) -> void:
 	awake = on
 	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 	visible = on
+	terrain.set_far(not on)
 
 
 func keep_far(n: Node3D) -> void:

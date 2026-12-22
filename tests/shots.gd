@@ -22,6 +22,7 @@ func _run() -> void:
 	root.add_child(census)
 	for id: String in OS.get_cmdline_user_args():
 		_quiet()
+		load("res://scripts/world/region.gd").only = []
 		if id.begins_with("figure."):
 			await studio.call(id.trim_prefix("figure."))
 		for views: Node in sets:

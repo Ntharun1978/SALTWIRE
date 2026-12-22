@@ -12,6 +12,8 @@ var centre: Vector3
 var heights: PackedFloat32Array = []
 var cover: CoverMap
 var _spec: Dictionary
+var _tiles: Node3D = Node3D.new()
+var _whole: MeshInstance3D = null
 var _noise: FastNoiseLite = FastNoiseLite.new()
 
 
@@ -185,7 +187,25 @@ func _add_collision() -> void:
 	body.global_position = centre
 
 
+func set_far(on: bool) -> void:
+	## Across the sea the whole island is one coarse mesh and each kind of tree one group. That saves about 50 draw calls an island.
+	if on and _whole == null and _tiles.get_child_count() > 0:
+		_whole = MeshInstance3D.new()
+		_whole.mesh = _chunk(0, 0, 4, count - 1)
+		_whole.material_override = _tiles.get_child(0).material_override
+		_whole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_whole)
+		_whole.global_position = centre
+	if _whole != null:
+		_whole.visible = on
+	_tiles.visible = not on
+	for n: Node in get_children():
+		if n is Forest:
+			n.set_far(on)
+
+
 func _add_mesh() -> void:
+	add_child(_tiles)
 	var mat: ShaderMaterial = Art.own("ground")
 	Dressing.tint(mat, Dressing.block(area))
 	for cj: int in range(0, count - 1, CHUNK):
@@ -198,27 +218,27 @@ func _add_mesh() -> void:
 				continue
 			for lod: Array in [[1, 0.0, 105.0], [2, 105.0, 230.0], [4, 230.0, 0.0]]:
 				var m: MeshInstance3D = MeshInstance3D.new()
-				m.mesh = _chunk(ci, cj, lod[0])
+				m.mesh = _chunk(ci, cj, lod[0], CHUNK)
 				m.material_override = mat
 				m.visibility_range_begin = lod[1]
 				m.visibility_range_end = lod[2]
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if lod[0] > 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-				add_child(m)
+				_tiles.add_child(m)
 				m.global_position = centre + Vector3((ci + CHUNK / 2.0) * cell - half, 0, (cj + CHUNK / 2.0) * cell - half)
 
 
-func _chunk(ci: int, cj: int, step: int) -> ArrayMesh:
+func _chunk(ci: int, cj: int, step: int, span: int) -> ArrayMesh:
 	var v: PackedVector3Array = []
 	var n: PackedVector3Array = []
 	var c: PackedColorArray = []
 	var idx: PackedInt32Array = []
-	var w: int = int(mini(CHUNK, count - 1 - ci) / float(step)) + 1
-	var d: int = int(mini(CHUNK, count - 1 - cj) / float(step)) + 1
+	var w: int = int(mini(span, count - 1 - ci) / float(step)) + 1
+	var d: int = int(mini(span, count - 1 - cj) / float(step)) + 1
 	for j: int in d:
 		for i: int in w:
 			var gi: int = ci + i * step
 			var gj: int = cj + j * step
-			v.append(Vector3((i * step - CHUNK / 2.0) * cell, heights[gj * count + gi] - 0.12 * (step - 1), (j * step - CHUNK / 2.0) * cell))
+			v.append(Vector3((i * step - span / 2.0) * cell, heights[gj * count + gi] - 0.12 * (step - 1), (j * step - span / 2.0) * cell))
 			var l: float = heights[gj * count + maxi(gi - 1, 0)]
 			var r: float = heights[gj * count + mini(gi + 1, count - 1)]
 			var u: float = heights[maxi(gj - 1, 0) * count + gi]
@@ -228,6 +248,9 @@ func _chunk(ci: int, cj: int, step: int) -> ArrayMesh:
 	for j: int in d - 1:
 		for i: int in w - 1:
 			var a: int = j * w + i
+			# Deep sea floor is never seen.
+			if maxf(maxf(v[a].y, v[a + 1].y), maxf(v[a + w].y, v[a + w + 1].y)) < -4.5:
+				continue
 			idx.append_array([a, a + 1, a + w, a + 1, a + w + 1, a + w])
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)

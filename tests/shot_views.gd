@@ -127,6 +127,8 @@ func fly(from_enu: Array, look_enu: Array) -> void:
 	if App.hud != null:
 		App.hud.visible = false
 	var from: Vector3 = Geo.to_world(from_enu[0], from_enu[1], from_enu[2])
+	# The island under the camera wakes for Iri, not for the camera.
+	App.world.player.place(Vector3(from.x, App.world.ground_height(from) + 0.1, from.z), 0.0)
 	App.world.player.camera.shot = {"from": from, "look": Geo.to_world(look_enu[0], look_enu[1], look_enu[2])}
 	for i: int in 55:
 		await get_tree().physics_frame

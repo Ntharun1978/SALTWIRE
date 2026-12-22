@@ -17,8 +17,8 @@
   {"id": "FOLD_UNDER", "region": "C", "at": [-88, 84], "creatures": [["nipper", 0, 0], ["repeater", 6, -5]], "when": "Q_00"},
   {"id": "FOLD_SHELF", "region": "C", "at": [-52, 26], "creatures": [["repeater", 0, 0]], "when": "B_MC"},
   {"id": "FOLD_SOUTH", "region": "C", "at": [-60, -160], "creatures": [["repeater", 0, 0], ["nipper", 6, 2], ["nipper", -5, 4]], "when": "Q_00"},
-  {"id": "FOLD_EAST", "region": "C", "at": [128, 60], "creatures": [["repeater", 0, 0], ["repeater", 8, 4], ["knot", -6, -5]], "when": "Q_00"},
-  {"id": "FOLD_NORTH", "region": "C", "at": [20, 150], "creatures": [["nipper", 0, 0], ["repeater", 7, 0]], "when": "Q_00"}
+  {"id": "FOLD_EAST", "region": "C", "at": [128, 60], "creatures": [["repeater", 0, 0], ["drummer", 9, 4], ["knot", -6, -5]], "when": "Q_00"},
+  {"id": "FOLD_NORTH", "region": "C", "at": [20, 150], "creatures": [["nipper", 0, 0], ["drummer", 8, 0]], "when": "Q_00"}
  ],
  "MC": {
   "arena_r": 11.5,
