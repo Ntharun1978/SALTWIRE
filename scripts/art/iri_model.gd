@@ -1,14 +1,19 @@
 class_name IriModel
 extends Node3D
-## Grey-box Iri. Replaced by the rig in T-030.
+## Iri Sen. Body in iri_body, motion in iri_anim, cape in iri_cape, weapons in iri_arms.
+
+var rig: HumanRig
+var pose: Pose = Pose.new()
+var skin_mesh: MeshInstance3D
+
 
 func _ready() -> void:
-	var k: MeshKit = MeshKit.new()
-	k.box(Vector3(0, 0.4, 0), Vector3(0.36, 0.8, 0.26), Art.c("ink"))
-	k.box(Vector3(0, 1.05, 0.05), Vector3(0.6, 0.6, 0.36), Art.vermilion(), null, 0.6)
-	k.ball(Vector3(0, 1.48, 0), Vector3(0.16, 0.18, 0.16), Art.c("skin"))
-	k.ring(Vector3(0, 1.05, 0.28), Vector3.BACK, 0.15, 0.05, Art.c("brass"))
-	add_child(k.node())
+	var body: IriBody = IriBody.new()
+	rig = body.build()
+	add_child(rig)
+	skin_mesh = rig.dress(body.kit, Art.own("figure"))
+	set_meta("triangles", body.kit.triangles())
+	rig.hold(pose)
 
 
 func cue(_clip: String) -> void:
