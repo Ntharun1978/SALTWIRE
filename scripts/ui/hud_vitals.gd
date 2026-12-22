@@ -57,7 +57,7 @@ func _draw() -> void:
 	if low:
 		_draw_edges(0.5 + 0.2 * sin(_beat * 5.0))
 	var at: Vector2 = Vector2(App.safe_rect().position.x + 4, 13)
-	var w: float = 144.0 * full / 100.0
+	var w: float = bar_width()
 	var bar: Rect2 = Rect2(at, Vector2(w, 13))
 	var glass: Color = Ui.glass()
 	draw_style_box(Ui.box(Color(glass, 0.8), 7, 0, Color.WHITE if Ui.strong() else Color(Ui.col("brass_light"), 0.75), 1), bar.grow(1.5))
@@ -75,6 +75,16 @@ func _draw() -> void:
 	for i: int in p.max_dodges():
 		_draw_pip(Vector2(at.x + 9 + i * 21, y), clampf(p.dodge_charge - i, 0.0, 1.0))
 	_draw_arm(Vector2(at.x + 6 + p.max_dodges() * 21, y))
+
+
+static func bar_width() -> float:
+	return minf(144.0 * QuestBook.max_health() / 100.0, App.safe_rect().size.x * 0.25)
+
+
+static func middle_room(mid: float) -> float:
+	## Width free around the middle of the top edge, between the vitals and the corner buttons.
+	var s: Rect2 = App.safe_rect()
+	return 2.0 * minf(mid - (s.position.x + 4.0 + bar_width()), s.end.x - 106.0 - mid) - 28.0
 
 
 func _draw_pip(c: Vector2, fill: float) -> void:

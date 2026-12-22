@@ -6,6 +6,8 @@ extends Control
 const SPAN: float = 1.05
 const SHOW_S: float = 6.0
 
+## True while a banner or a tall stack of notes needs the space under the compass.
+var crowded: bool = false
 var _goal: String = ""
 var _words: float = 0.0
 var _alpha: float = 0.0
@@ -23,7 +25,7 @@ func _process(delta: float) -> void:
 	if world.player.idle_time > 2.5:
 		_words = maxf(_words, 0.5)
 	_words = maxf(_words - delta, 0.0)
-	_alpha = move_toward(_alpha, 1.0 if _words > 0.0 or Ui.strong() else 0.0, delta * 3.0)
+	_alpha = move_toward(_alpha, 1.0 if (_words > 0.0 or Ui.strong()) and not crowded else 0.0, delta * 3.0)
 	var at: Variant = world.tracked_point()
 	var far: int = roundi(Geo.flat_distance(at, world.player.global_position)) if at is Vector3 else -1
 	var turn: float = Geo.yaw_to(world.player.global_position, at) if at is Vector3 else 0.0
@@ -38,7 +40,7 @@ func _draw() -> void:
 	if world == null or world.player == null:
 		return
 	var s: Rect2 = App.safe_rect()
-	var w: float = minf(300.0, s.size.x * 0.36)
+	var w: float = minf(300.0, HudVitals.middle_room(size.x / 2.0) / 1.12)
 	var c: Vector2 = Vector2(size.x / 2.0, 20)
 	var yaw: float = world.camera_yaw()
 	_band(c, w)

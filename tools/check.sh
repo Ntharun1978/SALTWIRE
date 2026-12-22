@@ -5,4 +5,6 @@ OUT=$(godot --headless --path . --import 2>&1 | grep -E "SCRIPT ERROR|^ERROR|Par
 LOG=$(mktemp)
 godot --headless --path . --fixed-fps 60 --script res://tests/run_all.gd -- "$@" >"$LOG" 2>&1; CODE=$?
 grep -E "^FAIL|^SCRIPT ERROR|^ERROR|Parse Error|GDScript::reload" "$LOG" | sort | uniq -c | head -40
-tail -1 "$LOG"; rm "$LOG"; exit $CODE
+grep -E "tests, [0-9]+ failures" "$LOG" || echo "DID NOT FINISH"; # A script error stops a test half way, so it can never count as a pass.
+grep -qE "^SCRIPT ERROR|Parse Error" "$LOG" && { echo "SCRIPT ERRORS: not a pass"; CODE=1; }
+rm "$LOG"; exit $CODE

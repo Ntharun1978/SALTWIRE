@@ -32,6 +32,8 @@ func test_every_quay_point_is_reachable_on_foot() -> String:
 func test_every_layout_point_has_ground() -> String:
 	await bot.start("regions", ["Q_00"])
 	for area: String in ["quay", "rainroot"]:
+		bot.p.place(Data.point(area, "DOCK") + Vector3.UP * 0.1, 0.0)
+		await bot.frames(3)
 		for id: String in Data.file("layout_r1")[area]:
 			if id in ["BUOY_RING"]:
 				continue

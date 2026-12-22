@@ -1,6 +1,7 @@
 {
  "note": "Encounter tuning the brief leaves open. Seconds end in _s, metres in _m.",
- "creature": {
+ "scripts": {"nipper": "res://scripts/actors/nipper.gd", "knot": "res://scripts/actors/knot.gd"},
+  "creature": {
   "notice_m": 13,
   "notice_s": 0.7,
   "walk": 2.4,

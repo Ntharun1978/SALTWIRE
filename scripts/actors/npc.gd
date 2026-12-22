@@ -22,8 +22,8 @@ static func make(name_id: String, at: Vector3, face_yaw: float, clip: String = "
 
 
 func _ready() -> void:
-	var looks: Dictionary = Data.file("people_looks_r1") if FileAccess.file_exists("res://data/people_looks_r1.json") else {}
-	model = PersonModel.make(looks.get(who, {}))
+	add_to_group("people")
+	model = PersonModel.make(who)
 	add_child(model)
 	model.play(rest_clip)
 
@@ -71,5 +71,9 @@ func _notice() -> void:
 	if App.world == null or App.world.player == null:
 		return
 	var p: Vector3 = App.world.player.global_position
-	if p.distance_to(global_position) < 6.0:
-		model.look_at_point(p + Vector3.UP * 1.4)
+	model.look_at_point(p + Vector3.UP * 1.4 if p.distance_to(global_position) < 6.0 else null)
+
+
+func speak(on: bool) -> void:
+	if path.is_empty():
+		model.play("talk" if on else rest_clip)

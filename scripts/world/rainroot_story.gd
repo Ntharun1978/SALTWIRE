@@ -1,11 +1,10 @@
 class_name RainrootStory
-extends Node
+extends Chapter
 ## Quests A1 to A3 on Rainroot. Side stories and discoveries are in rainroot_side.gd.
 
 const FACES: Array[String] = ["leaf", "fish", "drum", "bird", "bell"]
 const WANTED: Array[String] = ["fish", "drum", "bird"]
 
-var world: Node
 var region: RegionRainroot
 var side: RainrootSide
 var lio: Npc
@@ -34,7 +33,7 @@ func _ready() -> void:
 	_make_rides()
 	var sluice: PulseSource = PulseSource.make(region.rings["SLUICE_RING"], region.rings["DRUM_RING"], func() -> bool: return step() >= 2 and not QuestBook.is_done("Q_A1"))
 	sluice.returned.connect(_open_sluice)
-	world.add_child(sluice)
+	region.add_child(sluice)
 	Events.scene_finished.connect(_on_scene)
 	Events.quest_completed.connect(func(_id: String) -> void: _restore())
 	_restore()
@@ -52,10 +51,10 @@ func step() -> int:
 
 func _make_people() -> void:
 	lio = Npc.make("Lio", at("LIO"), deg_to_rad(-60))
-	world.add_child(lio)
+	region.add_child(lio)
 	lio.on_talk(func() -> void: Dialogue.request("A1_ARRIVE"), func() -> bool: return step() == 0 and Dialogue.can_play("A1_ARRIVE") and not Dialogue.heard("A1_ARRIVE"))
 	daughter = Npc.make("Daughter", at("LIO") + Vector3(1.5, 0, 0.9), deg_to_rad(-30), "sleep")
-	world.add_child(daughter)
+	region.add_child(daughter)
 	daughter.on_talk(_compare, func() -> bool: return step() == 1 or (step() == 0 and Dialogue.heard("A1_ARRIVE")), "step_look")
 	ferry = Ferry.new()
 	ferry.world = world
@@ -74,7 +73,7 @@ func _make_tiles() -> void:
 		Etch.draw(k, symbols[i], 0.17, Art.c("ink"))
 		k.pop()
 		n.add_child(k.node())
-		world.add_child(n)
+		region.add_child(n)
 		n.global_position = region.on_ground(172 + (i - 1) * 1.7, -104)
 		n.rotation.y = 0.6
 		var take: Interactable = Interactable.make("step_take", 1.3, func() -> void: _take_tile(symbols[i]), func() -> bool: return step() < 2 and QuestBook.puzzle("tile", "") != symbols[i])
@@ -120,7 +119,7 @@ func _open_sluice() -> void:
 func _make_baskets() -> void:
 	for i: int in 3:
 		var root: Node3D = Node3D.new()
-		world.add_child(root)
+		region.add_child(root)
 		root.global_position = region.on_ground(-26 + i * 6.0, 43 + (i % 2) * 2.5)
 		var b: Node3D = Node3D.new()
 		b.position.y = 1.9
@@ -165,12 +164,12 @@ func _make_lift() -> void:
 	k.lathe([Vector2(2.25, 0.5), Vector2(1.9, 0.16), Vector2(0.0, -0.1)], 14, [Art.c("leaf_deep")], true, Vector2(1.0, 0.8))
 	k.cyl(Vector3(0, -0.1, 0), Vector3(0, -1.2, 0), 0.16, 0.05, Art.c("leaf_deep"), 7)
 	lift.add_child(k.node())
-	world.add_child(lift)
+	region.add_child(lift)
 	lift.global_position = at("RAIN_LIFT") + Vector3.UP * 0.05
 	for low: bool in [true, false]:
 		var ride: Interactable = Interactable.make("step_ride", 2.8, func() -> void: _ride_lift(low), func() -> bool: return baskets_match() and not riding and QuestBook.is_done("B_MA"))
 		ride.priority = 2
-		world.add_child(ride)
+		region.add_child(ride)
 		ride.global_position = at("RAIN_LIFT") if low else region.site("LIFT_TOP")
 
 
@@ -207,7 +206,7 @@ func _make_tangle() -> void:
 		k.pop()
 	k.box(Vector3(0.9, 1.0, 0.5), Vector3(0.34, 0.17, 0.03), Art.c("apricot"))
 	_tangle.add_child(k.node())
-	world.add_child(_tangle)
+	region.add_child(_tangle)
 	_tangle.global_position = region.on_ground(-61, 81)
 	var look: Interactable = Interactable.make("step_look", 2.4, func() -> void: Dialogue.request("A2_NAMES"), func() -> bool: return QuestBook.is_open("Q_A2") and baskets_match())
 	look.priority = 1
@@ -218,17 +217,17 @@ func _make_rides() -> void:
 	var wing: Interactable = Interactable.make("step_ride", 4.0, _ride_wing, func() -> bool: return QuestBook.is_done("B_MA") and region.hem.perched and not riding)
 	wing.priority = 1
 	wing.height = 4.0
-	world.add_child(wing)
+	region.add_child(wing)
 	wing.global_position = region.site("HEM_PERCH")
 	for id: String in ["SHORTCUT_RING_TOP", "SHORTCUT_RING_LOW"]:
 		var clasp: Interactable = Interactable.make("step_clasp", 2.6, world.player.thread.keep_bridge, func() -> bool:
 			var b: ThreadBridge = world.player.thread.bridge
 			return b != null and is_instance_valid(b) and b.formed and b.bridge_id == "BR_A_SHORTCUT")
 		clasp.priority = 1
-		world.add_child(clasp)
+		region.add_child(clasp)
 		clasp.global_position = at(id)
 	var slide: Interactable = Interactable.make("step_slide", 2.6, _slide, func() -> bool: return not riding)
-	world.add_child(slide)
+	region.add_child(slide)
 	slide.global_position = at("DISC_CROWN_NEST") + Vector3(-2.4, 0, -1.0)
 
 
@@ -269,7 +268,7 @@ func _restore() -> void:
 		k.pop()
 		_order.add_child(k.node())
 		_order.position = region.on_ground(-72, 94)
-		world.add_child.call_deferred(_order)
+		region.add_child.call_deferred(_order)
 		var read: Interactable = Interactable.make("step_read", 2.6, func() -> void: Dialogue.request("A3_NOTE"), func() -> bool: return QuestBook.is_open("Q_A3") and not Dialogue.heard("A3_NOTE"))
 		read.priority = 2
 		_order.add_child(read)

@@ -6,6 +6,7 @@
   "spool"
  ],
  "shuttle": {
+  "sound": "tune",
   "name": "Shuttle",
   "about": "Balanced three-hit chain.",
   "from": "",
@@ -43,6 +44,7 @@
   }
  },
  "needles": {
+  "sound": "strike_quick",
   "name": "Twin Needles",
   "about": "Fast five-hit flurry. Short reach.",
   "from": "B_MA",
@@ -92,6 +94,7 @@
   }
  },
  "spool": {
+  "sound": "strike_heavy",
   "name": "Great Spool",
   "about": "Two slow, heavy swings that hit everything around.",
   "from": "Q_00",

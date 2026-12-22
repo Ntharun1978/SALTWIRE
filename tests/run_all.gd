@@ -34,5 +34,9 @@ func _run() -> void:
 			else:
 				failures += 1
 				printerr("FAIL %s.%s: %s" % [file, test_name, error])
+	root.get_node("Audio").call("stop_layers", 0.1)
+	await create_timer(0.3).timeout
+	OS.delay_msec(120)  # the mixer runs in real time and lets go of stopped loops on its next pass
+	await create_timer(0.1).timeout
 	print("%d tests, %d failures" % [count, failures])
 	quit(1 if failures > 0 or count == 0 else 0)

@@ -1,5 +1,5 @@
 class_name QuayStory
-extends Node
+extends Chapter
 ## Q00, the last shift. The step number is saved, so a closed game resumes at the same lesson.
 
 const SCALE: int = 0
@@ -11,7 +11,6 @@ const NIPPER: int = 5
 const BUOY: int = 6
 const STAMP: int = 7
 
-var world: Node
 var seller: Npc
 var sela: Npc
 var customers: Array[Npc] = []
@@ -21,6 +20,7 @@ var _tags: Node3D
 var _nipper: Creature
 var _bell: Node3D
 var _roll: float = -1.0
+var season: HomeSeason
 var _region: Region
 
 
@@ -40,23 +40,26 @@ func at(id: String) -> Vector3:
 
 func _ready() -> void:
 	_region = world.regions["H"]
+	season = HomeSeason.new()
+	season.region = _region
+	_region.add_child(season)
 	sela = Npc.make("Sela", at("SELA_DESK") + Vector3(0.6, 0, -1.0), PI, "work")
-	world.add_child(sela)
+	_region.add_child(sela)
 	seller = Npc.make("Fish seller", at("CANAL_RING_E") + Vector3(2.2, 0, -1.2), PI / 2.0)
-	world.add_child(seller)
+	_region.add_child(seller)
 	for i: int in 4:
 		var c: Npc = Npc.make("Villager %d" % (i + 1), at("CANAL_RING_E") + Vector3(4.0 + i * 1.1, 0, 1.4 + (i % 2) * 1.0), PI / 2.0)
-		world.add_child(c)
+		_region.add_child(c)
 		customers.append(c)
 	_make_wheel()
 	_make_tags()
 	_make_bell()
 	var bench: Interactable = Interactable.make("step_bench", 2.4, func() -> void: App.push_screen("bench"), func() -> bool: return QuestBook.is_done("Q_00"))
-	world.add_child(bench)
+	_region.add_child(bench)
 	bench.global_position = at("BENCH")
 	var buoy: PulseSource = PulseSource.make(_region.rings["BUOY_RING"], _region.rings["BELL_RING"], func() -> bool: return step() == BUOY)
 	buoy.returned.connect(_ring_bell)
-	world.add_child(buoy)
+	_region.add_child(buoy)
 	Events.scene_finished.connect(_on_scene)
 	Events.post_stamped.connect(_on_stamp)
 	if QuestBook.is_done("Q_00") or step() > CANAL:
@@ -74,14 +77,14 @@ func _make_wheel() -> void:
 		k.cyl(Vector3.ZERO, d * 0.55, 0.045, 0.035, Art.c("brass_dark"), 5)
 	k.ball(Vector3.ZERO, Vector3(0.14, 0.14, 0.1), Art.c("brass"), 8, 5)
 	_wheel.add_child(k.node())
-	world.add_child(_wheel)
+	_region.add_child(_wheel)
 	var take: Interactable = Interactable.make("step_take", 2.2, _take_wheel, func() -> bool: return step() == WHEEL and _roll < 0.0)
 	take.priority = 2
 	_wheel.add_child(take)
 	_place_wheel()
 	var fit: Interactable = Interactable.make("step_use", 2.6, _fit_wheel, func() -> bool: return step() == REFIT)
 	fit.priority = 2
-	world.add_child(fit)
+	_region.add_child(fit)
 	fit.global_position = at("WALL_MAP")
 
 
@@ -106,7 +109,7 @@ func _make_tags() -> void:
 		k.pop()
 	k.box(Vector3(0.3, 0.06, 0.8), Vector3(0.44, 0.03, 0.22), Art.c("apricot"))
 	_tags.add_child(k.node(null, false))
-	world.add_child(_tags)
+	_region.add_child(_tags)
 	_tags.global_position = at("WALL_MAP")
 	_tags.visible = step() == TAG
 	var read: Interactable = Interactable.make("step_read", 2.4, func() -> void: Dialogue.request("Q00_VOICE"), func() -> bool: return step() == TAG)
@@ -121,7 +124,7 @@ func _make_bell() -> void:
 	k.lathe([Vector2(0.62, -0.7), Vector2(0.52, -0.5), Vector2(0.38, 0.0), Vector2(0.24, 0.3), Vector2(0.0, 0.42)], 14, [Art.c("brass")])
 	k.cyl(Vector3(0, -0.3, 0), Vector3(0, -0.85, 0), 0.05, 0.1, Art.c("brass_dark"), 6)
 	_bell.add_child(k.node())
-	world.add_child(_bell)
+	_region.add_child(_bell)
 	_bell.global_position = at("BELL_RING") + Vector3(0, 3.6, -0.6)
 
 
@@ -258,7 +261,7 @@ func _show_leads() -> void:
 	cam.yaw = Geo.yaw_to(world.player.global_position, Data.origin("rainroot"))
 
 
-func goal() -> Variant:
+func goal(_id: String = "") -> Variant:
 	match step():
 		WHEEL: return _wheel.global_position
 		REFIT, TAG: return at("WALL_MAP")
@@ -267,3 +270,11 @@ func goal() -> Variant:
 		BUOY: return at("BUOY_RING")
 		STAMP: return at("POST_H0")
 	return null
+
+
+func goal_line(_id: String) -> String:
+	return Data.text("q00_goal_%d" % step())
+
+
+func allows_stamp() -> bool:
+	return QuestBook.is_done("Q_00") or step() >= STAMP

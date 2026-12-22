@@ -34,6 +34,7 @@ func _process(_delta: float) -> void:
 	talk.visible = clear and Dialogue.is_blocking()
 	notes.visible = clear and not photo
 	notes.floor_y = _notes_floor()
+	status.compass.crowded = moments.is_showing() or notes.top_y < 48.0 + Ui.px(13) + Ui.px(17) * 2.4
 
 
 func _notes_floor() -> float:

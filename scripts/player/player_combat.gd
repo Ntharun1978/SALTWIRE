@@ -132,7 +132,7 @@ func swap(step: int = 1) -> void:
 	QuestBook.set_puzzle("weapon", have[posmod(have.find(weapon()) + step, have.size())], false)
 	chain = 0
 	p.visual.cue("swap")
-	Audio.play("thread_lock", p.global_position)
+	Audio.play("swap", p.global_position)
 
 
 func try_strike() -> bool:
@@ -192,7 +192,8 @@ func strike(delta: float) -> void:
 func _finish_hit() -> void:
 	_struck = true
 	_since_hit = 0.0
-	Audio.play("strike_%d" % (mini(chain, 2) + 1), p.global_position)
+	var sound: String = "strike_heavy" if swing_kind == "drop" else str(arms[weapon()]["sound"])
+	Audio.play(sound if sound != "tune" else "strike_%d" % (mini(chain, 2) + 1), p.global_position)
 	_land_hit()
 	if swing_kind == "chain":
 		chain = (chain + 1) % arms[weapon()]["chain"].size()
@@ -254,6 +255,8 @@ func _land_hit() -> void:
 	hits.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _gap(a) < _gap(b))
 	for e: Node3D in hits if swing.get("all", false) else hits.slice(0, 1):
 		e.take_hit(float(swing["damage"]), p.global_position)
+		var spark: String = "heavy" if swing_kind == "drop" else str({"needles": "needle", "spool": "heavy"}.get(weapon(), "hit"))
+		Burst.at(p.get_parent(), e.clasp_point(), spark)
 
 
 func _gap(e: Node3D) -> float:
@@ -329,7 +332,7 @@ func damage_for(kind: String) -> float:
 
 func hurt(kind: String) -> bool:
 	## Applies one light or heavy hit. Returns false if it was avoided.
-	if p.state in [Player.State.DOWN, Player.State.TALK, Player.State.SKIFF] or is_protected():
+	if p.state in [Player.State.DOWN, Player.State.TALK, Player.State.SKIFF] or is_protected() or Dialogue.is_blocking():
 		return false
 	_lose(damage_for(kind))
 	protection = float(Data.tune("player", "hit_protection_s"))
@@ -342,7 +345,7 @@ func hurt(kind: String) -> bool:
 
 func hurt_field(delta: float) -> void:
 	## Steady harm from standing in something. It never staggers.
-	if not is_protected() and not p.state in [Player.State.DOWN, Player.State.TALK]:
+	if not is_protected() and not Dialogue.is_blocking() and not p.state in [Player.State.DOWN, Player.State.TALK]:
 		_lose(damage_for("field_per_s") * delta, false)
 
 

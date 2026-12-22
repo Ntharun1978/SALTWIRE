@@ -274,6 +274,8 @@ func order() -> String:
 	await settle()
 	if not await wait_for(func() -> bool: return QuestBook.is_done("Q_A3"), 12.0):
 		return "Q_A3 did not complete"
+	if Data.max_release() > 1:
+		return "" if await wait_for(func() -> bool: return Dialogue.heard("RADIO_1") or Dialogue.current == "RADIO_1", 20.0) else "Sela never called"
 	if not await wait_for(func() -> bool: return App.has_screen("ending"), 20.0):
 		return "no ending card (queue %s, current %s)" % [SaveStore.state["scene_queue"], Dialogue.current]
 	App.pop_all()

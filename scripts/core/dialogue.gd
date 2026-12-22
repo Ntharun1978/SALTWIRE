@@ -3,6 +3,8 @@ extends Node
 
 var current: String = ""
 var line_index: int = -1
+## The lines of the current scene that fit what the player has already done.
+var lines: Array = []
 var waiting_for_choice: bool = false
 var log_lines: Array[Dictionary] = []
 ## The world raises this while a scene must not start, such as during a fight.
@@ -42,6 +44,15 @@ func can_play(id: String) -> bool:
 	return true
 
 
+func lines_for(id: String) -> Array:
+	## A line may carry a third entry: a quest that must be done, or "!" and one that must not be.
+	return Data.scene(id)["lines"].filter(func(l: Array) -> bool:
+		if l.size() < 3:
+			return true
+		var no: bool = l[2].begins_with("!")
+		return QuestBook.is_done(l[2].trim_prefix("!")) != no)
+
+
 func heard(id: String) -> bool:
 	return id in SaveStore.state.get("scenes_heard", [])
 
@@ -64,6 +75,7 @@ func _start_next() -> void:
 		if held and not is_bark(id):
 			continue
 		current = id
+		lines = lines_for(id)
 		line_index = -1
 		waiting_for_choice = false
 		Events.scene_started.emit(id)
@@ -76,8 +88,8 @@ func advance() -> void:
 		return
 	var s: Dictionary = Data.scene(current)
 	line_index += 1
-	if line_index < s["lines"].size():
-		var line: Array = s["lines"][line_index]
+	if line_index < lines.size():
+		var line: Array = lines[line_index]
 		log_lines.append({"who": line[0], "text": line[1], "scene": current})
 		_bark_time = 1.6 + String(line[1]).length() * 0.045
 		Events.line_shown.emit(line[0], line[1])
@@ -92,10 +104,9 @@ func skip() -> void:
 	## Jumps to the end, but stops in front of a choice.
 	if current == "" or waiting_for_choice:
 		return
-	var s: Dictionary = Data.scene(current)
-	for i: int in range(line_index + 1, s["lines"].size()):
-		log_lines.append({"who": s["lines"][i][0], "text": s["lines"][i][1], "scene": current})
-	line_index = s["lines"].size() - 1
+	for i: int in range(line_index + 1, lines.size()):
+		log_lines.append({"who": lines[i][0], "text": lines[i][1], "scene": current})
+	line_index = lines.size() - 1
 	advance()
 
 

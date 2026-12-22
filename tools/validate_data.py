@@ -1,6 +1,13 @@
 """Usage: python3 tools/validate_data.py   (exit code 0 means every check passed)"""
 import itertools, json, math, pathlib, sys
 D = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in pathlib.Path("data").glob("*.json")}
+def joined(a, b):
+    if isinstance(a, list): return a + b
+    if isinstance(a, dict): return {**a, **{k: joined(a[k], v) if k in a else v for k, v in b.items()}}
+    return b
+for k in sorted(k for k in D if k[-3:-1] == "_r" and k[-1] in "23456789"):  # layout_r2.json adds to layout_r1.json
+    base = k[:-3] + "_r1" if k[:-3] + "_r1" in D else k[:-3]
+    D[base] = joined(D[base], D.pop(k))
 T, Q, B, errors = D["tuning"], D["quests"], D["bosses"], []
 def need(ok, msg):
     if not ok: errors.append(msg)
@@ -50,7 +57,8 @@ for s in D["dialogue"]["scenes"]:
     earliest = max(s.get("min_slips", 0), sum(g.startswith("slip_") for h in held for g in Q[h]["grants"]))
     for f in s.get("facts", []):
         need(earliest >= D["dialogue"]["facts"][f], f"{s['id']} reveals {f} too early")
-    for who, line in s["lines"]:
+    for who, line, *only in s["lines"]:
+        need(all(o.lstrip("!") in Q for o in only), f"{s['id']}: unknown quest in {only}")
         need(len(line) <= D["dialogue"]["max_chars"], f"{s['id']}: line too long: {line[:30]}")
 
 # 4. Bosses: a player who starts 1.5 s late can still fill an opening's limit
@@ -74,7 +82,7 @@ for eid, e in D["enemies"].items(): need(len(e["tells"]) >= 2, f"{eid}: needs tw
 L = D["layout_r1"]
 for area, a, b, kind in L["thread_pairs"]:
     d = math.dist(L[area][a], L[area][b])
-    if kind == "base": need(d <= T["thread"]["range_m"], f"{a}-{b}: {d:.1f} m is too far")
+    if kind in ("base", "shade"): need(d <= T["thread"]["range_m"], f"{a}-{b}: {d:.1f} m is too far")
     else: need(T["thread"]["range_m"] < d <= T["thread"]["range_rootline_m"], f"{a}-{b}: {d:.1f} m")
 
 # 6. Touch buttons: size, gaps and screen edges

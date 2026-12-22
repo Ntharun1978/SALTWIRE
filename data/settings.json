@@ -94,6 +94,13 @@
   "kind": "bool"
  },
  {
+  "id": "glide_toggle",
+  "group": "Controls",
+  "label": "Tap once to glide",
+  "default": false,
+  "kind": "bool"
+ },
+ {
   "id": "floating_stick",
   "group": "Controls",
   "label": "Floating stick",

@@ -2,7 +2,7 @@ class_name ThreadRing
 extends Node3D
 ## One brass ring. Rings with the same etching can be linked.
 
-## "bridge", "signal" or "rope".
+## "bridge", "signal", "rope" or "shade".
 var kind: String = "bridge"
 var ring_id: String = ""
 var partners: Array[String] = []
@@ -10,6 +10,7 @@ var etch: String = "ring"
 ## Signal links only. True for the side that sends the pulse.
 var is_source: bool = false
 var needs_rootline: bool = false
+var needs_shade: bool = false
 ## Set when a link through this pair becomes a permanent road, such as BR_A_SHORTCUT.
 var bridge_id: String = ""
 var enabled: Callable = Callable()
@@ -40,8 +41,7 @@ func _ready() -> void:
 	spin.add_child(k.node(_mat, false))
 	if kind != "signal" or not is_source:
 		var post: MeshKit = MeshKit.new()
-		post.cyl(Vector3(0, 0, 0), Vector3(0, 0.62, 0), 0.13, 0.08, Art.c("brass_dark"), 7)
-		post.box(Vector3(0, 0.05, 0), Vector3(0.55, 0.1, 0.55), Art.c("stone_dark"))
+		post.lathe([Vector2(0.36, 0.0), Vector2(0.36, 0.10), Vector2(0.24, 0.13), Vector2(0.11, 0.22), Vector2(0.075, 0.48), Vector2(0.13, 0.58), Vector2(0.0, 0.64)], 9, [Art.c("stone_dark"), Art.c("stone"), Art.mat("brass_dark", Art.BRASS), Art.mat("brass", Art.BRASS), Art.mat("brass", Art.BRASS), Art.mat("brass", Art.BRASS)])
 		if needs_rootline:
 			for i: int in 5:
 				var a: float = TAU * i / 5.0

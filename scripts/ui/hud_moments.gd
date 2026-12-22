@@ -30,6 +30,10 @@ func clear() -> void:
 	_left = 0.0
 
 
+func is_showing() -> bool:
+	return _card != null
+
+
 func place(region: String) -> void:
 	_queue.append(_place_card.bind(region))
 
@@ -70,7 +74,7 @@ func _show(card: Control) -> void:
 
 func _top() -> float:
 	## Under the compass and its words.
-	return minf(46.0 + Ui.px(13) + Ui.px(17) * 2.0, size.y * 0.36)
+	return 44.0 + Ui.px(13) + (Ui.px(16) + 24.0 if App.world.boss != null else 0.0)
 
 
 func _hush(c: Control) -> void:
@@ -88,7 +92,8 @@ func _dark(over: String, big: String, stamp: StampView, size_px: float = 28.0) -
 		Motion.thump(stamp, 0.18)
 	var v: VBoxContainer = Ui.column(0)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	var room: float = App.safe_rect().size.x - 130.0
+	# Between the outer buttons, which stay in reach while the card shows.
+	var room: float = App.safe_rect().size.x - 176.0 - (74.0 if stamp != null else 0.0)
 	var name_label: Label = Ui.light(Ui._label(big, Ui.capitals(800), size_px, Ui.ink(), false))
 	while name_label.get_theme_font("font").get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, name_label.get_theme_font_size("font_size")).x > room and size_px > 14.0:
 		size_px -= 1.0

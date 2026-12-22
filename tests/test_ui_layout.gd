@@ -72,9 +72,8 @@ func _title(c: Control) -> String:
 
 
 func _done() -> String:
-	App.pop_all()
-	App.leave_world()
-	Settings.set_value("text_size", 1.0)
+	_size_window(Data.file("hud")["test_screens_dp"][2])
+	TestKit.fresh(get_tree(), "ui_layout")
 	var first: Array[String] = _faults.slice(0, 12)
 	var n: int = _faults.size()
 	_faults.clear()
@@ -123,6 +122,8 @@ func test_talk_and_banners_fit() -> String:
 
 func _enter() -> void:
 	TestKit.fresh(get_tree(), "ui_layout")
+	# The world before this one is freed at the end of the frame.
+	await get_tree().process_frame
 	SaveStore.new_game(1)
 	App.enter_world()
 	await TestKit.frames(get_tree(), 3)
@@ -130,3 +131,33 @@ func _enter() -> void:
 	QuestBook.set_puzzle("has_flask", true)
 	SaveStore.state["scene_queue"].clear()
 	Dialogue.reset()
+
+
+func test_speech_leaves_faces_free() -> String:
+	## The camera puts faces above the strip, so the strip keeps to the lowest third at normal text size.
+	await _enter()
+	var worst: float = 0.0
+	for s: Array in Data.file("hud")["test_screens_dp"]:
+		_size_window(s)
+		for t: float in TEXT:
+			Settings.set_value("text_size", t)
+			Dialogue.current = "A1_ARRIVE"
+			Events.line_shown.emit("Lio", "It’s what the sign says. It said Thursday a minute ago.")
+			for i: int in 4:
+				await get_tree().process_frame
+			var where: String = "speech at %dx%d text %.2f" % [s[0], s[1], t]
+			_check(App.hud.talk, where)
+			if t <= 1.0:
+				worst = maxf(worst, 1.0 - App.hud.talk.top_edge() / float(s[1]))
+			Events.choice_requested.emit("C_JAYA_MARK", ["A painted stripe", "A carved flower"])
+			for i: int in 4:
+				await get_tree().process_frame
+			_check(App.hud.talk, "choice, " + where)
+			if t <= 1.0:
+				worst = maxf(worst, 1.0 - App.hud.talk.top_edge() / float(s[1]))
+			if App.hud.touch.visible or App.hud.status.visible:
+				_faults.append("%s: play controls show during speech" % where)
+			Dialogue.reset()
+	if worst > 0.36:
+		_faults.append("the strip takes %d%% of the height" % roundi(worst * 100.0))
+	return _done()

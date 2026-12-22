@@ -13,6 +13,7 @@ func _init() -> void:
 	if files.is_empty():
 		for file_name: String in DirAccess.get_files_at(DIR):
 			_load_file(file_name)
+	_fold_releases()
 	tuning = files.get("tuning", {})
 
 
@@ -24,6 +25,38 @@ func _load_file(file_name: String) -> void:
 		push_error("Could not parse %s" % file_name)
 		return
 	files[file_name.get_basename()] = parsed
+
+
+func _fold_releases() -> void:
+	## layout_r2.json adds to layout_r1.json, strings_r3.json adds to strings.json, and so on.
+	var late: Array = files.keys().filter(func(k: String) -> bool: return RegEx.create_from_string("_r[2-9]$").search(k) != null)
+	late.sort()
+	for id: String in late:
+		var stem: String = id.left(-3)
+		var base: String = stem + "_r1" if files.has(stem + "_r1") else stem
+		if not files.has(base):
+			push_error("%s has no base file" % id)
+			continue
+		files[base] = _joined(files[base], files[id])
+		files.erase(id)
+
+
+static func _joined(a: Variant, b: Variant) -> Variant:
+	if a is Array and b is Array:
+		return a + b
+	if a is Dictionary and b is Dictionary:
+		for k: String in b:
+			a[k] = _joined(a[k], b[k]) if a.has(k) else b[k]
+		return a
+	return b
+
+
+func region(id: String) -> Dictionary:
+	return files["regions"]["regions"][id]
+
+
+func area_of(id: String) -> String:
+	return region(id)["area"]
 
 
 func file(id: String) -> Variant:
@@ -44,6 +77,12 @@ func enemy(id: String) -> Dictionary:
 
 func quest(id: String) -> Dictionary:
 	return files["quests"].get(id, {})
+
+
+func quest_title(id: String) -> String:
+	## Fights are listed under the name of who is waiting there.
+	var q: Dictionary = quest(id)
+	return boss(q["boss"])["name"] if q.has("boss") else q["title"]
 
 
 func scene(id: String) -> Dictionary:

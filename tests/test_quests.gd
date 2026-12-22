@@ -19,6 +19,18 @@ func test_complete_twice_grants_once() -> String:
 
 
 func test_requirements_and_release_gate() -> String:
+	Data.tuning["project"]["max_release"] = 1
+	var why: String = _gate()
+	Data.tuning["project"]["max_release"] = 5
+	if why != "":
+		return why
+	for id: String in ["Q_B1", "Q_C1", "Q_D1"]:
+		if not QuestBook.is_open(id):
+			return id + " is not open after Q_00 in the full game"
+	return "" if not QuestBook.is_open("Q_40") else "the channel is open early"
+
+
+func _gate() -> String:
 	_start()
 	if QuestBook.complete("B_MA"):
 		return "a locked quest completed"

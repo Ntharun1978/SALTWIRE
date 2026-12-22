@@ -4,7 +4,7 @@ extends Control
 var _chart: Button
 var _pause: Button
 var _vitals: HudVitals
-var _compass: HudCompass
+var compass: HudCompass
 var _boss: HudBoss
 var _hint: PanelContainer
 
@@ -12,9 +12,9 @@ var _hint: PanelContainer
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vitals = HudVitals.new()
-	_compass = HudCompass.new()
+	compass = HudCompass.new()
 	_boss = HudBoss.new()
-	for c: Control in [_vitals, _compass, _boss]:
+	for c: Control in [_vitals, compass, _boss]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(c)
@@ -49,7 +49,7 @@ func _process(_delta: float) -> void:
 	_chart.size = Vector2(48, 48)
 	if App.world == null or App.world.player == null:
 		return
-	_compass.visible = App.world.boss == null
+	compass.visible = App.world.boss == null
 	_boss.visible = App.world.boss != null
 	_hint.visible = App.world.player.thread.is_previewing() and not Settings.get_value("tap_to_cycle")
 	if _hint.visible:

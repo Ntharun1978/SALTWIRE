@@ -5,6 +5,7 @@ const KEEP_S: float = 2.6
 
 ## The lowest line the stack may use. The HUD moves it for the speech strip and the weapon button.
 var floor_y: float = 0.0
+var top_y: float = 9999.0
 var _notes: Array[Dictionary] = []
 
 
@@ -92,6 +93,7 @@ func _words(text: String, f: Font, base: float, ink: Color) -> Label:
 
 func _process(delta: float) -> void:
 	if _notes.is_empty():
+		top_y = 9999.0
 		return
 	for n: Dictionary in _notes.duplicate():
 		n["left"] -= delta
@@ -105,9 +107,11 @@ func _process(delta: float) -> void:
 
 func _stack() -> void:
 	var y: float = floor_y
+	top_y = 9999.0
 	for i: int in range(_notes.size() - 1, -1, -1):
 		var box: PanelContainer = _notes[i]["box"]
 		box.size = box.get_combined_minimum_size()
 		y -= box.size.y
+		top_y = y
 		box.position = Vector2(roundf((size.x - box.size.x) / 2.0), y)
 		y -= 6.0

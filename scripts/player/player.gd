@@ -2,7 +2,7 @@ class_name Player
 extends CharacterBody3D
 ## Iri. Owns her state and hands each frame to the part that handles it.
 
-enum State {GROUND, AIR, MANTLE, SWIM, CLIMB, DODGE, STRIKE, HURT, DRINK, THREAD, SKIFF, TALK, DOWN}
+enum State {GROUND, AIR, MANTLE, SWIM, CLIMB, DODGE, STRIKE, HURT, DRINK, THREAD, SKIFF, TALK, DOWN, GLIDE}
 
 const HEIGHT: float = 1.62
 const RADIUS: float = 0.32
@@ -13,6 +13,7 @@ var world: Node = null
 var camera: CameraRig
 var mover: PlayerMove
 var combat: PlayerCombat
+var air: PlayerAir
 var thread: ThreadTool
 var visual: Node3D
 var interactor: Interactor
@@ -52,6 +53,7 @@ func _ready() -> void:
 	add_child(visual)
 	mover = PlayerMove.new(self)
 	combat = PlayerCombat.new(self)
+	air = PlayerAir.new(self)
 	thread = ThreadTool.new()
 	thread.player = self
 	add_child(thread)
@@ -74,11 +76,19 @@ func set_state(next: State) -> void:
 func _physics_process(delta: float) -> void:
 	state_time += delta
 	combat.tick(delta)
+	air.tick(delta)
+	if Dialogue.is_blocking() and state in [State.GROUND, State.AIR, State.SWIM]:
+		if state != State.SWIM:
+			mover.drift(delta)
+		thread.cancel()
+		visual.animate(self, delta)
+		return
 	idle_time = 0.0 if Geo.flat(velocity).length() > 0.4 else idle_time + delta
 	match state:
 		State.GROUND, State.AIR:
-			if not _start_action():
+			if not _start_action() and not air.try_glide(delta):
 				mover.walk(delta)
+		State.GLIDE: air.glide(delta)
 		State.SWIM:
 			if not interactor.try_step():
 				mover.swim(delta)
@@ -109,6 +119,8 @@ func _start_action() -> bool:
 	if Input.is_action_just_pressed("step"):
 		if interactor.try_step():
 			return true
+		if air.try_lift():
+			return false
 		mover.buffer_jump()
 	return false
 
@@ -134,11 +146,13 @@ func place(at: Vector3, face_yaw: float) -> void:
 	leave_skiff()
 	set_state(State.GROUND)
 	velocity = Vector3.ZERO
+	world.wake_regions(at)
 	global_position = at
 	yaw = face_yaw
 	visual.rotation.y = yaw
 	thread.cancel()
 	mover.reset()
+	air.reset()
 	camera.snap_behind()
 
 

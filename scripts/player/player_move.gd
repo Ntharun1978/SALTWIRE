@@ -84,11 +84,13 @@ func walk(delta: float) -> void:
 		p.set_state(Player.State.SWIM)
 		p.velocity.y = 0.0
 		Audio.play("step_wet", p.global_position)
+		Burst.at(p.get_parent(), Vector3(p.global_position.x, 0.05, p.global_position.z), "splash")
 		return
 	_try_mantle(wish, grounded)
 	if p.is_on_floor():
 		if not grounded:
 			p.visual.cue("land")
+			Burst.at(p.get_parent(), p.global_position, "dust")
 			_step_sound()
 		_step_dist += flat.length() * delta
 		if _step_dist > (1.1 if flat.length() < 3.0 else 1.9):
@@ -165,6 +167,12 @@ func _try_mantle(wish: Vector3, grounded: bool) -> void:
 	_mantle_to = top["position"] + dir * 0.12 + Vector3.UP * 0.02
 	p.yaw = atan2(-dir.x, -dir.z)
 	p.set_state(Player.State.MANTLE)
+
+
+func catch_edge(dir: Vector3) -> void:
+	## A glide that meets a ledge ends in a climb over it.
+	if dir.length() > 0.1:
+		_try_mantle(dir.normalized(), false)
 
 
 func mantle(_delta: float) -> void:

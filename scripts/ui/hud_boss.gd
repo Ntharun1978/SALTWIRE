@@ -37,11 +37,12 @@ func _draw() -> void:
 	if boss == null:
 		return
 	var s: Rect2 = App.safe_rect()
-	var w: float = minf(360.0, s.size.x * 0.40) * (0.4 + 0.6 * ease(_grow, 0.3))
+	var clear: float = HudVitals.middle_room(size.x / 2.0)
+	var w: float = minf(360.0, minf(s.size.x * 0.40, clear - 24.0)) * (0.4 + 0.6 * ease(_grow, 0.3))
 	var mid: float = size.x / 2.0
 	var px: int = Ui.px(16)
 	var f: Font = Ui.capitals(800)
-	var room: float = minf(s.size.x * 0.44, 420.0)
+	var room: float = minf(clear, 420.0)
 	while px > 11 and f.get_string_size(boss.display_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 		px -= 1
 	var base: float = 6.0 + px
