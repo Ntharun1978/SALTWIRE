@@ -110,6 +110,14 @@ func skip() -> void:
 	advance()
 
 
+func hush() -> void:
+	## Drops everything that is still being called out, for a moment that has to be silent.
+	var queue: Array = SaveStore.state["scene_queue"]
+	queue.assign(queue.filter(func(id: String) -> bool: return not is_bark(id)))
+	if current != "" and is_bark(current):
+		_finish()
+
+
 func choose(option: int) -> void:
 	if not waiting_for_choice:
 		return

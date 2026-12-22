@@ -8,6 +8,7 @@ var quay: QuayStory:
 	get: return chapters["H"]
 var rain: RainrootStory:
 	get: return chapters["A"]
+var after: AfterEnding
 var _fog_said: float = -99.0
 var _clock: float = 0.0
 
@@ -20,6 +21,9 @@ func _ready() -> void:
 		c.world = world
 		chapters[id] = c
 		add_child(c)
+	after = AfterEnding.new()
+	after.world = world
+	add_child(after)
 	Events.scene_finished.connect(_on_scene)
 	Events.quest_completed.connect(_on_quest)
 	_catch_up.call_deferred()

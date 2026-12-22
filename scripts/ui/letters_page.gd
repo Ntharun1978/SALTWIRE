@@ -16,6 +16,9 @@ static func make(single: bool, changed: Callable) -> Control:
 		v.add_child(heading(Data.text("letters_side"), "letter_open"))
 		v.add_child(_cards(side, single, changed))
 	_add_finds(v, single)
+	if QuestBook.puzzle("tuck_route", false):
+		v.add_child(heading(Data.text("route_title"), "travel"))
+		v.add_child(Ui.card(Ui.note(Data.text("route_body"), 16.5), 14))
 	var done: Array = SaveStore.state["quests_done"]
 	if not done.is_empty():
 		v.add_child(heading("%s · %d" % [Data.text("letters_done"), done.size()], "check"))

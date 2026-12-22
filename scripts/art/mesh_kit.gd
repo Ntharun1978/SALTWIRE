@@ -254,6 +254,21 @@ func cone_roof(centre: Vector3, size: Vector3, col: Color, over: float = 0.5) ->
 	quad(d, c, b, a, col.darkened(0.35))
 
 
+func drop_backs(front: Vector3) -> void:
+	## Forgets every face that looks away from `front`. For scenery that is only ever seen from one side.
+	var v: PackedVector3Array = []
+	var n: PackedVector3Array = []
+	var c: PackedColorArray = []
+	for i: int in range(0, _v.size(), 3):
+		if _n[i].dot(front) > -0.35:
+			v.append_array(_v.slice(i, i + 3))
+			n.append_array(_n.slice(i, i + 3))
+			c.append_array(_c.slice(i, i + 3))
+	_v = v
+	_n = n
+	_c = c
+
+
 func commit(material: Material = null) -> ArrayMesh:
 	var m: ArrayMesh = ArrayMesh.new()
 	if _v.is_empty():

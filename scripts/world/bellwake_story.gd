@@ -123,7 +123,7 @@ func _on_scene(id: String) -> void:
 # Q43, up to the sorting hall
 
 func _make_door() -> void:
-	_door = _spot("step_enter_hall", at("BF_PAD") + Vector3(0, 0, -4.4), 3.4, ask, func() -> bool: return QuestBook.is_done("Q_43"))
+	_door = _spot("step_enter_hall", at("BF_PAD") + Vector3(0, 0, -4.4), 3.4, enter_hall, func() -> bool: return QuestBook.is_open("B_BF"))
 
 
 func _make_haul() -> void:
@@ -135,11 +135,8 @@ func _make_haul() -> void:
 		region.add_child(n)
 
 
-func ask() -> void:
-	App.push_screen("confirm", {"text": Data.text("hall_ask"), "yes": Data.text("step_enter_hall"), "action": enter_hall})
-
-
 func enter_hall() -> void:
+	## The hall asks once more by itself.
 	world.safe_autosave()
 	if region.hall != null and region.hall.has_method("request_enter"):
 		region.hall.call("request_enter")

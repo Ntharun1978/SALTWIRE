@@ -14,6 +14,8 @@ var flasks: int = 3
 var dodge_charge: float = 2.0
 var protection: float = 0.0
 var lock: Node3D = null
+## Set while there is nothing left to hit, such as at the final prompt. Strike does nothing then.
+var disarmed: bool = false
 var chain: int = 0
 var _swing_time: float = 0.0
 var _struck: bool = false
@@ -137,6 +139,8 @@ func swap(step: int = 1) -> void:
 
 func try_strike() -> bool:
 	## The same button gives a chain on the ground, a dash attack out of a dodge and a falling attack in the air.
+	if disarmed:
+		return false
 	var arm: Dictionary = arms[weapon()]
 	if p.state == Player.State.AIR:
 		if _height() < float(arms["drop_min_height"]):

@@ -41,6 +41,13 @@ func build() -> void:
 	b.position = Vector2(f.position.x, 12)
 
 
+func on_back() -> void:
+	## After an ending the voyage goes on from here. args: done, optional.
+	super()
+	if args.has("done"):
+		(args["done"] as Callable).call()
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventMouseButton or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_up"):
 		_wait = 3.0

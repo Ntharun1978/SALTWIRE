@@ -1,0 +1,78 @@
+{
+ "step_hold": "Hold",
+ "step_desk": "Sit down",
+ "bf_hint_tray": "Look at the plate that is held up. Stand on the tray with the same picture.",
+ "bf_hint_lead": "Thread the loose lead at once, then strike the hinge. The dotted line shows the way.",
+ "bf_hint_mirror": "The real one leaves wet footprints and her flag moves. That balcony is marked now.",
+ "bf_hint_glide": "When the vent opens: Jump, Lift, then hold Jump to glide to the marked platform.",
+ "bf_hint_panel": "Thread the hot panel to the cooling wheel, then strike the drum before it speeds up.",
+ "bf_hint_scan": "Go to the striped posts first and thread shade to the window. Then walk in the dark.",
+ "bf_hint_early": "Wait beside the window until a palm or a bar appears. Only then use the thread.",
+ "bf_hint_barred": "The bar means no. Leave the line alone and tap Hold.",
+ "events": {
+  "B_BF": "The Registrar has put down the last letter. The desk is waiting for your decision.",
+  "Q_50": "Bellwake has decided how its mail will travel.",
+  "bf_enter": "You were at the door of the sorting hall.",
+  "puzzle:bf_phase": "You were in the middle of a long argument with a machine.",
+  "ending": "Bellwake has decided how its mail will travel.",
+  "before_choice": "You went back to the desk. The question is open again."
+ },
+ "carriers": [
+  [
+   "S_A1",
+   "Jaya"
+  ],
+  [
+   "S_B1",
+   "Dev"
+  ],
+  [
+   "S_C1",
+   "Nim"
+  ],
+  [
+   "S_D1",
+   "Omi"
+  ]
+ ],
+ "save_failed_note": "The voyage could not be saved, so nothing was decided. Please try again.",
+ "fin_skip": "Skip",
+ "fin_evening": "Bellwake, on the evening of the festival.",
+ "fin_A_1": "Iri gave up her courier shifts and moved home. The skiff got a coat of paint.",
+ "fin_A_2": "Visitors write first. Somebody always writes back.",
+ "fin_B_1": "One parcel, six pairs of hands. The crew works in shifts, and nobody carries it alone.",
+ "fin_B_2": "Sela trained them all. Iri stayed at the Quay and came over on festival days.",
+ "fin_C_1": "The sorting face became a clock. It runs seven minutes fast, and nobody has complained.",
+ "fin_C_2": "Four small boats, four routes. Each house picks the one it likes.",
+ "fin_C_3": "Jaya, Dev, Nim and Omi. They meet every week and disagree about most things.",
+ "fin_C_4": "Iri took one route a week. On the other days she built boats with Teo.",
+ "fin_dock": "At the end of the mended dock, two seats were free.",
+ "fin_ticket": "Teo slid a ticket across the table. It had her name on it.",
+ "fin_early": "Iri came early, for once, and kept the seat beside her free.",
+ "fin_seat": "She saved him a seat.",
+ "step_practice": "Practice",
+ "step_ferry": "Ride",
+ "practice_title": "The last argument, once more",
+ "practice_note": "The Registrar argues with you again, for practice. You get no rewards and nothing in your voyage changes.",
+ "practice_go": "Practice",
+ "practice_done": "Good practice. The machine says the same.",
+ "after_free": "The sea is yours. The wheel at the Quay now offers practice, and the desk in the hall keeps the other answers.",
+ "after_jaya": "Jaya: Rainroot post, every tide. Mind the wet ones.",
+ "after_dev": "Dev: Heavy parcels are mine. Nobody else wants them.",
+ "after_nim": "Nim: I take the high route. The gulls know me by now.",
+ "after_omi": "Omi: Night post. I like it when the lamps are on.",
+ "after_porter": "Porter: My shift ends at noon. Then it’s somebody else’s back.",
+ "after_nurse": "Nurse: Next, please. No, you were behind the lady with the fish.",
+ "after_sailor": "Sailor: The Bellwake bag is by the door. It smells of soap.",
+ "route_found": "Tuck has drawn something for you. Look under Letters.",
+ "route_title": "Tuck’s handwritten route",
+ "route_body": "From Bellwake to the first envelope: down the ferry steps, left at the net lofts, along the wall where the cat sleeps, over the water when the bell says so, past every person who told you to rest, and in at the Quay by the back door. Two short, one long. It was under the wheel the whole time. Signed with one muddy foot.",
+ "credits_lines": [
+  "Iri Sen, Teo, Sela and Tuck thank you for carrying the mail.",
+  "Bellwake, Rainroot, Kiln Sound, the Fold and Lantern Deep were built from nothing but planks, paper and patience.",
+  "No house was listed that did not want to be.",
+  "Two short, one long. Good night."
+ ],
+ "load_before": "Before Decision, voyage %d",
+ "load_before_ask": "Go back to the desk before the decision? Everything you have earned since stays with you."
+}

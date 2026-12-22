@@ -130,6 +130,10 @@ func _physics_process(delta: float) -> void:
 
 func _music() -> void:
 	## Bed, travel pulse and one fight layer. data/regions.json says which layer each kind of boss brings.
+	if story.after.holds_music():
+		Audio.set_layer("ending_loop", 1.0, 1.2)
+		Audio.set_region_music(Data.region(region_now)["music"], 0.0)
+		return
 	var kind: String = Data.boss(boss.boss_id).get("kind", "") if boss != null else ""
 	var layers: Dictionary = Data.file("regions")["fight_music"]
 	for k: String in layers:

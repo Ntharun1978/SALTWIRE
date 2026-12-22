@@ -20,6 +20,14 @@ static func draw(k: MeshKit, symbol: String, r: float, col: Color) -> void:
 		"bell":
 			_flat(k, [Vector2(-0.8, -0.5), Vector2(0.8, -0.5), Vector2(0.45, 0.1), Vector2(0.3, 0.6), Vector2(-0.3, 0.6), Vector2(-0.45, 0.1)], r, col)
 			_flat(k, [Vector2(-0.18, -0.85), Vector2(0.18, -0.85), Vector2(0.18, -0.55), Vector2(-0.18, -0.55)], r, col)
+		"bowl":
+			_flat(k, [Vector2(-0.95, 0.3), Vector2(-0.7, -0.35), Vector2(-0.3, -0.65), Vector2(0.3, -0.65), Vector2(0.7, -0.35), Vector2(0.95, 0.3)], r, col)
+			_flat(k, [Vector2(-0.45, -0.95), Vector2(0.45, -0.95), Vector2(0.3, -0.72), Vector2(-0.3, -0.72)], r, col)
+			_flat(k, [Vector2(-0.12, 0.45), Vector2(0.06, 0.45), Vector2(0.2, 0.95), Vector2(0.02, 0.95)], r, col)
+		"sail":
+			_flat(k, [Vector2(-0.08, -0.5), Vector2(0.85, -0.5), Vector2(-0.08, 1.0)], r, col)
+			_flat(k, [Vector2(-0.2, -0.5), Vector2(-0.2, 0.7), Vector2(-0.75, -0.5)], r, col)
+			_flat(k, [Vector2(-0.95, -0.62), Vector2(-0.65, -0.95), Vector2(0.65, -0.95), Vector2(0.95, -0.62)], r, col)
 		"leaf":
 			_flat(k, [Vector2(0, -0.9), Vector2(0.55, -0.1), Vector2(0, 0.9), Vector2(-0.55, -0.1)], r, col)
 		"wheel":

@@ -1,6 +1,6 @@
 class_name HudBoss
 extends Control
-## The boss: a name in small capitals, a bar with its halfway mark, and the time left while the clasp is open.
+## The boss: a name in small capitals, a bar with a mark where each part ends, and the time left while the clasp is open.
 
 var _shown: float = 1.0
 var _ghost: float = 1.0
@@ -59,8 +59,9 @@ func _draw() -> void:
 		HudInk.pill(to, fill, Ui.col("boss"))
 		HudInk.pill(to, Rect2(fill.position + Vector2(3, 1.2), Vector2(maxf(fill.size.x - 6, 1), 2.4)), Color(1, 1, 1, 0.3))
 	var c: Vector2 = Vector2(mid, bar.get_center().y)
-	for d: Array in [[8.5, Ui.col("night")], [6.5, Color.WHITE if Ui.strong() else Ui.col("brass_light")]]:
-		HudInk.diamond(to, c, Vector2(d[0] * 0.75, d[0]), d[1])
+	for mark: float in boss.bar_marks():
+		for d: Array in [[8.5, Ui.col("night")], [6.5, Color.WHITE if Ui.strong() else Ui.col("brass_light")]]:
+			HudInk.diamond(to, Vector2(bar.position.x + w * mark, c.y), Vector2(d[0] * 0.75, d[0]), d[1])
 	for side: float in [-1.0, 1.0]:
 		# A thread runs out from each end of the bar and finishes in a knot.
 		var from: Vector2 = Vector2(mid + side * (w / 2.0 + 3), c.y)

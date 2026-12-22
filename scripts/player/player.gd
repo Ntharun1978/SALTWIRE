@@ -207,6 +207,7 @@ func label_for(id: String) -> String:
 		"swap": return Data.file("weapons_r1")[combat.weapon()]["name"]
 		"step": return interactor.label()
 		"thread": return thread.label()
+		"strike" when combat.disarmed: return ""
 		"strike": return Data.text("act_strike_sail" if skiff != null else "act_strike")
 		"dodge": return Data.text("act_dodge_brake" if skiff != null else "act_dodge")
 	return Data.text("act_" + id)

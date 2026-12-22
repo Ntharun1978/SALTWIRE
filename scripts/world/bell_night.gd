@@ -15,12 +15,16 @@ var fallen: float = 0.0
 var depth: float = 0.0
 var _day: Dictionary = {}
 var _dome: MeshInstance3D
+## True while a staged scene brings its own sky.
+var _held: bool = false
+var _in_room: bool = false
 var _mat: ShaderMaterial
 
 
 func _ready() -> void:
 	# After the sky has done its own work for this frame.
 	process_priority = 100
+	add_to_group("night")
 	_dome = MeshInstance3D.new()
 	var s: SphereMesh = SphereMesh.new()
 	s.radius = 1450.0
@@ -40,7 +44,18 @@ func _ready() -> void:
 	add_child(_dome)
 
 
+func hold(on: bool) -> void:
+	## Gives the sky and the sea back as they were by day, until it is let go again.
+	_held = on
+	if on and not _day.is_empty():
+		_blend(0.0)
+		_blend_air(0.0)
+		_dome.visible = false
+
+
 func _process(_delta: float) -> void:
+	if _held:
+		return
 	var eye: Camera3D = get_viewport().get_camera_3d()
 	if eye == null:
 		return
@@ -55,6 +70,11 @@ func _process(_delta: float) -> void:
 		_day = _read()
 	depth = want
 	_blend(depth)
+	# A room such as the sorting hall has its own air. Only the view through its door stays dark.
+	var room: bool = not App.world.sky.room.is_empty()
+	if not room or not _in_room:
+		_blend_air(0.0 if room else depth)
+	_in_room = room
 	_dome.visible = depth > 0.001
 	_mat.set_shader_parameter("night", depth)
 	if depth <= 0.001:
@@ -80,7 +100,7 @@ func _read() -> Dictionary:
 	return out
 
 
-func _blend(k: float) -> void:
+func _blend_air(k: float) -> void:
 	var sky: SeaSky = App.world.sky
 	sky.sun.light_color = (_day["sun"] as Color).lerp(Art.c("bell_moon"), k)
 	sky.sun.light_energy = lerpf(_day["sun_energy"], 0.42, k)
@@ -88,6 +108,10 @@ func _blend(k: float) -> void:
 	sky.env.ambient_light_energy = lerpf(_day["ambient_energy"], 0.40, k)
 	sky.env.fog_light_color = (_day["fog"] as Color).lerp(Art.c("bell_haze"), k)
 	sky.env.fog_density = lerpf(_day["fog_density"], 0.0016, k)
+
+
+func _blend(k: float) -> void:
+	var sky: SeaSky = App.world.sky
 	sky.env.background_color = (_day["back"] as Color).lerp(Art.c("bell_night"), k)
 	# The dome hides the ordinary sky. Dimming it keeps daylight out of the reflections.
 	sky.env.background_energy_multiplier = lerpf(_day["back_energy"], 0.25, k)
