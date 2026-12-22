@@ -85,7 +85,7 @@ func _physics_process(delta: float) -> void:
 			if clock >= float(spec["calm_s"]):
 				_enter(Phase.WARN)
 				if App.world.player.global_position.distance_to(global_position) < size.length():
-					Audio.play("salt_crackle", global_position, 0.6)
+					Audio.play("wind_gust", global_position, 0.6)
 		Phase.WARN:
 			if clock >= float(spec["warn_s"]):
 				_enter(Phase.BLOW)

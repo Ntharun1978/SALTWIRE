@@ -73,7 +73,7 @@ func change(to: Set, loud: bool = true) -> void:
 func sound() -> void:
 	## Plays this organ's part. A shutter answers with a breath and nothing else.
 	_puff = 1.0
-	Audio.play("organ_shut" if setting == Set.SHUT else "organ_short", global_position, 0.75 if setting == Set.LONG else 1.0)
+	Audio.play(["reed_1", "reed_2", "reed_closed"][2 if setting == Set.SHUT else index % 2], global_position, 0.5 if setting == Set.LONG else 1.0)
 
 
 func _process(delta: float) -> void:

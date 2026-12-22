@@ -20,6 +20,9 @@ var _playing: bool = false
 
 func _ready() -> void:
 	region = world.regions["C"]
+	for n: Node in world.get_children():
+		if n is Landmarks:
+			(n as Landmarks).hide_one("C")
 	side = FoldSide.new()
 	side.world = world
 	side.region = region
@@ -92,7 +95,7 @@ func _pair(from: String, to: String, size: float, loud: Callable, done: Callable
 	var pulse: PulseSource = PulseSource.make(region.rings[from], region.rings[to], loud)
 	pulse.returned.connect(func() -> void:
 		wool.take_blow(false)
-		Audio.play("wool_hush", wool.global_position)
+		Audio.play("horn_muffled", wool.global_position)
 		done.call())
 	region.add_child(pulse)
 

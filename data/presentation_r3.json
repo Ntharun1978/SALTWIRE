@@ -63,20 +63,6 @@
    "caption": "[Canvas stretches]"
   },
   {
-   "id": "wool_hush",
-   "bus": "sfx",
-   "seconds": 0.7,
-   "sound": "a call sinking into wool",
-   "caption": "[Muffled]"
-  },
-  {
-   "id": "tell_dive",
-   "bus": "sfx",
-   "seconds": 1.8,
-   "sound": "a falling choir",
-   "caption": "[Choir falls]"
-  },
-  {
    "id": "tell_wave",
    "bus": "sfx",
    "seconds": 1.4,
@@ -98,13 +84,6 @@
    "caption": "[It repeats that]"
   },
   {
-   "id": "gust_warn",
-   "bus": "sfx",
-   "seconds": 2.0,
-   "sound": "wind rising",
-   "caption": "[Wind rising]"
-  },
-  {
    "id": "horn_call",
    "bus": "sfx",
    "seconds": 1.1,
@@ -112,32 +91,11 @@
    "caption": "[A voice: help]"
   },
   {
-   "id": "organ_short",
-   "bus": "sfx",
-   "seconds": 0.4,
-   "sound": "short organ reed, A3",
-   "caption": "[Short note]"
-  },
-  {
-   "id": "organ_shut",
-   "bus": "sfx",
-   "seconds": 0.5,
-   "sound": "shutter knock and a breath",
-   "caption": "[Shutter closes]"
-  },
-  {
    "id": "far_reply",
    "bus": "sfx",
    "seconds": 2.0,
    "sound": "two notes from very far away",
    "caption": "[A quiet reply]"
-  },
-  {
-   "id": "fold_loop",
-   "bus": "music",
-   "seconds": 24,
-   "sound": "reed organ theme that leaves room, calm layer",
-   "caption": ""
   }
  ],
  "people": {

@@ -110,7 +110,7 @@ func next_move(_delta: float) -> void:
 			go_move(State.ACT, id)
 		"dive":
 			_plan_dive()
-			Audio.play("tell_dive", global_position)
+			Audio.play("ray_dive", global_position)
 			go_move(State.TELL, id)
 		"wave":
 			_plan_wave()
@@ -316,7 +316,7 @@ func _on_pulse(id: String) -> void:
 	if _signal < 0.0 or not id.begins_with("RAY_WOOL_"):
 		return
 	bowl.set_charged(int(id.right(1)) - 1, true)
-	Audio.play("wool_hush", bowl.receivers[int(id.right(1)) - 1].global_position)
+	Audio.play("horn_muffled", bowl.receivers[int(id.right(1)) - 1].global_position)
 	if half == 1 or bowl.both():
 		_from = global_position
 		go_move(State.ACT, "settle")

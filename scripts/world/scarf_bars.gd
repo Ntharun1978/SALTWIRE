@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	if _clock >= 0.0:
 		_clock += delta
 		if _told < 3 and _clock > _told * 0.7:
-			Audio.play("organ_short" if PATTERN[_told] else "organ_shut", global_position)
+			Audio.play(["reed_1", "reed_2", "reed_closed"][_told], global_position)
 			_told += 1
 		if _clock > 5.0:
 			_clock = -1.0

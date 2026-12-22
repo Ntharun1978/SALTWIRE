@@ -12,7 +12,6 @@ import numpy as np
 from audio_cues import bell, brass, click, drop, reed, wood
 from audio_dsp import (add, add_loop, band, grains, hall_loop, hz, lerp_exp, master, modal, n_of, pluck, ramp, rng_for, room,
                        stick_slip, tf_noise, times, tone)
-from audio_music import BEAT, CHORDS, at, human
 from make_audio import write
 
 CUES = {}
@@ -92,28 +91,6 @@ def ram_bounce(n, rng):
     return room(x + 0.7 * slap + 0.3 * creak, 0.14, rng, 0.3)
 
 
-@cue("wool_hush", -20)
-def wool_hush(n, rng):
-    """A loud call runs into wool. The top goes first, then all of it."""
-    t = times(n)
-    cut = np.exp(-np.maximum(t - 0.08, 0) / 0.07)
-    call = voice(hz("A3"), n, (760, 1300, 2600)) * cut + 0.5 * voice(hz("A3"), n, (300, 420, 600)) * np.exp(-np.maximum(t - 0.08, 0) / 0.2)
-    puff = tf_noise(n, lambda t, f: band(f, 380, 0.9) * np.exp(-np.abs(t - 0.1) / 0.06), rng, 512)
-    return 0.22 * call * ramp(t, 0, 0.02) * (1 - ramp(t, 0.55, 0.7)) + 0.9 * puff + 0.6 * np.roll(drop(n, 150, 70, 0.03, 0.25), n_of(0.09)) * ramp(t, 0.08, 0.1)
-
-
-@cue("tell_dive", -19)
-def tell_dive(n, rng):
-    t = times(n)
-    u = t / t[-1]
-    x = np.zeros(n)
-    for i, k in enumerate(("A5", "F5", "D5", "A4")):
-        f = hz(k) * lerp_exp(1.0, 0.42, np.clip(u * 1.05 - 0.04 * i, 0, 1) ** 1.6) * (1 + 0.006 * np.sin(2 * np.pi * (5.5 + 0.4 * i) * t + i))
-        x += voice(f, n, (640, 1150, 2700), 0.9 - 0.15 * i)
-    cloth = tf_noise(n, lambda t, f: band(f, lerp_exp(3800, 700, t / 1.8), 0.6) * ramp(t, 0.2, 1.7) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t)), rng, 512)
-    return room((0.16 * x + 0.3 * cloth) * ramp(t, 0, 0.12) * (1 - ramp(t, 1.72, 1.8)), 0.25, rng, 0.5)
-
-
 @cue("tell_wave", -20)
 def tell_wave(n, rng):
     fold = lambda t: 0.5 + 0.5 * np.abs(np.sin(2 * np.pi * (1.5 * t + 1.6 * t * t)))
@@ -141,11 +118,6 @@ def tell_echo(n, rng):
     return room(x, 0.2, rng, 0.35) * (1 - ramp(times(n), 1.5, 1.6))
 
 
-@cue("gust_warn", -23)
-def gust_warn(n, rng):
-    return tf_noise(n, lambda t, f: band(f, lerp_exp(320, 1250, np.clip(t / 1.9, 0, 1)), 0.55) * ramp(t, 0, 1.8) * (1 - ramp(t, 1.85, 2.0)) * (0.75 + 0.25 * np.sin(2 * np.pi * 3.1 * t)), rng, 1024)
-
-
 @cue("horn_call", -20)
 def horn_call(n, rng):
     """A cry with no room at the end: high, then falling, cut off before it can breathe."""
@@ -158,22 +130,6 @@ def horn_call(n, rng):
     return room(x * ramp(t, 0.01, 0.06) * (1 - ramp(t, 1.0, 1.08)), 0.3, rng, 0.45)
 
 
-@cue("organ_short", -20)
-def organ_short(n, rng):
-    t = times(n)
-    f = hz("A3")
-    x = tone(f, n, [1, 0.55, 0.45, 0.2, 0.25, 0.1, 0.12]) + 0.5 * tone(f * 2.003, n, [1, 0.3, 0.2])
-    chiff = tf_noise(n, lambda t, f_: band(f_, 1800, 0.6) * np.exp(-np.maximum(t, 0) / 0.03), rng, 256)
-    return room((0.3 * x * ramp(t, 0.005, 0.035) * (1 - ramp(t, 0.24, 0.32)) + 0.3 * chiff), 0.3, rng, 0.4, 0.2)
-
-
-@cue("organ_shut", -24)
-def organ_shut(n, rng):
-    x = wood(n, 330, rng, 0.07, 0.5)
-    breath = tf_noise(n, lambda t, f: band(f, 520, 0.7) * ramp(t, 0.05, 0.12) * (1 - ramp(t, 0.18, 0.4)), rng, 512)
-    return room(x + 0.35 * breath, 0.2, rng, 0.35)
-
-
 @cue("far_reply", -26)
 def far_reply(n, rng):
     """The ferry call from very far away. This time it leaves its third place open."""
@@ -184,51 +140,8 @@ def far_reply(n, rng):
     return room(x + air, 1.2, rng, 1.6, 0.7) * (1 - ramp(times(n), 1.7, 2.0))
 
 
-# --- Music -------------------------------------------------------------------------------
-
-def harmonium(f, seconds, vel, rng):
-    """A small pumped reed organ, slow to speak and a little breathy."""
-    n = n_of(seconds)
-    t = times(n)
-    swell = ramp(t, 0, min(0.12, seconds / 3)) * (1 - ramp(t, seconds - min(0.18, seconds / 3), seconds))
-    x = tone(f * (1 + 0.0022 * np.sin(2 * np.pi * 4.6 * t)), n, [1, 0.5, 0.42, 0.18, 0.2, 0.08]) + 0.4 * tone(f * 1.0035, n, [1, 0.4, 0.3])
-    return vel * 0.16 * x * swell
-
-
-# Bar, beat, length in beats, note. Each phrase calls with two short notes and leaves the third place empty.
-FOLD_TUNE = [
-    (1, 0, .5, "D5"), (1, .5, .5, "A4"), (2, 1, .5, "F#4"), (2, 1.5, 1.5, "A4"),
-    (3, 0, .5, "D5"), (3, .5, .5, "A4"), (4, 1, 1, "G4"), (4, 2, 1, "E4"),
-    (5, 0, .5, "D5"), (5, .5, .5, "A4"), (6, 1, .5, "C#5"), (6, 1.5, .5, "B4"), (6, 2, 1, "A4"),
-    (7, 0, .5, "B4"), (7, .5, .5, "G4"), (8, 1, 2, "B4"),
-    (9, 0, .5, "D5"), (9, .5, .5, "A4"), (10, 1, .5, "B4"), (10, 1.5, 1.5, "D5"),
-    (11, 0, .5, "B4"), (11, .5, .5, "G4"), (12, 1, 1, "A4"), (12, 2, 1, "G4"),
-]
-
-
-def fold_loop(n, rng):
-    buf = np.zeros((2, n))
-    for bar in range(1, 13):
-        _, bass, inner = CHORDS[bar - 1]
-        # The bellows breathe in on the first beat and stop before the third, so there is room to answer.
-        for i, k in enumerate([bass] + inner[:3]):
-            add_loop(buf, harmonium(hz(k), 1.55, 0.55 if i else 0.8, rng), at(bar, 0) + 0.01 * i, 1.0, -0.35 + 0.25 * i)
-        for j, beat in enumerate((0, 0.5)):
-            add_loop(buf, pluck(hz(inner[j]), n_of(1.6), rng, 1.2, 0.3) * 0.22, human(rng, at(bar, beat)), 1.0, 0.4 - 0.8 * j)
-    for bar, beat, length, note in FOLD_TUNE:
-        add_loop(buf, harmonium(hz(note), length * BEAT * 0.96, 1.5, rng), at(bar, beat), 1.0, 0.12)
-    for bar in (2, 6, 10):
-        # Wind in the rigging, once a phrase.
-        gust = tf_noise(n_of(3.0), lambda t, f: band(f, 500 + 500 * np.sin(np.pi * np.clip(t / 3, 0, 1)), 0.5) * np.sin(np.pi * np.clip(t / 3, 0, 1)), rng, 1024)
-        add_loop(buf, 0.05 * gust, at(bar, 1), 1.0, -0.4)
-    return hall_loop(buf, 0.35, rng, 1.8, 0.7)
-
-
 def build(entry):
     name, n = entry["id"], n_of(entry["seconds"])
-    if name == "fold_loop":
-        write(name, master(fold_loop(n, rng_for(name)), -23, loop=True), True)
-        return
     fn, lufs = CUES[name]
     write(name, master(fn(n, rng_for(name)), lufs), False)
 

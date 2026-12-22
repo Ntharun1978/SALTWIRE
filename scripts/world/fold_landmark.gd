@@ -5,9 +5,9 @@ extends Node3D
 
 ## East, north, radius, spread in degrees, turn in degrees, lean. They stand on the hills like open shells.
 const FANS: Array = [
-	[-62, -112, 34, 176, 20, 0.10], [-26, -138, 24, 168, -8, 0.16], [-98, -104, 22, 160, 46, 0.14],
-	[46, 84, 32, 172, 60, 0.12], [80, 66, 22, 165, 26, 0.18], [14, 96, 20, 160, 88, 0.15],
-	[158, 36, 26, 172, 30, 0.12], [148, -140, 30, 170, 38, 0.10], [52, -158, 22, 165, 12, 0.14],
+	[-62, -112, 50, 176, 20, 0.10], [-26, -138, 34, 168, -8, 0.16], [-98, -104, 31, 160, 46, 0.14],
+	[46, 84, 46, 172, 60, 0.12], [80, 66, 32, 165, 26, 0.18], [14, 96, 28, 160, 88, 0.15],
+	[158, 36, 38, 172, 30, 0.12], [148, -140, 40, 170, 38, 0.10], [52, -158, 30, 165, 12, 0.14],
 ]
 ## Plateaus with pleated walls: east, north, radius, height.
 const CLIFFS: Array = [
@@ -25,6 +25,7 @@ const LINES: Array = [[0, 1, 9], [1, 7, 11], [7, 6, 10], [6, 5, 12], [5, 4, 8], 
 var region: Region
 var _k: MeshKit = MeshKit.new(77)
 var _lines: PackedVector3Array = []
+var _faces: PackedVector3Array = []
 
 
 static func make(of: Region) -> FoldLandmark:
@@ -38,6 +39,16 @@ func _ready() -> void:
 		_fan(f)
 	for c: Array in CLIFFS:
 		_cliff(c)
+	var skin: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
+	skin.backface_collision = true
+	skin.set_faces(_faces)
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = skin
+	var body: StaticBody3D = StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.add_child(shape)
+	add_child(body)
 	for m: Array in MASTS:
 		_mast(m)
 	add_child(_k.node())
@@ -59,30 +70,47 @@ func _fan(f: Array) -> void:
 
 
 func _cliff(c: Array) -> void:
-	## Accordion folds around a plateau. Folds are left out where a path or another plateau joins.
+	## Accordion folds around a plateau: broad, deep and uneven, like a paper fan stood on edge. They are solid.
+	## Folds are left out where a path, a ladder or another plateau joins.
 	var r: float = c[2]
 	var top: float = c[3]
-	var n: int = maxi(roundi(TAU * r / 2.6) / 2 * 2, 14)
+	var n: int = maxi(roundi(TAU * r / 3.4) / 2 * 2, 14)
 	for i: int in n:
 		var a: float = TAU * i / n
 		var b: float = TAU * (i + 1) / n
 		var out_first: bool = i % 2 == 0
-		var ga: float = _ground(c, a, r + 4.0)
-		var gb: float = _ground(c, b, r + 4.0)
-		if maxf(maxf(ga, gb), _ground(c, (a + b) / 2.0, r + 3.0)) > top - 2.4:
+		var ga: float = _ground(c, a, r + 5.0)
+		var gb: float = _ground(c, b, r + 5.0)
+		if maxf(maxf(ga, gb), _ground(c, (a + b) / 2.0, r + 3.0)) > top - 2.4 or _near_ladder(_at(c, (a + b) / 2.0, r + 2.0, 0)):
 			continue
-		var low: float = minf(ga, gb) - 1.0
-		var ra: float = r + (2.7 if out_first else 0.9)
-		var rb: float = r + (0.9 if out_first else 2.7)
+		var low: float = minf(ga, gb) - 1.5
+		var deep: float = 3.6 + 0.9 * sin(i * 1.7)
+		var ra: float = r + (deep if out_first else 0.8)
+		var rb: float = r + (0.8 if out_first else deep)
 		var tall: float = top - low
-		var shade: float = 0.0 if out_first else 0.13
-		# Three painted strata, then a coloured lip.
-		var marks: Array = [[0.0, Art.c("fold_plum_pale")], [0.3, Art.c("fold_paper")], [0.62, Art.c("fold_cream")], [maxf(1.0 - 1.1 / tall, 0.7), Art.c("fold_plum")], [1.0, null]]
-		for m: int in 4:
-			var y0: float = low + tall * marks[m][0]
-			var y1: float = low + tall * marks[m + 1][0]
-			_k.quad(_at(c, a, ra, y0), _at(c, b, rb, y0), _at(c, b, rb, y1), _at(c, a, ra, y1), marks[m][1].darkened(shade))
-		_k.quad(_at(c, a, r - 0.5, top + 0.05), _at(c, a, ra, top), _at(c, b, rb, top), _at(c, b, r - 0.5, top + 0.05), Art.c("fold_plum_pale"))
+		# The lit side of a fold is cream, the shaded side is plum. The strata run across both.
+		var tones: Array = [["fold_plum_pale", "fold_plum"], ["fold_paper", "lilac"], ["fold_cream", "fold_plum_pale"], ["fold_sky", "fold_sky_deep"], ["fold_cream", "fold_plum_pale"]]
+		var marks: Array = [0.0, 0.22, 0.55, 0.62, maxf(1.0 - 0.8 / tall, 0.7), 1.0]
+		for m: int in 5:
+			var y0: float = low + tall * marks[m]
+			var y1: float = low + tall * marks[m + 1]
+			# Folds lean back a little as they climb.
+			var s0: float = 1.0 - 0.35 * marks[m]
+			var s1: float = 1.0 - 0.35 * marks[m + 1]
+			_quad(_at(c, a, r + (ra - r) * s0, y0), _at(c, b, r + (rb - r) * s0, y0), _at(c, b, r + (rb - r) * s1, y1), _at(c, a, r + (ra - r) * s1, y1), Art.c(tones[m][0 if out_first else 1]))
+		_quad(_at(c, a, r - 0.8, top + 0.04), _at(c, a, r + (ra - r) * 0.65, top), _at(c, b, r + (rb - r) * 0.65, top), _at(c, b, r - 0.8, top + 0.04), Art.c("fold_paper"))
+
+
+func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
+	_k.quad(a, b, c, d, col)
+	_faces.append_array([a, b, c, a, c, d])
+
+
+func _near_ladder(at: Vector3) -> bool:
+	for id: String in ["LADDER_B", "LADDER_H", "STAIR_LOW"]:
+		if Geo.flat_distance(at, Terrain.site(id, "fold")) < 3.6:
+			return true
+	return false
 
 
 func _at(c: Array, a: float, r: float, y: float) -> Vector3:
@@ -171,9 +199,9 @@ func _kites() -> void:
 	var tints: Array[Color] = [Art.c("fold_sky"), Art.c("fold_cream"), Art.c("fold_rose"), Art.c("fold_plum"), Art.c("fold_mint"), Art.c("apricot")]
 	for shape: int in 3:
 		var k: MeshKit = MeshKit.new(shape)
-		FoldKit.kite(k, 3.0, Color(1, 1, 1, 0.55), Color(0.62, 0.55, 0.68, 0.55), shape)
+		FoldKit.kite(k, 4.6, Color(1, 1, 1, 0.55), Color(0.62, 0.55, 0.68, 0.55), shape)
 		for i: int in 5:
-			k.sheet(Vector3(-0.4, -3.3 - i * 1.2, 0), Vector3(0.4, -3.3 - i * 1.2, 0), Vector3(0, -4.2 - i * 1.2, 0.2), Vector3(0, -4.2 - i * 1.2, -0.2), Color(0.95, 0.92, 0.9, 0.3))
+			k.sheet(Vector3(-0.6, -5.0 - i * 1.5, 0), Vector3(0.6, -5.0 - i * 1.5, 0), Vector3(0, -6.1 - i * 1.5, 0.2), Vector3(0, -6.1 - i * 1.5, -0.2), Color(0.95, 0.92, 0.9, 0.3))
 		var spots: Array[Transform3D] = []
 		for i: int in 20:
 			var a: float = (i * 3 + shape) * 2.39996

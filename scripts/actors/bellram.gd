@@ -273,7 +273,7 @@ func _arrive() -> void:
 		var held: bool = _screen.ready_to_muffle()
 		_screen.take_blow(held)
 		if held:
-			Audio.play("wool_hush", global_position)
+			Audio.play("horn_muffled", global_position)
 			Events.shake.emit(0.4)
 			if _screen == stage.first:
 				stage.snap_tie()
