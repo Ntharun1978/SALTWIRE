@@ -95,7 +95,7 @@ func _duel(id: String, boss: Boss, at: Vector3) -> void:
 	boss.half = 2 if id == "late" else 1
 
 
-func _hold(boss: Boss, move: String, state: Boss.State, seconds: float) -> void:
+func _hold(boss: Boss, move: String, state: Boss.State, seconds: float, view: Callable = Callable()) -> void:
 	## Runs one move from its warning up to a moment, then freezes the world.
 	boss.go(Boss.State.PATTERN)
 	var list: Array = boss.tune["half_one" if boss.half == 1 else "half_two"]
@@ -103,6 +103,8 @@ func _hold(boss: Boss, move: String, state: Boss.State, seconds: float) -> void:
 	boss.time = 9.0
 	for i: int in 700:
 		await get_tree().physics_frame
+		if view.is_valid():
+			App.world.player.camera.shot = view.call()
 		if boss.state == state and boss.time >= seconds:
 			break
 	App.world.process_mode = Node.PROCESS_MODE_DISABLED
@@ -111,26 +113,27 @@ func _hold(boss: Boss, move: String, state: Boss.State, seconds: float) -> void:
 func deep_light() -> void:
 	await _open(["Q_00", "Q_D1", "B_MD", "Q_D2"])
 	var b: InwardLight = App.world.regions["D"].light
-	await _duel("", b, b.yard.at_angle(-60, 9.5))
-	App.world.player.camera.shot = {"from": b.yard.at_angle(-78, 15) + Vector3.UP * 3.4, "look": b.arena_centre + Vector3.UP * 4.6}
-	await _hold(b, "beam", Boss.State.ACT, 0.55)
+	App.world.player.camera.shot = {"from": b.yard.at_angle(-70, 14) + Vector3.UP * 2.6, "look": b.arena_centre + Vector3.UP * 4.6}
+	await _duel("", b, b.yard.at_angle(-47, 10.0))
+	await _hold(b, "beam", Boss.State.ACT, 0.75)
 
 
 func deep_claw() -> void:
 	await _open(["Q_00", "Q_D1", "B_MD", "Q_D2"])
 	App.world.process_mode = Node.PROCESS_MODE_INHERIT
 	var b: InwardLight = App.world.regions["D"].light
-	await _duel("late", b, b.yard.at_angle(-45, 10.4))
 	App.world.player.camera.shot = {"from": b.yard.at_angle(-72, 15.5) + Vector3.UP * 3.6, "look": b.yard.at_angle(-30, 3) + Vector3.UP * 3.8}
+	await _duel("late", b, b.yard.at_angle(-45, 10.4))
 	await _hold(b, "claw", Boss.State.TELL, 1.1)
 
 
 func deep_eel() -> void:
 	await _open(["Q_00", "Q_D1"])
 	var b: LocksmithEel = App.world.regions["D"].eel
-	App.world.player.camera.shot = {"from": b.course.spot(62, 13, 4.6), "look": b.course.spot(110, 5, 1.6)}
-	await _duel("", b, b.region.platform(0) + Geo.to_world(-1.5, 1.0, 0))
-	await _hold(b, "breach", Boss.State.ACT, 0.36)
+	await _duel("", b, b.region.platform(0) + Geo.to_world(-1.5, 2.0, 0))
+	await _hold(b, "breach", Boss.State.ACT, 0.42, func() -> Dictionary:
+		var side: Vector3 = b._dir.rotated(Vector3.UP, PI / 2.0)
+		return {"from": b.region.platform(0) + side * 5.5 + b._dir * 3.0 + Vector3.UP * 2.4, "look": b._from.lerp(b.lane_end, 0.45) + Vector3.UP * 1.4})
 
 
 func deep_spark() -> void:
@@ -141,3 +144,18 @@ func deep_spark() -> void:
 	await _duel("late", b, b.region.platform(0))
 	b._lock_one()
 	await _hold(b, "spark", Boss.State.ACT, 1.5)
+
+
+func audit() -> void:
+	var by: Dictionary = {}
+	for n: Node in App.world.find_children("*", "GeometryInstance3D", true, false):
+		if not n.is_visible_in_tree():
+			continue
+		var q: Node = n
+		while q.get_script() == null:
+			q = q.get_parent()
+		var key: String = q.get_script().get_global_name() + (" +shadow" if n.cast_shadow != 0 else "") + (" lim" if n.visibility_range_end > 0.0 else "")
+		by[key] = by.get(key, 0) + 1
+	for k: String in by:
+		if by[k] > 3:
+			print("AUD ", by[k], " ", k)

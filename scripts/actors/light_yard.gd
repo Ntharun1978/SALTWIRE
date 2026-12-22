@@ -243,6 +243,8 @@ func drop(i: int, at: Vector3, t: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	for r: ThreadRing in palms + dishes:
+		r.visible = r.enabled.call()
 	for i: int in 4:
 		_up[i] = move_toward(_up[i], 1.0 if standing[i] else 0.0, delta * (1.2 if standing[i] else 6.0))
 		_screens[i].global_position.y = boss.arena_centre.y - (TALL + 0.5) * (1.0 - smoothstep(0.0, 1.0, _up[i]))

@@ -369,6 +369,7 @@ func _settle_at_sea() -> void:
 	yaw = -PI / 2.0
 	if model.get_parent() != region.terrain:
 		model.reparent(region.terrain)
+	CaveKit.limit(model, 0.0)
 	model.stand(spot, yaw)
 	if state != State.DORMANT:
 		go(State.DORMANT)

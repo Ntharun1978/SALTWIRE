@@ -151,6 +151,13 @@ static func shaft(from: Vector3, to: Vector3, r0: float, r1: float, tint: Color,
 	return m
 
 
+static func limit(root: Node, metres: float) -> void:
+	## Small things in rooms are not drawn from far away. Anything longer than 30 m is left alone.
+	for n: Node in [root] + root.find_children("*", "GeometryInstance3D", true, false):
+		if n is GeometryInstance3D and n.get_aabb().size.length() < 30.0:
+			n.visibility_range_end = metres
+
+
 static func aim(m: Node3D, from: Vector3, to: Vector3) -> void:
 	## Lays a shaft made by shaft() between two points of its parent's space.
 	var up: Vector3 = (from - to).normalized()

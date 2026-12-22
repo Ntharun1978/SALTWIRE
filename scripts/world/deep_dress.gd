@@ -220,6 +220,7 @@ func _kitchens() -> void:
 			edge.box(Vector3.ZERO, Vector3(0.95, 0.5 + 0.12 * (j % 3), 1.18), Art.c("nacre").darkened(0.1 + 0.08 * (j % 2)))
 			edge.pop()
 		root.add_child(edge.node())
+		CaveKit.limit(root, 60.0)
 		kitchens.append({"lamp": lamp, "glass": glass, "on": 1.0, "want": 1.0})
 
 

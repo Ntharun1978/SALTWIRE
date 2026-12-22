@@ -1,0 +1,321 @@
+{
+ "note": "Lantern Deep. Metres, east and north of the island's origin. The hollow itself is in scripts/world/deep_dress.gd.",
+ "plants": {
+  "reef_rock": {
+   "shape": "boulder",
+   "low": "reef_dark",
+   "high": "reef_light"
+  },
+  "sea_grass": {
+   "shape": "reeds",
+   "low": "weed",
+   "high": "mint",
+   "bark": "weed"
+  }
+ },
+ "deep": {
+  "ground": {},
+  "air": {
+   "fog": "mist",
+   "density": 0.0021,
+   "mist_m": 4.0,
+   "mist": 0.008,
+   "ambient": "lilac",
+   "ambient_power": 0.78,
+   "sun_power": 1.2
+  },
+  "species": [
+   "cypress"
+  ],
+  "cover": [
+   {
+    "shape": "fern",
+    "count": 360,
+    "seed": 7,
+    "span_m": 60,
+    "size": 1.0,
+    "want": 0.8,
+    "tints": [
+     "weed",
+     "teal"
+    ],
+    "likes": [
+     -1.0,
+     0.35,
+     0.6
+    ]
+   },
+   {
+    "shape": "flower",
+    "count": 240,
+    "seed": 5,
+    "span_m": 60,
+    "size": 1.0,
+    "want": 0.6,
+    "tints": [
+     "blossom_pale",
+     "lilac"
+    ],
+    "likes": [
+     0.0,
+     0.95,
+     -0.9
+    ]
+   },
+   {
+    "shape": "pebble",
+    "count": 240,
+    "seed": 6,
+    "span_m": 44,
+    "size": 1.0,
+    "want": 0.6,
+    "tints": [
+     "reef_light",
+     "nacre"
+    ],
+    "likes": [
+     1.0,
+     0.12,
+     0.0
+    ]
+   }
+  ],
+  "shade_m": 3.0,
+  "paths": [],
+  "plazas": [],
+  "bare": [
+   [
+    -37,
+    -39,
+    -9,
+    -27
+   ],
+   [
+    -31,
+    37,
+    46,
+    55
+   ]
+  ],
+  "clearings": [
+   [
+    0,
+    0,
+    22
+   ],
+   [
+    -62,
+    0,
+    18
+   ],
+   [
+    -50,
+    42,
+    13
+   ],
+   [
+    54,
+    50,
+    10
+   ],
+   [
+    -118,
+    74,
+    8
+   ],
+   [
+    -40,
+    -22,
+    6
+   ],
+   [
+    -118,
+    88,
+    6
+   ]
+  ],
+  "vistas": [],
+  "decks": [],
+  "houses": [
+   [
+    151,
+    130,
+    -60,
+    7.0,
+    6.0,
+    2,
+    "tower",
+    "indigo",
+    "coral",
+    0,
+    "village"
+   ],
+   [
+    147,
+    113,
+    -100,
+    6.2,
+    5.6,
+    1,
+    "nacre",
+    "plum",
+    "slate",
+    0,
+    "village"
+   ],
+   [
+    120,
+    153,
+    150,
+    6.4,
+    5.8,
+    1,
+    "mist",
+    "slate",
+    "plum",
+    1,
+    "village"
+   ],
+   [
+    109,
+    144,
+    120,
+    5.6,
+    5.4,
+    2,
+    "tower",
+    "plum",
+    "shutter",
+    0,
+    "village"
+   ]
+  ],
+  "lamps": [
+   [
+    136,
+    140,
+    30,
+    3.4
+   ],
+   [
+    127.5,
+    133,
+    -50,
+    3.4
+   ],
+   [
+    143.5,
+    146,
+    -45,
+    3.4
+   ]
+  ],
+  "clutter": [
+   [
+    146,
+    143
+   ],
+   [
+    125,
+    148
+   ],
+   [
+    131.4,
+    118.8
+   ]
+  ],
+  "nets": [
+   [
+    140,
+    156,
+    -45,
+    2.8
+   ]
+  ],
+  "bollards": [
+   [
+    151.6,
+    156.4
+   ],
+   [
+    147.2,
+    160.6
+   ]
+  ],
+  "tubs": [
+   [
+    138.4,
+    127.4
+   ]
+  ],
+  "piles": [],
+  "boats": [
+   [
+    160,
+    148,
+    30,
+    "coral",
+    4.2
+   ],
+   [
+    134,
+    166,
+    -30,
+    "slate",
+    4.4
+   ],
+   [
+    158,
+    166,
+    -60,
+    "plum",
+    5.4
+   ]
+  ],
+  "flags": [
+   "nacre",
+   "lilac",
+   "mint",
+   "coral"
+  ],
+  "bunting": [
+   [
+    136,
+    140,
+    5.6,
+    127.5,
+    133,
+    5.6
+   ],
+   [
+    136,
+    140,
+    5.6,
+    143.5,
+    146,
+    5.4
+   ]
+  ],
+  "weather": [
+   {
+    "tint": "lamp_glow",
+    "power": 0.6,
+    "box": [
+     30,
+     12,
+     30
+    ],
+    "drift": [
+     0.2,
+     0.16,
+     0.12
+    ],
+    "stretch": [
+     0.05,
+     0.05
+    ],
+    "wander": 0.8
+   }
+  ]
+ }
+}

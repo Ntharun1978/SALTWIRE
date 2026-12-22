@@ -65,7 +65,8 @@ func _rails() -> void:
 	for i: int in 3:
 		var c: Vector3 = eel.region.platform(i)
 		k.push(Transform3D(Basis(Vector3.UP, deg_to_rad(eel.region.PLATFORMS[i]) + PI / 6.0), c))
-		k.lathe([Vector2(r + 0.35, -1.4), Vector2(r + 0.1, -0.5), Vector2(r, -0.04), Vector2(r - 0.5, 0.0), Vector2(r - 0.9, 0.0), Vector2(0.0, 0.0)], 6, [Art.c("reef_dark"), Art.c("reef"), Art.c("nacre").darkened(0.2), Art.c("reef_light"), Art.c("reef_light").darkened(0.12)], false)
+		k.lathe([Vector2(r + 0.35, -1.4), Vector2(r + 0.1, -0.5), Vector2(r, -0.04), Vector2(r - 0.5, 0.0), Vector2(r - 0.9, 0.0), Vector2(0.0, 0.0)], 6, [Art.c("reef_dark"), Art.c("reef"), Art.c("nacre").darkened(0.2), Art.mat("reef_light", Art.PAVING), Art.mat("reef_light", Art.PAVING)], false)
+		_inlay(k)
 		for j: int in 6:
 			var a: Vector3 = Vector3(cos(TAU * j / 6.0), 0, -sin(TAU * j / 6.0)) * (r - 0.22)
 			var b: Vector3 = Vector3(cos(TAU * (j + 1) / 6.0), 0, -sin(TAU * (j + 1) / 6.0)) * (r - 0.22)
@@ -77,6 +78,17 @@ func _rails() -> void:
 			k.cyl(a.lerp(b, 0.64) + Vector3.UP * 0.38, a.lerp(b, 0.64), 0.05, 0.05, Art.c("brass"), 6)
 		k.pop()
 	add_child(k.node())
+
+
+func _inlay(k: MeshKit) -> void:
+	## A brass keyhole in a ring of tiles, so each platform reads as a lock seen from above.
+	k.ring(Vector3(0, 0.02, 0), Vector3.UP, 2.9, 0.07, Art.mat("brass", Art.BRASS), 30, 4)
+	for i: int in 12:
+		k.push(Transform3D(Basis(Vector3.UP, i * PI / 6.0), Vector3.ZERO))
+		k.box(Vector3(0, 0.005, 3.6), Vector3(0.9, 0.03, 0.62), Art.c("tile") if i % 2 else Art.c("nacre").darkened(0.12))
+		k.pop()
+	k.cyl(Vector3(0, 0.0, -0.4), Vector3(0, 0.025, -0.4), 0.72, 0.72, Art.c("reef_dark"), 18)
+	k.box(Vector3(0, 0.012, 0.7), Vector3(0.62, 0.026, 1.6), Art.c("reef_dark"), null, 1.0)
 
 
 func _make_cage() -> void:
@@ -177,4 +189,6 @@ func _physics_process(delta: float) -> void:
 	_cage.visible = _cage_up > 0.02
 	key_ring.global_position = Vector3(eel.head.x, eel.arena_centre.y, eel.head.z)
 	jaw_ring.global_position = Vector3(eel.head.x, eel.arena_centre.y, eel.head.z)
+	for r: ThreadRing in latches + [key_ring, palm_ring, jaw_ring]:
+		r.visible = r.enabled.call()
 	_orb.global_position = eel.model.key_point() + Vector3.UP * 0.7

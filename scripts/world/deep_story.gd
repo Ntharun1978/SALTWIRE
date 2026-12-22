@@ -37,6 +37,9 @@ func _ready() -> void:
 	Events.thread_linked.connect(_on_linked)
 	_catch_up()
 	_restore(true)
+	for n: Node in region.get_children():
+		if n is Node3D and not n is DeepDress and not n is DeepVillage:
+			CaveKit.limit(n, 85.0)
 
 
 func at(id: String) -> Vector3:

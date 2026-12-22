@@ -65,6 +65,7 @@ func _dress() -> void:
 	dress.region = self
 	add_child(dress)
 	dress.build()
+	DeepVillage.build(self)
 
 
 func _build_dock() -> void:
