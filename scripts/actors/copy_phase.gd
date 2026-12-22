@@ -181,7 +181,7 @@ func _false_ledge(i: int) -> void:
 	here().bounce()
 	var from: Vector3 = b.world.player.global_position
 	var net: Vector3 = hall.to_global(Vector3(-9.6 * here().inward(), 0.4, -3.0))
-	var back: Vector3 = hall.to_global(here().launch.position + Vector3(-2.2 * -here().inward(), 0.1, 0.8))
+	var back: Vector3 = hall.to_global(Geo.flat(here().launch.position) * 0.84 + Vector3.UP * 0.1)
 	_carry([from, from.lerp(net, 0.5) + Vector3.UP * 1.0, net, net.lerp(back, 0.5) + Vector3.UP * 4.0, back], 1.7)
 	_send_doubles()
 

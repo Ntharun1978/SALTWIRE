@@ -61,7 +61,7 @@ func _fight(phase: int, moment: Callable, more_s: float = 0.0) -> void:
 	if App.world == null:
 		await _open(phase, false)
 	var r: Registrar = hall.registrar
-	if App.world.boss != r or r.phase > phase:
+	if App.world.boss != r or r.phase != phase:
 		if App.world.boss == r:
 			App.world.fights.leave()
 		SaveStore.state["scenes_heard"].append("BF_START")

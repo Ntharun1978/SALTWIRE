@@ -290,6 +290,7 @@ func _run_listen() -> void:
 
 
 func _listen() -> void:
+	Dialogue.hush()
 	b.mute(true)
 	b.hall.boat_pace = 0.0
 	b.model.spin = 0.0

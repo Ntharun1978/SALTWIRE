@@ -202,9 +202,10 @@ func test_two_silent_seconds_then_one_bottle_of_oil() -> String:
 		quiet += 1
 		await bot.frames(1)
 	var saved: bool = "B_BF" in SaveStore.read_file(SaveStore.path_for(1))["quests_done"]
-	await bot.seconds(9.0)
+	await bot.seconds(0.5)
 	var sound: bool = not AudioServer.is_bus_mute(0)
-	var oil: bool = Dialogue.heard("BF_OIL")
+	var oil: bool = Dialogue.current == "BF_OIL"
+	await bot.seconds(9.0)
 	var free: bool = App.world.boss == null and hall.registrar.state == Boss.State.DORMANT and not App.world.player.combat.disarmed
 	bot.stop()
 	return "" if absi(quiet - 120) <= 3 and saved and sound and oil and free else "silent %d frames, saved %s, sound back %s, oil %s, free %s" % [quiet, saved, sound, oil, free]

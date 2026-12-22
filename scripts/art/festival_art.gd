@@ -97,6 +97,8 @@ static func town(k: MeshKit, fine: MeshKit) -> void:
 	k.pop()
 	for x: float in [-14.0, 0.0, 14.0]:
 		string_of_lamps(fine, Vector3(x, 7.0, -21.5), Vector3(x + 14.0, 7.0, -21.5), 0.9)
+	k.drop_backs(Vector3.BACK)
+	fine.drop_backs(Vector3.BACK)
 
 
 static func delivery_boat() -> MeshKit:
