@@ -103,7 +103,7 @@ func best_target(reach: float, cone_deg: float) -> Node3D:
 			continue
 		var to: Vector3 = Geo.flat(e.clasp_point() - p.global_position)
 		var d: float = maxf(to.length() - e.hit_radius(), 0.0)
-		if d < best_d and (to.length() < 0.6 or rad_to_deg(ahead.angle_to(to)) <= cone_deg) and can_see(e):
+		if d < best_d and (d < float(feel["touching_gap"]) or rad_to_deg(ahead.angle_to(to)) <= cone_deg) and can_see(e):
 			best = e
 			best_d = d
 	return best

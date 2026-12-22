@@ -26,6 +26,8 @@ func start(name_id: String, done: Array = [], at: Variant = null, yaw: float = 0
 	if not done.is_empty():
 		SaveStore.state["puzzle"]["has_flask"] = true
 	SaveStore.state["scene_queue"].clear()
+	# Opening conversations would pause the game in the middle of a rule test. test_route_full plays them.
+	SaveStore.state["scenes_heard"].append_array(["Q00_SCALE", "A1_ARRIVE"])
 	App.enter_world()
 	await frames(4)
 	if at is Vector3:

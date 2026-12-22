@@ -169,7 +169,7 @@
   "arena_r": 13.5,
   "intro_s": 3.0,
   "half_break_s": 3.2,
-  "gap_s": 0.9,
+  "gap_s": 1.35,
   "foot_r": 3.0,
   "stamp_act_s": 0.18,
   "stamp_lock": 0.78,

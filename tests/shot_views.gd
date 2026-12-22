@@ -62,3 +62,21 @@ func rain_wide() -> void:
 
 func arena() -> void:
 	await _world("rainroot", "MA_PAD", 60)
+
+
+func clerk() -> void:
+	await _world("rainroot", "GA_PAD", 38)
+	App.world.player.camera.shot = {"from": Data.point("rainroot", "GA_ARENA") + Vector3(9, 4.5, 12), "look": Data.point("rainroot", "GA_ARENA") + Vector3.UP * 4.0}
+	var c: RootClerk = App.world.regions["A"].clerk
+	c.set_physics_process(false)
+	for i: int in 60:
+		c.model.pose(0.0, 1, false, 1.0 / 60.0)
+		await get_tree().physics_frame
+
+
+func hem() -> void:
+	await _world("rainroot", "MA_PAD", 60)
+	var h: Hem = App.world.regions["A"].hem
+	App.world.player.camera.shot = {"from": h.global_position + Vector3(6, 3.2, 7), "look": h.global_position + Vector3.UP * 2.6}
+	for i: int in 30:
+		await get_tree().physics_frame

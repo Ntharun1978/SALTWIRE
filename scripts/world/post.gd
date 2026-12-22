@@ -43,7 +43,7 @@ func _ready() -> void:
 		_petals.append(leaf)
 	var i: Interactable = Interactable.make("step_stamp", float(Data.tune("post", "stamp_m")), stamp, func() -> bool:
 		return not QuestBook.has_post(post_id) and App.world != null and App.world.can_stamp(post_id))
-	i.priority = 1
+	i.priority = 3
 	add_child(i)
 	_open = 1.0 if QuestBook.has_post(post_id) else 0.0
 	_pose()

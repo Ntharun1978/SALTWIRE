@@ -122,7 +122,8 @@ func dry_spot(at: Vector3) -> Variant:
 
 
 func is_pad_safe(at: Vector3) -> bool:
-	if dry_spot(at) == null:
+	## Standing on top of something in the way does not count.
+	if dry_spot(at) == null or absf(dry_spot(at).y - at.y) > 0.8:
 		return false
 	var s: SphereShape3D = SphereShape3D.new()
 	s.radius = 0.35

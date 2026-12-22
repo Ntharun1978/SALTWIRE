@@ -13,6 +13,8 @@ var _model: Node3D
 var _landing: Variant = null
 var _board: Interactable
 var _stuck: float = 0.0
+## The press that boards must not also land.
+var _aboard: float = 0.0
 
 
 func _init() -> void:
@@ -39,6 +41,7 @@ func _ready() -> void:
 
 func board() -> void:
 	rider = world.player
+	_aboard = 0.0
 	rider.enter_skiff(self)
 	rider.camera.yaw = rotation.y
 	Audio.play("step_wood", global_position)
@@ -66,7 +69,8 @@ func _physics_process(delta: float) -> void:
 		rider.yaw = rotation.y
 		rider.visual.rotation.y = rotation.y
 		rider.velocity = Geo.yaw_dir(rotation.y) * heading_speed
-		_landing = _find_landing()
+		_aboard += delta
+		_landing = _find_landing() if _aboard > 0.4 else null
 		if Input.is_action_just_pressed("step") and _landing != null:
 			land()
 	_model.set_sail(1.0 if rider != null and heading_speed > float(Data.tune("skiff", "push")) + 0.5 else (0.45 if rider != null else 0.0), heading_speed)

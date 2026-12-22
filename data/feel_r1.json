@@ -24,6 +24,7 @@
   "strike_lunge_speed": 3.4,
   "strike_arc_deg": 80,
   "strike_stop_gap": 1.3,
+  "touching_gap": 1.0,
   "strike_recover_s": 0.12,
   "flinch_s": 0.26,
   "target_seek_m": 5.0,

@@ -5,3 +5,4 @@ android/
 __pycache__/
 *.keystore
 *.jks
+.claude/worktrees/
