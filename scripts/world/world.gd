@@ -49,7 +49,11 @@ func _steps() -> Array[Callable]:
 		var spec: Dictionary = Data.region(id)
 		if int(spec["release"]) <= Data.max_release() and ResourceLoader.exists(spec["script"]) and (Region.only.is_empty() or id in Region.only):
 			out.append(func() -> void: _add_region(id, load(spec["script"]).new(), id.to_lower()))
-	out.append(func() -> void: add_child(Landmarks.new()))
+	out.append(func() -> void:
+		var horizon: Landmarks = Landmarks.new()
+		add_child(horizon)
+		for id: String in regions:
+			horizon.hide_one(id))
 	out.append(_people)
 	return out
 

@@ -1,0 +1,244 @@
+{
+ "scripts": {
+  "scanner": "res://scripts/actors/scanner.gd"
+ },
+ "scanner": {
+  "reach_m": 9.0,
+  "arc_deg": 34,
+  "keep_m": 6.5,
+  "glide": 3.0,
+  "sweep_s": 1.5,
+  "sweep_deg": 70,
+  "aim_lock": 0.65,
+  "settle_s": 2.6,
+  "grounded_s": 4.0,
+  "hover_m": 2.3
+ },
+ "camps": [
+  {
+   "id": "D_SHORE",
+   "region": "D",
+   "at": [
+    112,
+    92
+   ],
+   "creatures": [
+    [
+     "scanner",
+     0,
+     0
+    ]
+   ],
+   "when": "Q_00"
+  },
+  {
+   "id": "D_POOLS",
+   "region": "D",
+   "at": [
+    36,
+    142
+   ],
+   "creatures": [
+    [
+     "scanner",
+     0,
+     0
+    ],
+    [
+     "knot",
+     9,
+     -3
+    ]
+   ],
+   "when": "Q_00"
+  },
+  {
+   "id": "D_WEST",
+   "region": "D",
+   "at": [
+    -96,
+    140
+   ],
+   "creatures": [
+    [
+     "scanner",
+     0,
+     0
+    ],
+    [
+     "scanner",
+     -9,
+     4
+    ],
+    [
+     "knot",
+     3,
+     -10
+    ]
+   ],
+   "when": "Q_00"
+  },
+  {
+   "id": "D_SOUTH",
+   "region": "D",
+   "at": [
+    -160,
+    -48
+   ],
+   "creatures": [
+    [
+     "scanner",
+     0,
+     0
+    ],
+    [
+     "knot",
+     -6,
+     -8
+    ]
+   ],
+   "when": "Q_00"
+  },
+  {
+   "id": "D_REEF",
+   "region": "D",
+   "at": [
+    92,
+    -104
+   ],
+   "creatures": [
+    [
+     "scanner",
+     0,
+     0
+    ],
+    [
+     "scanner",
+     8,
+     6
+    ],
+    [
+     "knot",
+     -6,
+     8
+    ]
+   ],
+   "when": "B_GD"
+  }
+ ],
+ "MD": {
+  "arena_r": 17.5,
+  "intro_s": 2.6,
+  "half_break_s": 3.2,
+  "release_wait_s": 7.0,
+  "platform_r": 5.9,
+  "platform_out": 7.8,
+  "lane_ring": 14.9,
+  "swim_speed": 13.0,
+  "glide_s": 1.9,
+  "gap_s": 0.7,
+  "lane_w": 2.0,
+  "breach_s": 0.75,
+  "breach_lock": 0.68,
+  "rail_reach": 4.6,
+  "miss_s": 1.2,
+  "palm_bonus_s": 2.0,
+  "key_bonus_s": 2.0,
+  "tail_tell_s": 1.3,
+  "tail_r": 2.7,
+  "tail_act_s": 0.35,
+  "tail_rest_s": 0.9,
+  "chord_tell_s": 1.3,
+  "chord_gap_s": 0.45,
+  "chord_r": 2.1,
+  "chord_rest_s": 0.7,
+  "spark_s": 4.6,
+  "wait_s": 2.0,
+  "palm_s": 7.0,
+  "half_one": [
+   "glide",
+   "tail",
+   "glide",
+   "chord",
+   "glide",
+   "breach",
+   "breach",
+   "breach"
+  ],
+  "half_two": [
+   "glide",
+   "chord",
+   "glide",
+   "spark",
+   "feint",
+   "breach",
+   "tail",
+   "spark",
+   "breach"
+  ],
+  "feint_s": 0.7,
+  "dash_s": 1.0,
+  "entry_deg": 42,
+  "rest_in": 0.8
+ },
+ "GD": {
+  "arena_r": 13.0,
+  "intro_s": 3.2,
+  "half_break_s": 3.4,
+  "release_wait_s": 7.0,
+  "screen_out": 8.6,
+  "screens": 4,
+  "min_screens": 2,
+  "gap_s": 1.2,
+  "beam_reach": 22.0,
+  "beam_arc_deg": 34,
+  "beam_s": 3.0,
+  "beam_turn_deg": 300,
+  "hide_deg": 13,
+  "charge_hold_s": 3.5,
+  "decoy_s": 1.6,
+  "claw_r": 3.0,
+  "claw_act_s": 0.22,
+  "claw_rest_s": 1.2,
+  "scuttle_tell_s": 1.4,
+  "scuttle_w": 3.6,
+  "scuttle_len": 10.0,
+  "scuttle_s": 0.55,
+  "scuttle_rest_s": 1.7,
+  "glass_tell_s": 1.3,
+  "glass_gap_s": 0.4,
+  "glass_r": 2.2,
+  "glass_rest_s": 0.8,
+  "half_one": [
+   "scuttle",
+   "beam",
+   "glass",
+   "beam",
+   "beam"
+  ],
+  "half_two": [
+   "claw",
+   "beam",
+   "scuttle",
+   "claw",
+   "beam",
+   "beam"
+  ]
+ },
+ "deep": {
+  "note": "Tide wave, light pools and lamp signs on Lantern Deep. Seconds end in _s, metres in _m.",
+  "knock_wait_s": 2.0,
+  "tide_calm_s": 6.0,
+  "tide_rise_s": 3.0,
+  "tide_run_s": 2.6,
+  "tide_height_m": 1.35,
+  "tide_ride_s": 2.2,
+  "pool_r_m": 1.9,
+  "pool_rest_s": 1.5,
+  "pool_move_s": 3.2,
+  "practice_palm_s": 5.0,
+  "practice_bar_s": 3.0,
+  "hint_s": 10.0,
+  "boat_speed": 2.2
+ }
+}
