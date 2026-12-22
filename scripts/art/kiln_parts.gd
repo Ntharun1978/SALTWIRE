@@ -62,3 +62,74 @@ static func heap(k: MeshKit, at: Vector3, r: float, h: float) -> void:
 	k.push(Transform3D(Basis.IDENTITY, at))
 	k.lathe([Vector2(r, 0), Vector2(r * 0.6, h * 0.6), Vector2(r * 0.12, h * 0.97), Vector2(0.01, h)], 9, [Art.c("salt_shade"), Art.c("salt")])
 	k.pop()
+
+
+static func bowl(k: MeshKit, col: Color, crack: String) -> void:
+	## A breakfast bowl. "copy" has a stamped, regular crack. "real" wanders and runs out of gold near the rim.
+	k.lathe([Vector2(0.01, 0.0), Vector2(0.13, 0.0), Vector2(0.14, 0.04), Vector2(0.27, 0.12), Vector2(0.34, 0.27), Vector2(0.31, 0.27), Vector2(0.24, 0.13), Vector2(0.01, 0.07)], 16, [col.darkened(0.12), col.darkened(0.12), col, col, col, col.lightened(0.08), col.darkened(0.08), col.darkened(0.14)])
+	if crack == "none":
+		return
+	var gold: Color = Art.c("gold_seam")
+	var n: int = 9
+	var line: PackedVector3Array = []
+	for i: int in n:
+		var t: float = float(i) / (n - 1)
+		var side: float = 0.16 * (1.0 if i % 2 else -1.0) if crack == "copy" else 0.5 * sin(t * 4.0) + 0.2 * sin(t * 13.0) - 0.2
+		var r: float = lerpf(0.17, 0.352, pow(t, 0.62))
+		var y: float = lerpf(0.05, 0.27, pow(t, 1.25))
+		line.append(Vector3(sin(side) * r, y, cos(side) * r))
+	if crack == "real":
+		k.tube(line.slice(0, 7), [0.02, 0.026, 0.018, 0.03, 0.02, 0.012, 0.006], 4, [gold])
+		k.tube(PackedVector3Array([line[6], line[7], line[8]]), [0.006, 0.007, 0.008], 4, [Art.c("basalt")])
+		k.tube(PackedVector3Array([line[3], line[3] + Vector3(-0.07, 0.05, 0.03), line[3] + Vector3(-0.1, 0.11, 0.035)]), [0.016, 0.012, 0.006], 4, [gold])
+	else:
+		k.tube(line, [0.016], 4, [gold])
+
+
+static func cart(k: MeshKit) -> void:
+	## The cooling cart: a flat bed, a copper-banded water tank and two pump posts. It runs along -Z.
+	var wood: Color = Art.c("wood")
+	k.box(Vector3(0, 0.62, 0), Vector3(1.7, 0.18, 3.6), wood, Art.c("wood_light"))
+	for z: float in [-1.15, 1.15]:
+		k.cyl(Vector3(-0.8, 0.34, z), Vector3(0.8, 0.34, z), 0.07, 0.07, Art.c("steel"), 6)
+		for x: float in [-0.72, 0.72]:
+			k.cyl(Vector3(x - 0.07, 0.34, z), Vector3(x + 0.07, 0.34, z), 0.34, 0.34, Art.c("basalt_light"), 12)
+	k.push(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 1.28, 0.55)))
+	k.lathe([Vector2(0.01, -0.75), Vector2(0.42, -0.7), Vector2(0.56, -0.5), Vector2(0.56, 0.5), Vector2(0.42, 0.7), Vector2(0.01, 0.75)], 12, [Art.c("glass_blue")], false)
+	for y: float in [-0.45, 0.0, 0.45]:
+		k.ring(Vector3(0, y, 0), Vector3.UP, 0.57, 0.035, Art.c("brass_dark"), 14, 4)
+	k.pop()
+	k.tube(PackedVector3Array([Vector3(0, 1.8, 0.55), Vector3(0, 2.15, 0.3), Vector3(0, 2.1, -0.6), Vector3(0, 1.2, -1.7), Vector3(0, 0.5, -2.0)]), [0.06], 6, [Art.c("brass_dark")])
+	for x: float in [-0.55, 0.55]:
+		k.box(Vector3(x, 0.95, 1.5), Vector3(0.5, 0.5, 0.4), wood.darkened(0.15))
+
+
+static func table(k: MeshKit) -> void:
+	k.box(Vector3(0, 0.76, 0), Vector3(2.3, 0.09, 1.2), Art.c("wood_light"))
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-0.48, 0.48]:
+			k.box(Vector3(x, 0.37, z), Vector3(0.1, 0.74, 0.1), Art.c("wood"))
+
+
+static func paper_roll(k: MeshKit) -> void:
+	## A dispatcher's printer. Its paper has run across the floor for years.
+	k.box(Vector3(0, 0.45, 0), Vector3(1.1, 0.9, 0.7), Art.c("cobalt"), Art.c("steel"))
+	k.cyl(Vector3(-0.42, 1.08, 0), Vector3(0.42, 1.08, 0), 0.2, 0.2, Art.c("paper"), 12)
+	var last: Vector3 = Vector3(0, 1.0, 0.3)
+	for i: int in 26:
+		var t: float = i / 25.0
+		var next: Vector3 = Vector3(0.5 * sin(t * 9.0), maxf(0.95 - t * 5.0, 0.02 + 0.09 * absf(sin(t * 24.0))), 0.4 + t * 3.4)
+		k.sheet(last + Vector3(-0.32, 0, 0), last + Vector3(0.32, 0, 0), next + Vector3(0.32, 0, 0), next + Vector3(-0.32, 0, 0), Art.c("paper"))
+		if i % 2:
+			var mid: Vector3 = (last + next) / 2.0 + Vector3.UP * 0.012
+			k.sheet(mid + Vector3(-0.22, 0, -0.02), mid + Vector3(0.12, 0, -0.02), mid + Vector3(0.12, 0, 0.02), mid + Vector3(-0.22, 0, 0.02), Art.c("ink"))
+		last = next
+
+
+static func medicine_case(k: MeshKit) -> void:
+	k.box(Vector3.ZERO, Vector3(0.62, 0.44, 0.42), Art.c("pearl"), Art.c("salt"))
+	for x: float in [-0.24, 0.24]:
+		k.box(Vector3(x, 0, 0), Vector3(0.05, 0.47, 0.45), Art.c("wood"))
+	k.box(Vector3(0, 0.02, -0.215), Vector3(0.22, 0.07, 0.02), Art.c("teal"))
+	k.box(Vector3(0, 0.02, -0.215), Vector3(0.07, 0.22, 0.02), Art.c("teal"))
+	k.tube(PackedVector3Array([Vector3(0.1, 0.225, -0.2), Vector3(0.16, 0.05, -0.222), Vector3(0.11, -0.05, -0.222), Vector3(0.2, -0.2, -0.222)]), [0.008], 3, [Art.c("ink")])

@@ -59,3 +59,34 @@ func kiln_dock() -> void:
 
 func kiln_flats() -> void:
 	await _look(_e(-96, -128, 1.0), _e(-101, -133, 2.7), _e(6, 40, 30))
+
+
+func kiln_shop() -> void:
+	## The dry window from the yard.
+	await _look(_e(-26, -30, 9.1), _e(-24, -25, 11.4), _e(-35, -39.5, 10.6))
+
+
+func kiln_room() -> void:
+	await _begin()
+	QuestBook.set_puzzle("b1_step", 2)
+	await _look(_e(-32, -43, 9.2), _e(-29.4, -48.0, 11.6), _e(-36.5, -39, 10.2))
+
+
+func kiln_barges() -> void:
+	await _look(_e(-14, -71.5, 3.8), _e(-21, -70, 6.4), _e(12, -70, 4.6))
+
+
+func kiln_stones() -> void:
+	await _look(_e(-77, -52, 3.4), _e(-72, -58, 7.4), _e(-84, -20, 5.0))
+
+
+func kiln_yard() -> void:
+	await _look(_e(18, 2, 9.1), _e(12, -8, 14), _e(38, 18, 9))
+
+
+func kiln_bowls() -> void:
+	await _look(_e(9, 52, 16.1), _e(16, 49.5, 19.0), _e(8.5, 62, 17.0), ["Q_B1", "B_MB"])
+
+
+func kiln_chamber() -> void:
+	await _look(_e(34, 99, 26.1), _e(30, 96, 30.0), _e(60, 107, 28))

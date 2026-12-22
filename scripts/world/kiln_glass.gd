@@ -140,3 +140,12 @@ func path_point(t: float) -> Vector3:
 	var i: float = clampf(t, 0.0, 0.999) * (RegionKiln.RIVER.size() - 1)
 	var q: Vector2 = RegionKiln.RIVER[int(i)].lerp(RegionKiln.RIVER[int(i) + 1], fmod(i, 1.0))
 	return region.on_ground(q.x, q.y)
+
+
+func river_gap(at: Vector3) -> float:
+	## Metres from the edge of the river. Negative on the glass.
+	var q: Vector2 = Vector2(at.x - Data.origin("kiln").x, -(at.z - Data.origin("kiln").z))
+	var best: float = INF
+	for i: int in RegionKiln.RIVER.size() - 1:
+		best = minf(best, q.distance_to(Geometry2D.get_closest_point_to_segment(q, RegionKiln.RIVER[i], RegionKiln.RIVER[i + 1])))
+	return best - 4.2

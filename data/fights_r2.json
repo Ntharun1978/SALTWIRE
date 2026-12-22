@@ -1,1 +1,30 @@
-{"scripts": {}, "camps": [], "MB": {"arena_r": 0.0, "intro_s": 2, "half_break_s": 2, "release_wait_s": 7}, "GB": {"arena_r": 0.0, "intro_s": 2, "half_break_s": 2, "release_wait_s": 7}}
+{
+ "scripts": {
+  "misprint": "res://scripts/actors/misprint.gd",
+  "drummer": "res://scripts/actors/drummer.gd"
+ },
+ "camps": [],
+ "hot_glass": {
+  "cool_s": 2.6,
+  "hiss_s": 2.0,
+  "hot_s": 2.4
+ },
+ "MB": {
+  "arena_r": 0.0,
+  "intro_s": 2,
+  "half_break_s": 2,
+  "release_wait_s": 7
+ },
+ "GB": {
+  "arena_r": 0.0,
+  "intro_s": 2,
+  "half_break_s": 2,
+  "release_wait_s": 7
+ },
+ "escort": {
+  "pace": 1.9,
+  "wait_m": 16,
+  "heat_s": 17,
+  "cool_s": 4
+ }
+}

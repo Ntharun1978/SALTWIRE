@@ -5,6 +5,8 @@ extends RefCounted
 const BARGES: Array[Array] = [[Vector2(-8, -73), 1.62], [Vector2(8, -71.5), 1.35], [Vector2(20.5, -61.5), 0.7], [Vector2(28.6, -45), 0.22], [Vector2(24.5, -28), -0.75]]
 const BARGE_LENGTH: float = 13.0
 const BARGE_LIFT: float = 4.5
+## Glass spilled across the barge path: middle, turn and length along the path.
+const POOLS: Array[Array] = [[Vector2(0, -72.6), 1.5, 3.2], [Vector2(14.6, -66.4), 1.0, 3.6], [Vector2(25.4, -53), 0.46, 4.6], [Vector2(27.6, -36.4), -0.25, 4.4]]
 const GALLERY: Array[Vector2] = [Vector2(-104, -167.6), Vector2(-84, -166), Vector2(-62, -162), Vector2(-38, -132), Vector2(-36, -101)]
 ## East and north limits of the workshop floor.
 const SHOP: Rect2 = Rect2(-44, -51, 16, 13)
@@ -35,6 +37,7 @@ func build() -> void:
 	_bowl_room()
 	_nursery()
 	_chamber()
+	_rim_steps()
 
 
 func _pier() -> void:
@@ -141,6 +144,7 @@ func _gallery() -> void:
 	var full: float = curve.get_baked_length()
 	var n: int = int(full / 5.5)
 	var last: Vector3 = Vector3.ZERO
+	var from: Vector2 = Vector2.ZERO
 	for i: int in n + 1:
 		var q: Vector2 = curve.sample_baked(full * i / n)
 		var ahead: Vector2 = (curve.sample_baked(minf(full * i / n + 1.0, full)) - curve.sample_baked(maxf(full * i / n - 1.0, 0.0))).normalized()
@@ -151,6 +155,12 @@ func _gallery() -> void:
 			s.pillar(at, 4.4, 0.24)
 			s.kit.box(at + Vector3.UP * 2.2, Vector3(0.46, 4.4, 0.46), Art.c("basalt_light"), null, 0.8)
 		var top: Vector3 = foot + Vector3.UP * 3.9
+		if i > 0:
+			for d: float in [-2.7, 2.7]:
+				var a: Vector2 = from + side * d
+				var b: Vector2 = q + side * d
+				_wall(a, b, foot.y - 0.8, 2.9, Art.c("brick_dark"), 0.3)
+		from = q
 		if i > 0 and i % 7 != 4:
 			s.plank(last, top, 6.2, Art.c("roof_b") if i % 2 else Art.c("roof_b").darkened(0.1), 0.2)
 		last = top
@@ -225,8 +235,16 @@ func _chamber() -> void:
 			continue
 		s.block(c + Vector3(cos(a), 0, -sin(a)) * 18.4 + Vector3.UP * 0.5, Vector3(0.7, 1.2, 4.6), Art.c("brick"), a, false)
 	# Flanks for the three gates.
-	for g: Array in [["CART_GATE", -0.5, 5.4], ["UPPER_GATE", 1.0, 5.0]]:
+	for g: Array in [["CART_GATE", -0.85, 5.0], ["WEIR", 1.35, 6.0], ["UPPER_GATE", 1.0, 5.0]]:
 		var at: Vector3 = region.site(g[0])
 		var along: Vector3 = Basis(Vector3.UP, g[1]) * Vector3.BACK
 		for d: float in [-1.0, 1.0]:
 			s.block(at + along * d * g[2] + Vector3.UP * 1.6, Vector3(1.6, 6.4, 2.6), Art.c("basalt_light"), g[1], false)
+
+
+func _rim_steps() -> void:
+	## Three ledges to the kiln rim. Each is one Heatstep above the last.
+	for id: String in ["HEAT_2", "HEAT_3"]:
+		var top: Vector3 = region.pt(id)
+		KilnParts.hex(s.kit, top - Vector3.UP * 9.0, 9.0, 2.5, Art.c("basalt"), 0.3, Art.c("tile_dark"))
+		s.pillar(top - Vector3.UP * 9.0, 9.0, 2.35)

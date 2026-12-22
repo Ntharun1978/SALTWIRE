@@ -3,7 +3,7 @@ extends Region
 ## Kiln Sound: salt flats, a workshop on a basalt shelf, the bowl rooms, the annealing chamber and the great glass ribbon.
 ## Buildings are in kiln_works.gd, dressing in kiln_dress.gd and everything made of glass in kiln_glass.gd.
 
-const RIVER: Array[Vector2] = [Vector2(38, 114), Vector2(20, 112), Vector2(-2, 100), Vector2(-14, 84), Vector2(-32, 60), Vector2(-52, 36),
+const RIVER: Array[Vector2] = [Vector2(38, 114), Vector2(22, 118), Vector2(4, 122), Vector2(-16, 114), Vector2(-28, 98), Vector2(-34, 80), Vector2(-38, 62), Vector2(-52, 36),
 	Vector2(-70, 8), Vector2(-80, -20), Vector2(-84, -48), Vector2(-86, -76), Vector2(-86, -96)]
 
 var works: KilnWorks
@@ -45,12 +45,30 @@ func _layout() -> void:
 	works.build()
 	var done: Callable = QuestBook.is_done
 	_gate("back_door", site("BACK_DOOR"), PI / 2.0, Vector3(0.2, 2.6, 2.2), done.call("Q_B1"))
-	_gate("cart", site("CART_GATE"), -0.5, Vector3(0.4, 3.4, 8.4), QuestBook.puzzle("cart_left", false))
+	_gate("cart", site("CART_GATE"), -0.85, Vector3(0.4, 3.4, 7.6), QuestBook.puzzle("cart_left", false))
 	_gate("upper", site("UPPER_GATE"), 1.0, Vector3(0.4, 3.6, 7.6), done.call("Q_B2"))
-	_gate("ramp", enu(37.4, 114.2, 25.7), 0.0, Vector3(0.5, 3.6, 7.6), done.call("B_GB"))
+	_gate("ramp", site("RAMP_GATE"), 0.0, Vector3(0.5, 3.6, 7.6), done.call("B_GB"))
+	_gate("weir", site("WEIR"), 1.35, Vector3(0.5, 3.6, 9.4), done.call("B_GB"))
+	_gate("gallery", on_ground(-103.6, -167.6), 0.05, Vector3(0.4, 3.4, 4.6), QuestBook.puzzle("gallery_open", false))
+	_hot_places()
 	restored = done.call("B_GB")
 	set_heat(0.0 if restored else 1.0)
 	_bosses()
+
+
+func _hot_places() -> void:
+	## Pools in the sun between the barges, the river, and the striped vents up to the kiln rim.
+	for i: int in KilnWorks.POOLS.size():
+		var q: Array = KilnWorks.POOLS[i]
+		var g: HotGlass = HotGlass.pool(self, Vector2(9.5, q[2]), i * 1.6)
+		add_child(g)
+		g.global_position = on_ground(q[0].x, q[0].y)
+		g.rotation.y = q[1]
+	add_child(HotGlass.river(self))
+	for id: String in ["HEAT_1", "HEAT_2", "HEAT_3"]:
+		var u: Updraft = Updraft.make("heat")
+		add_child(u)
+		u.global_position = pt(id)
 
 
 func _bosses() -> void:
@@ -122,6 +140,7 @@ func set_restored(on: bool) -> void:
 		return
 	restored = on
 	open_gate("ramp")
+	open_gate("weir")
 	create_tween().tween_method(set_heat, 1.0, 0.0, 5.0).set_trans(Tween.TRANS_SINE)
 
 
