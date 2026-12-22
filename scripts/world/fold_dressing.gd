@@ -279,7 +279,7 @@ func _shells() -> void:
 		for j: int in path.size() - 1:
 			var a: Vector2 = Vector2(path[j][0], path[j][1])
 			var b: Vector2 = Vector2(path[j + 1][0], path[j + 1][1])
-			for i: int in maxi(int(a.distance_to(b) / 13.0), 1):
+			for i: int in maxi(int(a.distance_to(b) / 22.0), 1):
 				var side: float = -1.0 if (i + j) % 2 else 1.0
 				var p: Vector2 = a.lerp(b, _rng.randf()) + (b - a).normalized().orthogonal() * side * _rng.randf_range(5.5, 9.0)
 				var at: Vector3 = region.on_ground(p.x, p.y)
@@ -342,6 +342,8 @@ func lighten() -> void:
 		for m: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
 			if m.mesh != null and m.mesh.get_aabb().get_longest_axis_size() < 0.9:
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for r: ThreadRing in _fold.rings.values():
+		Art.hide_beyond(r, 110.0)
 	for id: String in ["yard", "bowl", "organs", "bridge"]:
 		get_node(id).visibility_range_end = 300.0
 	# The seats lie flat on the slope, so their shadows would cost more than they show.
