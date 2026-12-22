@@ -1,0 +1,26 @@
+{
+ "ui": {
+  "text": "#F3EEDF",
+  "panel": "#12303BE8",
+  "shade": "#0A1A22",
+  "button": "#1F5560",
+  "focus": "#A9E3D6",
+  "speaker": "#A9E3D6",
+  "health": "#8FCB9B",
+  "boss": "#C9A3D9",
+  "map_sea": "#1B4C5A",
+  "map_land": "#7FA88C",
+  "map_ink": "#15323B",
+  "post": "#B98B52"
+ },
+ "title": {
+  "sky_top": "#2F8FA3",
+  "sky_low": "#E8E6D2",
+  "sea_top": "#2C8089",
+  "sea_low": "#123F52",
+  "far": "#7FA5AC",
+  "near": "#3F7C6C",
+  "bark": "#5A4638",
+  "sail": "#F0E7D0"
+ }
+}

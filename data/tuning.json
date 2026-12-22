@@ -1,0 +1,16 @@
+{
+  "project": {"working_title": "Saltwire", "subtitle": "The Unlisted Sea", "max_release": 1, "data_version": 2},
+  "move": {"walk": 2.2, "run": 5.5, "sprint": 7.2, "jump_apex": 1.2, "coyote_s": 0.12, "jump_buffer_s": 0.15, "mantle_max": 1.6, "max_slope_deg": 42, "swim": 3.0},
+  "camera": {"back": 4.8, "up": 2.3, "fov_deg": 60, "recentre_s": 1.5, "auto_frame_on_lock": true},
+  "skiff": {"push": 9.0, "sail": 16.0, "dock_align_m": 5.0, "collision_damage": 0},
+  "thread": {"origin_m": 4.0, "range_m": 22.0, "range_rootline_m": 35.0, "hold_preview_s": 0.25, "form_s": 0.4, "width_m": 1.6, "max_temporary": 1},
+  "player": {"health": 100, "health_per_guardian": 10, "flask_charges": 3, "flask_heal": 35, "drink_s": 0.65, "hit_protection_s": 0.65},
+  "strike": {"reach_m": 2.4, "damage": [10, 12, 18], "hit_at_s": [0.45, 0.9, 1.35], "chain_reset_s": 0.8},
+  "dodge": {"distance_m": 3.5, "time_s": 0.38, "safe_from_s": 0.06, "safe_to_s": 0.3, "charges": 2, "recharge_s": 1.6},
+  "lock": {"cone_deg": 55, "range_m": 14.0, "break_behind_cover_s": 1.0},
+  "threat": {"light": 8, "heavy": 18, "field_per_s": 5, "signal_min_lead_s": 1.5, "director_gap_s": 1.2, "max_attackers": 2, "max_in_camp": 4, "leash_m": 35, "spawn_clear_of_post_m": 12},
+  "post": {"stamp_m": 3.0, "safe_after_combat_s": 5.0, "arrival_protection_s": 3.0, "cable_s": 1.2},
+  "difficulty": {"story": {"damage_in": 0.6, "signal_bonus_s": 0.75, "auto_pair": true}, "voyage": {"damage_in": 1.0, "signal_bonus_s": 0.0, "auto_pair": false}, "storm": {"damage_in": 1.2, "signal_bonus_s": 0.0, "auto_pair": false}},
+  "boss": {"rank_health": [1.0, 1.05, 1.1, 1.15], "mid_openings_per_half": 2, "guardian_openings_per_half": 3, "stagger_after_cap_s": 1.0},
+  "save": {"slots": 3, "autosave_s": 30, "backups": 2, "schema": 1}
+}

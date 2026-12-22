@@ -1,0 +1,6 @@
+{
+  "sail": {"cost": 2, "fittings": {"fair_wind": {"skiff_speed_mult": 1.15}, "sure_keel": {"skiff_turn_mult": 1.3, "skiff_stop_mult": 0.5}}},
+  "flask": {"cost": 2, "fittings": {"deep_flask": {"flask_heal_add": 10}, "quick_sip": {"drink_s_set": 0.35}}},
+  "dodge": {"cost": 2, "fittings": {"light_feet": {"dodge_recharge_add": -0.2}, "long_step": {"dodge_distance_set": 4.5}}},
+  "tuck": {"cost": 2, "fittings": {"keen_ear": {"hint_range_mult": 2.0}, "early_bird": {"signal_lead_add": 0.4}}}
+}

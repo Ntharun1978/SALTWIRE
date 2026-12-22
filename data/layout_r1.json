@@ -1,0 +1,72 @@
+{
+  "note": "points are [east, north, up] in metres; quay is relative to world origin, rainroot is relative to its centre",
+  "origins": {
+    "quay": [0, 0, 0],
+    "rainroot": [-620, 410, 0]
+  },
+  "quay": {
+    "SPAWN": [0, -10, 3],
+    "POST_H0": [0, 0, 3],
+    "WALL_MAP": [-4, 3, 3],
+    "SELA_DESK": [4, 4, 3],
+    "CANAL_RING_E": [-14, 10, 2],
+    "CANAL_RING_W": [-26, 10, 2],
+    "MARKET": [-34, 4, 2],
+    "BENCH": [8, -4, 3],
+    "NIPPER_1": [-44, 18, 2],
+    "BUOY_RING": [-58, 22, 0.5],
+    "BELL_RING": [-50, 28, 3],
+    "DOCK": [-52, 12, 1]
+  },
+  "rainroot": {
+    "POST_A0": [186, -122, 2],
+    "DOCK": [192, -127, 1],
+    "LIO": [180, -118, 2],
+    "NAME_TILE": [172, -104, 2],
+    "JAYA": [176, -140, 2],
+    "BOARD_LOW": [196, -150, 1],
+    "BOARD_HIGH": [150, -136, 6],
+    "GARDENER": [128, -140, 3],
+    "PLANTER_RING_1": [118, -136, 3],
+    "PLANTER_RING_2": [106, -128, 3],
+    "FISH_ROOT": [150, -96, 3],
+    "CANOPY_ROPE": [140, -80, 12],
+    "SLUICE_RING": [96, -58, 5],
+    "DRUM_RING": [84, -50, 8],
+    "MA_PAD": [52, -28, 8],
+    "MA_ARENA": [38, -20, 8],
+    "WHEEL_RING": [30, -10, 8],
+    "SHORTCUT_RING_TOP": [34, -34, 8],
+    "SHORTCUT_RING_LOW": [46, -50, 3],
+    "ORCHARD": [-20, 40, 14],
+    "RAIN_LIFT": [-46, 60, 14],
+    "POST_A1": [-58, 74, 30],
+    "GA_PAD": [-64, 84, 30],
+    "GA_ARENA": [-80, 104, 30],
+    "CROWN_RING_1": [-72, 88, 30],
+    "CROWN_RING_2": [-98, 106, 38],
+    "DISC_CROWN_NEST": [-120, 122, 46],
+    "DISC_FERRY_PUNCH": [204, -96, 1],
+    "DISC_GOURD_RAIN": [16, 62, 12],
+    "SCALE_TRAY": [-56, 78, 30]
+  },
+  "thread_pairs": [
+    ["quay", "CANAL_RING_E", "CANAL_RING_W", "base"],
+    ["quay", "BUOY_RING", "BELL_RING", "base"],
+    ["rainroot", "PLANTER_RING_1", "PLANTER_RING_2", "base"],
+    ["rainroot", "SLUICE_RING", "DRUM_RING", "base"],
+    ["rainroot", "SHORTCUT_RING_TOP", "SHORTCUT_RING_LOW", "base"],
+    ["rainroot", "CROWN_RING_1", "CROWN_RING_2", "rootline"]
+  ],
+  "main_route": [
+    "DOCK",
+    "LIO",
+    "FISH_ROOT",
+    "SLUICE_RING",
+    "MA_PAD",
+    "ORCHARD",
+    "RAIN_LIFT",
+    "POST_A1",
+    "GA_PAD"
+  ]
+}
