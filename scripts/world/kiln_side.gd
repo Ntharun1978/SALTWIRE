@@ -115,7 +115,7 @@ func _shaded(p: Vector3) -> bool:
 	for i: int in 2:
 		if has_shade(i) and KilnFinds.near_line(p, at("SHADE_RING_%d" % (1 + i * 2)), at("SHADE_RING_%d" % (2 + i * 2))) < 3.6:
 			return true
-	return Geo.flat_distance(p, at("FORGE")) < 9.0
+	return Geo.flat_distance(p, at("FORGE")) < 9.0 or Geo.flat_distance(p, at("DEV")) < 4.0
 
 
 func _walk_dev(delta: float) -> void:

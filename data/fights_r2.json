@@ -96,9 +96,9 @@
   "baffle_w": 3.0
  },
  "escort": {
-  "pace": 1.9,
+  "pace": 2.3,
   "wait_m": 16,
-  "heat_s": 17,
+  "heat_s": 20,
   "cool_s": 4
  }
 }

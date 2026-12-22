@@ -44,7 +44,7 @@ func at(id: String) -> Vector3:
 
 
 func step() -> int:
-	return int(QuestBook.puzzle("b1_step", 0))
+	return 2 if QuestBook.is_done("Q_B1") else int(QuestBook.puzzle("b1_step", 0))
 
 
 # B1, six minutes of breakfast
