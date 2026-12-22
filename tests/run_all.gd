@@ -9,7 +9,7 @@ func _run() -> void:
 	await process_frame
 	var failures: int = 0
 	var count: int = 0
-	var only: PackedStringArray = OS.get_cmdline_user_args()
+	var only: Array = Array(OS.get_cmdline_user_args())
 	for file: String in DirAccess.get_files_at("res://tests"):
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
 			continue

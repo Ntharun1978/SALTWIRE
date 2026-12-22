@@ -17,7 +17,7 @@ godot --headless --path . --fixed-fps 60 --script res://tests/run_all.gd -- test
 tools/shots.sh title settings       # screenshots to build/shots, methods in tests/shot_views.gd
 tools/build_apk.sh                  # signed debug APK with checksum
 ```
-Run validator, import and all tests before every commit.
+Run `tools/check.sh` before every commit. It is the validator, the import and all tests; `tools/check.sh test_save` filters.
 
 ## Rules
 - One task at a time. Status words: Todo, Doing, Done (with proof), Blocked (with reason). A check that did not run is "not run".
