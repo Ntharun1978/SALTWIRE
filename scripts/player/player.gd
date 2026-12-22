@@ -2,7 +2,7 @@ class_name Player
 extends CharacterBody3D
 ## Iri. Owns her state and hands each frame to the part that handles it.
 
-enum State {GROUND, AIR, MANTLE, SWIM, CLIMB, DODGE, STRIKE, HURT, DRINK, THREAD, SKIFF, TALK, DOWN}
+enum State {GROUND, AIR, MANTLE, SWIM, CLIMB, DODGE, STRIKE, HURT, DRINK, THREAD, SKIFF, TALK, DOWN, GLIDE}
 
 const HEIGHT: float = 1.62
 const RADIUS: float = 0.32

@@ -8,8 +8,10 @@ enum {
 	HAND_L, HAND_R, POLE_L, POLE_R, WRIST_L, WRIST_R,
 	AIM_L, AIM_R,
 	FOOT_L, FOOT_R, TREAD_L, TREAD_R,
-	## x and y splay the left and right knee, z bends both toes.
+	## x and y splay the left and right knee outwards.
 	KNEE,
+	## x and y bend the left and right toes up.
+	TOES,
 	## x and y curl the left and right fingers, z shrugs.
 	CURL,
 	## x and y are how firmly each hand holds AIM, z how firmly the left hand joins the right on a long weapon.
@@ -66,5 +68,5 @@ func mirror() -> void:
 		v[i] *= Vector3(1, -1, -1)
 	for i: int in [HIP_P, LIFT]:
 		v[i].x = -v[i].x
-	for i: int in [KNEE, CURL, GRIP]:
+	for i: int in [KNEE, TOES, CURL, GRIP]:
 		v[i] = Vector3(v[i].y, v[i].x, v[i].z)

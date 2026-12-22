@@ -190,9 +190,9 @@ func eyes(eye_bone: int, gaze_bone: int, brow_bone: int) -> void:
 		# Iris, pupil and highlights, cut to the shape of the lids.
 		kit.bone = gaze_bone
 		var iris: Color = look["iris"]
-		_disc(s, 0.0, 0.0, 0.0113 * size, wide, tall, 0.0006, iris.darkened(0.42), iris.darkened(0.55), 12)
-		_disc(s, 0.0, -0.0008, 0.0089 * size, wide, tall, 0.0010, iris.lightened(0.10), iris.darkened(0.12), 12)
-		_disc(s, 0.0, 0.0004, 0.0052 * size, wide, tall, 0.0014, Art.c("hair").darkened(0.4), Art.c("hair").darkened(0.4), 9)
+		_disc(s, 0.0, 0.0, 0.0122 * size, wide, tall, 0.0006, iris.darkened(0.55), iris.darkened(0.68), 12)
+		_disc(s, 0.0, -0.0008, 0.0098 * size, wide, tall, 0.0010, iris.darkened(0.10), iris.darkened(0.38), 12)
+		_disc(s, 0.0, 0.0004, 0.0058 * size, wide, tall, 0.0014, Art.c("hair").darkened(0.4), Art.c("hair").darkened(0.4), 9)
 		kit.glow = 1.0
 		_disc(s, -s * 0.0040, 0.0044, 0.0029 * size, wide, tall, 0.0019, Art.c("pearl"), Art.c("pearl"), 7)
 		_disc(s, s * 0.0040, -0.0045, 0.0014 * size, wide, tall, 0.0019, Art.c("pearl"), Art.c("pearl"), 5)
@@ -204,11 +204,11 @@ func eyes(eye_bone: int, gaze_bone: int, brow_bone: int) -> void:
 		for i: int in n + 1:
 			var t: float = float(i) / (n - 1)
 			var q: Vector2 = _lid(minf(t, 1.0), true, wide, tall)
-			var thick: float = lerpf(0.0014, 0.0040, sin(PI * clampf(t * 0.8, 0.0, 1.0))) * lash
+			var thick: float = lerpf(0.0016, 0.0044, sin(PI * clampf(t * 0.8, 0.0, 1.0))) * lash
 			if i == n:
 				q += Vector2(0.0052, 0.0034) * lash
 				thick = 0.0002
-			var lo: Vector3 = _on_eye(q.x, q.y - 0.0010, 0.0022)
+			var lo: Vector3 = _on_eye(q.x, q.y - 0.0022 * sin(PI * minf(t, 1.0)), 0.0022)
 			var hi: Vector3 = _on_eye(q.x * 1.02, q.y + thick, 0.0016)
 			rows.append(PackedVector3Array([lo, hi] if s > 0.0 else [hi, lo]))
 		kit.loft(rows, [ink], false)

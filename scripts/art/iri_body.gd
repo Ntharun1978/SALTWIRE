@@ -41,7 +41,7 @@ func _head() -> void:
 	kit.bone = HumanRig.HEAD
 	var head: HumanHead = HumanHead.new(kit, rig.rest[HumanRig.HEAD], {
 		"skin": skin, "lip": Art.c("lip"), "iris": Art.c("iris"), "hair": Art.c("hair"),
-		"eye": 1.18, "eye_open": 1.08, "lash": 1.1, "jaw": 1.0, "brow": 1.15, "mouth": 1.15, "nose": 1.15})
+		"lips": 1.2, "smile": 1.3, "blush": 1.3, "eye": 1.18, "eye_open": 1.06, "lash": 1.1, "jaw": 1.0, "brow": 1.15, "mouth": 1.15, "nose": 1.15})
 	head.build()
 	head.ears()
 	head.eyes(HumanRig.EYES, HumanRig.GAZE, HumanRig.BROWS)
@@ -76,7 +76,7 @@ func _leg(s: int) -> void:
 
 
 func _boot(s: int) -> void:
-	part.leg(s, [[0.292, 0.060, 0.066, 0.0, 0.010], [0.300, 0.066, 0.072, 0.0, 0.010], [0.284, 0.068, 0.074, 0.0, 0.010], [0.262, 0.065, 0.071, 0.0, 0.010], [0.250, 0.056, 0.063, 0.0, 0.010], [0.200, 0.0510, 0.058, 0.0, 0.009], [0.150, 0.0455, 0.051, 0.0, 0.006], [0.110, 0.0425, 0.049, 0.0, 0.003], [0.080, 0.0400, 0.050, 0.0, 0.004]], [tan.darkened(0.2), tan, tan, tan.darkened(0.12), hide, hide, hide, hide, hide], 12)
+	part.leg(s, [[0.288, 0.062, 0.068, 0.0, 0.010], [0.302, 0.0705, 0.0765, 0.0, 0.010], [0.284, 0.0725, 0.0785, 0.0, 0.010], [0.258, 0.069, 0.075, 0.0, 0.010], [0.250, 0.056, 0.063, 0.0, 0.010], [0.200, 0.0510, 0.058, 0.0, 0.009], [0.150, 0.0455, 0.051, 0.0, 0.006], [0.110, 0.0425, 0.049, 0.0, 0.003], [0.080, 0.0400, 0.050, 0.0, 0.004]], [tan.darkened(0.2), tan, tan, tan.darkened(0.12), hide, hide, hide, hide, hide], 12)
 	part.shoe(s, hide, Art.c("wood_dark").darkened(0.2))
 	# Three straps, as on the sandals she used to wear, each with a brass buckle.
 	var at: Vector3 = rig.rest[HumanRig.THIGH_L if s == 0 else HumanRig.THIGH_R]

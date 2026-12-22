@@ -126,8 +126,8 @@ func hold(p: Pose) -> void:
 		on_pole = turn[CHEST].inverse() * (on_pole - spot[CHEST])
 		left = left.lerp(on_pole, v[Pose.GRIP].z)
 	_arm(0, left, v[Pose.POLE_L], v[Pose.WRIST_L], v[Pose.AIM_L].lerp(v[Pose.AIM_R], v[Pose.GRIP].z), v[Pose.GRIP].x, v[Pose.CURL].x, v[Pose.CURL].z)
-	_leg(0, body * _ankle(v[Pose.FOOT_L]), v[Pose.KNEE].x * -1.0, roll * Basis.from_euler(v[Pose.TREAD_L], EULER_ORDER_YXZ), v[Pose.KNEE].z)
-	_leg(1, body * _ankle(v[Pose.FOOT_R]), v[Pose.KNEE].y, roll * Basis.from_euler(v[Pose.TREAD_R], EULER_ORDER_YXZ), v[Pose.KNEE].z)
+	_leg(0, body * _ankle(v[Pose.FOOT_L]), v[Pose.KNEE].x * -1.0, roll * Basis.from_euler(v[Pose.TREAD_L], EULER_ORDER_YXZ), v[Pose.TOES].x)
+	_leg(1, body * _ankle(v[Pose.FOOT_R]), v[Pose.KNEE].y, roll * Basis.from_euler(v[Pose.TREAD_R], EULER_ORDER_YXZ), v[Pose.TOES].y)
 	for i: int in [EYES, GAZE, BROWS, MOUTH, BUN, LOCKS, SIDE, SPOOL]:
 		_carry(i)
 	set_bone_pose_position(HIPS, spot[HIPS])

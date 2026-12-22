@@ -16,7 +16,12 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(COLOR.rgb, flash_colour, flash);
+	// Metal mirrors a simple sky and ground, which reads as polished brass without a reflection probe.
+	float metal = smoothstep(0.55, 0.80, gloss);
+	vec3 bounce = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
+	float sky = smoothstep(-0.25, 0.55, bounce.y) * 0.75 + smoothstep(0.35, 0.50, bounce.y) * smoothstep(0.80, 0.62, bounce.y) * 0.85;
+	vec3 shine = COLOR.rgb * mix(vec3(0.42, 0.36, 0.34), vec3(1.40, 1.36, 1.28), sky);
+	ALBEDO = mix(mix(COLOR.rgb, shine, metal), flash_colour, flash);
 	ROUGHNESS = 1.0 - gloss * 0.7;
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.5 + 0.5;
