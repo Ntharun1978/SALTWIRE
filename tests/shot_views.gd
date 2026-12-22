@@ -250,3 +250,20 @@ func _cost() -> Array:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	return [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
+
+
+func healed() -> void:
+	## Rainroot after its guardian, seen from the pool, with Jaya's and the gardener's gifts.
+	await _world("rainroot", "MA_PAD", 60)
+	for id: String in ["Q_A1", "B_MA", "Q_A2", "B_GA", "S_A1", "S_A2"]:
+		QuestBook.complete(id)
+	SaveStore.state["scene_queue"].clear()
+	Dialogue.reset()
+	App.world.player.camera.shot = {}
+	for i: int in 150:
+		await get_tree().physics_frame
+
+
+func boards() -> void:
+	await healed()
+	await skiff()

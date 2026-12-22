@@ -42,6 +42,7 @@ func _ready() -> void:
 	body = _make_body()
 	add_child(body)
 	yaw = randf() * TAU
+	Art.hide_beyond.call_deferred(self, 70.0)
 
 
 func _make_body() -> Node3D:

@@ -3,8 +3,8 @@ extends Node3D
 ## The trees and other repeated plants of one island: MultiMeshes per square of ground, three levels of detail.
 
 const SQUARE: float = 84.0
-const FULL_M: float = 70.0
-const MID_M: float = 165.0
+const FULL_M: float = 52.0
+const MID_M: float = 135.0
 
 static var _meshes: Dictionary = {}
 
