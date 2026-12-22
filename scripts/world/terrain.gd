@@ -30,10 +30,10 @@ func setup(id: String) -> void:
 	_add_mesh()
 
 
-static func site(id: String) -> Vector3:
-	## A named extra point of Rainroot in world space.
-	var s: Array = Data.file("terrain_r1")["rainroot"]["sites"][id]
-	return Data.origin("rainroot") + Geo.to_world(s[0], s[1], s[2])
+static func site(id: String, of_area: String = "rainroot") -> Vector3:
+	## A named extra point of an island in world space.
+	var s: Array = Data.file("terrain_r1")[of_area]["sites"][id]
+	return Data.origin(of_area) + Geo.to_world(s[0], s[1], s[2])
 
 
 func _east(i: int) -> float:

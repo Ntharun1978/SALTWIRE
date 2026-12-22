@@ -2,7 +2,7 @@ class_name ThreadRing
 extends Node3D
 ## One brass ring. Rings with the same etching can be linked.
 
-## "bridge", "signal" or "rope".
+## "bridge", "signal", "rope" or "shade".
 var kind: String = "bridge"
 var ring_id: String = ""
 var partners: Array[String] = []
@@ -10,6 +10,7 @@ var etch: String = "ring"
 ## Signal links only. True for the side that sends the pulse.
 var is_source: bool = false
 var needs_rootline: bool = false
+var needs_shade: bool = false
 ## Set when a link through this pair becomes a permanent road, such as BR_A_SHORTCUT.
 var bridge_id: String = ""
 var enabled: Callable = Callable()

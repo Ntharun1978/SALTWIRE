@@ -23,8 +23,10 @@ func _ready() -> void:
 	Travel.world = self
 	sky = SeaSky.new()
 	add_child(sky)
-	_add_region("H", RegionQuay.new(), "a")
-	_add_region("A", RegionRainroot.new(), "b")
+	for id: String in Data.file("regions")["regions"]:
+		var spec: Dictionary = Data.region(id)
+		if int(spec["release"]) <= Data.max_release() and ResourceLoader.exists(spec["script"]) and (Region.only.is_empty() or id in Region.only):
+			_add_region(id, load(spec["script"]).new(), id.to_lower())
 	add_child(Landmarks.new())
 	player = Player.new()
 	player.world = self
@@ -76,6 +78,7 @@ func _physics_process(delta: float) -> void:
 	Dialogue.held = in_combat() or player.state in [Player.State.DOWN, Player.State.STRIKE, Player.State.HURT, Player.State.DODGE]
 	_pursuit = 0.0 if fights.is_hunted() else _pursuit + delta
 	region_now = region_at(player.global_position)
+	wake_regions(player.global_position)
 	_music()
 	if photo_mode and Input.is_action_just_pressed("step"):
 		photo_mode = false
@@ -94,15 +97,31 @@ func _music() -> void:
 	Audio.set_layer("travel_layer", 0.5 if player.skiff != null or player.mover.sprinting else 0.0)
 	if _music_region != region_now:
 		_music_region = region_now
-		Audio.set_layer("quay_loop", 0.7 if region_now == "H" else 0.0)
-		Audio.set_layer("rainroot_loop", 0.7 if region_now == "A" else 0.0)
+		for id: String in regions:
+			if Audio.has_cue(Data.region(id)["music"]):
+				Audio.set_layer(Data.region(id)["music"], 0.7 if region_now == id else 0.0)
 		Audio.set_layer("sea_loop", 0.6)
 
 
 # Ground and regions
 
 func region_at(at: Vector3) -> String:
-	return "H" if Geo.flat_distance(at, Vector3.ZERO) < Geo.flat_distance(at, Data.origin("rainroot")) else "A"
+	var best: String = "H"
+	var best_d: float = INF
+	for id: String in regions:
+		var d: float = Geo.flat_distance(at, Data.origin(Data.area_of(id)))
+		if d < best_d:
+			best = id
+			best_d = d
+	return best
+
+
+func wake_regions(at: Vector3) -> void:
+	## Distant islands keep their far ground and landmark. Everything else on them rests.
+	var reach: float = float(Data.file("regions")["wake_m"])
+	for id: String in regions:
+		var r: Region = regions[id]
+		r.set_awake(Geo.flat_distance(at, Data.origin(r.area)) < reach + (40.0 if r.awake else 0.0))
 
 
 func ground_height(at: Vector3) -> float:
@@ -198,16 +217,34 @@ func call_skiff() -> void:
 
 
 func fog_return(at: Vector3) -> Vector3:
-	## Zero inside the open water of Release 1, otherwise the direction back.
-	var a: Vector3 = Vector3.ZERO
-	var b: Vector3 = Geo.flat(Data.origin("rainroot"))
-	var t: float = clampf((at - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
-	var near: Vector3 = a.lerp(b, t)
-	var limit: float = lerpf(270.0, 400.0, t)
-	if Geo.flat_distance(at, near) < limit:
-		return Vector3.ZERO
+	## Zero inside the open water, otherwise the direction back.
+	var lanes: Array = Data.file("regions")["lanes"].duplicate()
+	if QuestBook.has_grant("northern_channel"):
+		lanes.append(Data.file("regions")["northern_channel"])
+	var back: Vector3 = Vector3.ZERO
+	var least: float = INF
+	for lane: Array in lanes:
+		if not regions.has(lane[0]) or not regions.has(lane[1]):
+			continue
+		var a: Vector3 = Geo.flat(Data.origin(Data.area_of(lane[0])))
+		var b: Vector3 = Geo.flat(Data.origin(Data.area_of(lane[1])))
+		var t: float = clampf((at - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		var near: Vector3 = a.lerp(b, t)
+		var over: float = Geo.flat_distance(at, near) - lerpf(Data.region(lane[0])["waters"], Data.region(lane[1])["waters"], t) + _bell_guard(near)
+		if over <= 0.0:
+			return Vector3.ZERO
+		if over < least:
+			least = over
+			back = Geo.flat(near - at).normalized()
 	story.at_fog()
-	return Geo.flat(near - at).normalized()
+	return back
+
+
+func _bell_guard(near: Vector3) -> float:
+	## Until the channel opens, the lanes between Rainroot and Kiln Sound stop short of Bellwake.
+	if QuestBook.has_grant("northern_channel"):
+		return 0.0
+	return maxf(0.0, 640.0 - Geo.flat_distance(near, Data.origin("bellwake")))
 
 
 func on_landed() -> void:
@@ -263,8 +300,11 @@ func restore_player(s: Dictionary) -> void:
 
 
 func ensure_region(id: String) -> bool:
+	if not regions.has(id):
+		return false
+	wake_regions(Data.origin(regions[id].area))
 	await get_tree().physics_frame
-	return regions.has(id) and regions[id].loaded
+	return regions[id].loaded
 
 
 func arrive(at: Vector3, face_yaw: float, region: String) -> void:
@@ -294,7 +334,8 @@ func safe_autosave() -> void:
 func is_radio_time() -> bool:
 	if not player.is_settled() or in_combat():
 		return false
-	return QuestBook.is_done("Q_A3") or region_now != "A"
+	var here: Dictionary = Data.region(region_now)
+	return here["close"] == "" or not QuestBook.is_done(here["guard"]) or QuestBook.is_done(here["close"])
 
 
 # What the HUD asks

@@ -256,7 +256,7 @@ func wants_framing() -> bool:
 
 
 func retry_point() -> Vector3:
-	return Data.point("rainroot", spec["retry_at"])
+	return Data.point(Data.area_of(spec["region"]), spec["retry_at"])
 
 
 func leave_point() -> Vector3:

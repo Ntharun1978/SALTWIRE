@@ -1,31 +1,44 @@
 class_name StoryDirector
 extends Node
-## Owns the two chapter scripts and answers what the player should do next.
+## Owns the chapter scripts, one per region, and answers what the player should do next.
 
 var world: Node
-var quay: QuayStory
-var rain: RainrootStory
+var chapters: Dictionary = {}
+var quay: QuayStory:
+	get: return chapters["H"]
+var rain: RainrootStory:
+	get: return chapters["A"]
 var _fog_said: float = -99.0
 var _clock: float = 0.0
 
 
 func _ready() -> void:
-	quay = QuayStory.new()
-	quay.world = world
-	add_child(quay)
-	rain = RainrootStory.new()
-	rain.world = world
-	add_child(rain)
+	for id: String in world.regions:
+		if not ResourceLoader.exists(Data.region(id)["story"]):
+			continue
+		var c: Chapter = load(Data.region(id)["story"]).new()
+		c.world = world
+		chapters[id] = c
+		add_child(c)
 	Events.scene_finished.connect(_on_scene)
 	Events.quest_completed.connect(_on_quest)
+	_catch_up.call_deferred()
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 
 
+static func region_of(quest: String) -> String:
+	## Q_A1, B_GA and S_A2 belong to A. Q_00 is the Quay. Everything else happens at Bellwake.
+	if quest == "Q_00":
+		return "H"
+	var letter: String = quest[3] if quest.begins_with("B_") else quest[2]
+	return letter if letter in ["A", "B", "C", "D"] else "E"
+
+
 func allows_stamp() -> bool:
-	return QuestBook.is_done("Q_00") or quay.step() >= QuayStory.STAMP
+	return quay.allows_stamp()
 
 
 func at_fog() -> void:
@@ -48,22 +61,27 @@ func _on_scene(id: String) -> void:
 		Dialogue.request("R1_END")
 	elif id == "R1_END":
 		App.push_screen("ending")
+	_catch_up()
+
+
+func _catch_up() -> void:
+	## The fourth radio scene opens the northern channel, also after a forced close in between.
+	if Dialogue.heard("RADIO_4") and QuestBook.is_open("Q_40"):
+		QuestBook.complete("Q_40")
 
 
 func goal_point() -> Variant:
-	var id: String = QuestBook.tracked()
-	if id == "" and not QuestBook.is_done("Q_00"):
-		id = "Q_00"
+	var id: String = QuestBook.tracked() if QuestBook.is_done("Q_00") else "Q_00"
 	if id == "":
 		return null
-	return quay.goal() if id == "Q_00" else rain.goal(id)
+	var home: String = region_of(id)
+	return chapters[home].goal(id) if chapters.has(home) else null
 
 
 func goal_text() -> String:
-	var id: String = QuestBook.tracked()
-	if not QuestBook.is_done("Q_00"):
-		return Data.text("q00_goal_%d" % quay.step())
+	var id: String = QuestBook.tracked() if QuestBook.is_done("Q_00") else "Q_00"
 	if id == "":
 		return ""
-	var own: String = rain.goal_line(id)
+	var home: String = region_of(id)
+	var own: String = chapters[home].goal_line(id) if chapters.has(home) else ""
 	return own if own != "" else Data.quest(id)["next_step"]

@@ -71,5 +71,6 @@
   "cancel_drag_deg": 34,
   "cycle_drag_deg": 12,
   "pulse_speed": 15.0
- }
+ },
+ "techniques": {"lift_m": 4.0, "lift_radius": 1.8, "lift_height": 7.0, "lift_grace_s": 0.35, "glide_hold_s": 0.12, "glide_s": 6.0, "glide_speed": 6.0, "glide_sink": 1.1, "glide_turn": 3.2, "glide_accel": 14.0, "wind_rise": 5.0, "wind_accel": 18.0, "wind_radius": 3.0, "wind_height": 16.0, "shade_s": 10.0, "shade_width": 3.2, "shade_height": 3.0}
 }

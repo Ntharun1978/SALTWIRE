@@ -18,12 +18,12 @@ func at(id: String) -> Vector3:
 
 func _ready() -> void:
 	jaya = Npc.make("Jaya", at("JAYA"), deg_to_rad(40), "work")
-	world.add_child(jaya)
+	region.add_child(jaya)
 	jaya.on_talk(_talk_jaya, func() -> bool: return QuestBook.is_open("S_A1") and (not Dialogue.heard("SA1_START") or _has_boards()))
 	for id: String in ["BOARD_LOW", "BOARD_HIGH"]:
 		_boards[id] = _board(id)
 	gardener = Npc.make("Gardener", at("GARDENER"), deg_to_rad(110), "work")
-	world.add_child(gardener)
+	region.add_child(gardener)
 	gardener.on_talk(func() -> void: Dialogue.request("SA2_START"), func() -> bool: return QuestBook.is_open("S_A2") and not Dialogue.heard("SA2_START"))
 	_make_garden()
 	for id: String in ["DISC_CROWN_NEST", "DISC_FERRY_PUNCH", "DISC_GOURD_RAIN"]:
@@ -46,7 +46,7 @@ func _board(id: String) -> Node3D:
 	for i: int in (4 if id == "BOARD_LOW" else 7):
 		k.box(Vector3(-0.5 + i * 0.16, 1.2, 0.1), Vector3(0.05, 0.24, 0.02), Art.c("ink"))
 	n.add_child(k.node())
-	world.add_child(n)
+	region.add_child(n)
 	n.global_position = region.on_ground(Data.file("layout_r1")["rainroot"][id][0], Data.file("layout_r1")["rainroot"][id][1])
 	n.rotation.y = 0.7
 	var key: String = id.to_lower()
@@ -86,7 +86,7 @@ func _refresh() -> void:
 
 func _make_garden() -> void:
 	_flowers = Node3D.new()
-	world.add_child(_flowers)
+	region.add_child(_flowers)
 	for i: int in 26:
 		var near: Vector3 = at("PLANTER_RING_1") if i % 2 else at("PLANTER_RING_2")
 		var a: float = i * 2.399
@@ -102,7 +102,7 @@ func _make_garden() -> void:
 		n.global_position = near + Vector3(cos(a) * r, 0, sin(a) * r)
 		n.global_position.y = world.ground_height(n.global_position)
 	_rope = LinkStrip.new(0.14)
-	world.add_child(_rope)
+	region.add_child(_rope)
 	_rope.lay(LinkStrip.arc(at("PLANTER_RING_1") + Vector3.UP * 1.1, at("PLANTER_RING_2") + Vector3.UP * 1.1, 0.06, 16), false)
 	_rope.set_reveal(1.0)
 	# Pollen drifts from the gardener towards the first planter.
@@ -126,7 +126,7 @@ func _make_garden() -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	s.material = m
 	_pollen.mesh = s
-	world.add_child(_pollen)
+	region.add_child(_pollen)
 	_pollen.global_position = at("GARDENER") + Vector3.UP * 1.1
 
 
@@ -145,7 +145,7 @@ func _on_linked(from: String, _to: String, kind: String) -> void:
 func _discovery(id: String) -> void:
 	var n: Node3D = Node3D.new()
 	DiscoveryArt.build(n, id)
-	world.add_child(n)
+	region.add_child(n)
 	n.global_position = at(id)
 	if id != "DISC_CROWN_NEST":
 		n.global_position.y = world.ground_height(at(id))

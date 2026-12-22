@@ -17,6 +17,8 @@ var _swing: float = 0.0
 var _drop: float = 0.0
 var _dots: LinkStrip
 var _far: bool = false
+var _unlearned: bool = false
+var shade: ShadeCorridor = null
 var _feel: Dictionary = Data.file("feel_r1")["thread"]
 
 
@@ -34,12 +36,16 @@ func pairs_from(ring: ThreadRing) -> Array[ThreadRing]:
 	## Legal partners in range: by view angle, then distance, then stable ID.
 	var out: Array[ThreadRing] = []
 	_far = false
+	_unlearned = false
 	for r: ThreadRing in get_tree().get_nodes_in_group("rings"):
 		if not r.ring_id in ring.partners or not r.usable():
 			continue
 		var limit: float = reach() if ring.needs_rootline else float(Data.tune("thread", "range_m"))
 		if ring.global_position.distance_to(r.global_position) > limit + 0.01 or (ring.needs_rootline and not QuestBook.has_grant("tech_rootline")):
 			_far = true
+			continue
+		if ring.needs_shade and not QuestBook.has_grant("tech_shade"):
+			_unlearned = true
 			continue
 		if _already_joined(ring, r):
 			continue
@@ -147,6 +153,9 @@ func _empty() -> void:
 	## No valid target. Nothing is used up and the button stays free.
 	_held = -1.0
 	Audio.play("thread_fail", player.global_position)
+	if origin != null and _unlearned:
+		Events.toast.emit(Data.text("thread_shade"))
+		return
 	Events.toast.emit(Data.text("thread_far" if _far and origin != null else "thread_none"))
 
 
@@ -156,6 +165,7 @@ func commit() -> void:
 	match origin.kind:
 		"bridge": _make_bridge()
 		"signal": _make_signal()
+		"shade": _make_shade()
 		"rope": Events.thread_linked.emit(origin.ring_id, target.ring_id, "rope")
 	_pick = 0
 
@@ -180,6 +190,18 @@ func _make_bridge() -> void:
 	bridge.setup(origin, target)
 	Audio.play("thread_lock", target.global_position)
 	Events.thread_linked.emit(origin.ring_id, target.ring_id, "bridge")
+
+
+func _make_shade() -> void:
+	## A dark corridor between a striped beam and a black mirror. A new one replaces the old one.
+	if shade != null and is_instance_valid(shade):
+		shade.queue_free()
+	_cast_pose()
+	shade = ShadeCorridor.new()
+	player.world.add_child(shade)
+	shade.setup(origin, target)
+	Audio.play("thread_lock", target.global_position)
+	Events.thread_linked.emit(origin.ring_id, target.ring_id, "shade")
 
 
 func _make_signal() -> void:

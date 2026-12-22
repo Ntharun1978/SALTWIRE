@@ -167,6 +167,12 @@ func _try_mantle(wish: Vector3, grounded: bool) -> void:
 	p.set_state(Player.State.MANTLE)
 
 
+func catch_edge(dir: Vector3) -> void:
+	## A glide that meets a ledge ends in a climb over it.
+	if dir.length() > 0.1:
+		_try_mantle(dir.normalized(), false)
+
+
 func mantle(_delta: float) -> void:
 	var t: float = clampf(p.state_time / float(feel["mantle_s"]), 0.0, 1.0)
 	var up: float = smoothstep(0.0, 0.65, t)

@@ -39,7 +39,7 @@ func _camp_point(camp: Dictionary, off: Array = [0, 0, 0]) -> Vector3:
 func _tend(camp: Dictionary) -> void:
 	## Wakes a camp when Iri is near but cannot see it appear, and puts it away when she is far.
 	var id: String = camp["id"]
-	if not QuestBook.is_done(camp["when"]) or world.boss != null:
+	if not world.regions.has(camp["region"]) or not QuestBook.is_done(camp["when"]) or world.boss != null:
 		return
 	var at: Vector3 = _camp_point(camp)
 	var d: float = Geo.flat_distance(at, world.player.global_position)
@@ -75,7 +75,7 @@ func in_view(at: Vector3) -> bool:
 
 
 func add_creature(kind: String, at: Vector3, camp: String = "") -> Creature:
-	var c: Creature = Nipper.new() if kind == "nipper" else Knot.new()
+	var c: Creature = load(Data.file("fights_r1")["scripts"][kind]).new()
 	c.kind = kind
 	c.camp = camp
 	c.world = world
@@ -207,8 +207,9 @@ func _place_at(at: Vector3, look: Vector3) -> void:
 func _nearest_pad() -> Vector3:
 	var here: Vector3 = world.player.global_position
 	var best: Vector3 = Travel.landing_spot("POST_H0")
-	for spec: Array in [["quay", "POST_H0"], ["quay", "DOCK"], ["rainroot", "DOCK"], ["rainroot", "POST_A0"], ["rainroot", "MA_PAD"], ["rainroot", "POST_A1"], ["rainroot", "GA_PAD"]]:
-		var at: Vector3 = Travel.landing_spot(spec[1]) if Travel.posts().has(spec[1]) else Data.point(spec[0], spec[1])
-		if at.distance_to(here) < best.distance_to(here):
-			best = at
+	for id: String in world.regions:
+		for pad: String in Data.region(id)["pads"]:
+			var at: Vector3 = Travel.landing_spot(pad) if Travel.posts().has(pad) else Data.point(Data.area_of(id), pad)
+			if at.distance_to(here) < best.distance_to(here):
+				best = at
 	return best

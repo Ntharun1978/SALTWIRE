@@ -192,5 +192,8 @@
  "q00_goal_7": "Stamp the post at the heart of the port.",
  "a1_goal_0": "Help Lio find where Nobody lives.",
  "a1_goal_1": "Compare the name tile with the coat.",
- "a1_goal_2": "Follow the fish to the drum sluice. Send the pulse to the drum."
+ "a1_goal_2": "Follow the fish to the drum sluice. Send the pulse to the drum.",
+ "act_lift": "Lift",
+ "act_glide": "Glide",
+ "thread_shade": "This mirror needs the Shade technique."
 }

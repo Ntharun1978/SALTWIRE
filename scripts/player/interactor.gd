@@ -40,6 +40,8 @@ func label() -> String:
 		return Data.text(current.label_key)
 	if _call_ready:
 		return Data.text("step_call")
+	if player.air.label() != "":
+		return player.air.label()
 	return Data.text("step_jump") if player.state != Player.State.SWIM else ""
 
 

@@ -2,12 +2,16 @@ class_name Region
 extends Node3D
 ## Base for an island: terrain, solid blocks, rings, posts and safe pads.
 
+## Tests can name the regions they need. Empty means all of them.
+static var only: Array = []
+
 var id: String = ""
 var area: String = ""
 var terrain: Terrain
 var solids: Solids
 var rings: Dictionary = {}
 var loaded: bool = false
+var awake: bool = true
 
 
 func build() -> void:
@@ -24,6 +28,21 @@ func build() -> void:
 			add_child(post)
 	_dress()
 	solids.finish()
+
+
+func set_awake(on: bool) -> void:
+	if on == awake:
+		return
+	awake = on
+	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	for n: Node in get_children():
+		if n is Node3D and n != terrain:
+			if not on:
+				n.set_meta("was_visible", n.visible)
+				n.visible = false
+			elif n.has_meta("was_visible"):
+				n.visible = n.get_meta("was_visible")
+				n.remove_meta("was_visible")
 
 
 func _layout() -> void:
@@ -65,6 +84,7 @@ func _place_rings() -> void:
 			r.bridge_id = s[2]
 			r.is_source = s[0] == "signal" and i == 0
 			r.needs_rootline = pair[3] == "rootline"
+			r.needs_shade = pair[3] == "shade"
 			add_child(r)
 			r.global_position = pt(me)
 			rings[me] = r

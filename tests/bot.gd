@@ -7,6 +7,10 @@ var world: Node:
 var p: Player:
 	get: return App.world.player
 var log_on: bool = false
+## Rule tests load only the islands they use. Set to [] for the whole world.
+var regions: Array = ["H", "A"]
+## The release these rules belong to. Release 1 keeps its own ending card.
+var up_to: int = 1
 
 
 func frames(n: int) -> void:
@@ -20,6 +24,7 @@ func seconds(s: float) -> void:
 
 func start(name_id: String, done: Array = [], at: Variant = null, yaw: float = 0.0) -> void:
 	TestKit.fresh(get_tree(), name_id)
+	Data.tuning["project"]["max_release"] = up_to
 	SaveStore.new_game(1)
 	for id: String in done:
 		QuestBook.complete(id)
@@ -28,6 +33,7 @@ func start(name_id: String, done: Array = [], at: Variant = null, yaw: float = 0
 	SaveStore.state["scene_queue"].clear()
 	# Opening conversations would pause the game in the middle of a rule test. test_route_full plays them.
 	SaveStore.state["scenes_heard"].append_array(["Q00_SCALE", "A1_ARRIVE"])
+	Region.only = regions
 	App.enter_world()
 	await frames(4)
 	if at is Vector3:
@@ -37,6 +43,8 @@ func start(name_id: String, done: Array = [], at: Variant = null, yaw: float = 0
 
 func stop() -> void:
 	release()
+	Region.only = []
+	Data.tuning["project"]["max_release"] = 5
 	App.pop_all()
 	App.leave_world()
 	SaveStore.close()

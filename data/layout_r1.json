@@ -2,7 +2,7 @@
   "note": "points are [east, north, up] in metres; quay is relative to world origin, rainroot is relative to its centre",
   "origins": {
     "quay": [0, 0, 0],
-    "rainroot": [-620, 410, 0]
+    "rainroot": [-620, 410, 0], "kiln": [490, 600, 0], "fold": [710, -350, 0], "deep": [-520, -590, 0], "bellwake": [0, 950, 0]
   },
   "quay": {
     "SPAWN": [0, -10, 3],

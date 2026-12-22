@@ -132,7 +132,7 @@ func swap(step: int = 1) -> void:
 	QuestBook.set_puzzle("weapon", have[posmod(have.find(weapon()) + step, have.size())], false)
 	chain = 0
 	p.visual.cue("swap")
-	Audio.play("thread_lock", p.global_position)
+	Audio.play("swap", p.global_position)
 
 
 func try_strike() -> bool:
@@ -192,7 +192,8 @@ func strike(delta: float) -> void:
 func _finish_hit() -> void:
 	_struck = true
 	_since_hit = 0.0
-	Audio.play("strike_%d" % (mini(chain, 2) + 1), p.global_position)
+	var sound: String = "strike_heavy" if swing_kind == "drop" else str(arms[weapon()]["sound"])
+	Audio.play(sound if sound != "tune" else "strike_%d" % (mini(chain, 2) + 1), p.global_position)
 	_land_hit()
 	if swing_kind == "chain":
 		chain = (chain + 1) % arms[weapon()]["chain"].size()

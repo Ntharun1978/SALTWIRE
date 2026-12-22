@@ -103,6 +103,10 @@ func pick_take(id: String) -> String:
 	return all[i]
 
 
+func has_cue(cue_id: String) -> bool:
+	return ResourceLoader.exists("res://assets/audio/%s.wav" % cue_id)
+
+
 func play(cue_id: String, at: Variant = null, pitch: float = 1.0) -> void:
 	var cue: Dictionary = cues.get(cue_id, {})
 	if cue.is_empty():
