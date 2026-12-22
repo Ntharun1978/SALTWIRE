@@ -7,6 +7,8 @@ var xf: Transform3D = Transform3D.IDENTITY
 var bone: int = -1
 ## Random lightness per face, for a hand-cut look.
 var jitter: float = 0.05
+## Darkens the lower edge of box sides by this much, as if the ground kept some light back.
+var grade: float = 0.0
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _v: PackedVector3Array = []
 var _n: PackedVector3Array = []
@@ -65,10 +67,25 @@ func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	tri(a, c, d, k, false)
 
 
+func fade_quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, low: Color, high: Color) -> void:
+	## a and b take the low colour, c and d the high one.
+	var n: Vector3 = (b - a).cross(c - a).normalized()
+	for q: Array in [[a, low], [c, high], [b, low], [a, low], [d, high], [c, high]]:
+		_vert(q[0], n, q[1])
+
+
 func sheet(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	## A quad visible from both sides.
 	quad(a, b, c, d, col)
 	quad(d, c, b, a, col.darkened(0.08))
+
+
+func flag(a: Vector3, b: Vector3, tip: Vector3, held: Color, loose: Color) -> void:
+	## A pennant for the cloth shader: alpha says how far each corner may move.
+	var n: Vector3 = (tip - a).cross(b - a).normalized()
+	_vert(a, n, held)
+	_vert(b, n, held)
+	_vert(tip, n, loose)
 
 
 func box(centre: Vector3, size: Vector3, col: Color, top: Variant = null, taper: float = 1.0) -> void:
@@ -83,7 +100,11 @@ func box(centre: Vector3, size: Vector3, col: Color, top: Variant = null, taper:
 		p.append(centre + Vector3(-h.x * k, h.y * y, -h.z * k))
 	for i: int in 4:
 		var j: int = (i + 1) % 4
-		quad(p[i], p[j], p[4 + j], p[4 + i], col)
+		if grade > 0.0:
+			var k: Color = _shade(col)
+			fade_quad(p[i], p[j], p[4 + j], p[4 + i], k.darkened(grade), k)
+		else:
+			quad(p[i], p[j], p[4 + j], p[4 + i], col)
 	quad(p[4], p[5], p[6], p[7], col if top == null else top)
 	quad(p[3], p[2], p[1], p[0], col)
 
@@ -146,6 +167,12 @@ func lathe(profile: Array, seg: int, cols: Array, smooth: bool = true, squash: V
 			row.append(Vector3(cos(a) * q.x * squash.x, q.y, -sin(a) * q.x * squash.y))
 		rows.append(row)
 	grid(rows, cols, true, smooth)
+
+
+func lathe_at(foot: Vector3, profile: Array, seg: int, col: Color) -> void:
+	at(foot)
+	lathe(profile, seg, [col])
+	pop()
 
 
 func ball(centre: Vector3, r: Vector3, col: Color, seg: int = 10, rings: int = 6, smooth: bool = true) -> void:

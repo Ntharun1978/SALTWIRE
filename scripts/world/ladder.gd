@@ -24,9 +24,14 @@ func _ready() -> void:
 	var k: MeshKit = MeshKit.new()
 	k.push(Transform3D(Basis.looking_at(-out), Vector3.ZERO))
 	for x: float in [-0.32, 0.32]:
-		k.box(Vector3(x, rise / 2.0 + 0.3, 0.1), Vector3(0.09, rise + 0.6, 0.09), Art.c("wood"))
+		k.box(Vector3(x, rise / 2.0 + 0.3, 0.1), Vector3(0.10, rise + 0.6, 0.11), Art.c("wood"))
+		k.box(Vector3(x, rise + 0.64, 0.1), Vector3(0.14, 0.08, 0.15), Art.c("wood_dark"))
 	for i: int in int(rise / 0.38) + 1:
-		k.box(Vector3(0, 0.2 + i * 0.38, 0.1), Vector3(0.6, 0.06, 0.07), Art.c("wood_light"))
+		var y: float = 0.2 + i * 0.38
+		k.box(Vector3(0, y, 0.11), Vector3(0.6, 0.065, 0.085), Art.c("wood_light"))
+		if i % 2 == 0:
+			for x: float in [-0.32, 0.32]:
+				k.box(Vector3(x, y, 0.1), Vector3(0.135, 0.10, 0.145), Art.c("rope"))
 	k.pop()
 	add_child(k.node())
 

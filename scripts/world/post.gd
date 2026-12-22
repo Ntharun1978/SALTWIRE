@@ -16,9 +16,20 @@ static func make(id: String) -> StampPost:
 
 func _ready() -> void:
 	global_position = Travel.pad(post_id)
-	var k: MeshKit = MeshKit.new()
-	k.lathe([Vector2(0.0, 0.0), Vector2(0.62, 0.0), Vector2(0.62, 0.16), Vector2(0.4, 0.24), Vector2(0.26, 0.5), Vector2(0.24, 1.05), Vector2(0.42, 1.25), Vector2(0.42, 1.36), Vector2(0.0, 1.36)], 12, [Art.c("stone_dark"), Art.c("stone_dark"), Art.c("brass_dark"), Art.c("brass_dark"), Art.c("brass"), Art.c("brass"), Art.c("brass")])
-	k.ball(Vector3(0, 1.42, 0), Vector3(0.24, 0.16, 0.24), Art.c("ink"), 10, 5)
+	var k: MeshKit = MeshKit.new(9)
+	var brass: Color = Art.mat("brass", Art.BRASS)
+	var dark: Color = Art.mat("brass_dark", Art.BRASS)
+	# Three worn steps, a fluted stem and a bell mouth with a ring of rivets.
+	k.lathe([Vector2(0.92, -0.1), Vector2(0.92, 0.10), Vector2(0.70, 0.12), Vector2(0.70, 0.22), Vector2(0.50, 0.24)], 8, [Art.c("stone_dark"), Art.c("stone"), Art.c("stone_dark"), Art.c("stone")], false)
+	k.lathe([Vector2(0.44, 0.22), Vector2(0.42, 0.34), Vector2(0.26, 0.44), Vector2(0.17, 0.62), Vector2(0.15, 0.95), Vector2(0.22, 1.10), Vector2(0.40, 1.24), Vector2(0.45, 1.33), Vector2(0.41, 1.38), Vector2(0.30, 1.32)], 14, [dark, dark, brass, brass, brass, brass, brass, brass, dark, dark])
+	for y: float in [0.60, 1.02]:
+		k.ring(Vector3(0, y, 0), Vector3.UP, 0.20, 0.035, dark, 14, 5)
+	for i: int in 10:
+		var a: float = TAU * i / 10.0
+		k.ball(Vector3(cos(a) * 0.44, 1.30, sin(a) * 0.44), Vector3.ONE * 0.034, dark, 5, 3)
+		k.beam(Vector3(cos(a) * 0.17, 0.62, sin(a) * 0.17), Vector3(cos(a) * 0.155, 0.98, sin(a) * 0.155), 0.03, 0.03, dark)
+	k.ball(Vector3(0, 1.36, 0), Vector3(0.27, 0.15, 0.27), Art.c("indigo"), 12, 5)
+	k.ring(Vector3(0, 1.42, 0), Vector3.UP, 0.17, 0.016, Art.mat("glow", Art.GLOW), 14, 4)
 	add_child(k.node())
 	var body: StaticBody3D = StaticBody3D.new()
 	body.collision_layer = 1
@@ -35,9 +46,21 @@ func _ready() -> void:
 		hinge.position = Vector3(0, 1.36, 0)
 		hinge.rotation.y = TAU * i / 6.0
 		var m: MeshKit = MeshKit.new()
-		m.sheet(Vector3(-0.21, 0, 0), Vector3(0.21, 0, 0), Vector3(0.14, 0.42, 0), Vector3(-0.14, 0.42, 0), Art.c("brass"))
-		m.sheet(Vector3(-0.14, 0.42, 0), Vector3(0.14, 0.42, 0), Vector3(0.0, 0.62, -0.12), Vector3(0.0, 0.62, -0.12), Art.c("brass"))
-		var leaf: Node3D = m.node()
+		# A petal of beaten brass, creased along the middle.
+		for side: float in [-1.0, 1.0]:
+			var low: Vector3 = Vector3(side * 0.22, 0, 0.0)
+			var mid: Vector3 = Vector3(side * 0.20, 0.26, 0.035)
+			var high: Vector3 = Vector3(side * 0.11, 0.46, 0.0)
+			var tip: Vector3 = Vector3(0.0, 0.62, -0.12)
+			var tone: Color = Art.mat("brass", Art.BRASS)
+			if side > 0.0:
+				m.sheet(Vector3(0, 0, 0.05), low, mid, Vector3(0, 0.27, 0.09), tone)
+				m.sheet(Vector3(0, 0.27, 0.09), mid, high, tip, tone)
+			else:
+				m.sheet(low, Vector3(0, 0, 0.05), Vector3(0, 0.27, 0.09), mid, tone.darkened(0.06))
+				m.sheet(mid, Vector3(0, 0.27, 0.09), tip, high, tone.darkened(0.06))
+		var leaf: MeshInstance3D = m.node(null, false)
+		leaf.visibility_range_end = 70.0
 		hinge.add_child(leaf)
 		add_child(hinge)
 		_petals.append(leaf)

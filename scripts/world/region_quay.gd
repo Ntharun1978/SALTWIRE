@@ -47,7 +47,4 @@ func _layout() -> void:
 
 
 func _dress() -> void:
-	solids.kit.push(Transform3D(Basis.IDENTITY, enu(1.4, 1.0, 9.0)))
-	solids.kit.box(Vector3.ZERO, Vector3(21, 0.5, 16), Art.c("wood"))
-	solids.kit.cone_roof(Vector3(0, 0.25, 0), Vector3(21, 4.4, 16), Art.c("roof"), 0.8)
-	solids.kit.pop()
+	QuayDressing.build(self)
