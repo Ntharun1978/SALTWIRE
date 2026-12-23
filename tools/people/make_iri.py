@@ -75,13 +75,13 @@ def skirt_part(canvas):
     p = Part()
     top, low = 1000, 730
     fn = hang(top, low, (52, 40, 58), 13, 3.0, 13, 14, 15, 26)
-    net = Net(layout.SKIRT, skirt_weights(0.60), sheet=fn, tile=(13, 3.6), g=IRI, turn=-1)
+    net = Net(layout.SKIRT, skirt_weights(0.95, 930, 770), sheet=fn, tile=(13, 3.6), g=IRI, turn=-1)
     cut = 1 - 24.0 / (top - low)
     shade = lambda u, v: 1 - 0.10 * v
     net.add(p, even(64), np.append(np.linspace(0, cut, 11), []), 'teal', 'twill', both=5.0, ao=shade, thin=((2, 2), (4, 4)))
     net.add(p, even(64), [cut, cut + 0.006, 1 - 0.012, 1.0], 'cream', 'cloth', both=5.0, ao=shade, thin=((1, 2), (3, 4)))
     a, n = net.at(even(64), np.ones(65))
-    put(p, np.stack([a, a - [0, 1.8, 0] - n * 2.5, a - n * 5]), 'cream', 'cloth', skirt_weights(0.60), closed=False, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
+    put(p, np.stack([a, a - [0, 1.8, 0] - n * 2.5, a - n * 5]), 'cream', 'cloth', skirt_weights(0.95, 930, 770), closed=False, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
     return p.done((1900, 700, 200))
 
 
@@ -100,7 +100,7 @@ def arms_part(canvas):
             net.bake(canvas, even(52), even(2 * (n - 1)))
         flip = np.array([s, 1, 1.0])
         w = lambda q, s=s: arm_weights(q, s)
-        ring(p, [(199, 4), (200, 8.5), (203, 9.5), (216, 9.0), (219, 8), (220, 3)], 'teal', 'twill', s, w)
+        ring(p, [(193, 3), (194, 10), (198, 12.5), (214, 11), (218, 9.5), (220, 3)], 'teal', 'twill', s, w)
         skin = bare_arm_net(np.linspace(196, 452, 15))
         skin.g = IRI
         skin.add(p, even(20), even(14), 'skin', 'skin', s, gloss=0.40, extra=0.18, thin=((2, 2), (4, 4)))

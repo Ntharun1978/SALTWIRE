@@ -217,7 +217,8 @@ def trousers(ease=(8.0, 8.0, 9.0), low=95.0, folds=LEG_FOLDS, table=None):
             u = np.arctan2(q[:, 0] - LEG_X, z + 2) * 55.0
             loose = np.interp(y, line, room)
             d = body.leg(q) - loose - folds(u, y, 0 if fine else 5.4) * step(860, 780, y) * step(tight - 20, tight + 10, y)
-            d = smin(d, body.torso(p) - 5.0 - 5.5 * step(925, 950, y), 26)
+            # The trunk ends between the thighs.
+            d = smin(d, body.torso(p) - 5.0 - 5.5 * step(925, 950, y) + 110 * step(822, 735, y), 26)
             if fine:
                 out = np.abs(u - 86)
                 d = d - (seam(out) + stitch(out - 4.5, y)) * step(low, low + 20, y)

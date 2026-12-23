@@ -139,9 +139,9 @@ def leg_weights(p, side):
     return bo, we
 
 
-def skirt_weights(share):
+def skirt_weights(share, top=880, low=660):
     def f(p, side=1):
-        down = step(880, 660, p[:, 1]) * share
+        down = step(top, low, p[:, 1]) * share
         r = step(-75, 75, p[:, 0])
         return np.tile([HIPS, THIGH[-1], THIGH[1], 0], (len(p), 1)), np.stack([1 - down, down * (1 - r), down * r, 0 * r], 1)
     return f

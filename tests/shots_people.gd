@@ -98,13 +98,19 @@ func people_faces() -> void:
 
 
 func people_iri() -> void:
-	## LOOK="x,y,z,fov" YAW="0,180" SPAN=0.8 HOLD=shuttle
+	## LOOK="x,y,z,fov" YAW="0,180" SPAN=0.8 HOLD=shuttle SPEED=7.5
 	var at: PackedFloat64Array = _env("LOOK", "0,0.85,0,24").split_floats(",")
 	await _scene(Vector3(at[0], at[1] + 0.12, at[2] - 4.4), Vector3(at[0], at[1], at[2]), at[3])
 	var yaw: PackedFloat64Array = _env("YAW", "0,40,90,180").split_floats(",")
 	for i: int in yaw.size():
 		var t: int = Time.get_ticks_usec()
 		var m: Node3D = studio._iri(Vector3(((yaw.size() - 1) / 2.0 - i) * _env("SPAN", "0.85").to_float(), 0, 0), yaw[i], _env("HOLD", "shuttle"))
+		var speed: float = _env("SPEED", "0").to_float()
+		if speed > 0.0:
+			m.set("velocity", Vector3(0, 0, -speed).rotated(Vector3.UP, deg_to_rad(yaw[i])))
+			m.get("mover").set("sprinting", speed > 6.0)
+			m.call("run", 1.0 + i * 0.09)
+			m.call("home")
 		print("iri ", (m.get("model") as Node).get_meta("triangles"), " triangles, ", (Time.get_ticks_usec() - t) / 1000.0, " ms")
 	for i: int in 20:
 		await get_tree().physics_frame

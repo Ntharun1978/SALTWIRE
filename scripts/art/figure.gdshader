@@ -59,7 +59,7 @@ void fragment() {
 		}
 		vec2 big = deep.rg * 2.0 - 1.0;
 		vec2 fine = g.rg * 2.0 - 1.0;
-		float bite = kind == SKIN ? 0.30 : (kind == METAL ? 0.35 : 0.75);
+		float bite = kind == SKIN ? 0.42 : (kind == METAL ? 0.35 : 0.75);
 		vec2 xy = big + fine * bite;
 		n = normalize(TANGENT * xy.x + BINORMAL * xy.y + face_n * max(1.0 - dot(big, big) * 0.5, 0.3));
 		ao *= deep.b;
@@ -70,8 +70,8 @@ void fragment() {
 			paint = mix(vec3(dot(paint, vec3(0.3, 0.5, 0.2))), paint, 0.74);
 			vec3 red = paint * vec3(0.94, 0.60, 0.62) + vec3(0.016, 0.002, 0.003);
 			paint = mix(paint * vec3(0.98, 1.02, 1.0), red, blood) * tone;
-			rough = mix(0.62, 0.34, gloss) + (g.a - 0.5) * 0.12;
-			f0 = vec3(0.030);
+			rough = mix(0.70, 0.42, gloss) + (g.a - 0.5) * 0.22;
+			f0 = vec3(0.024);
 		} else if (kind == HAIR) {
 			paint *= 0.45 + 1.3 * g.b;
 			strand = normalize(BINORMAL + n * (g.b - 0.5) * 0.35);

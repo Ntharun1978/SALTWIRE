@@ -13,8 +13,8 @@ func build() -> HumanRig:
 	var paint: Dictionary = {
 		"skin": skin, "iris": Art.c("iris"), "hair": Art.c("hair").lightened(0.05), "brow": Art.c("hair"), "lash": Art.c("hair").darkened(0.3),
 		"mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.82, 0.78, 0.70), "ribbon": Art.c("teal_light"),
-		"teal": Art.c("teal"), "cream": cream, "ink": Art.c("ink"), "hide": Art.c("leather"), "tan": Art.c("leather_light"), "sole": Art.c("wood_dark").darkened(0.3),
-		"brass": Art.c("brass"), "metal": Art.c("brass"), "linen": Art.c("linen"), "thread": Art.c("teo_thread"), "thread_cream": cream,
+		"teal": Art.c("teal"), "cream": cream, "ink": Art.c("ink"), "hide": Art.c("leather"), "tan": Art.c("leather").lerp(Art.c("leather_light"), 0.30), "sole": Art.c("wood_dark").darkened(0.3),
+		"brass": Art.c("brass"), "metal": Art.c("brass"), "linen": Art.c("linen").darkened(0.12), "thread": Art.c("teo_thread"), "thread_cream": cream,
 		"dark": Art.c("brass_dark").darkened(0.45), "cape": _wool(Art.vermilion()).darkened(0.07),
 	}
 	var at: Transform3D = Transform3D(Basis.IDENTITY, rig.rest[HumanRig.HEAD])

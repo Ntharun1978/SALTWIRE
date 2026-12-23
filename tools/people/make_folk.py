@@ -239,18 +239,18 @@ def laces(p, s, f, steps=((66, 92), (52, 104), (40, 118), (33, 134), (30, 150)),
 
 HEMS = {
     # top, low, flare (side, front, back), ease, front gap, depth of folds, seed, count, dip, share, columns
-    'shirt': (992, 838, (8, 6, 10), 14, 0, 5, 3, 11, 0, 0.35, 34),
-    'jacket': (996, 792, (22, 18, 26), 17, 1.6, 7, 4, 11, 10, 0.40, 36),
-    'tunic': (1000, 668, (52, 46, 60), 13, 0, 15, 5, 15, 0, 0.60, 42),
-    'coat': (1000, 415, (76, 62, 96), 18, 2.0, 26, 6, 15, 20, 0.62, 48),
-    'dress': (1000, 240, (104, 96, 116), 10, 0, 34, 7, 17, 0, 0.55, 52),
+    'shirt': (992, 838, (8, 6, 10), 14, 0, 5, 3, 11, 0, 0.6, 34),
+    'jacket': (996, 792, (22, 18, 26), 17, 1.6, 7, 4, 11, 10, 0.7, 36),
+    'tunic': (1000, 668, (52, 46, 60), 13, 0, 15, 5, 15, 0, 0.95, 42),
+    'coat': (1000, 415, (76, 62, 96), 18, 2.0, 26, 6, 15, 20, 0.85, 48),
+    'dress': (1000, 240, (104, 96, 116), 10, 0, 34, 7, 17, 0, 0.8, 52),
 }
 
 
 def hems(out, canvas):
     for name, (top, low, flare, ease, gap, folds, seed, count, dip, share, cols) in HEMS.items():
         fn = hang(top, low, flare, ease, gap, folds, seed, count, dip)
-        net = Net(layout.SKIRT, skirt_weights(share), sheet=fn, tile=(14, (top - low) / 75.0), g=BASE, turn=-1)
+        net = Net(layout.SKIRT, skirt_weights(share, 920, 740), sheet=fn, tile=(14, (top - low) / 75.0), g=BASE, turn=-1)
         rows = {'shirt': 4, 'jacket': 5, 'tunic': 7, 'coat': 10, 'dress': 11}[name]
         vs = np.concatenate([even(rows)[:-1], [1 - 7.0 / (top - low), 1.0]])
         p = Part()
@@ -269,11 +269,11 @@ def lip(p, net, cols, share, thick=5.0):
     def rows(g):
         a, n = net.at(u, np.ones(cols + 1), g)
         return np.stack([a, a - [0, 1.5, 0] - n * thick * 0.5, a - n * thick])
-    put(p, rows({}), 'top', 'cloth', skirt_weights(share), closed=False, moves={k: rows(g) for k, g in SHAPES.items()}, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
+    put(p, rows({}), 'top', 'cloth', skirt_weights(share, 920, 740), closed=False, moves={k: rows(g) for k, g in SHAPES.items()}, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
 
 
 def aprons(out):
-    for name, low, ease, over in (('short', 545, 13, 40), ('long', 372, 16, 88)):
+    for name, low, ease, over in (('short', 545, 15, 52), ('long', 372, 16, 92)):
         p = Part()
         net = Net(None, lambda q, s=1: blend(q), sheet=apron(low, ease, over), tile=(8, (1172 - low) / 75.0), g=BASE)
         rows = np.concatenate([np.linspace(0, 0.25, 6), np.linspace(0.30, 0.985, 9), [1.0]])
@@ -293,7 +293,7 @@ def aprons(out):
 def blend(p):
     """The bib follows the trunk, the lower part the thighs."""
     b1, w1 = torso_weights(p)
-    b2, w2 = skirt_weights(0.55)(p)
+    b2, w2 = skirt_weights(0.95, 900, 690)(p)
     low = p[:, 1] < 880
     b1[low], w1[low] = b2[low], w2[low]
     return b1, w1
