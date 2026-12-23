@@ -9,7 +9,10 @@
   "recover_s": 0.9,
   "cooldown_s": 1.4,
   "release_s": 2.2,
-  "return_speed": 3.2
+  "return_speed": 3.2,
+  "turn_omega": 20,
+  "glide_omega": 11,
+  "glide_m": 0.14
  },
  "nipper": {
   "lunge_from_m": 6.0,

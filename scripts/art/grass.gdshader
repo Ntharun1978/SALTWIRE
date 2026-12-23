@@ -1,8 +1,10 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, skip_vertex_transform;
-// Tufts of tapered blades. UV.y is height along the blade.
+// Tufts drawn on crossed cards, each with its own blades (tools/make_ground_textures.py). UV.y is height along the blade.
 #include "cover.gdshaderinc"
+uniform sampler2D blades : filter_linear_mipmap, repeat_disable;
 varying vec3 tone;
+varying vec4 haze;
 varying float tall;
 varying float open_sun;
 
@@ -33,7 +35,10 @@ void vertex() {
 	open_sun = under_clouds(xz, TIME);
 	float gleam = clamp(wind(xz, t).x * 0.55, 0.0, 0.5);
 	float vary = fract(seed.w * 23.1);
-	tone = mix(tone * 0.66, mix(tone, turf_pale, 0.12 + 0.30 * vary + gleam * 0.5) * (0.86 + 0.26 * vary), smoothstep(0.0, 0.8, tall));
+	tone = mix(tone * 0.62, mix(tone, turf_sun, 0.06 + 0.24 * vary + gleam * 0.3) * (0.90 + 0.28 * vary), smoothstep(0.0, 0.8, tall));
+	// Four tufts lie side by side in the picture.
+	UV = vec2((UV.x + floor(fract(seed.w * 91.7) * 4.0)) * 0.25, 1.0 - tall);
+	haze = air(CAMERA_POSITION_WORLD, at);
 	if (grow <= 0.0) {
 		at = vec3(0.0, -50.0, 0.0);
 	}
@@ -42,16 +47,20 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = tone;
+	vec4 blade = texture(blades, UV);
+	ALPHA = blade.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.36;
+	ALBEDO = mix(tone, turf_pale * 0.8, blade.g * 0.42) * (0.36 + 1.05 * blade.r);
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL; // Undo the engine's flip: both faces share the soft normal.
 	}
-	AO = 0.72 + 0.28 * tall;
+	AO = 0.45 + 0.55 * tall;
 	AO_LIGHT_AFFECT = 0.0;
 	ROUGHNESS = 1.0;
+	FOG = haze;
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.12);
-	DIFFUSE_LIGHT += LIGHT_COLOR / PI * pow(max(dot(-VIEW, LIGHT), 0.0), 3.0) * ATTENUATION * open_sun * 0.25 * tall;
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR * vec3(0.96, 1.08, 0.80), 0.30);
+	DIFFUSE_LIGHT += LIGHT_COLOR * vec3(1.05, 1.15, 0.45) / PI * pow(max(dot(-VIEW, LIGHT), 0.0), 3.0) * ATTENUATION * open_sun * 0.55 * tall;
 }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Paints the four tiling textures every surface shader shares. Run by hand; the PNGs are committed.
 
-python3 tools/make_textures.py     writes assets/textures/{paint,water,leaves}.png
-Needs numpy and Pillow. Nothing here is downloaded: all of it is noise, strokes and leaf outlines."""
+python3 tools/make_textures.py [paint|water|leaves]     writes those of assets/textures/{paint,water,leaves}.png
+Needs numpy and Pillow. Nothing here is downloaded: all of it is noise and leaf outlines."""
 import math
 import pathlib
+import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -36,20 +37,10 @@ def sample(a, x, y):
     return (g(0, 0) * (1 - fx) + g(1, 0) * fx) * (1 - fy) + (g(0, 1) * (1 - fx) + g(1, 1) * fx) * fy
 
 
-def strokes(n):
-    """Speckle dragged along a curling field, which leaves marks like a dry brush."""
-    field = unit(noise(n, 2.2)) * 2 * math.pi * 1.2
-    speck = noise(n, 0.55, 6)
-    yy, xx = np.mgrid[0:n, 0:n].astype(float)
-    total = np.zeros((n, n))
-    for way in (1, -1):
-        x, y = xx.copy(), yy.copy()
-        for _ in range(13):
-            a = sample(field, x, y)
-            x += np.cos(a) * way
-            y += np.sin(a) * way
-            total += sample(speck, x, y)
-    return unit(total)
+def grain(n):
+    """Fine natural speckle at every size, for stone, plaster, earth and cloth."""
+    fine = unit(noise(n, 0.45, 48))
+    return unit(unit(noise(n, 1.25, 4)) * 0.62 + fine * 0.30 - np.clip(0.16 - fine, 0, 1) * 1.6)
 
 
 def cells(n, count):
@@ -72,7 +63,7 @@ def save(name, channels):
 
 
 def paint():
-    # R broad drifts, G brush marks, B stones and pebbles, A billows.
+    # R broad drifts, G grain, B stones and pebbles, A billows.
     n = 512
     d1, d2 = cells(n, 110)
     stones = unit(d2 - d1)
@@ -84,7 +75,7 @@ def paint():
         size = n / math.sqrt(count)
         puff = 1 - np.clip(near / size, 0, 1) ** 1.6
         billow += sample(puff, xx + warp, yy + np.roll(warp, 131, 0)) * weight
-    save("paint.png", [unit(noise(n, 1.7, 1)), strokes(n), stones, unit(billow)])
+    save("paint.png", [unit(noise(n, 1.7, 1)), grain(n), stones, unit(billow)])
 
 
 def water():
@@ -117,53 +108,69 @@ def leaf(draw, x, y, ang, length, width, shade, s, vein=0.0):
         draw.line([(x * s, y * s), ((x + c * length * 0.9) * s, (y + k * length * 0.9) * s)], fill=(min(255, int(lite * 1.12)), 255), width=max(1, int(vein * s)))
 
 
+def twigs(d, r, s, n, count, reach, droop):
+    """Bent twigs from the middle of the card outward. Returns places for leaves with the way they point."""
+    spots = []
+    for i in range(count):
+        a = i * 2.39996 + r.uniform(-0.3, 0.3)
+        x, y, long = n / 2, n * (0.5 - droop * 0.10), reach * r.uniform(0.72, 1.0)
+        for k in range(14):
+            nx, ny = x + math.cos(a) * long / 14, y + math.sin(a) * long / 14
+            d.line([(x * s, y * s), (nx * s, ny * s)], fill=(70, 255), width=max(1, int((3.2 - k * 0.16) * s)))
+            x, y = nx, ny
+            a += r.uniform(-0.16, 0.16) + droop * 0.13 * math.cos(a)
+            spots.append((x, y, a, (k + 1) / 14))
+    return spots
+
+
 def leaves():
-    """Four 256 px sprays: round broadleaf, drooping mangrove, blossom, fern. R shade, G height in the card, A cut-out."""
-    n, s = 256, 4
+    """Four 512 px sprays: round broadleaf, drooping mangrove, blossom, fern. R shade, G height in the card, A cut-out."""
+    n, s = 512, 3
     tiles = []
     r = np.random.default_rng(9)
     for kind in range(4):
         im = Image.new("LA", (n * s, n * s), (90, 0))
         d = ImageDraw.Draw(im)
-        if kind == 0:
-            for i in range(120):
-                q = i / 120
-                rad = 92 * math.sqrt(1 - q) * r.uniform(0.86, 1.06)
-                a = i * 2.39996
-                x, y = 128 + math.cos(a) * rad, 128 + math.sin(a) * rad
-                leaf(d, x, y, a + r.uniform(-0.7, 0.7), r.uniform(30, 42), r.uniform(11, 15), 0.42 + 0.5 * q + r.uniform(-0.07, 0.07), s, 1.2)
-        elif kind == 1:
-            for i in range(110):
-                q = i / 110
-                a = i * 2.39996
-                rad = 74 * math.sqrt(1 - q) * r.uniform(0.86, 1.06)
-                x, y = 128 + math.cos(a) * rad, 96 + math.sin(a) * rad * 0.82
-                leaf(d, x, y, math.pi / 2 + math.cos(a) * -0.95 + r.uniform(-0.3, 0.3), r.uniform(44, 66), r.uniform(6.5, 9.5), 0.42 + 0.5 * q + r.uniform(-0.07, 0.07), s, 1.0)
-        elif kind == 2:
-            for i in range(64):
-                q = i / 64
-                a = i * 2.39996
-                rad = 100 * math.sqrt(1 - q) * r.uniform(0.9, 1.04)
-                x, y = 128 + math.cos(a) * rad, 128 + math.sin(a) * rad
-                turn, size = r.random() * 6, r.uniform(15, 22)
-                for k in range(5):
-                    b = turn + k * 2 * math.pi / 5
-                    leaf(d, x, y, b, size, size * 0.42, 0.55 + 0.42 * q + r.uniform(-0.05, 0.05), s)
-                d.ellipse([(x - 3.4) * s, (y - 3.4) * s, (x + 3.4) * s, (y + 3.4) * s], fill=(168, 255))
+        if kind < 3:
+            spots = twigs(d, r, s, n, [15, 14, 17][kind], [226, 214, 214][kind], [0.0, 1.0, 0.0][kind])
+            order = r.permutation(len(spots) * [4, 3, 3][kind]) % len(spots)
+            for i, at in enumerate(order):
+                x, y, a, along = spots[at]
+                q = i / len(order)
+                x, y = x + r.normal(0, 9), y + r.normal(0, 9)
+                lite = 0.34 + 0.46 * q + r.normal(0, 0.09)
+                if kind == 0:
+                    leaf(d, x, y, a + r.choice([-1, 1]) * r.uniform(0.3, 1.25), r.uniform(26, 44), r.uniform(8.5, 13.5), lite, s, 1.3)
+                elif kind == 1:
+                    leaf(d, x, y, a * 0.45 + math.pi * 0.27 + r.normal(0, 0.5), r.uniform(40, 66), r.uniform(6.0, 9.5), lite, s, 1.2)
+                elif i % 4 == 0:
+                    leaf(d, x, y, a + r.uniform(-1.2, 1.2), r.uniform(20, 32), 6.0, lite * 0.55, s, 1.0)
+                else:
+                    turn, size = r.random() * 6, r.uniform(9, 17)
+                    for k in range(5):
+                        leaf(d, x, y, turn + k * 2 * math.pi / 5, size, size * 0.40, 0.55 + 0.42 * q + r.uniform(-0.09, 0.06), s)
+                    d.ellipse([(x - 2.2) * s, (y - 2.2) * s, (x + 2.2) * s, (y + 2.2) * s], fill=(140, 255))
         else:
-            for i in range(24):
-                t = i / 23
-                y = 246 - t * 226
-                size = 92 * math.sin(math.pi * (0.16 + 0.80 * t)) ** 0.9 + 7
+            for i in range(34):
+                t = i / 33
+                x, y = 256 + math.sin(t * 2.4) * 16, 496 - t * 462
+                size = 184 * math.sin(math.pi * (0.16 + 0.80 * t)) ** 0.9 + 9
                 for side in (-1, 1):
-                    leaf(d, 128, y, -math.pi / 2 + side * (1.22 - 0.35 * t), size, 7.2 - 3 * t, 0.5 + 0.42 * t + r.uniform(-0.05, 0.05), s, 0.9)
-            d.line([(128 * s, 252 * s), (128 * s, 20 * s)], fill=(120, 255), width=int(3.4 * s))
+                    way = -math.pi / 2 + side * (1.26 - 0.42 * t)
+                    for k in range(int(size / 8)):
+                        # Each frond is a row of small leaflets.
+                        u = (k + 0.5) / (size / 8)
+                        fx, fy = x + math.cos(way) * size * u, y + math.sin(way) * size * u + 16 * u * u
+                        for flip in (-1, 1):
+                            leaf(d, fx, fy, way + flip * 1.0, 13.0 * (1.05 - u), 4.4, 0.40 + 0.40 * t + 0.14 * u + r.normal(0, 0.05), s)
+                    d.line([(x * s, y * s), ((x + math.cos(way) * size) * s, (y + math.sin(way) * size + 16) * s)], fill=(100, 255), width=int(1.6 * s))
+            d.line([((256 + math.sin(i / 33 * 2.4) * 16) * s, (496 - i / 33 * 462) * s) for i in range(34)], fill=(96, 255), width=int(4.6 * s))
         im = im.resize((n, n), Image.LANCZOS)
         a = np.asarray(im).astype(float) / 255
         # Spread the shade past the outline so mipmaps do not pull in the background.
         shade, alpha = a[..., 0], a[..., 1]
-        blur = np.asarray(Image.fromarray((shade * alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(float)
-        base = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(float)
+        blur = np.asarray(Image.fromarray((shade * alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(float)
+        base = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(float)
         fill = np.where(alpha > 0.9, shade, np.where(base > 1, blur / np.maximum(base, 1), 0.6))
         yy = np.linspace(1, 0, n)[:, None] * np.ones((1, n))
         tiles.append(np.stack([fill, yy, np.zeros_like(fill), alpha], -1))
@@ -173,6 +180,6 @@ def leaves():
     save("leaves.png", [sheet[..., i] for i in range(4)])
 
 
-paint()
-water()
-leaves()
+if __name__ == "__main__":
+    for part in sys.argv[1:] or ["paint", "water", "leaves"]:
+        {"paint": paint, "water": water, "leaves": leaves}[part]()

@@ -21,16 +21,16 @@
   "news": "#E4E0D2",
   "news_ink": "#4B4A52",
   "lamp_warm": "#F6E3D0",
-  "kiln_ground": "#9C9189",
+  "kiln_ground": "#8C857D",
   "kiln_ground_deep": "#6F6668",
   "kiln_rock": "#57535C",
   "kiln_rock_dark": "#302E36",
   "kiln_shore": "#DDD8CE",
   "sea_glass": "#8FB9BE",
   "sage": "#A8B8A8",
-  "kiln_turf": "#5C907C",
-  "kiln_turf_sun": "#8FAE93",
-  "kiln_turf_deep": "#3F5F66",
+  "kiln_turf": "#2B3826",
+  "kiln_turf_sun": "#9DAE93",
+  "kiln_turf_deep": "#2A3022",
   "kiln_haze": "#D6D3D6"
  }
 }

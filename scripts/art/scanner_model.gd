@@ -1,5 +1,5 @@
 class_name ScannerModel
-extends Node3D
+extends FieldBody
 ## A ray of green-white glass with brass veins. One round lens underneath does the looking.
 
 const HOVER: float = 2.3
@@ -12,7 +12,16 @@ var _lens: Node3D = Node3D.new()
 var _glass: ShaderMaterial = Art.own("lampglass")
 var _beam: MeshInstance3D
 var _beat: float = 0.0
-var _high: float = HOVER
+var _high: Spring = Spring.new(HOVER)
+var _nose: Spring = Spring.new()
+var _bank: Spring = Spring.new()
+var _fins: Array[Spring] = [Spring.new(), Spring.new()]
+var _ends: Array[Spring] = [Spring.new(), Spring.new()]
+var _wag: Array[Spring] = [Spring.new(), Spring.new(), Spring.new(), Spring.new()]
+var _goal: Vector2 = Vector2.ZERO
+var _loose: float = 1.0
+var _quiet: float = 1.0
+var _shine: float = 0.55
 
 
 func _ready() -> void:
@@ -73,12 +82,6 @@ func _ready() -> void:
 	add_child(_beam)
 
 
-func _own(k: MeshKit) -> MeshInstance3D:
-	var n: MeshInstance3D = k.node()
-	n.material_override = Art.own("solid")
-	return n
-
-
 func _panel(s: float, span: float, root: float, tip: float, col: Color, edge: Color) -> MeshKit:
 	## One glass fin between two brass veins.
 	var k: MeshKit = MeshKit.new(6)
@@ -111,8 +114,11 @@ func show_beam(to: Variant) -> void:
 func pose(state: String, t: float, tell: float, speed: float, delta: float) -> void:
 	_beat += delta * (2.2 + speed * 0.8)
 	var high: float = HOVER + 0.14 * sin(_beat * 0.7)
-	var flap: float = 0.32 * sin(_beat)
-	var lag: float = 0.4 * sin(_beat - 0.8)
+	# The wave starts at the shoulder and runs out into the tip. Down is stronger than up.
+	var force: float = 0.8 + minf(speed * 0.16, 0.5)
+	var flap: float = 0.30 * force * sin(_beat + 0.35 * cos(_beat)) + 0.04
+	var lag: float = 0.44 * force * sin(_beat - 0.95 + 0.35 * cos(_beat - 0.95))
+	var hard: bool = state in ["TELL", "ACT"]
 	var tip: float = 0.0
 	var shine: float = 0.55
 	match state:
@@ -144,15 +150,36 @@ func pose(state: String, t: float, tell: float, speed: float, delta: float) -> v
 			flap = 1.35 * f
 			lag = 1.2 * f
 			shine = 0.4
-	var ease_in: float = 1.0 - exp(-(9.0 if state == "EXPOSED" else 5.0) * delta)
-	_high = lerpf(_high, high, ease_in)
-	_body.position.y = _high
-	_body.rotation.x = lerpf(_body.rotation.x, -tip, ease_in)
+	if state == "EXPOSED" and _high.x > high:
+		# Nothing holds it up any more. It drops, and glass on stone bounces once.
+		_high.v = maxf(_high.v - 16.0 * delta, -9.0)
+		_high.x += _high.v * delta
+		if _high.x < high:
+			_high.x = high
+			_high.v *= -0.32
+			for i: int in 2:
+				_fins[i].v -= 5.0
+				_ends[i].v -= 9.0
+	else:
+		_high.to(high, 8.0 if state != "EXPOSED" else 14.0, delta, 0.8)
+	_loose = lerpf(_loose, 0.0 if state == "EXPOSED" else 1.0, 1.0 - exp(-7.0 * delta))
+	_quiet = lerpf(_quiet, 0.0 if hard else 1.0, 1.0 - exp(-7.0 * delta))
+	var loose: float = _loose
+	_body.position.y = _high.x - 0.07 * sin(_beat + 0.35) * loose * _quiet
+	# It leans where it slides and lifts its nose to brake, like a kite on the wind.
+	_body.rotation.x = _nose.to(-tip + clampf(going.z * 0.06, -0.2, 0.2) * loose * _quiet, 10.0, delta, 0.75)
+	_body.rotation.z = _bank.to((clampf(-going.x * 0.13, -0.35, 0.35) + clampf(turning * 0.12, -0.3, 0.3)) * loose, 7.0, delta, 0.7)
+	_goal = _goal.lerp(Vector2(flap, lag), 1.0 - exp(-16.0 * delta))
+	flap = _goal.x
+	lag = _goal.y
 	for i: int in 2:
 		var s: float = -1.0 if i == 0 else 1.0
-		_wings[i].rotation.z = lerpf(_wings[i].rotation.z, s * flap, 1.0 - exp(-14.0 * delta))
-		_tips[i].rotation.z = lerpf(_tips[i].rotation.z, s * lag, 1.0 - exp(-14.0 * delta))
+		_wings[i].rotation.z = s * _fins[i].to(flap, 24.0, delta, 0.7)
+		_tips[i].rotation.z = s * _ends[i].to(lag, 20.0, delta, 0.5)
 	for i: int in _tail.size():
-		_tail[i].rotation.x = 0.16 * sin(_beat * 0.9 - i * 0.8)
-		_tail[i].rotation.y = 0.2 * sin(_beat * 0.6 - i * 0.7)
-	_glass.set_shader_parameter("power", shine)
+		# The tail is towed. A turn reaches its end last.
+		_wag[i].to(clampf(-turning * 0.10 - going.x * 0.05, -0.4, 0.4) if i == 0 else _wag[i - 1].x, 9.0, delta, 0.5)
+		_tail[i].rotation.x = 0.16 * sin(_beat - 1.2 - i * 0.8) * (0.25 + 0.75 * loose) - _nose.v * 0.02
+		_tail[i].rotation.y = 0.12 * sin(_beat * 0.6 - i * 0.7) + _wag[i].x
+	_shine = lerpf(_shine, shine, 1.0 - exp(-20.0 * delta))
+	_glass.set_shader_parameter("power", _shine)

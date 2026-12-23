@@ -25,7 +25,7 @@ void vertex() {
 	float dist = length(to);
 	float blink = wander > 0.0 ? 0.35 + 0.65 * pow(sin(t * 1.1 + seed.w * 50.0) * 0.5 + 0.5, 2.0) : 1.0;
 	vec3 edge = abs(p - middle) / (box * 0.5);
-	gain = power * blink * smoothstep(1.0, 0.8, max(edge.x, max(edge.y, edge.z))) * smoothstep(0.6, 3.0, dist);
+	gain = power * blink * smoothstep(1.0, 0.8, max(edge.x, max(edge.y, edge.z))) * smoothstep(1.2, 6.0, dist);
 	p += side * VERTEX.x * stretch.x * (0.6 + 0.8 * seed.w) + along * VERTEX.y * stretch.y * (0.6 + 0.8 * seed.w);
 	q = VERTEX.xy;
 	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;

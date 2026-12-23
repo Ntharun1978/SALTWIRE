@@ -1,34 +1,32 @@
 shader_type spatial;
-render_mode cull_disabled, specular_disabled, fog_disabled, shadows_disabled;
-// Islands on the horizon. They keep their colour through the air: the haze is painted here, thick at the
-// waterline and thin at the top, and fades out when the player sails close.
+render_mode cull_disabled, specular_disabled, shadows_disabled;
+// Islands on the horizon. They sink into the same haze as everything else, but never quite: a landmark must lead a sailor home.
 #include "paint.gdshaderinc"
-uniform vec3 fog : source_color;
-uniform vec3 mid : source_color;
-uniform float grain = 0.0;
-varying float up;
+varying vec3 wp;
 varying float code;
 
 void vertex() {
 	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));
 	code = COLOR.a;
-	up = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
-	float far = smoothstep(120.0, 620.0, -VERTEX.z);
-	float haze = far * mix(0.74, 0.26, smoothstep(0.0, 95.0, up));
-	vec3 air = mix(fog, mid, smoothstep(10.0, 130.0, up));
 	float lit = step(abs(code - 0.2), 0.05);
-	haze *= 1.0 - lit * 0.75;
-	ALBEDO = COLOR.rgb * (1.0 - haze) * (1.0 - lit);
-	EMISSION = air * haze + COLOR.rgb * lit * 1.5 + COLOR.rgb * (1.0 - haze) * 0.10;
+	vec4 face = texture(paint, vec2(wp.x + wp.z, wp.y * 1.4) * 0.011);
+	ALBEDO = COLOR.rgb * (0.62 + 0.62 * face.g) * (1.0 - lit);
+	EMISSION = COLOR.rgb * lit * 1.5;
+	AO = sky_open((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
+	AO_LIGHT_AFFECT = 0.0;
 	ROUGHNESS = 1.0;
+	vec4 haze = air(CAMERA_POSITION_WORLD, wp);
+	haze.a = min(haze.a, 0.80 - lit * 0.45);
+	FOG = haze;
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), 1.0, LIGHT_COLOR, 0.35);
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), 1.0, LIGHT_COLOR, 0.2);
 }

@@ -11,6 +11,6 @@ vec3 turf_tone(vec2 xz, vec4 cover) {
 	float mid = texture(paint, xz * 0.052 + 0.31).r;
 	float t = land * 0.45 + broad * 0.40 + mid * 0.30 + (cover.g - 0.5) * 0.5 - cover.b * 0.40;
 	vec3 c = mix(turf_deep, turf, smoothstep(0.18, 0.60, t));
-	c = mix(c, turf_sun, smoothstep(0.58, 0.82, t));
-	return mix(c, turf_pale, smoothstep(0.86, 1.10, t) * 0.6);
+	c = mix(c, turf_sun, smoothstep(0.34, 0.86, t));
+	return mix(c, turf_pale, smoothstep(0.80, 1.10, t) * 0.5);
 }

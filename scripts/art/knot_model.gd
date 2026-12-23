@@ -1,9 +1,14 @@
 class_name KnotModel
-extends Node3D
+extends FieldBody
 ## A rope coil under a patterned grate. It rises like a spring and settles into a neat coil when released.
 
 var _coil: Node3D = Node3D.new()
 var _loop: Node3D = Node3D.new()
+var _rise: Spring = Spring.new(0.25)
+var _spin: Spring = Spring.new(0.4)
+var _nod: Spring = Spring.new()
+var _sway: Spring = Spring.new()
+var _t: float = 0.0
 
 
 func _ready() -> void:
@@ -31,12 +36,6 @@ func _ready() -> void:
 	_loop.position.y = 1.0
 
 
-func _own(k: MeshKit) -> MeshInstance3D:
-	var n: MeshInstance3D = k.node()
-	n.material_override = Art.own("solid")
-	return n
-
-
 func pose(state: String, t: float, tell: float, delta: float) -> void:
 	var rise: float = 0.25
 	var spin: float = 0.4
@@ -49,11 +48,21 @@ func pose(state: String, t: float, tell: float, delta: float) -> void:
 			rise = 0.45
 			spin = 10.0
 		"EXPOSED":
-			rise = 1.1 + 0.05 * sin(t * 14.0)
+			rise = 1.1 + 0.05 * sin(t * 14.0) * exp(-t)
 			spin = 0.0
 		"RECOVER": rise = 0.5
 		"RELEASED":
 			rise = lerpf(1.1, 0.3, smoothstep(0.0, 1.2, t))
 			spin = 0.0
-	_coil.scale.y = lerpf(_coil.scale.y, rise, 1.0 - exp(-14.0 * delta))
-	_coil.rotation.y += spin * delta
+	_t += delta
+	# A real spring: it goes past its height and rings out, and what it gains in height it loses in width.
+	var was: float = _rise.v
+	var high: float = maxf(_rise.to(rise + 0.02 * sin(_t * 1.6), 24.0, delta, 0.28), 0.14)
+	var wide: float = clampf(pow(high, -0.22), 0.82, 1.25)
+	_coil.scale = Vector3(wide, high, wide)
+	_coil.rotation.y += _spin.to(spin, 9.0, delta) * delta
+	# The loop on top is heavy brass. It nods after the coil and leans out of the turn.
+	_nod.to(clampf((was - _rise.v) * 0.12, -0.5, 0.5), 15.0, delta, 0.25)
+	_sway.to(clampf(_spin.x * 0.05, 0.0, 0.5) + 0.06 * sin(_t * 1.1), 9.0, delta, 0.3)
+	_loop.rotation = Vector3(_nod.x, 0, _sway.x)
+	_loop.scale = Vector3(1.0 / wide, 1.0 / high, 1.0 / wide)

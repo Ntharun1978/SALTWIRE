@@ -4,6 +4,8 @@ extends RefCounted
 
 var b: Glassmother
 var _taps: float = 0.0
+var _turn: Spring = Spring.new()
+var _begun: bool = false
 
 
 func _init(boss: Glassmother) -> void:
@@ -50,8 +52,12 @@ func run(delta: float) -> void:
 		Boss.State.RELEASED:
 			want = {"height": 2.2, "door": 0.6, "glow": 0.6, "rock": 0.4, "lids": 0.6}
 			tip = Vector3(1.9, 4.8, -2.1)
-	b.yaw = lerp_angle(b.yaw, look, 1.0 - exp(-3.6 * delta))
+	if not _begun:
+		_begun = true
+		_turn.snap(b.yaw)
+	b.yaw = _turn.turn(look, 7.2, delta)
 	b.rotation.y = b.yaw
+	b.seat.settle(b, b.model, delta, 40.0, 5.0, 0.35)
 	b.model.reach = tip
 	var taps: int = b.model.drive(want, eye, delta, rate)
 	_taps = maxf(_taps - delta, 0.0)

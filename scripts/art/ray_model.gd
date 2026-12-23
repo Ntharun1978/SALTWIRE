@@ -1,5 +1,5 @@
 class_name RayModel
-extends Node3D
+extends FieldBody
 ## The Chorus Ray: fifty painted kites that fly as one manta, a wooden spine, two horn mouths and a tail of flags.
 ## It faces -Z. The kites are one MultiMesh, so the whole flock is one draw call.
 
@@ -9,7 +9,8 @@ const TAIL: int = 18
 const LINK: float = 0.62
 
 ## Pose: flap strength, wing spread (1 wide, 0.4 folded), bank, dive pitch, settle on the ground.
-var pose: Dictionary = {"flap": 1.0, "spread": 1.0, "bank": 0.0, "pitch": 0.0, "settle": 0.0}
+var _moves: Spring.Many = Spring.Many.new({"flap": 1.0, "spread": 1.0, "bank": 0.0, "pitch": 0.0, "settle": 0.0}, {"flap": 1.0, "spread": 1.0})
+var pose: Dictionary = _moves.x
 var clasp: MeshInstance3D
 var tail_points: PackedVector3Array = []
 ## Where the tail tip lies, or null when it streams behind.
@@ -25,6 +26,12 @@ var _flocks: Array[MultiMeshInstance3D] = []
 var _spots: Array[Vector2] = []
 var _spine: Node3D
 var _t: float = 0.0
+## Where the wings are in their beat. It is summed up, so a change of pace never makes them jump.
+var _beat: float = 0.0
+var _force: float = 1.0
+var _heave: float = 0.0
+var _tail_was: PackedVector3Array = []
+var _tail_pull: float = 0.0
 var _mats: Array[ShaderMaterial] = []
 
 
@@ -129,19 +136,38 @@ func tip() -> Vector3:
 func pull_tail_straight() -> void:
 	for i: int in TAIL:
 		tail_points[i] = global_transform * Vector3(0, 0, 4.6 + i * LINK)
+	_tail_was = tail_points.duplicate()
+
+
+func drive(want: Dictionary, delta: float) -> void:
+	_moves.to(want, 10.0, delta)
 
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_t += delta
-	var bank: Basis = Basis.from_euler(Vector3(-float(pose["pitch"]), 0, float(pose["bank"])))
-	_spine.transform = Transform3D(bank, Vector3.ZERO)
+	var flap: float = maxf(pose["flap"], 0.0)
+	_beat += delta * (2.2 + 1.6 * flap)
+	# In level flight it beats a few times and then sails.
+	var sail: float = smoothstep(0.2, 0.9, sin(_beat * 0.21)) * smoothstep(0.5, 0.9, flap) * (1.0 - smoothstep(1.1, 1.5, flap))
+	_force = flap * (1.0 - 0.7 * sail)
+	# The body is thrown up while the wings go down.
+	_heave = -0.24 * _force * _stroke(_beat + 0.35)
+	var lean: float = float(pose["bank"]) + clampf(turning * 0.22, -0.25, 0.25) * (1.0 - float(pose["settle"]))
+	var nose: float = clampf(push.z * 0.006, -0.12, 0.12) + 0.03 * _force * cos(_beat)
+	var bank: Basis = Basis.from_euler(Vector3(-float(pose["pitch"]) + nose * (1.0 - float(pose["settle"])), 0, lean))
+	_spine.transform = Transform3D(bank, Vector3.UP * _heave)
 	_spine.visible = parted < 0.05
 	for n: MultiMeshInstance3D in _flocks:
 		n.global_position = global_position
 	_place_kites(bank)
 	_place_tail(delta)
+
+
+func _stroke(at: float) -> float:
+	## Down with force, up again more slowly.
+	return sin(at + 0.38 * cos(at))
 
 
 func _put(flock: MultiMesh, i: int, at: Transform3D) -> void:
@@ -151,7 +177,6 @@ func _put(flock: MultiMesh, i: int, at: Transform3D) -> void:
 func _place_kites(bank: Basis) -> void:
 	var spread: float = pose["spread"]
 	var settle: float = pose["settle"]
-	var beat: float = _t * (2.2 + 1.6 * float(pose["flap"]))
 	for i: int in 50:
 		var c: float = _spots[i].x
 		var a: float = absf(c)
@@ -159,10 +184,12 @@ func _place_kites(bank: Basis) -> void:
 		var v: float = (_spots[i].y + 0.5) / rows
 		var x: float = c * 1.42 * spread
 		var z: float = -4.3 + a * 1.05 + CHORDS[int(a)] * v + (1.0 - spread) * a * 0.9
-		var wave: float = sin(beat - a * 0.55 - v * 0.8)
-		var y: float = wave * a * a * 0.075 * float(pose["flap"]) + a * a * 0.05 * (1.0 - spread) * 2.0 - settle * a * 0.1
+		# The shoulder leads and the tip comes late and bends far. The trailing edge follows the leading one.
+		var late: float = _beat - a * 0.36 - a * a * 0.055 - v * 0.8
+		var wave: float = _stroke(late)
+		var y: float = _heave + wave * a * a * 0.075 * _force + a * a * 0.05 * (1.0 - spread) * 2.0 - settle * a * 0.1
 		y += 0.05 * sin(_t * 7.0 + i * 1.7) + 0.03 * (i % 3)
-		var tilt: Basis = Basis.from_euler(Vector3(0.10 * sin(_t * 5.0 + i), 0.12 * signf(c) * a * 0.3, signf(c) * (cos(beat - a * 0.55 - v * 0.8) * 0.22 * float(pose["flap"]) + (1.0 - spread) * 0.7)))
+		var tilt: Basis = Basis.from_euler(Vector3(0.05 * sin(_t * 5.0 + i) + cos(late) * a * 0.05 * _force, 0.12 * signf(c) * a * 0.3, signf(c) * (cos(late - 0.4) * (0.10 + 0.05 * a) * _force + (1.0 - spread) * 0.7)))
 		var size: float = 1.22 - 0.06 * a
 		var at: Transform3D = global_transform * Transform3D(bank * tilt * Basis.from_scale(Vector3.ONE * size), bank * Vector3(x, y, z))
 		if parted > 0.0 and i < part_goals.size():
@@ -179,14 +206,21 @@ func _parted_at(from: Transform3D, i: int) -> Transform3D:
 
 
 func _place_tail(delta: float) -> void:
-	tail_points[0] = global_transform * (_spine.basis * Vector3(0, -0.2, 4.7))
+	tail_points[0] = _spine.global_transform * Vector3(0, -0.2, 4.7)
+	if _tail_was.size() != TAIL or _tail_was[0].distance_to(tail_points[0]) > 8.0:
+		_tail_was = tail_points.duplicate()
+	_tail_pull = lerpf(_tail_pull, 1.0 if tail_goal is Vector3 else 0.0, 1.0 - exp(-9.0 * delta))
 	var wind: Vector3 = global_basis.z
+	var side: Vector3 = global_basis.x
 	for i: int in range(1, TAIL):
 		var p: Vector3 = tail_points[i]
+		var kept: Vector3 = p - _tail_was[i]
+		_tail_was[i] = p
 		if tail_goal is Vector3:
-			p = p.lerp(tail_points[0].lerp(tail_goal, float(i) / (TAIL - 1)) - Vector3.UP * sin(PI * i / (TAIL - 1)) * 0.8, 1.0 - exp(-7.0 * delta))
+			p = p.lerp(tail_points[0].lerp(tail_goal, float(i) / (TAIL - 1)) - Vector3.UP * sin(PI * i / (TAIL - 1)) * 0.8, 1.0 - exp(-7.0 * _tail_pull * delta))
 		else:
-			p += (wind * 0.6 + Vector3.DOWN * 0.5) * delta * 4.0
+			# Every flag keeps some of its own way, so a turn runs down the tail like a wave down a rope.
+			p += kept.limit_length(0.5) * 0.82 + (wind * 0.6 + Vector3.DOWN * 0.5) * delta * 2.2 + side * sin(_t * 2.6 - i * 0.5) * delta * 0.5
 			var off: Vector3 = p - tail_points[i - 1]
 			p = tail_points[i - 1] + off.limit_length(LINK) if off.length() > LINK else p
 		tail_points[i] = p
@@ -194,4 +228,5 @@ func _place_tail(delta: float) -> void:
 		dir = dir if dir.length() > 0.5 and absf(dir.y) < 0.98 else Vector3.FORWARD
 		var flutter: float = (sin(_t * 13.0 + i * 1.1) * 0.75) if tail_moves else 0.0
 		_put(_flags, i, Transform3D(Basis.looking_at(dir) * Basis(Vector3.BACK, flutter) * Basis.from_scale(Vector3.ONE * (0.0 if parted > 0.05 else 1.0 + 0.2 * float(i == TAIL - 1))), p))
+	_tail_was[0] = tail_points[0]
 	_put(_flags, 0, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), tail_points[0]))

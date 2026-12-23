@@ -7,6 +7,8 @@ uniform float calm = 0.0;
 varying vec3 tint;
 varying float solid_part;
 varying float open_sun;
+varying vec4 haze;
+varying float vary;
 
 void vertex() {
 	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));
@@ -19,18 +21,22 @@ void vertex() {
 	tint = COLOR.rgb * (0.90 + 0.2 * fract(dot(MODEL_MATRIX[3].xz, vec2(0.137, 0.219))));
 	solid_part = step(UV.x, -0.5);
 	open_sun = under_clouds(wp.xz, TIME);
+	haze = air(CAMERA_POSITION_WORLD, wp);
+	vary = fract(dot(floor(wp * 0.9), vec3(0.371, 0.713, 0.531)));
 }
 
 void fragment() {
 	vec3 col = tint;
 	if (solid_part > 0.5) {
 		vec4 mark = texture(paint, vec2(atan(NORMAL.x, NORMAL.z) * 0.3, VERTEX.y * 0.08) + UV * 0.21);
-		col *= 0.72 + 0.56 * mark.g;
+		col *= 0.42 + 0.98 * mark.g;
 	} else {
 		vec4 leaf = texture(leaves, UV);
 		ALPHA = leaf.a;
 		ALPHA_SCISSOR_THRESHOLD = 0.42;
-		col *= 0.42 + 0.92 * leaf.r;
+		col *= 0.26 + 1.16 * leaf.r;
+		// Young leaves are paler, old ones a little brown.
+		col = mix(col, col * vec3(1.22, 1.06, 0.72), smoothstep(0.55, 0.95, leaf.r) * 0.6 + vary * 0.22);
 	}
 	ALBEDO = col;
 	if (!FRONT_FACING) {
@@ -39,13 +45,16 @@ void fragment() {
 	vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 	AO = sky_open(dot(NORMAL, up));
 	AO_LIGHT_AFFECT = 0.0;
+	EMISSION = ALBEDO * thrown_back(dot(NORMAL, up)) * 0.7;
 	ROUGHNESS = 1.0;
+	FOG = haze;
 }
 
 void light() {
 	float d = dot(NORMAL, LIGHT);
-	DIFFUSE_LIGHT += painted_light(d, ATTENUATION * open_sun, LIGHT_COLOR, 0.32);
+	float green = (1.0 - solid_part) * step(tint.r, tint.g * 1.04);
+	DIFFUSE_LIGHT += painted_light(d, ATTENUATION * open_sun, LIGHT_COLOR * mix(vec3(1.0), vec3(0.96, 1.06, 0.80), green), 0.32);
 	// Leaves glow a little when the sun is behind them.
 	float through = pow(max(dot(-VIEW, LIGHT), 0.0), 3.0) * (1.0 - solid_part);
-	DIFFUSE_LIGHT += LIGHT_COLOR / PI * through * ATTENUATION * open_sun * 0.35;
+	DIFFUSE_LIGHT += LIGHT_COLOR * mix(vec3(1.05, 0.92, 0.90), vec3(1.05, 1.15, 0.50), green) / PI * through * ATTENUATION * open_sun * 0.75;
 }

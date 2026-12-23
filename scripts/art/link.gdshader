@@ -1,6 +1,7 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 // Active link: signal yellow, a white core and a moving dash, so colour is never the only cue.
+global uniform vec4 air_haze;
 uniform vec3 tint : source_color = vec3(1.0, 0.83, 0.0);
 uniform float reveal = 1.0;
 uniform float dash = 6.0;
@@ -21,4 +22,7 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = col;
+	// Haze and mist must never hide what can be threaded: only a trace of the thin haze reaches it.
+	FOG = vec4(air_haze.rgb, 0.3 * (1.0 - exp(-length(VERTEX) * air_haze.a)));
+	ALPHA = 1.0; // Solid, but drawn after the standing banks of mist (see MistBanks.OVER).
 }
