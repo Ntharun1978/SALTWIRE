@@ -64,6 +64,6 @@ vec4 litter(vec2 xz, float leaves, float stones, float px, inout vec2 lean) {
 	}
 	float width = 0.095 * (1.0 - pow(abs(q.x) / 0.21, 2.0));
 	float on = smoothstep(0.0, 0.018, width - abs(q.y));
-	vec3 dry = mix(vec3(0.22, 0.13, 0.055), vec3(0.24, 0.21, 0.085), h.x) * (0.55 + 0.8 * h.y);
+	vec3 dry = mix(vec3(0.150, 0.108, 0.062), vec3(0.165, 0.152, 0.082), h.x) * (0.55 + 0.8 * h.y);
 	return vec4(dry * mix(0.72, 1.0, smoothstep(0.004, 0.012, abs(q.y))), on * near);
 }

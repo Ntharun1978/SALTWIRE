@@ -6,6 +6,7 @@ uniform vec3 reef_light : source_color;
 uniform vec3 weed : source_color;
 uniform vec3 nacre : source_color;
 #include "paint.gdshaderinc"
+#include "turf.gdshaderinc"
 #include "surface.gdshaderinc"
 uniform float tile = 1.25;
 varying vec3 wp;
@@ -64,7 +65,7 @@ void fragment() {
 	// Soil has gathered between the drums where things grow, and feet have ground shells to a pale way over them.
 	vec4 grit_b = texture(grit_tex, mat2(vec2(0.081, 0.053), vec2(-0.053, 0.081)) * wp.xz);
 	float soil = smoothstep(0.30, 0.75, cover.a + (grit.b - 0.5) * 0.35 + (big - 0.5) * 0.7 - (pick - 0.5) * 0.35 * (1.0 - far));
-	vec3 mossy = mix(vec3(0.052, 0.062, 0.034), vec3(0.135, 0.165, 0.080), grit.a * 0.65 + grit_b.a * 0.35);
+	vec3 mossy = turf_tone(wp.xz, cover) * (0.46 + 0.90 * mix(grit.a * 0.65 + grit_b.a * 0.35, 0.5, far));
 	flat_col = mix(flat_col, mossy, soil * 0.88);
 	float worn = smoothstep(0.34, 0.62, cover.r + (grit_b.b - 0.5) * 0.45 + (grit.b - 0.5) * 0.30);
 	vec3 way = mix(vec3(0.19, 0.165, 0.14), vec3(0.42, 0.385, 0.335), grit.b * 0.6 + grit_b.b * 0.4) * mix(0.72, 1.0, seam);

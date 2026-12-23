@@ -2,8 +2,8 @@
  "scenery": {
   "deep_haze": "#AEBECB",
   "deep_ambient": "#BFC3CE",
-  "reef": "#4A5263",
-  "reef_dark": "#363E4E",
+  "reef": "#505661",
+  "reef_dark": "#3B414D",
   "reef_light": "#6E788B",
   "reef_wet": "#2C3850",
   "nacre": "#D5DCDD",

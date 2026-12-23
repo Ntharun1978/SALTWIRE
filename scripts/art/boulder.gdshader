@@ -14,7 +14,9 @@ varying vec4 haze;
 void vertex() {
 	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	// Stones are stretched, columns by ten times and more, so the slope has to be stretched the other way.
+	mat3 m = mat3(MODEL_MATRIX);
+	wn = normalize(m * (NORMAL / vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]))));
 	foot = VERTEX.y * mix(1.0, length(MODEL_MATRIX[1].xyz), column);
 	own = fract(dot(MODEL_MATRIX[3].xz, vec2(0.731, 1.173)));
 	open_sun = under_clouds(wp.xz);
