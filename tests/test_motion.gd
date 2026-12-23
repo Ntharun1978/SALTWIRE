@@ -147,3 +147,37 @@ func test_landing_gives() -> String:
 	if depth[0] < 0.05:
 		return "a small drop only bends her by %.2f m" % depth[0]
 	return "" if depth[1] > depth[0] + 0.05 else "drops of 1 and 4 m look the same (%.2f, %.2f)" % [depth[0], depth[1]]
+
+
+func test_townspeople_walk_on_their_feet() -> String:
+	await bot.start("motion", ["Q_00"])
+	var out: String = ""
+	var from: Vector3 = Data.point("quay", "SPAWN") + Vector3(0, 0.05, 2)
+	bot.p.place(from + Vector3(2.5, 0, 1.5), 0.0)
+	for who: String in ["Teo", "Una", "Child 1"]:
+		var n: Npc = Npc.make(who, from, 0.0)
+		App.world.add_child(n)
+		await bot.frames(20)
+		n.walk([from + Vector3(5.0, 0, 0), from + Vector3(5.0, 0, 2.5)])
+		var slid: float = 0.0
+		var stood: float = 0.0
+		var was: Array[Vector3] = [Vector3.INF, Vector3.INF]
+		for i: int in 420:
+			if n.path.is_empty():
+				break
+			await bot.frames(1)
+			for s: int in 2:
+				var ball: Vector3 = n.model.rig.global_transform * n.model.rig.spot[HumanRig.TOE_L if s == 0 else HumanRig.TOE_R]
+				if n.model._plant.held[s] and was[s] != Vector3.INF:
+					slid += Geo.flat_distance(ball, was[s])
+					stood += STEP
+				was[s] = ball if n.model._plant.held[s] else Vector3.INF
+		if not n.path.is_empty():
+			out = "%s did not arrive" % who
+		elif stood < 1.0 or slid / stood > 0.12:
+			out = "%s slides at %.2f m/s" % [who, slid / maxf(stood, 0.01)]
+		n.queue_free()
+		if out != "":
+			break
+	bot.stop()
+	return out

@@ -120,3 +120,21 @@ func wall() -> void:
 		var x: float = m.global_position.x - 0.70
 		kit.box(Vector3(x, 0.75, 0.45), Vector3(0.6, 1.5, 0.5), Art.c("stone"))
 		stage.add_child(kit.node())
+
+
+func people_walk() -> void:
+	## Townspeople in the middle of a walk, each in a stride of their own.
+	await _studio(Vector3(0, 1.0, -9.0), Vector3(0, 0.95, 0), 24)
+	var names: Array = ["Teo", "Una", "Sela", "Dev", "Omi", "Child 1", "Gardener", "Porter"]
+	for i: int in names.size():
+		var m: PersonModel = PersonModel.make(names[i])
+		stage.add_child(m)
+		m.set_physics_process(false)
+		var home: Vector3 = Vector3(3.0 - i * 0.86, 0, 0)
+		m.rotation.y = deg_to_rad(80)
+		m.position = home
+		m.play("walk")
+		for k: int in 100 + i * 9:
+			m.position += Vector3(0, 0, -1.6 / 60.0).rotated(Vector3.UP, m.rotation.y)
+			m._step(1.0 / 60.0)
+		m.position = home

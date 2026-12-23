@@ -6,6 +6,7 @@ extends RefCounted
 var model: Node3D
 var rig: HumanRig
 var gait: IriGait = IriGait.new()
+var loose: IriLoose = IriLoose.new()
 var plant: FootPlant = FootPlant.new()
 var goal: Pose = Pose.new()
 var shown: Pose = Pose.new()
@@ -32,13 +33,6 @@ var _swing: Array = ["shuttle", "chain", 0]
 var _fight: float = 0.0
 var _climb: float = 0.0
 var _was_y: float = 0.0
-var _spin: float = 0.0
-var _spin_speed: float = 0.0
-var _springs: PackedVector3Array = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
-var _anchor: Vector3 = Vector3.ZERO
-var _anchor_vel: Vector3 = Vector3.ZERO
-var _blink: float = 2.0
-var _brow: float = 0.0
 ## How far the cape is spread as a sail.
 var glide: float = 0.0
 var _mark: bool = false
@@ -77,7 +71,7 @@ func cue(id: String) -> void:
 	if id == "jump":
 		_take_off()
 	if id == "cast":
-		_spin_speed = 46.0
+		loose.spin_speed = 46.0
 
 
 func ago(id: String) -> float:
@@ -108,8 +102,8 @@ func tick(p: Node, delta: float) -> void:
 				shown.v[i].y = goal.v[i].y + _gap.v[i].y * maxf(1.0 - (1.0 - w) * 3.0, 0.0)
 	_feet(p, delta)
 	rig.hold(final)
-	_loose_parts(delta)
-	_face(p, delta)
+	loose.follow(model.global_transform, rig, _speed, delta)
+	loose.face(rig, mode, _speed, _turn, _swing_u, p.state_time, time, delta)
 
 
 func _take_off() -> void:
@@ -300,7 +294,7 @@ func _move(delta: float) -> void:
 	gait.advance(maxf(_along, _speed * 0.4), delta)
 	gait.fill(goal, _speed)
 	if gait.step != 0 and _speed > 3.0:
-		_springs[1].y -= 0.9
+		loose.springs[1].y -= 0.9
 	# She leans into a turn from the ground up, as a cyclist does, and into getting going or stopping.
 	var bank: float = clampf(_turn * _speed * 0.018, -0.26, 0.26)
 	goal.v[Pose.HIP_P].x -= sin(bank) * 0.42
@@ -399,61 +393,3 @@ func _layer(p: Node) -> void:
 		var k: float = sin(PI * ago("swap") / 0.32)
 		goal.v[Pose.HAND_R] = goal.v[Pose.HAND_R].lerp(Vector3(0.27, -0.22, 0.10), k)
 		goal.v[Pose.CHEST].y -= 0.22 * k
-
-
-func _loose_parts(delta: float) -> void:
-	## Hair, satchel and reel follow the body a little late, on damped springs.
-	var world: Transform3D = model.global_transform
-	var at: Vector3 = world * rig.spot[HumanRig.HEAD]
-	var vel: Vector3 = (at - _anchor) / maxf(delta, 0.001)
-	if at.distance_to(_anchor) > 1.0:
-		vel = Vector3.ZERO
-		_anchor_vel = Vector3.ZERO
-	_anchor = at
-	var push: Vector3 = (vel - _anchor_vel).limit_length(6.0)
-	_anchor_vel = vel
-	push = world.basis.transposed() * push
-	var pull: Vector3 = world.basis.transposed() * vel.limit_length(9.0)
-	for q: Array in [[0, 95.0, 9.0, 1.0], [2, 130.0, 8.0, 0.8], [4, 60.0, 6.0, 1.2]]:
-		var i: int = q[0]
-		var rest: Vector3 = Vector3(pull.z, 0, -pull.x) * (0.016 if i < 4 else 0.012)
-		_springs[i + 1] += Vector3(push.z + push.y * 0.35, push.x * 0.2, -push.x) * q[3]
-		_springs[i + 1] += ((rest - _springs[i]) * q[1] - _springs[i + 1] * q[2]) * delta
-		_springs[i] = (_springs[i] + _springs[i + 1] * delta).limit_length(0.55)
-	rig.set_bone_pose_rotation(HumanRig.BUN, Quaternion.from_euler(_springs[0]))
-	rig.set_bone_pose_rotation(HumanRig.LOCKS, Quaternion.from_euler(_springs[2] * 0.6))
-	var hip: Vector3 = rig.turn[HumanRig.HIPS].get_euler()
-	rig.set_bone_pose_rotation(HumanRig.SIDE, Quaternion.from_euler(_springs[4] - Vector3(hip.x * 0.6, 0, minf(hip.z, 0.0))))
-	_spin_speed = move_toward(_spin_speed, 0.0, 60.0 * delta)
-	_spin = fposmod(_spin + (_spin_speed + _speed * 0.10) * delta, TAU)
-	rig.set_bone_pose_rotation(HumanRig.SPOOL, Quaternion(Vector3.BACK, _spin))
-
-
-func _face(p: Node, delta: float) -> void:
-	_blink -= delta
-	if _blink < -0.13:
-		_blink = randf_range(1.6, 4.6)
-	var shut: float = 1.0 - absf(_blink + 0.065) / 0.065 if _blink < 0.0 else 0.0
-	var brow: float = 0.0
-	var mouth: float = 0.0
-	if mode.begins_with("strike") or mode == "guard":
-		brow = -0.8
-		mouth = 0.5 if _swing_u > 0.8 and mode != "guard" else 0.0
-	elif mode == "hurt":
-		brow = -1.0
-		mouth = 0.8
-		shut = 0.75
-	elif mode == "down":
-		shut = smoothstep(0.3, 0.9, p.state_time)
-	elif mode == "drink":
-		shut = 0.8
-	elif mode == "talk":
-		brow = 0.5 * maxf(sin(time * 0.9), 0.0)
-	elif mode in ["glide", "lift", "skiff"]:
-		brow = 0.7
-		mouth = 0.4
-	elif _speed > 5.0:
-		mouth = 0.30
-	_brow = lerpf(_brow, brow, 1.0 - exp(-14.0 * delta))
-	var gaze: Vector2 = Vector2(clampf(-_turn * 0.2, -0.8, 0.8) + 0.25 * sin(time * 0.37) * signf(sin(time * 1.3)), 0.0)
-	rig.look(shut, gaze, _brow, mouth)
