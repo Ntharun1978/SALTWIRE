@@ -15,7 +15,7 @@ func _go(id: String, area: String, from_quay: bool = false) -> String:
 	var r: WayRoute = way.way()
 	var why: String = "" if r.whole else "ends %.0f m short, at %s" % [r.rest(), Geo.from_world(r.points[-1] if r.is_real() else Vector3.ZERO)]
 	if why == "":
-		why = await way.follow(r)
+		why = await way.follow(r, goal)
 	if why == "" and (bot.p.global_position if bot.p.skiff == null else App.world.skiff.global_position).distance_to(goal) > 6.0:
 		why = "stopped at %s, goal %s" % [Geo.from_world(bot.p.global_position), Geo.from_world(goal)]
 	bot.stop()
@@ -28,7 +28,7 @@ func _all(ids: Array, area: String) -> String:
 		var why: String = await _go(id, area)
 		if why != "":
 			bad.append(why)
-	return "\n    ".join(bad)
+	return " | ".join(bad)
 
 
 func test_every_way_on_rainroot() -> String:
@@ -58,4 +58,4 @@ func test_the_way_from_the_square_to_each_island() -> String:
 		var why: String = await _go(pair[0], pair[1], true)
 		if why != "":
 			bad.append(why)
-	return "\n    ".join(bad)
+	return " | ".join(bad)

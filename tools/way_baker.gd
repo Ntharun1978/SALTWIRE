@@ -36,10 +36,15 @@ func bake(only: PackedStringArray) -> void:
 	App.enter_world()
 	App.world.nav.set_process(false)
 	_probes()
+	if "pictures" in only:
+		for id: String in App.world.regions:
+			_picture(App.world.regions[id])
+		return
 	for id: String in App.world.regions:
 		region = App.world.regions[id]
 		if only.is_empty() or region.area in only:
 			await _island()
+			_picture(region)
 	if only.is_empty() or "sea" in only:
 		await _sea()
 
@@ -339,6 +344,34 @@ func _reached(rides: Array[Dictionary]) -> PackedByteArray:
 			elif r["nb"] == n:
 				todo.append(r["na"])
 	return seen
+
+
+# The corner map
+
+func _picture(r: Region) -> void:
+	## Red is land against sea, with the coast at one half. Green is where paths run. Blue is height.
+	var m: WayMap = load("res://data/ways_%s.res" % r.area)
+	var img: Image = Image.create_empty(m.wide / 2, m.deep / 2, false, Image.FORMAT_RGB8)
+	region = r
+	var roads: Array = _roads()
+	for j: int in m.deep / 2:
+		for i: int in m.wide / 2:
+			var p: Vector3 = Vector3(m.corner.x + i * 2 + 1, 0, m.corner.y + j * 2 + 1)
+			var h: float = r.terrain.height_at(p)
+			var deck: float = 0.0
+			for c: int in [j * 2 * m.wide + i * 2, j * 2 * m.wide + i * 2 + 1, (j * 2 + 1) * m.wide + i * 2, (j * 2 + 1) * m.wide + i * 2 + 1]:
+				for k: int in range(m.cell_start[c], m.cell_start[c + 1]):
+					var spot: Vector3 = m.spots[m.cell_node[k]]
+					if spot.y > r.terrain.height_at(spot) + 0.35:
+						deck += 0.25
+			var e: Vector2 = Vector2(p.x - Data.origin(r.area).x, Data.origin(r.area).z - p.z)
+			var gap: float = INF
+			for road: Array in roads:
+				gap = minf(gap, e.distance_to(Geometry2D.get_closest_point_to_segment(e, road[0], road[1])) - road[2] * 0.6)
+			var land: float = clampf(0.5 + (h - 0.05) / 3.0, 0.0, 1.0)
+			img.set_pixel(i, j, Color(maxf(land, minf(deck, 1.0)), maxf(clampf(1.0 - gap / 2.4, 0.0, 1.0), minf(deck, 1.0)), clampf(h / 50.0, 0.0, 1.0)))
+	img.save_png("res://assets/map/corner_%s.png" % r.area)
+	print("%s: corner map %s" % [r.area, img.get_size()])
 
 
 # The sea

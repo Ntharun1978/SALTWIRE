@@ -91,6 +91,7 @@ func _world(done: Array = ["Q_00", "Q_A1", "B_MA", "S_A1"], area: String = "rain
 		App.leave_world()
 		App.pop_all()
 		SaveStore.new_game(1)
+		SaveStore.state["bridges"].append("BR_H_CANAL")
 		App.router.mode = mode
 		App.enter_world()
 		App.world.set_meta("ui", true)
@@ -304,3 +305,77 @@ func hud_fight() -> void:
 	for i: int in 12:
 		await get_tree().process_frame
 	Dialogue.current = ""
+
+
+# The way
+
+func _wait_way() -> void:
+	for i: int in 150:
+		await get_tree().process_frame
+		if i > 3 and App.world.nav.has_way() and not App.world.nav._stale and App.world.nav._asked.get("quest", "") != "":
+			return
+
+
+func chart_way() -> void:
+	## Another island's letter, chosen in the town square.
+	await _world(["Q_00", "Q_A1", "B_MA"], "quay", "SPAWN", 0)
+	var c: Control = App.push_screen("chart")
+	await _wait_way()
+	QuestBook.track("Q_B1")
+	c._follow("Q_B1")
+	await _wait_way()
+
+
+func chart_way_near() -> void:
+	## The whole way lies on one island.
+	await _world(["Q_00", "Q_A1", "B_MA"], "rainroot", "MA_PAD", 60)
+	App.world.boss = null
+	var c: Control = App.push_screen("chart")
+	QuestBook.track("Q_A2")
+	c._follow("Q_A2")
+	await _wait_way()
+
+
+func chart_folded() -> void:
+	await chart_way()
+	App.stack.back()._fold(true)
+
+
+func hud_way() -> void:
+	## The trail of light on the ground.
+	await _world(["Q_00"], "quay", "SPAWN", 0)
+	QuestBook.track("Q_A1")
+	await _wait_way()
+	var p: Player = App.world.player
+	p.camera.yaw = Geo.yaw_to(p.global_position, App.world.nav.aim())
+	App.world.nav.show_way()
+	for i: int in 45:
+		await get_tree().physics_frame
+	App.hud.moments.clear()
+
+
+func hud_way_isle() -> void:
+	await _world(["Q_00", "Q_A1"], "rainroot", "POST_A0", 0)
+	QuestBook.track("B_MA")
+	await _wait_way()
+	var p: Player = App.world.player
+	p.camera.yaw = Geo.yaw_to(p.global_position, App.world.nav.aim())
+	App.world.nav.show_way()
+	for i: int in 45:
+		await get_tree().physics_frame
+	App.hud.moments.clear()
+
+
+func hud_way_sea() -> void:
+	await _world(["Q_00"], "quay", "SPAWN", 0)
+	QuestBook.track("Q_A1")
+	App.world.player.enter_skiff(App.world.skiff)
+	App.world.skiff.global_position = Vector3(-150, 0, -40)
+	for i: int in 30:
+		await get_tree().physics_frame
+	await _wait_way()
+	App.world.player.camera.yaw = Geo.yaw_to(App.world.skiff.global_position, App.world.nav.aim())
+	App.world.nav.show_way()
+	for i: int in 45:
+		await get_tree().physics_frame
+	App.hud.moments.clear()

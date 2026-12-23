@@ -55,7 +55,7 @@ func way() -> WayRoute:
 	return App.world.nav.find_now(App.world.tracked_point())
 
 
-func follow(r: WayRoute) -> String:
+func follow(r: WayRoute, goal: Vector3) -> String:
 	## Walks, sails and rides one route from its first point to its last.
 	var i: int = 1
 	while i < r.points.size():
@@ -64,6 +64,9 @@ func follow(r: WayRoute) -> String:
 			WayRoute.By.WALK:
 				if bot.p.skiff != null:
 					why = await _land()
+					if why == "":
+						# The game asks again after every landing, and so does this.
+						return await follow(App.world.nav.find_now(goal), goal)
 				if why == "":
 					why = await bot.walk_path([r.points[i]], NEAR_M)
 			WayRoute.By.SAIL:
@@ -76,6 +79,8 @@ func follow(r: WayRoute) -> String:
 				bot.release()
 			WayRoute.By.RIDE:
 				why = await _ride(r.points[i])
+		if App.world.boss != null and bot.p.global_position.distance_to(goal) < 6.0:
+			return ""
 		if why != "":
 			return "point %d of %d: %s" % [i, r.points.size(), why]
 		i += 1

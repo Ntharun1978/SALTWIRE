@@ -36,6 +36,8 @@ func _process(_delta: float) -> void:
 	notes.visible = clear and not photo
 	notes.slot = _notes_slot()
 	notes.floor_y = _notes_floor() if notes.slot == Vector2.ZERO else notes.size.y - 10.0
+	status.corner.crowded = moments.is_showing()
+	status.controls = touch.logic.layout if App.router.mode == "touch" else {}
 	status.compass.crowded = moments.is_showing() or notes.top_y < 48.0 + Ui.px(13) + Ui.px(17) * 2.4
 
 

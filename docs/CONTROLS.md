@@ -11,7 +11,8 @@
 | Drink from the flask | Drink | Q | D-pad up |
 | Change weapon | Small button by Dodge | R | D-pad right |
 | Lock on to an enemy | Tap the enemy | Tab | Press right stick |
-| Chart | Map button | M | Back |
+| Chart | Map button or corner map | M | Back |
+| Show the way | Tap the compass | F | D-pad down |
 | Pause | Pause button, or the phone's Back | Esc | Start |
 
 **Attacks.** Each weapon has its own chain. Strike right after a dodge is a dash attack. Strike in the air is a falling attack.

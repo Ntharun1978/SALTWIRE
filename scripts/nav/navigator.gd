@@ -5,6 +5,8 @@ extends Node
 
 signal found(quest: String)
 
+const BOARD_STEP_M: float = 1.3
+
 ## Shared by every voyage: reading the maps again would be a waste.
 static var _finder: WayFinder = WayFinder.new()
 
@@ -41,7 +43,11 @@ func _ready() -> void:
 	trail = WayTrail.new()
 	trail.nav = self
 	add_child(trail)
-	Events.tracked_changed.connect(func(_id: String) -> void: refresh())
+	Events.tracked_changed.connect(func(id: String) -> void:
+		# The chart may know this way already. It is looked up again all the same.
+		route = others.get(id)
+		done_m = 0.0
+		refresh())
 	Events.puzzle_changed.connect(func(_k: String, _v: Variant) -> void: _stale = true)
 	Events.quest_completed.connect(func(_id: String) -> void: _stale = true)
 	Events.bridge_made_permanent.connect(func(_id: String) -> void: _stale = true)
@@ -79,6 +85,12 @@ func aim() -> Variant:
 	return _bend if goal is Vector3 and has_way() else goal
 
 
+func is_bend() -> bool:
+	## Whether the compass points at a turn of the way and not at the letter.
+	var goal: Variant = world.tracked_point()
+	return goal is Vector3 and has_way() and Geo.flat_distance(_bend, goal) > 4.0
+
+
 func survey(ids: Array[String]) -> void:
 	## Asks for the way to each letter on the chart. `found` tells when one is there.
 	_queue.clear()
@@ -113,7 +125,8 @@ func _process(delta: float) -> void:
 	_follow(delta)
 	if _task < 0:
 		if _is_old():
-			_ask("", world.tracked_point())
+			var goal: Vector3 = world.tracked_point()
+			_ask("", _pin_ground(goal) if world.pin is Vector3 else goal)
 		elif not _queue.is_empty():
 			var id: String = _queue.pop_front()
 			var at: Variant = _place(id)
@@ -130,6 +143,8 @@ func _is_old() -> bool:
 	var p: Player = world.player
 	if p.state in [Player.State.TALK, Player.State.DOWN, Player.State.CLIMB, Player.State.MANTLE] and route != null:
 		return false
+	if world.pin is Vector3:
+		goal = _pin_ground(goal)
 	var key: Array = [(goal as Vector3).snappedf(0.5), p.skiff != null]
 	if key != _key or _stale:
 		_key = key
@@ -137,6 +152,10 @@ func _is_old() -> bool:
 	if _age < 0.6:
 		return false
 	return _age > float(tune["refresh_s"]) or _is_lost()
+
+
+func _pin_ground(at: Vector3) -> Vector3:
+	return Vector3(at.x, maxf(at.y, world.ground_height(at)), at.z)
 
 
 func _is_lost() -> bool:
@@ -210,6 +229,9 @@ func question(goal: Vector3) -> Dictionary:
 		boat = berths[here]["pos"]
 	elif Geo.flat_distance(boat, berths[here]["pos"]) > 6.0:
 		step = boat
+	# The last board of the pier, where Board is offered.
+	if step != boat:
+		step = step.move_toward(Vector3(boat.x, step.y, boat.z), BOARD_STEP_M)
 	var open: Dictionary = {}
 	var gates: int = 0
 	for i: int in _rules.size():
