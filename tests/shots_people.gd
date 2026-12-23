@@ -9,6 +9,9 @@ func _scene(eye: Vector3, look: Vector3, fov: float) -> void:
 		studio = load("res://tests/figure_views.gd").new()
 		add_child(studio)
 	await studio._studio(eye, look, fov)
+	# MSAA=2 asks for four samples, the only smoothing a software renderer may offer.
+	if _env("MSAA", "") != "":
+		get_viewport().msaa_3d = _env("MSAA", "0").to_int() as Viewport.MSAA
 	# The light of the game outdoors: the same sun, tone curve and colour as in sea_sky.gd.
 	var air: Dictionary = Dressing.block("sea")["air"]
 	for n: Node in studio.stage.get_children():
@@ -173,3 +176,37 @@ func people_lod() -> void:
 		if seen[0] - seen[1] != last:
 			last = seen[0] - seen[1]
 			print("%s at %.2f m: %d triangles" % [_env("WHO", "Lio"), far, last])
+
+
+func people_shimmer() -> void:
+	## WHO="Teo,Lio" FAR=6 MSAA=2: moves the camera by a quarter of a pixel at a time and prints how much the picture of the heads changes.
+	var far: float = _env("FAR", "6").to_float()
+	await _scene(Vector3(0, 1.62, -far), Vector3(0, 1.62, 0), Data.tune("camera", "fov_deg"))
+	var who: PackedStringArray = _env("WHO", "Teo,Lio,Porter,Una,Iri").split(",")
+	for i: int in who.size():
+		var at: Vector3 = Vector3((i - (who.size() - 1) / 2.0) * 0.5, 0, 0)
+		if who[i] == "Iri":
+			studio._iri(at, 20.0, "shuttle")
+		else:
+			var m: PersonModel = PersonModel.make(who[i])
+			studio.stage.add_child(m)
+			m.position = at
+	for i: int in 20:
+		await get_tree().physics_frame
+	get_tree().paused = true
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var pixel: float = 2.0 * far * tan(deg_to_rad(cam.fov * 0.5)) / get_window().size.y
+	var sum: float = 0.0
+	var last: Image = null
+	var home: Vector3 = cam.position
+	for k: int in 9:
+		cam.position = home + cam.basis.x * pixel * 0.25 * k + cam.basis.y * pixel * 0.11 * k
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var now: Image = get_viewport().get_texture().get_image()
+		if last != null:
+			var change: Dictionary = now.compute_image_metrics(last, true)
+			sum += float(change["mean_squared"])
+		last = now
+	get_tree().paused = false
+	print("shimmer at %.1f m: %.3f" % [far, sum / 8.0])

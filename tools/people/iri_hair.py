@@ -70,7 +70,7 @@ def build():
     for n, reach, long, turn, wide, seed in ((38, 36, (84, 124), (4.2, 6.6), 18.0, 5), (44, 34, (70, 110), (6.5, 10.0), 14.0, 6), (22, 44, (50, 84), (7.0, 11.0), 9.0, 7)):
         d = spread(n, -0.62, 1.0, seed) @ m
         paths = np.stack([curl(core + d[i] * reach + rng.normal(0, 3, 3), d[i] + rng.normal(0, 0.22, 3), rng.normal(0, 1, 3), rng.uniform(*long), rng.uniform(*turn), 0.45, 10) for i in range(n)])
-        size = wide * np.interp(np.linspace(0, 1, 10), [0, 0.3, 1], [0.8, 1, 0.45])[None] * rng.uniform(0.8, 1.2, n)[:, None]
+        size = wide * np.interp(np.linspace(0, 1, 10), [0, 0.3, 1], [0.8, 1, 0.20])[None] * rng.uniform(0.8, 1.2, n)[:, None]
         b.locks(paths, np.repeat(d[:, None], 10, 1), size, cut0=0.08, cut1=0.76, seed=seed, both=True, tone=rng.uniform(0.72, 1.2, n), slim=True)
     # Loose curls: a side-swept fringe, one before each ear and a few on the nape. They swing on their own bone.
     l = Hair(p, IRI, {}, weigh=one(LOCKS))
@@ -78,7 +78,7 @@ def build():
     # Curls that spill out of it: over the forehead towards her left, and shorter at the other side.
     az = np.concatenate([np.linspace(-0.92, 1.08, 22), np.linspace(-0.70, 0.90, 14)])
     d = aim(az, hairline(az) + np.concatenate([np.full(22, 0.03), np.full(14, 0.15)]) + rng.normal(0, 0.035, 36))
-    ringlets(l, d, 34, 1.15, 9.5, 12.5, 31, lift=13, rows=10, drop=0.50, both=True, ao=(0.62, 1.0), slim=True)
+    ringlets(l, d, 32, 1.2, 8.5, 11.5, 31, lift=9, close=0.65, rows=10, drop=0.65, both=True, ao=(0.62, 1.0), slim=True)
     for k in (-1, 1):
         tendrils(l, k, rng)
         nape = aim(np.pi - k * rng.uniform(0.35, 0.95, 5), rng.uniform(-0.62, -0.48, 5))
@@ -99,14 +99,14 @@ def sweep(l, rng):
             el = 0.60 + 0.16 * t - (0.40 + 0.10 * t) * s ** 1.5 * rng.uniform(0.80, 1.06) * (1.0 if side > 0 else 0.92)
             el = el + 0.045 * np.sin(s * 7.5 + rng.uniform(0, 6.3)) * s
             d = aim(az, el)
-            up = (3 + 11 * np.sin(np.pi * np.clip(s * 0.82 + 0.10, 0, 1)) + 5 * s ** 3) * (0.70 + 0.55 * t) * rng.uniform(0.85, 1.15)
+            up = (3 + 7 * np.sin(np.pi * np.clip(s * 0.82 + 0.10, 0, 1)) + 2 * s ** 3) * (0.70 + 0.55 * t) * rng.uniform(0.85, 1.15)
             q = on_head(d, l.head) + d * up[:, None]
             # The tip flicks outwards.
-            q = q + np.array([side * 7.0, 5.0 * rng.uniform(-0.4, 1.0), 3.0]) * (step(0.72, 1.0, s) ** 1.5)[:, None]
+            q = q + np.array([side * 5.0, 4.0 * rng.uniform(-0.4, 1.0), 0.0]) * (step(0.72, 1.0, s) ** 1.5)[:, None]
             out.append(q)
             look.append(d)
         n = len(out)
-        wide = 15.0 * np.interp(s, [0, 0.25, 0.7, 1], [0.7, 1.0, 0.85, 0.30])[None] * rng.uniform(0.75, 1.25, n)[:, None]
+        wide = 15.0 * np.interp(s, [0, 0.25, 0.7, 1], [0.7, 1.0, 0.80, 0.14])[None] * rng.uniform(0.75, 1.25, n)[:, None]
         l.locks(np.array(out), np.array(look), wide, cut0=0.02, cut1=0.80, tone=rng.uniform(0.82, 1.2, n), both=False, slim=True, seed=seed, tiles=0.13, gloss=0.5)
 
 
@@ -125,4 +125,4 @@ def tendrils(l, k, rng):
     axis = root[:, None] + out[:, None] * (3 + 9 * np.sin(np.pi * np.clip(s * 0.9 + 0.08, 0, 1)))[None, :, None] + np.array([0, -1.0, 0]) * (long * s)[..., None]
     q = axis + out[:, None] * (np.cos(f) * r)[..., None] + side[:, None] * (np.sin(f) * r)[..., None]
     look = unit(out[:, None] * np.cos(f)[..., None] + side[:, None] * np.sin(f)[..., None])
-    l.locks(q, look, 7.5 * np.interp(s, [0, 0.2, 0.8, 1], [0.7, 1, 0.9, 0.4])[None] * np.ones((n, 1)), cut0=0.05, cut1=0.72, seed=50 + k, both=True, tone=rng.uniform(0.85, 1.15, n), slim=True)
+    l.locks(q, look, 7.5 * np.interp(s, [0, 0.2, 0.8, 1], [0.7, 1, 0.9, 0.18])[None] * np.ones((n, 1)), cut0=0.05, cut1=0.72, seed=50 + k, both=True, tone=rng.uniform(0.85, 1.15, n), slim=True)

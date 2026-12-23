@@ -30,17 +30,19 @@ def lying(hair, count, length, lift, wide, seed, low=-0.55, whorl=WHORL, sweep=0
     p = on_head(way, hair.head)
     up = lift * rng.uniform(0.6, 1.25, n)[:, None] * (0.35 + 0.9 * np.sin(np.pi * (0.12 + 0.72 * s)))
     p = p + way * up[..., None]
-    w = wide * rng.uniform(0.75, 1.25, n)[:, None] * np.interp(s, [0, 0.3, 1], [0.75, 1.0, 0.42])
+    w = wide * rng.uniform(0.75, 1.25, n)[:, None] * np.interp(s, [0, 0.3, 0.7, 1], [0.75, 1.0, 0.80, 0.16])
     hair.locks(p, way, w, tone=rng.uniform(0.82, 1.15, n), move=hair.shift(d), both=False, seed=seed, slim=True, **kw)
 
 
-def ringlets(hair, d, size, turns, radius, wide, seed, lift=8.0, rows=9, drop=0.5, both=True, ao=(0.5, 1.0), slim=False):
+def ringlets(hair, d, size, turns, radius, wide, seed, lift=8.0, close=0.0, rows=9, drop=0.5, both=True, ao=(0.5, 1.0), slim=False):
     """Curls: strips that wind around a short way out from the scalp."""
     rng = np.random.default_rng(seed)
     n = len(d)
     p0 = on_head(d, hair.head)
     s = np.linspace(0, 1, rows)
     out = unit(d + np.array([0, -drop, 0]) + rng.normal(0, 0.25, (n, 3)))
+    # Curls that lie close grow along the scalp rather than away from it.
+    out = unit(out - d * ((out * d).sum(1, keepdims=True) * close))
     a = unit(np.cross(out, rng.normal(0, 1, (n, 3))))
     b = np.cross(out, a)
     turn = rng.choice([-1, 1], n)[:, None] * (rng.uniform(0, 6.28, n)[:, None] * 0 + s[None] * turns * 2 * np.pi)
@@ -49,7 +51,7 @@ def ringlets(hair, d, size, turns, radius, wide, seed, lift=8.0, rows=9, drop=0.
     mid = p0[:, None] + d[:, None] * lift * 0.5 + out[:, None] * far[..., None]
     q = mid + a[:, None] * (np.cos(turn) * r)[..., None] + b[:, None] * (np.sin(turn) * r)[..., None]
     look = unit(a[:, None] * np.cos(turn)[..., None] + b[:, None] * np.sin(turn)[..., None] + d[:, None] * 0.5)
-    w = wide * rng.uniform(0.8, 1.2, n)[:, None] * np.interp(s, [0, 0.2, 0.8, 1], [0.7, 1, 0.9, 0.4])
+    w = wide * rng.uniform(0.8, 1.2, n)[:, None] * np.interp(s, [0, 0.2, 0.7, 1], [0.7, 1, 0.85, 0.18])
     hair.locks(q, look, w, cut0=0.08, cut1=0.70, tone=rng.uniform(0.78, 1.18, n), move=hair.shift(d), both=both, seed=seed, ao=ao, slim=slim)
 
 
@@ -239,7 +241,7 @@ def on_jaw(head, start, way):
     return p.reshape(s)
 
 
-TOPS = np.array([(0, 48.5), (0.16, 47.5), (0.30, 52), (0.42, 61), (0.60, 74), (0.85, 82), (1.15, 94), (1.45, 128)], float)
+TOPS = np.array([(0, 48.5), (0.16, 47.5), (0.30, 53), (0.42, 64), (0.60, 80), (0.85, 91), (1.15, 106), (1.45, 134)], float)
 
 
 def beards(out):
@@ -273,8 +275,11 @@ def beards(out):
         A, V = np.meshgrid(az, v)
         start, way = jaw_rays(A, V, TOPS)
         for i, (lift, cut) in enumerate(lifts):
-            up = lift * step(-0.05, 0.35, V) * (0.45 + 0.55 * step(1.42, 0.6, np.abs(A))) + 0.8 + 2.2 * bell(A, 0, 0.30) * step(0.25, 0.55, V)
-            edge = np.maximum(step(0.16, -0.05, V), step(0.90, 1.0, V) * 0.9)
+            up = lift * step(-0.05, 0.35, V) * (0.45 + 0.55 * step(1.42, 0.6, np.abs(A))) + 0.8 + (4.2 * step(0.25, 0.55, V) + 3.0 * bell(V, 0.75, 0.22)) * bell(A, 0, 0.34)
+            # It thins out towards the cheek and the ear, a little further down in some places than in others.
+            ragged = 0.05 * np.sin(A * 9 + i) + 0.04 * np.sin(A * 23 + 2 * i)
+            edge = np.maximum(step(0.50, -0.02, V + ragged) ** 1.4, step(0.90, 1.0, V) * 0.9)
+            edge = np.maximum(edge, step(0.78, 1.36, np.abs(A) + ragged) ** 0.8 * 0.95)
             edge = np.maximum(edge, 0.8 * bell(A, 0, 0.13) * step(0.40, 0.05, V))
             uv = np.stack([A * 1.0 + 0.3 * i, V * 0.55 + 0.17 * i], -1)
             f = lambda head: on_jaw(head, start, way) + unit(way + [0, -0.25, 0]) * up[..., None]
@@ -292,7 +297,7 @@ def beards(out):
         fall = unit(way * 0.55 + np.array([0, -1.0, 0]) + np.stack([-0.3 * np.sin(az), 0 * az, 0 * az], 1))
         long = size * rng.uniform(0.6, 1.2, n) * (0.55 + 0.45 * np.cos(az))
         q = root[:, None] + way[:, None] * (3 + 7 * np.sin(np.pi * s * 0.8))[None, :, None] + fall[:, None] * (s * long[:, None])[..., None]
-        h.locks(q, np.repeat(way[:, None], 5, 1), 17 * np.interp(s, [0, 0.35, 1], [0.7, 1, 0.35])[None] * np.ones((n, 1)), slim=True, cut0=0.25, cut1=0.92, seed=seed, both=False, move=move, gloss=0.2, tone=rng.uniform(0.82, 1.15, n))
+        h.locks(q, np.repeat(way[:, None], 5, 1), 17 * np.interp(s, [0, 0.35, 1], [0.7, 1, 0.12])[None] * np.ones((n, 1)), slim=True, cut0=0.25, cut1=0.92, seed=seed, both=False, move=move, gloss=0.2, tone=rng.uniform(0.82, 1.15, n))
     for name in ('short', 'full', 'moustache'):
         p = Part()
         h = Hair(p, base, face, weigh, 'beard')

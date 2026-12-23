@@ -344,13 +344,13 @@ def necks(out):
         net = Net(None, torso_weights, sheet=collar(profile, **kw), tile=(6, 1.2), g=BASE, turn=-1 if both else 1)
         rows = len(profile) - 1 if both is None else 2 * (len(profile) - 1)
         net.add(p, even(cols), even(rows), slot, kind, 1, shapes_n, both=both or False, thin=((2, 2), (3, 4)), ao=lambda u, v: 0.72 + 0.28 * np.sin(np.pi * np.clip(v, 0.05, 0.95)))
-        out[name] = p.done((0.28, 0.10, 0.04))
+        out[name] = p.done((0.45, 0.14, 0.05))
     one_collar('collar_shirt', [(1300, 10), (1322, 6), (1342, 6), (1340, 11), (1320, 16), (1298, 23)], 26, 'top', 'cloth', 1.8, gap=9, drop=24, points=14)
     one_collar('collar_coat', [(1300, 15), (1326, 10), (1348, 11), (1350, 17), (1326, 26), (1292, 40)], 26, 'collar', 'cloth', 4.0, gap=10, drop=46, points=30)
     one_collar('collar_knit', [(1296, 14), (1312, 15), (1330, 13), (1344, 9), (1343, 3), (1326, 0)], 26, 'collar', 'wool', None, gap=0, drop=14, points=0)
     one_collar('collar_band', [(1286, 16), (1306, 11), (1322, 8), (1324, 4), (1306, 2)], 24, 'collar', 'cloth', None, gap=0, drop=26, points=0)
     p = Part()
-    for k, (prof, seed) in enumerate([([(1262, 22), (1274, 44), (1296, 52), (1316, 42), (1322, 24), (1312, 10)], 3), ([(1296, 22), (1310, 38), (1332, 40), (1348, 26), (1346, 12), (1330, 4)], 9)]):
+    for k, (prof, seed) in enumerate([([(1270, 24), (1281, 47), (1301, 54), (1318, 43), (1322, 24), (1312, 10)], 3), ([(1296, 22), (1310, 38), (1332, 40), (1348, 26), (1346, 12), (1330, 4)], 9)]):
         net = Net(None, torso_weights, sheet=collar(prof, gap=0, drop=[34, 22][k], points=0, wave=4.5, seed=seed), tile=(7, 1.6), g=BASE)
         net.add(p, even(30), even(7), 'scarf', 'wool', 1, shapes_n, thin=((2, 2), (3, 3)), ao=lambda u, v: 0.5 + 0.5 * np.sin(np.pi * np.clip(v, 0.03, 0.97)) ** 0.7)
     f = trunk(16.0, THICK_FOLDS)
@@ -392,7 +392,7 @@ def badge(out):
 
 
 def belts(out):
-    for name, field, lift in (('belt', trunk(6.5, THIN_FOLDS), 5.0), ('belt_over', trunk(13.0, THICK_FOLDS), 7.0)):
+    for name, field, lift in (('belt', trunk(6.5, THIN_FOLDS), 5.0), ('belt_over', trunk(13.0, THICK_FOLDS), 12.0)):
         p = Part()
         add_strap(p, field, [[a, 982] for a in range(-180, 181, 15)], 38, 3.4, 28, 'belt', lift=lift)
         a, n, m = anchor(field, 0.0, 982, lift + 5.0)

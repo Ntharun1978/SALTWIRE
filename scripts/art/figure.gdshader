@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_back;
+render_mode cull_back, alpha_to_coverage;
 // People: skin, cloth, leather, metal, hair and eyes in one draw call, for the Mobile renderer.
 // COLOR.rgb is the paint and COLOR.a the light that reaches the spot. UV is the place on the shared sculpted normals, UV2 the
 // close-up grain. CUSTOM0 holds the material (layer of `grain`), gloss, glow (for hair: where strands end) and blood or wear.
@@ -59,10 +59,20 @@ void fragment() {
 	rough = 1.0 - gloss * 0.8;
 	vec3 n = face_n;
 	vec3 deep = texture(atlas, UV).rgb;
+	float hold = 1.0;
 	if (kind < 8) {
 		vec4 g = texture(grain, vec3(UV2, float(kind)));
-		if (kind == HAIR && g.a < info.b) {
-			discard;
+		if (kind == HAIR) {
+			// Every strand ends at its own length. Finer strands between the broad ones break up the ends.
+			float thin = texture(grain, vec3(UV2 * vec2(2.7, 1.0) + vec2(0.37, 0.21), 6.0)).a;
+			float reach = min(g.a, thin + 0.30);
+			// Strands thinner than a pixel would flicker, so from afar they melt into one soft lock.
+			reach = mix(reach, 0.46, 0.8 * smoothstep(0.6, 2.4, length(fwidth(UV2)) * 74.0));
+			// Near the roots hair is dense.
+			hold = clamp(0.52 + reach - info.b + 0.24 * (1.0 - smoothstep(0.10, 0.42, info.b)), 0.0, 1.0);
+		} else if (kind > SKIN && kind < LEATHER) {
+			// An armpit is never as black as the baked shade has it.
+			deep.b = max(deep.b, 0.58);
 		}
 		vec2 big = deep.rg * 2.0 - 1.0;
 		vec2 fine = g.rg * 2.0 - 1.0;
@@ -70,8 +80,12 @@ void fragment() {
 		vec2 xy = big + fine * bite;
 		n = normalize(TANGENT * xy.x + BINORMAL * xy.y + face_n * max(1.0 - dot(big, big) * 0.5, 0.3));
 		ao *= deep.b;
-		if (kind > SKIN && kind < LEATHER && dot(face_n, VIEW) < -0.12) {
-			// The inside of a hem or a collar.
+		if (kind > SKIN && kind < LEATHER) {
+			ao = max(ao, 0.50);
+		}
+		vec3 flat_n = cross(dFdx(VERTEX), dFdy(VERTEX));
+		if (kind > SKIN && kind < LEATHER && dot(face_n, flat_n) * dot(VIEW, flat_n) < 0.0) {
+			// The inside of a hem or a collar: the triangle faces us, its cloth faces away.
 			n = -n;
 			face_n = -face_n;
 			ao *= 0.5;
@@ -125,6 +139,10 @@ void fragment() {
 	open = ao;
 	float up = (INV_VIEW_MATRIX * vec4(n, 0.0)).y * 0.5 + 0.5;
 	fill = mix(vec3(0.30, 0.27, 0.24), vec3(0.28, 0.30, 0.33), up) * ao;
+	ALPHA = hold;
+	ALPHA_SCISSOR_THRESHOLD = 0.42;
+	ALPHA_ANTIALIASING_EDGE = 0.10;
+	ALPHA_TEXTURE_COORDINATE = UV2 * 64.0;
 	ALBEDO = mix(hue, flash_colour, flash);
 	AO = ao * mix(0.58, 1.0, up);
 	AO_LIGHT_AFFECT = 0.0;
