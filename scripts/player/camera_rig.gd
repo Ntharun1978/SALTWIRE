@@ -85,7 +85,8 @@ func _physics_process(delta: float) -> void:
 func _follow(delta: float) -> void:
 	var want_back: float = Data.tune("camera", "back")
 	var fov: float = Data.tune("camera", "fov_deg")
-	var moving: bool = Geo.flat(player.velocity).length() > 1.0
+	# Only while she is being steered: the view must not swing on while she slows to a stop.
+	var moving: bool = Geo.flat(player.velocity).length() > 1.0 and player.wish_dir() != Vector3.ZERO
 	if player.skiff != null:
 		want_back = feel["skiff_back"]
 		fov = feel["skiff_fov"]

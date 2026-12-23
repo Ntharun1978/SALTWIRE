@@ -51,6 +51,8 @@ func _studio(eye: Vector3, look: Vector3, fov: float = 30.0) -> void:
 class Puppet extends Node3D:
 	class Mover:
 		var sprinting: bool = false
+		var mantle_part: float = 0.5
+		var mantle_left: Vector2 = Vector2.ZERO
 	class Combat:
 		var id: String = "shuttle"
 		var swing: Dictionary = {}
@@ -131,7 +133,7 @@ func _cycle(speed: float, yaw: float, id: String = "shuttle") -> void:
 
 
 func walk() -> void:
-	await _cycle(2.2, 90)
+	await _cycle(1.8, 90)
 
 
 func run() -> void:

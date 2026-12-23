@@ -48,7 +48,7 @@ func test_the_hat_from_the_cliff_path() -> String:
 	if why == "": why = await bot.walk_path([route.f(20, -30), route.f(22, -43), route.f(38, -66), route.f(52, -87)], 1.4)
 	if why == "": why = await bot.walk_path([route.pt("HAT_WINCH") + Vector3(-1.4, 0, -0.8)], 0.8)
 	for i: int in FoldSide.PULLS:
-		if why == "": why = await route.use("step_pull")
+		if why == "": why = await route.use("step_pull_in")
 		await bot.seconds(0.6)
 	await bot.seconds(2.0)
 	if why == "": why = await bot.walk_path([Terrain.site("HAT_IN", "fold")], 1.4)

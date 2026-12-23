@@ -1,7 +1,7 @@
 {
  "region_D": "Lantern Deep",
  "step_knock": "Knock",
- "step_place": "Fit shutter",
+ "step_fit": "Fit shutter",
  "step_light": "Light",
  "step_open": "Open",
  "gear_slip_choice": "Witness slip: Choice.",
@@ -17,7 +17,7 @@
  "lamp_bounce": "That shutter is not open to this light. No harm done.",
  "lamp_open": "An open hand. You are welcome in.",
  "lamp_barred": "The bar is up. This room has not asked for light.",
- "practice_done": "The lamp took your light. An open hand always will.",
+ "lamp_practice_done": "The lamp took your light. An open hand always will.",
  "d1_goal_0": "Knock at the night gate.",
  "d1_goal_1": "The bar means wait. Keep the spool still.",
  "d1_goal_2": "Cross the caves, by the catwalk or by the tide floor.",

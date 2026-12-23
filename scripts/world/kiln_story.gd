@@ -104,7 +104,7 @@ func _make_vents() -> void:
 	practice.returned.connect(func() -> void:
 		QuestBook.set_puzzle("kiln_practice", true)
 		Audio.play("steam_hiss", at("PRACTICE_PANE"))
-		Events.toast.emit(Data.text("practice_done")))
+		Events.toast.emit(Data.text("kiln_practice_done")))
 	region.add_child(practice)
 
 
