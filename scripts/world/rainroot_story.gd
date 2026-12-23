@@ -7,6 +7,7 @@ const WANTED: Array[String] = ["fish", "drum", "bird"]
 
 var region: RegionRainroot
 var side: RainrootSide
+var sign_board: DockSign
 var lio: Npc
 var daughter: Npc
 var ferry: Ferry
@@ -31,6 +32,10 @@ func _ready() -> void:
 	_make_lift()
 	_make_tangle()
 	_make_rides()
+	sign_board = DockSign.new()
+	region.add_child(sign_board)
+	sign_board.global_position = region.on_ground(185.0, -126.0)
+	sign_board.rotation.y = Geo.yaw_to(region.berth()["step"], sign_board.global_position)
 	var sluice: PulseSource = PulseSource.make(region.rings["SLUICE_RING"], region.rings["DRUM_RING"], func() -> bool: return step() >= 2 and not QuestBook.is_done("Q_A1"))
 	sluice.returned.connect(_open_sluice)
 	region.add_child(sluice)
@@ -256,6 +261,7 @@ func _restore() -> void:
 	var won: bool = QuestBook.is_done("B_GA")
 	region.set_restored(won)
 	_tangle.visible = not won
+	sign_board.settle(won)
 	ferry.home = QuestBook.is_done("Q_A3")
 	daughter.visible = not ferry.home
 	if won and _order == null:

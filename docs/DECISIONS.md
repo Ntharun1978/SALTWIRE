@@ -33,5 +33,5 @@
 | 2026-12-22 | Does the Inward Light choose its refusal at random? | No, its refusals alternate | A random choice made the same fight last anywhere from 140 to 240 s | Testers find it predictable |
 | 2026-12-22 | Where do the last three choices sit on a small screen? | The buttons stay pinned under the three cards | With large text a button could scroll out of sight on the most important screen | Testers choose before reading |
 | 2026-12-22 | What gives open ground some life? | Slow cloud shadows over land and sea, and paved patterns in the town square | Costs no extra draw calls and breaks up large flat areas | A phone shows them as banding, or they cost too much there |
-| 2026-12-22 | Which version number does the release candidate carry? | 0.9.0, code 9 | 1.0 waits for a phone run, a listener and playtests | Those are done |
+| 2026-12-22 | Which version number does the release candidate carry? | 0.9.1, code 10 | 1.0 waits for a phone run, a listener and playtests | Those are done |
 | 2026-12-22 | What stops the camera at things over Iri's head? | `Solids.screen()`, a shape on layer 12 that only the camera meets | A big horn hid the Chorus Ray fight for four seconds in all. Making it solid would have blocked Iri's way | Testers see the camera jump there |

@@ -276,3 +276,13 @@ func loading() -> void:
 	await App._cover.run(true, "unfolding")
 	App._cover.show_progress(0.62)
 	await get_tree().process_frame
+
+
+func rain_sign() -> void:
+	## The board on the dock that cannot make up its mind.
+	await _world("rainroot", "DOCK", 60)
+	App.hud.visible = false
+	var b: DockSign = App.world.story.rain.sign_board
+	App.world.player.camera.shot = {"from": b.to_global(Vector3(1.6, 2.3, 6.0)), "look": b.global_position + Vector3.UP * 1.6}
+	for i: int in 60:
+		await get_tree().physics_frame

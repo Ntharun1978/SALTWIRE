@@ -255,5 +255,11 @@
  "a1_goal_2": "Follow the fish to the drum sluice. Send the pulse to the drum.",
  "act_lift": "Lift",
  "act_glide": "Glide",
- "thread_shade": "This mirror needs the Shade technique."
+ "thread_shade": "This mirror needs the Shade technique.",
+ "dock_sign": "Rainroot",
+ "dock_sign_1": "Elsewhere",
+ "dock_sign_2": "Upper Tuesday",
+ "dock_sign_3": "Nearly There",
+ "dock_sign_4": "Little Perhaps",
+ "dock_sign_5": "Other Side"
 }
