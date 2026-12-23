@@ -153,7 +153,7 @@ void fragment() {
 		float fold = texture(paint, hang).g;
 		float next = texture(paint, hang + vec2(0.014, 0.0)).g;
 		float weave = texture(paint, uv * 1.9).b;
-		shade *= (0.86 + 0.20 * own) * (0.58 + 0.78 * fold) * mix(1.0, 0.86 + 0.26 * weave, keep);
+		shade *= (0.86 + 0.20 * own) * mix(1.0, 0.68 + 0.62 * fold, 0.55 + 0.45 * keep) * mix(1.0, 0.86 + 0.26 * weave, keep);
 		col = mix(col, vec3(dot(col, vec3(0.36))) * vec3(1.07, 1.02, 0.92), 0.16 + 0.42 * broad.r);
 		// A patch here and there, in cloth of another age.
 		vec2 q = vec2(uv.x + own * 2.0, uv.y) / vec2(2.3, 1.7);
@@ -165,7 +165,7 @@ void fragment() {
 		shade *= 1.0 - keep * max(0.42 * smoothstep(0.030, 0.006, e), 0.32 * stitch * (1.0 - smoothstep(0.006, 0.02, px)));
 		// Rain and rust run down from the ropes.
 		float run = texture(paint, vec2(uv.x * 0.52, uv.y * 0.024 + 0.4)).r;
-		col = mix(col, col * vec3(0.62, 0.55, 0.46), smoothstep(0.58, 0.82, run) * 0.6);
+		col = mix(col, col * vec3(0.62, 0.55, 0.46), smoothstep(0.58, 0.82, run) * 0.40);
 		lean = along * ((fold - next) * 4.2 + sign(fract(x) - 0.5) * smoothstep(0.07, 0.0, e) * 0.4 * keep) + upward * rough.y * 0.10;
 	} else if (kind == 0) { // Bare rock, split along its beds.
 		vec4 broken = texture(rock_tex, uv.yx * vec2(0.13, -0.13) + 0.31);
