@@ -52,6 +52,13 @@
   "kind": "bool"
  },
  {
+  "id": "corner_map",
+  "group": "Display",
+  "label": "Corner map",
+  "default": true,
+  "kind": "bool"
+ },
+ {
   "id": "reduced_motion",
   "group": "Display",
   "label": "Reduced motion",

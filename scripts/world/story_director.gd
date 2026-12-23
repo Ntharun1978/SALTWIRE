@@ -74,16 +74,31 @@ func _catch_up() -> void:
 		QuestBook.complete("Q_40")
 
 
+func followed() -> String:
+	return QuestBook.tracked() if QuestBook.is_done("Q_00") else "Q_00"
+
+
 func goal_point() -> Variant:
-	var id: String = QuestBook.tracked() if QuestBook.is_done("Q_00") else "Q_00"
-	if id == "":
-		return null
-	var home: String = region_of(id)
-	return chapters[home].goal(id) if chapters.has(home) else null
+	return place_of(followed())
 
 
 func goal_text() -> String:
-	var id: String = QuestBook.tracked() if QuestBook.is_done("Q_00") else "Q_00"
+	return line_of(followed())
+
+
+func place_of(id: String) -> Variant:
+	## Where the next step of a letter happens, or null when it has no place.
+	var home: String = region_of(id) if id != "" else ""
+	return chapters[home].goal(id) if chapters.has(home) else null
+
+
+func height_on(home: String) -> float:
+	## How high Iri stands on an island. Seen from any other island its letters begin at the bottom.
+	return world.player.global_position.y if world.region_now == home else 0.0
+
+
+func line_of(id: String) -> String:
+	## The next step of a letter in words.
 	if id == "":
 		return ""
 	var home: String = region_of(id)

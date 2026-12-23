@@ -8,6 +8,8 @@ const SHOW_S: float = 6.0
 
 ## True while a banner or a tall stack of notes needs the space under the compass.
 var crowded: bool = false
+## Where the words of the next step stand right now. Empty while they are hidden.
+var words_box: Rect2 = Rect2()
 var _goal: String = ""
 var _words: float = 0.0
 var _alpha: float = 0.0
@@ -26,10 +28,9 @@ func _process(delta: float) -> void:
 		_words = maxf(_words, 0.5)
 	_words = maxf(_words - delta, 0.0)
 	_alpha = move_toward(_alpha, 1.0 if (_words > 0.0 or Ui.strong()) and not crowded else 0.0, delta * 3.0)
-	var at: Variant = world.tracked_point()
-	var far: int = roundi(Geo.flat_distance(at, world.player.global_position)) if at is Vector3 else -1
+	var at: Variant = world.nav.aim()
 	var turn: float = Geo.yaw_to(world.player.global_position, at) if at is Vector3 else 0.0
-	var now: Array = [snappedf(world.camera_yaw(), 0.004), snappedf(turn, 0.004), far, snappedf(_alpha, 0.04), _goal, Ui.px(10), Ui.strong(), size]
+	var now: Array = [world.nav.is_bend(), snappedf(world.camera_yaw(), 0.004), snappedf(turn, 0.004), roundi(world.nav.left_m()), snappedf(_alpha, 0.04), _goal, Ui.px(10), Ui.strong(), size]
 	if now != _last:
 		_last = now
 		queue_redraw()
@@ -50,7 +51,7 @@ func _draw() -> void:
 			var x: float = c.x + off / SPAN * w / 2.0
 			var tall: float = 5.0 if i % 3 == 0 else 3.0
 			HudInk.block(get_canvas_item(), Rect2(x - 0.6, c.y + 9 - tall, 1.2, tall), Color(Ui.ink(), 0.75 * _fade(off)))
-	var goal: Variant = world.tracked_point()
+	var goal: Variant = world.nav.aim()
 	var goal_off: float = wrapf(yaw - Geo.yaw_to(world.player.global_position, goal), -PI, PI) if goal is Vector3 else INF
 	if goal is Vector3:
 		_draw_goal(c, w, goal_off)
@@ -60,10 +61,20 @@ func _draw() -> void:
 		if absf(clampf(goal_off, -SPAN, SPAN) - off) / SPAN * w / 2.0 > 15.0:
 			_mark(c, w, off, mark[0])
 	if goal is Vector3:
-		var d: int = roundi(Geo.flat_distance(goal, world.player.global_position))
-		_say(Data.text("metres", [d]), Vector2(c.x, 34 + Ui.px(13)), 13, 1.0, Ui.font(true), 160.0)
+		_say(Data.text("metres", [roundi(world.nav.left_m())]), Vector2(c.x, 34 + Ui.px(13)), 13, 1.0, Ui.font(true), 160.0)
+	words_box = Rect2()
 	if _goal != "" and _alpha > 0.01:
-		_say(_goal, Vector2(c.x, 40 + Ui.px(13) + Ui.px(17)), 16, _alpha, Ui.italic(600), minf(s.size.x * 0.5, 440.0))
+		_say(_goal, Vector2(c.x, 40 + Ui.px(13) + Ui.px(17)), 16, _alpha, Ui.italic(600), words_width(s))
+
+
+static func words_width(s: Rect2) -> float:
+	return minf(s.size.x * 0.5, 440.0) if s.size.x >= 560.0 else 220.0
+
+
+static func tap_zone(screen: Vector2) -> Rect2:
+	## Touching the strip or the distance under it shows the way.
+	var w: float = clampf(HudVitals.middle_room(screen.x / 2.0), 96.0, 300.0)
+	return Rect2(screen.x / 2.0 - w / 2.0, 0.0, w, 52.0)
 
 
 func _fade(off: float) -> float:
@@ -90,7 +101,12 @@ func _draw_goal(c: Vector2, w: float, off: float) -> void:
 	var to: RID = get_canvas_item()
 	HudInk.disc(to, at, 11.5, Color(Ui.col("night"), 0.85))
 	HudInk.ring(to, at, 12.0, tone, "rim")
-	HudInk.icon(to, "letters", at, 14.0, tone)
+	if App.world.nav.is_bend():
+		# The way turns before the letter, so the mark is an arrow and not the letter itself.
+		for lift: float in [2.5, -3.5]:
+			draw_polyline(PackedVector2Array([at + Vector2(-5, lift + 3), at + Vector2(0, lift - 2), at + Vector2(5, lift + 3)]), tone, 2.2, true)
+	else:
+		HudInk.icon(to, "letters", at, 14.0, tone)
 	if absf(off) > SPAN:
 		# Behind or beside the view: a pointer on the outside says which way to turn.
 		var side: float = signf(off)
@@ -102,6 +118,8 @@ func _say(text: String, at: Vector2, base: float, a: float, f: Font, w: float) -
 	var px: int = Ui.px(base)
 	var from: Vector2 = at - Vector2(w / 2.0, 0)
 	var box: Vector2 = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, w, px, 2)
+	if base == 16:
+		words_box = Rect2(at.x - box.x / 2.0, at.y - f.get_ascent(px), box.x, box.y)
 	BandBox.wash(get_canvas_item(), Vector2(at.x, at.y - f.get_ascent(px) + box.y / 2.0), box.x + 24.0, box.y + 2.0, 0.42 * a)
 	draw_multiline_string_outline(f, from, text, HORIZONTAL_ALIGNMENT_CENTER, w, px, 2, 4, Color(0.03, 0.08, 0.12, 0.8 * a))
 	draw_multiline_string(f, from, text, HORIZONTAL_ALIGNMENT_CENTER, w, px, 2, Color(Ui.ink(), a))

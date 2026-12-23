@@ -322,11 +322,8 @@ func _visit_rooms(delta: float) -> void:
 # Where to go
 
 func goal(id: String) -> Variant:
-	var here: Vector3 = world.player.global_position
-	if world.region_now != "D" and world.player.skiff == null and Geo.flat_distance(here, world.regions[world.region_now].berth()["pos"]) < 220.0:
-		return world.skiff.global_position
-	if world.region_now != "D":
-		return at("DOCK")
+	# Seen from another island, everything below is reached from above.
+	var here: Vector3 = world.player.global_position if world.region_now == "D" else Vector3.UP * 20.0
 	match id:
 		"Q_D1":
 			if step() < 2:
