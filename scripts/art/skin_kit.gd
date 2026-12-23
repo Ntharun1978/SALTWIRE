@@ -19,6 +19,8 @@ var glow: float = 0.0
 var kind: int = -1
 ## The bone every new vertex follows, unless `weigh` is set.
 var bone: int = 0
+## In how many of the two cheaper versions new faces show. Small things are left out of them.
+var reach: int = 2
 ## func(p: Vector3) -> PackedFloat32Array of [bone, weight, bone, weight, ...].
 var weigh: Callable = Callable()
 var _v: PackedVector3Array = []
@@ -193,8 +195,8 @@ func face(a: int, b: int, c: int) -> void:
 	_n[b] += n
 	_n[c] += n
 	_i.append_array([a, c, b])
-	_far[0].append_array([a, c, b])
-	_far[1].append_array([a, c, b])
+	for k: int in reach:
+		_far[k].append_array([a, c, b])
 
 
 func loft(rows: Array, cols: Array, closed: bool = true, cap_a: bool = false, cap_b: bool = false) -> void:

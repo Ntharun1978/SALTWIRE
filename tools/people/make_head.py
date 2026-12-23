@@ -7,7 +7,7 @@ from head_shape import EYE, LIP_Y
 from sdf import step
 import layout
 
-IRI = dict(lips=0.25, cheek=0.25, broad_nose=-0.20, nose=-0.40, jaw=-1.0, chin=-0.4, child=0.5, brow=-0.5, heavy=0.10)
+IRI = dict(lips=0.60, cheek=0.25, broad_nose=-0.20, nose=-0.40, jaw=-1.0, chin=-0.4, child=0.5, brow=-0.5, heavy=0.10)
 # More texture for the face than for the back of the head and the neck.
 COL_ROOM = [1.0] * 12 + [0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.4, 0.4, 0.4, 0.4]
 ROW_ROOM = [0.4, 0.4, 0.5, 0.6, 0.9, 1.2, 1.0, 0.9, 0.7, 0.9, 0.1, 0.9, 1.0, 1.0, 0.9, 0.7, 0.8, 1.1, 0.6, 0.6, 0.6, 0.7, 0.9, 1.0, 0.8, 0.8, 0.7, 0.8, 0.8, 0.8]
@@ -88,10 +88,14 @@ def care(p):
 
 def build():
     iri = HeadPart(False, place(layout.YOUNG), ear_place(), IRI, []).build().done((6300, 2400, 800), True, care)
-    town = HeadPart(False, place(layout.YOUNG), ear_place(), {}).build().done((3500, 1200, 420), True, care)
+    town = HeadPart(False, place(layout.YOUNG), ear_place(), {}).build().done((2900, 940, 310), True, care)
     mm = lambda d: d['p'] * [1000.0, 1000.0, -1000.0]
     m = lambda q: (q * [0.001, 0.001, -0.001]).astype(np.float32)
-    iri['p'] = iri['p'] + m(0.85 * eyes(mm(iri)) + 1.0 * smile(mm(iri)) + 0.5 * tilt(mm(iri)))
+    iri['p'] = iri['p'] + m(0.85 * eyes(mm(iri)) + 1.0 * smile(mm(iri)) + 0.5 * tilt(mm(iri)) + 0.6 * full(mm(iri)))
     town['morphs']['lips'] = town['morphs']['lips'] + m(full(mm(town)))
+    # Inside a collar every neck is slim.
+    inside = step(-60, -32, mm(town)[:, 1])
+    for k in ('male', 'heavy'):
+        town['morphs'][k] = (town['morphs'][k] * inside[:, None]).astype(np.float32)
     town['morphs'].update({k: m(f(mm(town))) for k, f in WARPS.items()})
     return {'iri_head': iri, 'head': town}, []

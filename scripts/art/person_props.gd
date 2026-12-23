@@ -43,6 +43,7 @@ func add(id: String) -> void:
 	kit.gloss = 0.0
 	kit.glow = 0.0
 	kit.bone = 0
+	kit.reach = 2
 
 
 func _oar() -> void:
@@ -223,25 +224,26 @@ func _basket(at: Vector3) -> void:
 	var cols: Array = []
 	rows.append(PackedVector3Array([at + Vector3(0, -0.078, 0)]))
 	cols.append(c.darkened(0.3))
-	for i: int in 9:
-		var t: float = i / 8.0
+	for i: int in 5:
+		var t: float = i / 4.0
 		var r: float = lerpf(0.074, 0.098, sin(t * 1.4))
 		var row: PackedVector3Array = []
-		for j: int in 20:
-			var a: float = -TAU * j / 20.0
+		for j: int in 14:
+			var a: float = -TAU * j / 14.0
 			var bulge: float = 0.004 * (1.0 if (i + j) % 2 == 0 else -1.0)
 			row.append(at + Vector3(cos(a) * (r + bulge), lerpf(-0.076, 0.045, t), sin(a) * (r + bulge)))
 		rows.append(row)
 		cols.append(c.darkened(0.12 if i % 2 == 0 else 0.0))
-	for q: Array in [[0.104, 0.050], [0.102, 0.060], [0.092, 0.058], [0.086, 0.020]]:
-		rows.append(SkinKit.oval(at + Vector3(0, q[1], 0), Vector3(q[0], 0, 0), Vector3(0, 0, -float(q[0])), 20))
+	for q: Array in [[0.104, 0.050], [0.100, 0.061], [0.088, 0.055]]:
+		rows.append(SkinKit.oval(at + Vector3(0, q[1], 0), Vector3(q[0], 0, 0), Vector3(0, 0, -float(q[0])), 14))
 		cols.append(c.lightened(0.05) if float(q[0]) > 0.09 else c.darkened(0.5))
 	rows.append(PackedVector3Array([at + Vector3(0, 0.015, 0)]))
 	cols.append(c.darkened(0.6))
 	kit.loft(rows, cols)
-	kit.tube(PackedVector3Array([at + Vector3(0, 0.045, -0.098), at + Vector3(0.02, 0.110, -0.075), at + Vector3(0.03, 0.145, -0.03), at + Vector3(0.03, 0.145, 0.03), at + Vector3(0.02, 0.110, 0.075), at + Vector3(0, 0.045, 0.098)]), [0.0075], 7, [c.darkened(0.1)])
+	kit.reach = 1
+	kit.tube(PackedVector3Array([at + Vector3(0, 0.045, -0.098), at + Vector3(0.02, 0.110, -0.075), at + Vector3(0.03, 0.145, -0.03), at + Vector3(0.03, 0.145, 0.03), at + Vector3(0.02, 0.110, 0.075), at + Vector3(0, 0.045, 0.098)]), [0.0075], 5, [c.darkened(0.1)])
 	_of(SkinKit.LEATHER, 0.6)
-	for i: int in 6:
-		var a: float = i * 1.05
-		var r: float = 0.052 if i < 5 else 0.0
-		kit.ball(at + Vector3(cos(a) * r, 0.052 + (0.016 if i == 5 else 0.0), sin(a) * r), Vector3(0.034, 0.032, 0.034), [Art.c("leaf_light"), Art.c("plum"), Art.c("moss")][i % 3], 10, 7)
+	for i: int in 5:
+		var a: float = i * 1.57
+		var r: float = 0.050 if i < 4 else 0.0
+		kit.ball(at + Vector3(cos(a) * r, 0.052 + (0.016 if i == 4 else 0.0), sin(a) * r), Vector3(0.037, 0.034, 0.037), [Art.c("leaf_light"), Art.c("plum"), Art.c("moss")][i % 3], 7, 3)

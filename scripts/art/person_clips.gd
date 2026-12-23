@@ -10,7 +10,7 @@ static func fill(p: Pose, id: String, t: float, look: Dictionary, gait: IriGait,
 	match id:
 		"walk":
 			gait.fill(p, minf(speed, 5.0))
-		"sit": _sit(p, t)
+		"sit": _sit(p, t, look)
 		"wave": _wave(p, t)
 		"work": _work(p, t, look)
 		_:
@@ -66,7 +66,7 @@ static func _wave(p: Pose, t: float) -> void:
 	p.v = v
 
 
-static func _sit(p: Pose, t: float) -> void:
+static func _sit(p: Pose, t: float, look: Dictionary = {}) -> void:
 	## On a bench or bollard about 0.45 m high.
 	var v: PackedVector3Array = p.v
 	var breath: float = sin(t * 1.8)
@@ -78,11 +78,17 @@ static func _sit(p: Pose, t: float) -> void:
 	v[Pose.FOOT_L] = Vector3(-0.12, 0, -0.38)
 	v[Pose.FOOT_R] = Vector3(0.13, 0, -0.33)
 	v[Pose.KNEE] = Vector3(0.18, 0.22, 0)
-	v[HL] = Vector3(-0.165, -0.165, -0.25)
-	v[HR] = Vector3(0.17, -0.165, -0.235)
+	# The hands rest on the thighs, higher on a coat, and further from a chest that leans over them.
+	var coat: bool = look.get("top", "") in ["coat", "dress"]
+	var lift: float = 0.06 if coat else 0.0
+	var out: float = 0.145 if coat else 0.185
+	if look.get("stance", "") == "stooped":
+		lift += 0.13
+	v[HL] = Vector3(-out, -0.165 + lift, -0.25)
+	v[HR] = Vector3(out, -0.165 + lift, -0.235)
 	v[Pose.POLE_L] = Vector3(-0.9, 0, 0.6)
 	v[Pose.POLE_R] = Vector3(0.9, 0, 0.6)
-	v[Pose.CURL] = Vector3(0.12, 0.12, 0)
+	v[Pose.CURL] = Vector3(0.22, 0.22, 0)
 	p.v = v
 
 

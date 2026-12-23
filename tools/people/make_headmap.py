@@ -21,7 +21,7 @@ def bake_head(canvas, box, base):
     theta, t = net.last
     n = slope(net.head, p, 0.5)
     flip = np.array([1, 1, -1], np.float32)
-    uv2 = np.stack([np.arctan2(p[:, 0], p[:, 2] + 10) * 78 / 34.0, -p[:, 1] / 34.0], 1)
+    uv2 = np.stack([np.arctan2(np.copysign(p[:, 0], np.where(np.abs(C.ravel()) >= cols[-1], C.ravel(), p[:, 0])), p[:, 2] + 10) * 78 / 34.0, -p[:, 1] / 34.0], 1)
     tan = tangents(to_game(p), grid(len(rows), len(cols)), (n * flip).astype(np.float32), uv2)
     field = lambda a: a.reshape(len(rows), len(cols), -1)
     low_n = between(pl, cols, rows, field(n * flip))

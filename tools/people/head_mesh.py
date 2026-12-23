@@ -81,7 +81,7 @@ class HeadPart:
         rows = NAMES
         lip = step(rows['liptop'] - 0.12, rows['liptop'] + 0.12, r) * step(rows['lipend'] + 0.12, rows['lipend'] - 0.12, r) * step(26.0, 24.0, np.interp(np.abs(self.col), np.arange(COLS + 1), self.net.x))
         lip = lip * step(48, 40, x)
-        return np.clip(np.maximum(b, lip * 0.64), 0, 1)
+        return np.clip(np.maximum(b, lip * 0.74), 0, 1)
 
     def weigh(self, p):
         """Points in head metres (y up from the bone)."""
@@ -108,11 +108,16 @@ class HeadPart:
         i_up, i_low = np.argmin(np.abs(self.rows - NAMES['upper'])), np.argmin(np.abs(self.rows - NAMES['lower']))
         i_mouth = np.argmin(np.abs(self.rows - NAMES['line']))
         self.marks = (i_up, i_low, i_mouth)
+        # Beside the eyes the two sheets share their edge exactly.
+        a, b = i_up * cols + np.arange(cols), i_low * cols + np.arange(cols)
+        joined = np.linalg.norm(self.p[a] - self.p[b], axis=1) < 0.6
+        for q, m in [(self.p, self.n)] + list(self.moved.values()):
+            q[b[joined]], m[b[joined]] = q[a[joined]], m[a[joined]]
         P, N = self.p, self.n
         ao = hollow(self.net.head, P, N) * 0.9 + 0.1
         ao = np.maximum(ao, 0.55 * step(LAST - 6.5, LAST - 4.5, self.row))
         uv = self.atlas.place(self.col, self.row)
-        uv2 = np.stack([self.col * 0.0 + np.arctan2(P[:, 0], P[:, 2] + 10) * 78 / 34.0, -P[:, 1] / 34.0], 1)
+        uv2 = np.stack([self.col * 0.0 + np.arctan2(np.copysign(P[:, 0], np.where(np.abs(self.col) > COLS - 0.01, self.col, P[:, 0])), P[:, 2] + 10) * 78 / 34.0, -P[:, 1] / 34.0], 1)
         full = np.zeros((0, 3), int)
         lods = [np.zeros((0, 3), int)] * 2
         # Three sheets: down to the upper lids, from the lower lids to the lip line, and below it.

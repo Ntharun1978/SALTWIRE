@@ -92,24 +92,24 @@ func _face(curve: float, girth: float) -> void:
 	var stern: bool = look.get("stance", "") == "stern"
 	for key: String in ["nose", "broad", "lips", "jaw", "cheek", "brow", "long", "hook", "tilt", "small"]:
 		face[key] = rng.randf_range(-1.0, 1.0) * (0.35 if child else 1.0)
-	face["male"] = man * rng.randf_range(0.75, 1.10) - 0.12 * (1.0 - man)
+	face["male"] = man * rng.randf_range(0.75, 1.10) - 0.35 * (1.0 - man)
 	face["old"] = {"older": rng.randf_range(0.60, 0.85), "adult": rng.randf_range(0.0, 0.16)}.get(age, 0.0)
-	face["child"] = rng.randf_range(1.15, 1.35) if child else {"young": 0.35, "adult": 0.15}.get(age, 0.0) * (1.0 - 0.6 * man)
-	face["heavy"] = 0.35 if child else clampf((girth - 1.0) * 3.4, -0.35, 0.95)
+	face["child"] = rng.randf_range(0.95, 1.15) if child else {"young": 0.50, "adult": 0.30, "older": 0.15}.get(age, 0.0) * (1.0 - 0.7 * man)
+	face["heavy"] = 0.05 if child else clampf((girth - 1.0) * 3.4, -0.35, 0.95)
 	face["hook"] = maxf(face["hook"], 0.0) * lerpf(0.35, 0.9, man)
 	face["lid"] = rng.randf_range(0.0, 0.7)
 	# Half-shut lids only for the sleepy, wide eyes for children.
 	face["hood"] = clampf((1.0 - float(look.get("eye_open", 1.0))) * 1.6, 0.0, 0.8) + rng.randf_range(0.0, 0.45) * man
-	face["eyes"] = rng.randf_range(1.1, 1.4) if child else rng.randf_range(-0.2, 0.5) + 0.45 * (1.0 - man)
+	face["eyes"] = rng.randf_range(1.1, 1.4) if child else rng.randf_range(-0.2, 0.4) + 0.65 * (1.0 - man)
 	face["low"] = rng.randf_range(0.35, 1.0) * man + rng.randf_range(-0.3, 0.3) * (1.0 - man) + (0.25 if stern else 0.0)
 	# Everybody looks friendly at rest, some more than others.
 	face["smile"] = lerpf(0.35, 1.9, clampf(float(look.get("smile", 0.7)) / 1.5, 0.0, 1.0))
 	if child:
 		face["small"] = 0.9
 	elif man < 0.5:
-		face["jaw"] = float(face["jaw"]) * 0.7 - 0.35
-		face["lips"] = float(face["lips"]) * 0.7 + 0.30
-		face["nose"] = float(face["nose"]) * 0.8 - 0.20
+		face["jaw"] = float(face["jaw"]) * 0.6 - 0.60
+		face["lips"] = float(face["lips"]) * 0.6 + 0.55
+		face["nose"] = float(face["nose"]) * 0.8 - 0.30
 		face["brow"] = float(face["brow"]) * 0.4 - 0.4
 	var own: Dictionary = look.get("face", {})
 	for key: String in own:

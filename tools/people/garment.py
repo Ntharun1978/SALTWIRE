@@ -62,9 +62,8 @@ class Net:
             shade = shade * ao(U.ravel(), V.ravel())
         w = (lambda _, p=p, side=side: self.weigh(p * [side, 1, 1], side))
         if both:
-            # Cloth seen from inside as well. The inner face lies a little closer in and is darker.
-            deep = to_game((p - n * both) * s)
-            part.add(deep, g[:, ::-1], slot, kind, n=-gn, uv2=uv2, ao=np.asarray(shade) * 0.5, gloss=gloss, extra=extra, tone=0.8, weigh=w, lods=[q_[:, ::-1] for q_ in lods], morphs=moves)
+            # Cloth seen from inside as well, with the same points, so that the inside can never come through. The shader darkens it.
+            g, *lods = [np.concatenate([q_, q_[:, ::-1]]) for q_ in [g] + lods]
         return part.add(q, g, slot, kind, n=gn, uv=uv, uv2=uv2, ao=shade, gloss=gloss, extra=extra, tone=tone, weigh=w, lods=lods, morphs=moves)
 
     def bake(self, canvas, us, vs):
@@ -139,13 +138,13 @@ def leg_weights(p, side):
     return bo, we
 
 
-def skirt_weights(share, top=880, low=660, behind=None, knee=None):
+def skirt_weights(share, top=880, low=660, behind=None, knee=None, split=75):
     """Cloth that hangs from the hips and is carried by the thighs. `behind` is the share at the back, which stays with the hips
     when a person sits down. Below the heights in `knee` the cloth follows the shins, so that it hangs from a sitter's knees."""
     def f(p, side=1):
         back = share if behind is None else behind + (share - behind) * step(-70, 30, p[:, 2])
         down = step(top, low, p[:, 1]) * back
-        r = step(-75, 75, p[:, 0])
+        r = step(-split, split, p[:, 0])
         shin = 0 * r if knee is None else step(knee[0], knee[1], p[:, 1]) * step(-60, 30, p[:, 2])
         hips = (1 - down) * (1 - step(0, 0.35, shin))
         leg = 1 - hips

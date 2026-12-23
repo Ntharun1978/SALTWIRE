@@ -63,6 +63,12 @@ void fragment() {
 		vec2 xy = big + fine * bite;
 		n = normalize(TANGENT * xy.x + BINORMAL * xy.y + face_n * max(1.0 - dot(big, big) * 0.5, 0.3));
 		ao *= deep.b;
+		if (kind > SKIN && kind < LEATHER && dot(face_n, VIEW) < -0.12) {
+			// The inside of a hem or a collar.
+			n = -n;
+			face_n = -face_n;
+			ao *= 0.5;
+		}
 		if (kind == SKIN) {
 			float blood = info.a;
 			float tone = 0.60 + 0.50 * g.b;
@@ -71,7 +77,7 @@ void fragment() {
 			vec3 red = paint * vec3(0.84, 0.50, 0.56) + vec3(0.012, 0.002, 0.005);
 			paint = mix(paint * vec3(0.98, 1.02, 1.0), red, blood) * tone;
 			// Deep shade on skin is brown, not orange.
-			paint = mix(vec3(dot(paint, vec3(0.3, 0.5, 0.2))) * vec3(1.12, 0.98, 0.90), paint, 0.30 + 0.70 * smoothstep(0.2, 0.95, ao));
+			paint = mix(vec3(dot(paint, vec3(0.3, 0.5, 0.2))) * vec3(1.28, 0.95, 0.80), paint, 0.40 + 0.60 * smoothstep(0.15, 0.80, ao));
 			rough = mix(0.70, 0.42, gloss) + (g.a - 0.5) * 0.22;
 			f0 = vec3(0.024);
 		} else if (kind == HAIR) {

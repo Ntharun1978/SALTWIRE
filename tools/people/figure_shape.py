@@ -47,7 +47,7 @@ class Figure:
             d = smin(d, egg(q, [54, 1146, 62 * g], [46 * g, 46, (30 + 26 * c) * g]), 34)
         d = smin(d, egg(q, [62 * g, 838, -50 * g], [60 * g, 66, 58 * g]), 40)
         # Shoulder girdle: the slope from the neck, the round of the shoulder and the blades behind.
-        d = smin(d, chain(q, [[24, 1322, -22], [66, 1276, -26], [122 * b, 1244, -14]], [20, 24, 30], 12), 34)
+        d = smin(d, chain(q, [[24 + 3 * (1 - c), 1322, -25 - 11 * (1 - c)], [66, 1276, -26 - 4 * (1 - c)], [122 * b, 1244, -14]], [20, 24, 30], 12), 34)
         d = smin(d, chain(q, [[14, 1256, 40], [80, 1262, 22], [126 * b, 1246, 0]], [9, 11, 22], 10), 26)
         d = smin(d, egg(q, [72 * b, 1175, -78], [40, 54, 24]), 30)
         d = smax(d, -(rod(q, [0, 1080, -112], [0, 1230, -118], 9)), 26)

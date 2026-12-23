@@ -2,6 +2,7 @@
 (Garland and Heckbert), measured on place, normal, texture places, shade and bone weights together."""
 import heapq
 import numpy as np
+from scipy.spatial import cKDTree
 
 # How many millimetres of error a change of one in each quantity counts as.
 NORMAL, ATLAS, GRAIN, SHADE, CUT, WEIGHT, BLOOD, MOVED = 5.0, 500.0, 12.0, 4.0, 30.0, 8.0, 8.0, 0.5
@@ -24,6 +25,13 @@ def lighten(d, tris, goals, seams=False, care=None):
     an error matters at each point."""
     x = space(d)
     n, m = x.shape
+    tris = np.asarray(tris)
+    if not seams:
+        # A pole, such as the tip of a boot, is one point, so that the ring around it cannot open.
+        _, first, same, many = np.unique(np.round(d['p'] * 20000).astype(np.int64), axis=0, return_index=True, return_inverse=True, return_counts=True)
+        same = same.reshape(-1)
+        tris = np.where(many[same] >= 6, first[same], np.arange(n))[tris]
+        tris = tris[(tris[:, 0] != tris[:, 1]) & (tris[:, 1] != tris[:, 2]) & (tris[:, 0] != tris[:, 2])]
     tris = [tuple(int(k) for k in t) for t in tris]
     # Sheets drawn from both sides keep one copy here and get the other back at the end.
     seen, one, two = {}, [], set()
@@ -79,8 +87,16 @@ def lighten(d, tris, goals, seams=False, care=None):
             np.add.at(c, u, ((x[u] ** 2).sum(1) - pa ** 2) * weight)
     stay = np.zeros(n, bool)
     if seams:
-        _, same, many = np.unique(np.round(P * 20).astype(np.int64), axis=0, return_inverse=True, return_counts=True)
-        stay = many[same.reshape(-1)] > 1
+        stay = np.array([len(q) > 1 for q in cKDTree(P).query_ball_point(P, 0.06)])
+    # Where a tube is sewn together two points share a place. Both sides lose the same points, so that no crack opens.
+    twin = np.full(n, -1)
+    if not seams:
+        edge = np.flatnonzero(rim)
+        if len(edge):
+            for u, near in zip(edge, cKDTree(P[edge]).query_ball_point(P[edge], 0.06)):
+                near = [int(edge[k]) for k in near if edge[k] != u]
+                if len(near) == 1:
+                    twin[u] = near[0]
     alive = np.ones(len(one), bool)
     stamp = np.zeros(n, int)
     heap = []
@@ -136,6 +152,32 @@ def lighten(d, tris, goals, seams=False, care=None):
         k = [one[i] for i in np.flatnonzero(alive)]
         k += [one[i][::-1] for i in np.flatnonzero(alive) if i in two]
         return np.array(k, np.int32).reshape(-1, 3)
+
+    def may(u, v):
+        if u == v or not around[u] or not around[v]:
+            return False
+        shared = around[u] & around[v]
+        return bool(shared) and len(others(u) & others(v)) == len(shared) and not turns(u, v)
+
+    def merge(u, v):
+        nonlocal left
+        shared = around[u] & around[v]
+        for i in shared:
+            alive[i] = False
+            left -= size(i)
+            for k in one[i]:
+                around[k].discard(i)
+        for i in list(around[u]):
+            one[i] = [v if k == u else k for k in one[i]]
+            around[v].add(i)
+        around[u] = set()
+        A[v] += A[u]
+        b[v] += b[u]
+        c[v] += c[u]
+        for k in others(v) | {v}:
+            stamp[k] += 1
+            best(k)
+
     for k, goal in enumerate(goals):
         if k == 2 and stay.any():
             free = np.flatnonzero(stay)
@@ -148,23 +190,12 @@ def lighten(d, tris, goals, seams=False, care=None):
             _, s, u, v = heapq.heappop(heap)
             if s != stamp[u] or not around[u] or not around[v]:
                 continue
-            shared = around[u] & around[v]
-            if len(others(u) & others(v)) != len(shared) or not shared or turns(u, v):
+            if not may(u, v):
                 continue
-            for i in shared:
-                alive[i] = False
-                left -= size(i)
-                for k in one[i]:
-                    around[k].discard(i)
-            for i in list(around[u]):
-                one[i] = [v if k == u else k for k in one[i]]
-                around[v].add(i)
-            around[u] = set()
-            A[v] += A[u]
-            b[v] += b[u]
-            c[v] += c[u]
-            for k in others(v) | {v}:
-                stamp[k] += 1
-                best(k)
+            if twin[u] >= 0:
+                if twin[v] < 0 or not may(twin[u], twin[v]):
+                    continue
+                merge(twin[u], twin[v])
+            merge(u, v)
         out.append(now())
     return out
