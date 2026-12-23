@@ -10,6 +10,11 @@ def joined(a, b):
     if isinstance(a, list): return a + b
     if isinstance(a, dict): return {**a, **{k: joined(a[k], v) if k in a else v for k, v in b.items()}}
     return b
+late = [(k, t) for f in sorted(D) if f.startswith("strings_r") for k, t in D[f].items() if isinstance(t, str)]
+for key in sorted({k for k, _ in late}):  # the last file wins, so a shared key would silently change an earlier island's words
+    if len({t for k, t in late if k == key}) > 1: raise SystemExit("Two islands use the text key " + key)
+who = [n for f in sorted(D) if f.startswith("presentation_r") for n in D[f].get("people", {})]
+if len(who) > len(set(who)): raise SystemExit("A person is described twice: " + ", ".join(sorted({n for n in who if who.count(n) > 1})))
 for k in sorted(k for k in D if k[-3:-1] == "_r" and k[-1] in "23456789"):  # layout_r2.json adds to layout_r1.json
     base = k[:-3] + "_r1" if k[:-3] + "_r1" in D else k[:-3]
     D[base] = joined(D[base], D.pop(k))
