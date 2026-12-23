@@ -71,6 +71,16 @@ func follow(r: WayRoute, goal: Vector3) -> String:
 					why = await bot.walk_path([r.points[i]], NEAR_M)
 			WayRoute.By.SAIL:
 				if bot.p.skiff == null:
+					if App.world.can_call_skiff():
+						# The button follows a moment later. The skiff stops where the water is deep
+						# enough, so the way is asked for again.
+						if not await wait_for(func() -> bool: return bot.p.interactor.label() == Data.text("step_call"), 3.0):
+							return "no Call skiff at %s" % Geo.from_world(bot.p.global_position)
+						await bot.tap("step")
+						await bot.frames(20)
+						return await follow(App.world.nav.find_now(goal), goal)
+					if Geo.flat_distance(bot.p.global_position, App.world.skiff.global_position) > 4.0:
+						await bot.walk_path([App.world.skiff.global_position], 3.0)
 					why = await use("step_board")
 					await bot.frames(20)
 				var last: bool = i + 1 >= r.points.size() or r.by[i + 1] != WayRoute.By.SAIL

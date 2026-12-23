@@ -61,6 +61,23 @@ func test_the_way_from_the_square_to_each_island() -> String:
 	return " | ".join(bad)
 
 
+func test_a_skiff_left_at_sea_is_called_to_the_dock() -> String:
+	## Iri swam ashore or was washed up, and the skiff still floats where she left it.
+	var bad: PackedStringArray = []
+	for at: Array in [["Q_A1", "rainroot", true, Vector3(-150, 0, -40)], ["Q_B1", "kiln", false, Vector3(200, 0, -300)]]:
+		await way.begin(at[0], at[1], at[2])
+		App.world.skiff.moor(at[3], 1.0)
+		await bot.frames(10)
+		# From Kiln Sound back to the square, so that this way needs the skiff too.
+		var goal: Vector3 = App.world.tracked_point() if at[2] else Data.point("quay", "SPAWN")
+		var r: WayRoute = App.world.nav.find_now(goal)
+		var why: String = "there is no way" if not r.whole else await way.follow(r, goal)
+		if why != "":
+			bad.append("%s: %s" % [at[1], why])
+		bot.stop()
+	return " | ".join(bad)
+
+
 func test_the_samples_match_the_ground() -> String:
 	## Fails when an island was rebuilt and tools/bake_ways.sh was not run again.
 	bot.regions = []

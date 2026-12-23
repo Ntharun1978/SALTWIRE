@@ -31,6 +31,9 @@ enum Ground {ROAD, OPEN, EDGE, WADE, HOT, TIDE, SEA, SHORE}
 @export var ride_rule: PackedStringArray = []
 @export var ride_both: PackedByteArray = []
 
+const STEP_UP_M: float = 0.6
+const WALL_TOLL: float = 6.0
+
 
 func cell_at(at: Vector3) -> int:
 	var i: int = floori((at.x - corner.x) / cell)
@@ -38,8 +41,9 @@ func cell_at(at: Vector3) -> int:
 	return j * wide + i if i >= 0 and j >= 0 and i < wide and j < deep else -1
 
 
-func node_near(at: Vector3, reach: float) -> int:
+func node_near(at: Vector3, reach: float, leaving: bool = false) -> int:
 	## The square under or beside a point, on the level closest to it. -1 when there is none in reach.
+	## `leaving`: Iri stands there, perhaps on a rock or in the water, so a beach is nearer to her than a wall top.
 	var best: int = -1
 	var best_d: float = INF
 	var rings: int = ceili(reach / cell)
@@ -58,6 +62,8 @@ func node_near(at: Vector3, reach: float) -> int:
 				for k: int in range(cell_start[c], cell_start[c + 1]):
 					var n: int = cell_node[k]
 					var d: float = maxf(gap, 0.0) + absf(spots[n].y - at.y) * 2.0
+					if leaving and gap > 0.0:
+						d += maxf(spots[n].y - at.y - STEP_UP_M, 0.0) * WALL_TOLL
 					if d < best_d:
 						best = n
 						best_d = d

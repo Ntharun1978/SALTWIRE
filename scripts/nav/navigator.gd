@@ -6,6 +6,8 @@ extends Node
 signal found(quest: String)
 
 const BOARD_STEP_M: float = 1.3
+## A called skiff stops at most this far from the pier (World._call_point), a hop or a few strokes away.
+const CALLED_M: float = 11.5
 
 ## Shared by every voyage: reading the maps again would be a waste.
 static var _finder: WayFinder = WayFinder.new()
@@ -232,11 +234,10 @@ func question(goal: Vector3) -> Dictionary:
 	var moored_here: bool = world.region_at(boat) == world.region_at(p.global_position)
 	if p.skiff == null and not moored_here:
 		boat = berths[here]["pos"]
-	elif Geo.flat_distance(boat, berths[here]["pos"]) > 6.0:
+	elif Geo.flat_distance(boat, _pier_end(step, berths[here]["pos"])) > CALLED_M:
 		step = boat
-	# The last board of the pier, where Board is offered.
 	if step != boat:
-		step = step.move_toward(Vector3(boat.x, step.y, boat.z), BOARD_STEP_M)
+		step = _pier_end(step, berths[here]["pos"])
 	var open: Dictionary = {}
 	var gates: int = 0
 	for i: int in _rules.size():
@@ -244,9 +245,14 @@ func question(goal: Vector3) -> Dictionary:
 		gates = gates * 2 % 1000000007 + int(open[_rules[i]])
 	return {
 		"from": _me(), "area": here, "afloat": p.skiff != null, "goal": goal, "goal_area": _area_of(goal),
-		"boat": boat, "boat_step": step, "has_boat": QuestBook.has_grant("skiff"), "berths": berths,
+		"boat": boat, "boat_step": step, "dock_step": _pier_end(berths[here]["step"], berths[here]["pos"]), "has_boat": QuestBook.has_grant("skiff"), "berths": berths,
 		"open": open, "gates": gates, "swim": float(tune["swim_m"]) if p.state == Player.State.SWIM else 8.0,
 	}
+
+
+func _pier_end(step: Vector3, boat: Vector3) -> Vector3:
+	## The last board of the pier, where Board is offered.
+	return step.move_toward(Vector3(boat.x, step.y, boat.z), BOARD_STEP_M)
 
 
 func _area_of(at: Vector3) -> String:
@@ -291,7 +297,7 @@ func _next_bend(me: Vector3) -> Vector3:
 	if not route.whole and route.length() - done_m < 5.0:
 		return route.goal
 	var map: WayMap = _maps[route.areas[i]]
-	var from: int = map.node_near(me, 4.0)
+	var from: int = map.node_near(me, 4.0, not afloat)
 	_way = map.passable(_open)
 	var best: Vector3 = route.points[i]
 	var far: float = float(tune["bend_sail_m" if afloat else "bend_walk_m"])

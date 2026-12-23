@@ -43,6 +43,10 @@ func _find(q: Dictionary) -> WayRoute:
 		var step: Vector3 = q["boat_step"]
 		out = _leg(q["area"], q["from"], step, q["open"], q["swim"])
 		if not out.whole:
+			# Left out of reach, perhaps at sea. The skiff comes to the dock when it is called.
+			boat = q["berths"][q["area"]]["pos"]
+			out = _leg(q["area"], q["from"], q["dock_step"], q["open"], q["swim"])
+		if not out.whole:
 			return out
 	var berth: Dictionary = q["berths"].get(q["goal_area"], {})
 	if ashore and berth.is_empty():
@@ -73,7 +77,7 @@ func _leg(area: String, from: Vector3, to: Vector3, open: Dictionary, reach: flo
 	out.goal = to
 	if map == null:
 		return out
-	var a: int = map.node_near(from, reach)
+	var a: int = map.node_near(from, reach, area != "sea")
 	var b: int = map.node_near(to, 30.0 if area == "sea" else 6.0)
 	if a < 0 or b < 0:
 		return out
