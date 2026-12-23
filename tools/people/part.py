@@ -66,7 +66,7 @@ class Part:
         return slice(self.count - m, self.count)
 
     def done(self, goals=None, seams=False):
-        """`goals` are the numbers of triangles wanted for the full part and its two cheaper versions, or shares of the full part."""
+        """`goals` are the numbers of triangles wanted for the full part and its two cheaper versions, or shares of what may be lightened."""
         out = {k: np.concatenate(getattr(self, k)) for k in ['p', 'n', 't', 'uv', 'uv2', 'ao', 'tone', 'slot', 'info', 'bones', 'weights']}
         out['tris'] = [np.concatenate(q) if q else np.zeros((0, 3), int) for q in self.tris]
         out['morphs'] = {}
@@ -79,9 +79,9 @@ class Part:
         if goals is not None:
             from lighten import lighten
             stay = [np.concatenate([np.zeros((0, 3), int)] + [q for q, h in zip(self.tris[k], self.held) if h]) for k in range(3)]
-            if goals[0] < 2:
-                goals = [int(k * len(out['tris'][0])) for k in goals]
             free = [q for q, h in zip(self.tris[0], self.held) if not h]
+            if goals[0] < 2:
+                goals = [int(k * sum(len(q) for q in free)) + len(t) for k, t in zip(goals, stay)]
             if free:
                 got = lighten(out, np.concatenate(free), [max(g - len(s), 0) for g, s in zip(goals, stay)], seams)
                 out['tris'] = [np.concatenate([a, b]) for a, b in zip(stay, got)]

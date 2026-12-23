@@ -27,9 +27,3 @@ static func dress(material: Material) -> void:
 		_grain = load("res://assets/people/grain.png")
 	m.set_shader_parameter("atlas", _atlas)
 	m.set_shader_parameter("grain", _grain)
-
-
-static func release_all() -> void:
-	_store = null
-	_atlas = null
-	_grain = null

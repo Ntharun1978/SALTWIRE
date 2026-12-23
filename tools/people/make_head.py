@@ -27,7 +27,7 @@ def eyes(p):
     out = np.zeros_like(p)
     for s in (-1, 1):
         o = p - np.array(EYE) * [s, 1, 1]
-        out += o * step(37, 15, np.linalg.norm(o * [1, 1, 0.8], axis=1))[:, None] * [0.17, 0.24, 0.10]
+        out += o * step(37, 15, np.linalg.norm(o * [1, 1, 0.8], axis=1))[:, None] * [0.17, 0.24, 0.03]
     return out
 
 

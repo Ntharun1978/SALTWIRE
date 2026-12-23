@@ -145,6 +145,29 @@ func shift_skin(from: int, by: Vector2) -> void:
 			_uv[i] += by
 
 
+func repull(from: int, share: Callable, rest: int) -> void:
+	## Multiplies how strongly bones pull on the points from `from` on by share(bone, place). What is left goes to the bone `rest`.
+	for i: int in range(from * 4, _b.size()):
+		var w: float = _w[i]
+		if w <= 0.0:
+			continue
+		var keep: float = w * float(share.call(_b[i], _v[i >> 2]))
+		if keep >= w:
+			continue
+		var first: int = i & ~3
+		var to: int = -1
+		for k: int in range(first, first + 4):
+			if k != i and (_b[k] == rest or _w[k] <= 0.0):
+				to = k
+				break
+		if to < 0 or keep <= 0.0:
+			_b[i] = rest
+			continue
+		_w[i] = keep
+		_w[to] = w - keep if _b[to] != rest else _w[to] + w - keep
+		_b[to] = rest
+
+
 func points() -> int:
 	return _v.size()
 

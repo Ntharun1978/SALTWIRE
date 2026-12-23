@@ -182,7 +182,7 @@ def styles(out):
 
         def curls(h):
             h.cap(WHORL, lift if flat else 9.0, layers=((0, 0.0),), cols=36, rows=8, low=-0.12)
-            d = spread(240, -0.62, 0.99, 1)
+            d = spread(205, -0.62, 0.99, 1)
             d = d[above_line(d, -0.05)]
             if flat:
                 d = d[(d[:, 1] < 0.18)]

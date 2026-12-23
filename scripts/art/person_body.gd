@@ -45,8 +45,8 @@ func head_scale() -> float:
 
 
 func build() -> HumanRig:
-	var curve: float = float(look.get("curve", 0.5)) * (0.3 if child else 1.0)
-	var girth: float = look.get("girth", 1.0)
+	var curve: float = 0.42 if child else float(look.get("curve", 0.5))
+	var girth: float = float(look.get("girth", 1.0)) * (0.86 if child else 1.0)
 	broad = minf(lerpf(1.0, look.get("shoulders", 1.0), 0.7) * lerpf(1.08, 0.97, curve) * lerpf(1.0, girth, 0.2) * (0.92 if child else 1.0), 1.22)
 	build_shape = {"curve": (curve - 0.5) * 2.0, "girth": (girth - 1.0) / 0.25, "belly": float(look.get("belly", 0.0)) / 0.04, "broad": (broad - 1.0) / 0.18}
 	rig = HumanRig.make({"shoulder_x": SHOULDER * broad})
@@ -65,8 +65,11 @@ func _paints() -> void:
 	var trim: Color = tint("trim", look.get("top_colour", "slate"))
 	var has_trim: bool = look.has("trim")
 	var hair: Color = tint("hair_colour", "hair")
+	# Hair in sunlight looks paler and brighter than a flat swatch of the same colour.
 	if look.get("hair_colour", "") == "hair_grey":
 		hair = hair.darkened(0.22)
+	elif look.get("hair_colour", "") == "hair_red":
+		hair = hair.darkened(0.30).lerp(Color(0.25, 0.19, 0.16), 0.30)
 	var boot: Color = tint("boots", "leather")
 	paint = {
 		"skin": skin, "hand": tint("gloves", "leather") if look.get("gloves", "") != "" else skin, "iris": tint("iris", "wood_dark"),
@@ -85,7 +88,7 @@ func _face(curve: float, girth: float) -> void:
 	rng.seed = hash(JSON.stringify(look) + "face")
 	var man: float = 1.0 - smoothstep(0.25, 0.55, curve)
 	var age: String = look.get("age", "adult")
-	face = {"male": 0.0 if child else man * rng.randf_range(0.80, 1.10), "old": {"older": rng.randf_range(0.80, 1.0), "adult": rng.randf_range(0.10, 0.30)}.get(age, 0.0), "child": 1.0 if child else 0.0, "heavy": clampf((girth - 1.0) * 3.2, -0.45, 1.0)}
+	face = {"male": 0.0 if child else man * rng.randf_range(0.80, 1.10), "old": {"older": rng.randf_range(0.80, 1.0), "adult": rng.randf_range(0.10, 0.30)}.get(age, 0.0), "child": rng.randf_range(1.25, 1.5) if child else 0.0, "heavy": 0.4 if child else clampf((girth - 1.0) * 3.2, -0.45, 1.0)}
 	for key: String in ["nose", "broad", "lips", "jaw", "cheek", "brow", "long", "hook", "lid"]:
 		face[key] = rng.randf_range(-0.9, 0.9) * (0.4 if child else 1.0)
 	face["eyes"] = 1.7 if child else rng.randf_range(0.0, 0.5)
@@ -119,7 +122,23 @@ func _head() -> void:
 	kit.part("head", paint, face, place)
 	if look.get("age", "adult") == "older":
 		kit.shift_skin(from, Vector2(0.5, 0.0))
+	if k != 1.0:
+		_fit_face(from, at.y, k)
 	PersonHair.new(self, place).build()
+
+
+func _fit_face(from: int, high: float, k: float) -> void:
+	## Lids and lips turn about bones that sit where they do on a grown head. On a larger head the eyes and the mouth lie higher
+	## than those bones, so the pull on each point is changed until the upper lid comes down over the eye and stops there.
+	var lid: float = 0.125 * k - 0.009
+	var lip: float = 0.050 * k
+	kit.repull(from, func(b: int, p: Vector3) -> float:
+		var y: float = p.y - high
+		match b:
+			HumanRig.EYES: return clampf((y - lid) / maxf(y - 0.125, 0.001), 0.0, 1.0)
+			HumanRig.GAZE: return 0.0
+			HumanRig.MOUTH: return clampf((y - lip) / (y - 0.050), 0.0, 1.0) if y > 0.051 else 0.4
+		return 1.0, HumanRig.HEAD)
 
 
 func _top() -> void:
@@ -130,7 +149,7 @@ func _top() -> void:
 	var hem: String = set_of[1]
 	if kind == "shirt" and look.get("belt", "") == "" and look.get("apron", "") == "":
 		hem = "hem_shirt"
-	if kind == "tunic" and look.get("apron", "") != "":
+	if kind != "dress" and look.get("apron", "") != "":
 		# Tucked in, so that the apron lies flat.
 		hem = ""
 	if hem != "":

@@ -240,9 +240,9 @@ def laces(p, s, f, steps=((66, 92), (52, 104), (40, 118), (33, 134), (30, 150)),
 HEMS = {
     # top, low, flare (side, front, back), ease, front gap, depth of folds, seed, count, dip, share, columns
     'shirt': (996, 826, (16, 14, 20), 19, 0, 5, 3, 11, 0, 0.6, 34),
-    'jacket': (996, 792, (22, 18, 26), 17, 1.6, 7, 4, 11, 10, 0.7, 36),
+    'jacket': (996, 792, (30, 22, 32), 21, 1.6, 7, 4, 11, 10, 0.7, 36),
     'tunic': (1000, 668, (52, 46, 60), 13, 0, 15, 5, 15, 0, 0.95, 42),
-    'coat': (1000, 415, (76, 62, 96), 18, 2.0, 26, 6, 15, 20, 0.85, 48),
+    'coat': (1000, 415, (88, 68, 104), 24, 2.0, 26, 6, 15, 20, 0.85, 48),
     'dress': (1000, 240, (104, 96, 116), 10, 0, 34, 7, 17, 0, 0.8, 52),
 }
 
@@ -272,10 +272,11 @@ def lip(p, net, cols, share, thick=5.0):
     put(p, rows({}), 'top', 'cloth', skirt_weights(share, 920, 740), closed=False, moves={k: rows(g) for k, g in SHAPES.items()}, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
 
 
-def over_shoulder(field, s, x=88.0):
+def over_shoulder(field, s):
     """Places (degrees, height) along a line over the shoulder, close to the neck."""
     z = np.array([92, 78, 60, 38, 14, -12, -36, -58, -76], np.float32)
-    start = np.stack([np.full(9, s * x), np.full(9, 1200.0), z * 0.5], 1).astype(np.float32)
+    x = np.array([58, 66, 74, 81, 86, 87, 86, 83, 78], np.float32)
+    start = np.stack([s * x, np.full(9, 1200.0), z * 0.5], 1).astype(np.float32)
     way = np.stack([0 * z, np.full(9, 1.0), z * 0.012], 1).astype(np.float32)
     q, _ = march(field(BASE, False), start, way / np.linalg.norm(way, axis=1, keepdims=True), 190.0, 40)
     return [[float(np.degrees(np.arctan2(a[0], a[2] + 6))), float(a[1])] for a in q]

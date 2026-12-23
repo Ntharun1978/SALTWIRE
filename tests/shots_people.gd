@@ -76,6 +76,13 @@ func people_row() -> void:
 		m.play(_env("CLIP", "idle"))
 	for i: int in 40:
 		await get_tree().physics_frame
+	if _env("BLINK", "") != "":
+		# Eyes in the middle of a blink.
+		for q: Node in studio.stage.get_children():
+			if q is PersonModel:
+				q.set_physics_process(false)
+				q.set("_blink", -0.07)
+				q.call("_step", 0.0)
 
 
 func people_faces() -> void:
