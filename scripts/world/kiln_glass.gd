@@ -92,6 +92,9 @@ func _mirror(ribbon: Array, stack: Vector3) -> void:
 	_salt = Art.own("salt")
 	_salt.set_shader_parameter("card", GlassRibbon.card(ribbon, stack, centre, side, size))
 	_salt.set_shader_parameter("cells", cells())
+	var t: Terrain = region.terrain
+	_salt.set_shader_parameter("ground_map", t.height_texture())
+	_salt.set_shader_parameter("rect", Vector4(t.centre.x, t.centre.z, t.half * 2.0, t.count))
 	for pair: Array in [["card_at", centre], ["card_side", side], ["card_size", size], ["salt", Art.c("salt")], ["salt_shade", Art.c("salt_shade")], ["dark", Art.mat("brick_dark", Art.BLOCK)], ["hot", Art.c("molten")], ["cold", Art.c("glass_light")]]:
 		_salt.set_shader_parameter(pair[0], pair[1])
 	var c: Dictionary = Data.file("colours_r1")["sky"]

@@ -1,5 +1,4 @@
 shader_type spatial;
-render_mode specular_schlick_ggx;
 // Black reef: hexagonal basalt pavement on the flats, folded rock on the walls, weed in the damp hollows.
 uniform vec3 reef : source_color;
 uniform vec3 reef_dark : source_color;
@@ -7,9 +6,12 @@ uniform vec3 reef_light : source_color;
 uniform vec3 weed : source_color;
 uniform vec3 nacre : source_color;
 #include "paint.gdshaderinc"
+#include "surface.gdshaderinc"
 uniform float tile = 1.25;
 varying vec3 wp;
 varying vec3 wn;
+varying float gloss;
+varying float open_sun;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(0.1031, 0.1030));
@@ -37,11 +39,16 @@ vec3 hexes(vec2 p) {
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
+	open_sun = under_clouds(wp.xz, TIME);
 }
 
 void fragment() {
-	float up = normalize(wn).y;
+	vec3 n = normalize(wn);
+	float up = n.y;
 	float far = smoothstep(26.0, 80.0, length(VERTEX));
+	vec3 push;
+	vec2 face = rock_at(wp, n, 0.22, push);
+	vec4 grit = texture(grit_tex, wp.xz * 0.36);
 	vec2 bent = wp.xz / tile + (vec2(noise(wp.xz * 0.35), noise(wp.zx * 0.35 + 7.0)) - 0.5) * 0.7;
 	vec3 h = hexes(bent);
 	float pick = hash(floor(h.xy * 7.0 + 0.5));
@@ -49,18 +56,32 @@ void fragment() {
 	float big = noise(wp.xz * 0.05);
 	vec3 flat_col = mix(reef_dark, reef, mix(pick, 0.5, far) * 0.9 + big * 0.25);
 	flat_col = mix(flat_col, reef_light, step(0.9, pick) * 0.6 * (1.0 - far));
-	flat_col *= mix(mix(0.55, 1.0, seam), 0.94, far);
+	flat_col *= mix(mix(0.38, 1.0, seam), 0.90, far) * mix(0.58, 1.22, face.x);
 	float damp = smoothstep(0.52, 0.72, noise(wp.xz * 0.11 + 3.0) * 0.7 + noise(wp.xz * 0.9) * 0.3);
-	flat_col = mix(flat_col, weed * (0.75 + 0.4 * noise(wp.xz * 2.7)), damp * smoothstep(0.9, 2.2, wp.y) * (1.0 - smoothstep(5.0, 9.0, wp.y)) * 0.85);
+	flat_col = mix(flat_col, weed * mix(0.40, 1.15, grit.a), damp * smoothstep(0.9, 2.2, wp.y) * (1.0 - smoothstep(5.0, 9.0, wp.y)) * 0.85);
 	float band = noise(vec2(wp.y * 0.9 + noise(wp.xz * 0.21) * 2.4, (wp.x - wp.z) * 0.12));
-	vec3 wall = mix(reef_dark * 0.85, reef, band * band * 1.3);
-	wall = mix(wall, reef_light, smoothstep(0.78, 0.84, band) * 0.35);
+	vec3 wall = mix(reef_dark * 0.7, reef, band * band * 0.8 + face.x * 0.5) * mix(0.50, 1.25, face.x);
+	wall = mix(wall, reef_light, smoothstep(0.62, 0.86, face.y) * 0.4);
 	vec3 col = mix(wall, flat_col, smoothstep(0.70, 0.84, up));
 	float edge = wp.y + big * 0.7 + (noise(wp.xz * 0.8) - 0.5) * 0.5;
 	col = mix(mix(reef_light, reef, noise(wp.xz * 2.1) * 0.7), col, smoothstep(0.55, 1.25, edge));
-	float wet = 1.0 - smoothstep(-0.1, 0.45, wp.y);
-	col *= mix(1.0, 0.6, wet);
+	vec3 tide = tide_marks(wp.y, noise(wp.xz * 0.6));
+	col = mix(col, vec3(0.040, 0.055, 0.038), tide.y * 0.7);
+	col = mix(col, reef_light * 1.3, tide.z * smoothstep(0.55, 0.85, grit.b) * 0.5);
+	gloss = max(tide.x * 0.75, 0.42 * step(0.6, pick) * smoothstep(0.7, 0.84, up) * (1.0 - far));
+	n = normalize(n - push * (1.0 - far) * 0.85 * mix(0.5, 1.0, seam));
+	vec3 v = normalize(CAMERA_POSITION_WORLD - wp);
 	ALBEDO = col;
-	SPECULAR = 0.25;
-	ROUGHNESS = mix(mix(0.86, 0.5, step(0.6, pick) * smoothstep(0.7, 0.84, up)), 0.45, wet);
+	EMISSION = col * thrown_back(up) + air_haze.rgb * pow(1.0 - max(dot(n, v), 0.0), 4.0) * gloss * 0.5;
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	AO = sky_open(up) * mix(0.6, 1.0, face.x);
+	AO_LIGHT_AFFECT = 0.0;
+	SPECULAR = 0.0;
+	ROUGHNESS = 1.0;
+	FOG = air(CAMERA_POSITION_WORLD, wp);
+}
+
+void light() {
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.0);
+	SPECULAR_LIGHT += glint(NORMAL, VIEW, LIGHT, LIGHT_COLOR, gloss) * ATTENUATION * open_sun;
 }

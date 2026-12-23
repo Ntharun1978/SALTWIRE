@@ -1,22 +1,22 @@
 {
  "note": "Scenery of Kiln Sound. Metres, east and north of the island centre. See data/dressing_r1.json for the shared keys. `kilns` are [east, north, size, lit], `heaps` [east, north, radius, height], `dykes` lines between salt pans, `racks` and `drums` things around the workshops.",
  "plants": {
-  "saltgrass": {"shape": "reeds", "low": "sea_glass", "high": "mist", "bark": "wood"},
+  "saltgrass": {"shape": "reeds", "low": "kiln_turf", "high": "canopy_sun", "bark": "wood"},
   "basalt": {"shape": "boulder", "low": "kiln_rock_dark", "high": "kiln_rock"},
   "saltrock": {"shape": "boulder", "low": "kiln_rock", "high": "salt"},
-  "windtree": {"shape": "broadleaf", "kind": 0, "low": "tile_teal", "high": "mist", "bark": "wood_dark"},
+  "windtree": {"shape": "broadleaf", "kind": 0, "low": "canopy", "high": "canopy_sun", "bark": "wood_dark"},
   "plumtree": {"shape": "broadleaf", "kind": 1, "low": "plum", "high": "lilac", "bark": "wood_dark"}
  },
  "kiln": {
   "ground": {"turf": "kiln_turf", "turf_sun": "kiln_turf_sun", "turf_pale": "kiln_ground", "turf_deep": "kiln_turf_deep"},
-  "air": {"fog": "kiln_haze", "density": 0.0014, "mist_m": 3.0, "mist": 0.005, "ambient_power": 0.48, "sun_power": 1.32},
+  "air": {"fog": "kiln_haze", "density": 0.0019, "mist_m": 3.5, "mist": 0.0052, "banks": 0.8, "cards": 0.4, "clear_m": 12.0, "glow": 0.62, "damp": 0.0, "bounce": 0.16, "ambient_power": 0.51, "sun_power": 1.62},
   "grass": 0.75,
   "species": ["windtree", "windtree", "plumtree"],
   "cover": [
    {"shape": "grass", "count": 3000, "seed": 3, "span_m": 54, "size": 1.05, "want": 0.75},
    {"shape": "flower", "count": 320, "seed": 5, "span_m": 60, "size": 1.0, "want": 0.7, "tints": ["lilac", "pearl"], "likes": [0.0, 0.9, -0.6]},
    {"shape": "pebble", "count": 260, "seed": 6, "span_m": 46, "size": 1.0, "want": 0.5, "tints": ["kiln_rock", "salt"], "likes": [-1.4, 0.8, 0.0]},
-   {"shape": "broad", "count": 120, "seed": 8, "span_m": 70, "size": 0.9, "want": 0.8, "tints": ["tile_teal", "plum"], "likes": [-1.5, 0.5, 0.4]}
+   {"shape": "broad", "count": 120, "seed": 8, "span_m": 70, "size": 0.9, "want": 0.8, "tints": ["kiln_turf", "canopy_sun"], "likes": [-1.5, 0.5, 0.4]}
   ],
   "shade_m": 3.4,
   "paths": [

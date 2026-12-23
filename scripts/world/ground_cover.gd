@@ -6,11 +6,14 @@ extends Node3D
 var terrain: Terrain
 ## The island's own light and haze, read by SeaSky.
 var air: Dictionary = {}
+## Ground height, for the mist as well as the plants.
+var heights: ImageTexture
 var _kinds: Array[MultiMeshInstance3D] = []
 
 
 func setup(t: Terrain, ground: ImageTexture) -> void:
 	terrain = t
+	heights = ground
 	var cover: ImageTexture = t.cover.texture()
 	var spec: Dictionary = Dressing.block(t.area)
 	air = spec.get("air", {})
@@ -123,18 +126,19 @@ func _mesh(shape: String) -> ArrayMesh:
 
 
 func _tuft() -> ArrayMesh:
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = 8
+	## Two crossed cards that bow outward, a little loose, so the drawn blades never stand in a line.
 	var v: PackedVector3Array = []
 	var uv: PackedVector2Array = []
-	for i: int in 8:
-		var a: float = i * 2.4 + rng.randf()
-		var foot: Vector3 = Vector3(cos(a), 0, sin(a)) * sqrt(rng.randf()) * 0.46
-		var tall: float = rng.randf_range(0.26, 0.52)
-		var side: Vector3 = Vector3(cos(a * 1.7), 0, sin(a * 1.7)) * rng.randf_range(0.036, 0.058)
-		var lean: Vector3 = Vector3(cos(a), 0, sin(a)) * tall * rng.randf_range(0.15, 0.5)
-		v.append_array([foot - side, foot + side, foot + lean + Vector3.UP * tall])
-		uv.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(0.5, 1)])
+	for i: int in 2:
+		var a: float = i * PI * 0.5 + 0.3
+		var side: Vector3 = Vector3(cos(a), 0, sin(a)) * 0.56
+		var out: Vector3 = Vector3(-sin(a), 0, cos(a)) * (0.10 if i == 0 else -0.12)
+		for s: int in 2:
+			var y0: float = s * 0.5
+			var foot: Vector3 = out * (1.0 + y0 * y0 * 2.6) + Vector3.UP * y0 * 0.60
+			var head: Vector3 = out * (1.0 + (y0 + 0.5) * (y0 + 0.5) * 2.6) + Vector3.UP * (y0 + 0.5) * 0.60
+			v.append_array([foot - side, foot + side, head + side, foot - side, head + side, head - side])
+			uv.append_array([Vector2(0.01, y0), Vector2(0.99, y0), Vector2(0.99, y0 + 0.5), Vector2(0.01, y0), Vector2(0.99, y0 + 0.5), Vector2(0.01, y0 + 0.5)])
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v

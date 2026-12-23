@@ -3,13 +3,15 @@ render_mode diffuse_lambert, specular_disabled, cull_disabled;
 // Painted cloth that moves in the wind. Vertex alpha says how loose a corner is. 0 holds still.
 uniform float wind = 1.0;
 uniform float speed = 2.2;
+#include "paint.gdshaderinc"
+varying vec3 at;
 // Turns loose corners around local Z, for pinwheels and vanes. Radians a second.
 uniform float spin = 0.0;
 uniform float flash = 0.0;
 uniform vec3 flash_colour : source_color = vec3(1.0);
 
 void vertex() {
-	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float loose = 1.0 - COLOR.a;
 	if (spin > 0.0 && loose > 0.5) {
 		float turn = TIME * spin + at.x * 3.0;
@@ -27,8 +29,11 @@ void vertex() {
 void fragment() {
 	vec3 n = FRONT_FACING ? NORMAL : -NORMAL;
 	NORMAL = n;
-	ALBEDO = mix(COLOR.rgb, flash_colour, flash);
+	vec4 weave = texture(paint, vec2(at.x + at.z, at.y) * 0.33);
+	vec3 col = COLOR.rgb * (0.72 + 0.42 * weave.g) * (0.88 + 0.20 * weave.r);
+	ALBEDO = mix(col, flash_colour, flash);
 	ROUGHNESS = 0.95;
+	FOG = air(CAMERA_POSITION_WORLD, at);
 	// Light shines through thin cloth a little.
-	EMISSION = COLOR.rgb * 0.16 + flash_colour * flash * 0.5;
+	EMISSION = col * 0.10 + flash_colour * flash * 0.5;
 }

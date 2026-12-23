@@ -66,3 +66,26 @@ lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/size.mobile=2048
 anti_aliasing/quality/msaa_3d=1
 environment/defaults/default_clear_color=Color(0.74, 0.86, 0.8, 1)
+
+[shader_globals]
+
+air_haze={
+"type": "vec4",
+"value": Vector4(0.52, 0.62, 0.68, 0.0009)
+}
+air_glow={
+"type": "vec4",
+"value": Vector4(0.6, 0.5, 0.38, 0)
+}
+air_sun={
+"type": "vec4",
+"value": Vector4(-0.595, 0.656, 0.465, 6)
+}
+air_mist={
+"type": "vec4",
+"value": Vector4(0, 4, 0.002, 0.8)
+}
+air_drift={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0.1)
+}

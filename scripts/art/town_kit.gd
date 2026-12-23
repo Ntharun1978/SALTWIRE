@@ -57,7 +57,7 @@ static func window(k: MeshKit, at: Vector3, w: float, h: float, shutter: Color, 
 	## On a wall facing +Z.
 	var frame: Color = Art.c("cream")
 	k.box(at + Vector3(0, 0, 0.02), Vector3(w + 0.22, h + 0.22, 0.10), frame)
-	k.box(at + Vector3(0, 0, 0.06), Vector3(w, h, 0.06), Art.mat("lamp_glow", Art.GLOW) if lit else Art.c("slate_dark"))
+	k.box(at + Vector3(0, 0, 0.06), Vector3(w, h, 0.06), Art.mat("lamp_glow", Art.GLOW) if lit else Art.c("trim"))
 	k.box(at + Vector3(0, 0, 0.10), Vector3(0.06, h, 0.05), frame)
 	k.box(at + Vector3(0, h * 0.12, 0.10), Vector3(w, 0.06, 0.05), frame)
 	k.box(at + Vector3(0, -h / 2.0 - 0.14, 0.12), Vector3(w + 0.4, 0.10, 0.28), frame.darkened(0.08))
@@ -67,8 +67,7 @@ static func window(k: MeshKit, at: Vector3, w: float, h: float, shutter: Color, 
 		k.pop()
 	if box:
 		k.box(at + Vector3(0, -h / 2.0 - 0.02, 0.30), Vector3(w + 0.1, 0.22, 0.26), Art.mat("wood", Art.PLANK))
-		for i: int in 3:
-			k.ball(at + Vector3((i - 1) * w * 0.34, -h / 2.0 + 0.16, 0.32), Vector3(0.21, 0.17, 0.16), Art.c("blossom") if i % 2 == 0 else Art.c("leaf"), 5, 2, false)
+		PropKit.posy(k, at + Vector3(0, -h / 2.0 + 0.06, 0.31), Vector3(w * 0.5, 0.26, 0.15), 11)
 
 
 static func door(k: MeshKit, at: Vector3, col: Color) -> void:
