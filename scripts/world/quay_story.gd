@@ -157,6 +157,7 @@ func _on_scene(id: String) -> void:
 			_set_step(CANAL)
 			Audio.play("motif_1")
 			get_tree().create_timer(0.4, false).timeout.connect(func() -> void: Audio.play("motif_2"))
+			_teach_the_way()
 		"Q00_CROSSED":
 			QuestBook.set_puzzle("has_flask", true)
 			_set_step(NIPPER)
@@ -191,6 +192,14 @@ func _lead_the_way(p: Player) -> void:
 	if not world.tuck.awake:
 		world.tuck.wake(p.global_position + Vector3(0, 2.4, 0))
 	world.tuck.point_at(world.nav.aim())
+
+
+func _teach_the_way() -> void:
+	## Once, with the first walk of the game: the trail shows itself, and a line says how to ask for it again.
+	await get_tree().create_timer(1.0, false).timeout
+	if step() == CANAL:
+		world.nav.show_way()
+		Events.toast.emit(Data.text("way_teach_" + App.router.mode))
 
 
 func _run_wheel(delta: float) -> void:

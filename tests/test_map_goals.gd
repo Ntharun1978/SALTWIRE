@@ -209,3 +209,24 @@ func test_tuck_and_the_way_agree_in_the_prologue() -> String:
 			bad.append("step %d: the way does not go to the goal" % n)
 	bot.stop()
 	return " | ".join(bad)
+
+
+func test_the_game_says_how_to_ask_for_the_way() -> String:
+	## With the first walk the trail shows itself once, and a line names the button for the hands in use.
+	bot.regions = ["H"]
+	bot.up_to = 5
+	await bot.start("goals", [], Data.point("quay", "SPAWN"))
+	QuestBook.set_puzzle("q00_step", QuayStory.TAG)
+	var heard: Array[String] = []
+	var hear: Callable = func(t: String) -> void: heard.append(t)
+	Events.toast.connect(hear)
+	Events.scene_finished.emit("Q00_VOICE")
+	var lit: bool = false
+	for i: int in 240:
+		await bot.frames(1)
+		lit = lit or App.world.nav.trail.is_shown()
+	Events.toast.disconnect(hear)
+	bot.stop()
+	if not Data.text("way_teach_" + App.router.mode) in heard:
+		return "nobody says how to ask for the way: %s" % [heard]
+	return "" if lit else "the trail did not show itself"
