@@ -68,7 +68,7 @@ class Figure:
         g = 0.4 + 0.6 * self.girth
         x = LEG_X
         d = chain(p, [[x + 2, 838, 0], [x + 1, 640, 6], [x, 470, 4]], [82 * g, 68 * g, 50 * g], 14)
-        d = smin(d, ball(p, [x, 455, 14], 45 * g), 18)
+        d = smin(d, ball(p, [x, 457, 8], 43 * g), 18)
         d = smin(d, chain(p, [[x, 440, -4], [x, 330, -12], [x, 200, -10], [x, 90, -8]], [48 * g, 47 * g, 37 * g, 33], 10), 16)
         d = smin(d, egg(p, [x + 2, 345, -28], [40 * g, 90, 34 * g]), 18)
         return d

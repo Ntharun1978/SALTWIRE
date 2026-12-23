@@ -1,6 +1,6 @@
 class_name IriModel
 extends Node3D
-## Iri Sen. Body in iri_body and iri_hair, motion in iri_anim, cape in iri_cape, weapons in iri_arms.
+## Iri Sen. Body in iri_body, motion in iri_anim, cape in iri_cape, weapons in iri_arms.
 
 var rig: HumanRig
 var anim: IriAnim

@@ -16,9 +16,6 @@ def build():
         p = Part()
         add_hand(p, s, True, 'hand', rest()[HAND[s]], 1.06, 'leather')
         out['glove_' + tag] = p.done()
-        p = Part()
-        add_hand(p, s, False, 'hand', rest()[HAND[s]])
-        out['test_hand_' + tag] = p.done()
     c = Canvas()
     bake(c)
     x, y, w, h = layout.HAND

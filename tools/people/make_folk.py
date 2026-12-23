@@ -239,7 +239,7 @@ def laces(p, s, f, steps=((66, 92), (52, 104), (40, 118), (33, 134), (30, 150)),
 
 HEMS = {
     # top, low, flare (side, front, back), ease, front gap, depth of folds, seed, count, dip, share, columns
-    'shirt': (992, 838, (8, 6, 10), 14, 0, 5, 3, 11, 0, 0.6, 34),
+    'shirt': (996, 826, (16, 14, 20), 19, 0, 5, 3, 11, 0, 0.6, 34),
     'jacket': (996, 792, (22, 18, 26), 17, 1.6, 7, 4, 11, 10, 0.7, 36),
     'tunic': (1000, 668, (52, 46, 60), 13, 0, 15, 5, 15, 0, 0.95, 42),
     'coat': (1000, 415, (76, 62, 96), 18, 2.0, 26, 6, 15, 20, 0.85, 48),
@@ -272,7 +272,7 @@ def lip(p, net, cols, share, thick=5.0):
     put(p, rows({}), 'top', 'cloth', skirt_weights(share, 920, 740), closed=False, moves={k: rows(g) for k, g in SHAPES.items()}, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
 
 
-def over_shoulder(field, s, x=58.0):
+def over_shoulder(field, s, x=88.0):
     """Places (degrees, height) along a line over the shoulder, close to the neck."""
     z = np.array([92, 78, 60, 38, 14, -12, -36, -58, -76], np.float32)
     start = np.stack([np.full(9, s * x), np.full(9, 1200.0), z * 0.5], 1).astype(np.float32)
@@ -289,7 +289,7 @@ def aprons(out):
         net.add(p, even(18), rows, 'apron', 'twill', 1, SHAPES, both=2.5, thin=((2, 2), (4, 3)))
         f = trunk(6.5 + ease - 9, THIN_FOLDS)
         for s in (-1, 1):
-            add_strap(p, f, [[s * 25, 1160], [s * 25, 1195]] + over_shoulder(f, s) + [[s * 172, 1130], [s * 180, 1000]], 17, 2.0, 24, 'apron', 'twill', 3, lift=2.0)
+            add_strap(p, f, [[s * 25, 1160], [s * 25, 1195]] + over_shoulder(f, s) + [[s * 160, 1150], [s * 172, 1070], [s * 180, 995]], 17, 2.0, 24, 'apron', 'twill', 3, lift=2.0)
         add_strap(p, f, [[70, 985], [100, 987], [140, 985], [178, 984]], 14, 1.8, 6, 'apron', 'twill', 3, lift=6.0)
         add_strap(p, f, [[-70, 985], [-100, 987], [-140, 985], [-178, 984]], 14, 1.8, 6, 'apron', 'twill', 3, lift=6.0)
         a, n, m = anchor(f, np.pi, 984, 9.0)

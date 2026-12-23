@@ -21,15 +21,15 @@ def write(parts):
     for name, d in parts.items():
         c = np.concatenate([d['tone'], d['ao'][:, None]], 1)
         e = {
-            'p': put('v3', q(d['p'], 32768)), 'n': put('v3', q(d['n'], 512)), 't': put('f1', q(d['t'], 128)),
-            'uv': put('v2', q(d['uv'], 8192)), 'uv2': put('v2', q(d['uv2'], 1024)), 'c': put('c4', q(c, 128)),
+            'p': put('v3', q(d['p'], 16384)), 'n': put('v3', q(d['n'], 200)), 't': put('f1', q(d['t'], 80)),
+            'uv': put('v2', q(d['uv'], 8192)), 'uv2': put('v2', q(d['uv2'], 1024)), 'c': put('c4', q(c, 100)),
             'info': put('u1', np.clip(np.round(d['info'] * 255), 0, 255).astype(np.uint8)), 'slot': put('u1', d['slot'].astype(np.uint8)),
-            'b': put('i4', d['bones'].astype(np.int32)), 'w': put('f1', q(d['weights'], 1024)), 'slots': d['slots'],
+            'b': put('i4', d['bones'].astype(np.int32)), 'w': put('f1', q(d['weights'], 255)), 'slots': d['slots'],
         }
         for i, t in enumerate(d['tris']):
             # Godot draws clockwise faces.
             e['i%d' % i] = put('i4', t[:, ::-1].astype(np.int32))
-        e['morphs'] = {k: put('v3', q(v, 32768)) for k, v in d['morphs'].items() if np.abs(v).max() > 1e-5}
+        e['morphs'] = {k: put('v3', q(v, 8192)) for k, v in d['morphs'].items() if np.abs(v).max() > 1e-5}
         index[name] = e
     (OUT / 'parts.bin').write_bytes(b''.join(blob))
     (OUT / 'parts.json').write_text(json.dumps(index))
