@@ -108,7 +108,7 @@ func _clear_rect(r: Array) -> void:
 
 
 func _stand(c: Vector2, yaw: float, half: Vector2) -> void:
-	## Less sky reaches the ground beside a wall, and nothing grows tall against it.
+	## Less sky reaches the ground beside a wall. No one treads close to it, so low tufts keep their hold there.
 	var reach: float = half.length() + 2.6
 	var lo: Vector2i = _cell_of(c.x - reach, c.y + reach)
 	var hi: Vector2i = _cell_of(c.x + reach, c.y - reach)
@@ -119,7 +119,9 @@ func _stand(c: Vector2, yaw: float, half: Vector2) -> void:
 			if near > 0.0:
 				var k: int = j * _n + i
 				colours[k].g *= 1.0 - 0.75 * near * near
-				colours[k].a *= 1.0 - 0.7 * near
+				if colours[k].a > 0.0:
+					colours[k].a = maxf(colours[k].a * (1.0 - 0.5 * near), 0.5 * near)
+					colours[k].r *= 1.0 - 0.6 * near
 
 
 func _shade(at: Vector3, r: float) -> void:

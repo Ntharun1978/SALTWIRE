@@ -187,6 +187,12 @@ func _add_collision() -> void:
 	body.global_position = centre
 
 
+func paint(with: ShaderMaterial) -> void:
+	## An island with ground of its own kind. Called before the far mesh exists, which takes the same material.
+	for n: Node in _tiles.get_children():
+		(n as MeshInstance3D).material_override = with
+
+
 func set_far(on: bool) -> void:
 	## Across the sea the whole island is one coarse mesh and each kind of tree one group. That saves about 50 draw calls an island.
 	if on and _whole == null and _tiles.get_child_count() > 0:

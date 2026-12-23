@@ -71,7 +71,7 @@ func _fan(f: Array) -> void:
 	var at: Vector3 = region.on_ground(f[0], f[1], -1.5)
 	# Colours run in rings, so each fan reads as one painted sheet.
 	var warm: bool = int(f[2]) % 4 == 0
-	var bands: Array = [[0.2, Art.c("fold_plum_deep")], [0.46, Art.c("fold_cream") if warm else Art.c("fold_sky")], [0.60, Art.c("fold_plum")], [0.80, Art.c("fold_cream")], [1.0, Art.c("fold_sky_deep") if warm else Art.c("fold_plum_deep")]]
+	var bands: Array = [[0.2, FoldKit.canvas("fold_plum_deep")], [0.46, FoldKit.canvas("fold_cream") if warm else FoldKit.canvas("fold_sky")], [0.60, FoldKit.canvas("fold_plum")], [0.80, FoldKit.canvas("fold_cream")], [1.0, FoldKit.canvas("fold_sky_deep") if warm else FoldKit.canvas("fold_plum_deep")]]
 	_k.push(Transform3D(Basis(Vector3.UP, deg_to_rad(f[4])) * Basis(Vector3.RIGHT, -float(f[5])), at))
 	FoldKit.fan(_k, f[2], deg_to_rad(f[3]), 17, bands, 0.035)
 	_k.ball(Vector3.ZERO, Vector3.ONE * float(f[2]) * 0.09, Art.c("fold_plum_deep"), 10, 6)
@@ -99,21 +99,26 @@ func _cliff(c: Array) -> void:
 		var ra: float = r + (deep if out_first else 0.8)
 		var rb: float = r + (0.8 if out_first else deep)
 		var tall: float = top - low
-		# The lit side of a fold is cream, the shaded side is plum. The strata run across both.
-		var tones: Array = [["fold_plum_pale", "fold_plum"], ["fold_paper", "lilac"], ["fold_sky", "fold_sky_deep"], ["fold_cream", "fold_plum_pale"], ["fold_plum", "fold_plum_deep"]]
 		var marks: Array = [0.0, 0.22, 0.55, 0.62, maxf(1.0 - 0.8 / tall, 0.7), 1.0]
 		for m: int in 5:
-			var y0: float = low + tall * marks[m]
-			var y1: float = low + tall * marks[m + 1]
 			# Folds lean back a little as they climb.
 			var s0: float = 1.0 - 0.35 * marks[m]
 			var s1: float = 1.0 - 0.35 * marks[m + 1]
-			_quad(_at(c, a, r + (ra - r) * s0, y0), _at(c, b, r + (rb - r) * s0, y0), _at(c, b, r + (rb - r) * s1, y1), _at(c, a, r + (ra - r) * s1, y1), Art.c(tones[m][0 if out_first else 1]))
-		_quad(_at(c, a, r - 0.8, top + 0.04), _at(c, a, r + (ra - r) * 0.65, top), _at(c, b, r + (rb - r) * 0.65, top), _at(c, b, r - 0.8, top + 0.04), Art.c("fold_paper"))
+			_solid(_at(c, a, r + (ra - r) * s0, low + tall * marks[m]), _at(c, b, r + (rb - r) * s0, low + tall * marks[m]), _at(c, b, r + (rb - r) * s1, low + tall * marks[m + 1]), _at(c, a, r + (ra - r) * s1, low + tall * marks[m + 1]))
+		var crest: float = a if out_first else b
+		var valley: float = b if out_first else a
+		var foot: Vector3 = _at(c, crest, r + deep, low)
+		var head: Vector3 = _at(c, crest, r + deep * 0.65, top)
+		FoldKit.curtain(_k, foot, _at(c, valley, r + 0.8, low), _at(c, valley, r + 0.52, top), head, marks, out_first, _at(c, crest, r, top) - head)
+		if out_first:
+			FoldKit.stay(_k, foot, head, _at(c, a, r - 0.4, top))
+		_solid(_at(c, a, r - 0.8, top + 0.04), _at(c, a, r + (ra - r) * 0.65, top), _at(c, b, r + (rb - r) * 0.65, top), _at(c, b, r - 0.8, top + 0.04), Art.mat("fold_paper", Art.CLOTH))
 
 
-func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
-	_k.quad(a, b, c, d, col)
+func _solid(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Variant = null) -> void:
+	## What a body meets. With a colour it is drawn as well.
+	if col is Color:
+		_k.quad(a, b, c, d, col)
 	_faces.append_array([a, b, c, a, c, d])
 
 

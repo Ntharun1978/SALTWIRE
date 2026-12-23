@@ -37,9 +37,10 @@ void vertex() {
 	}
 	vec3 n = NORMAL;
 	n.xz = spin * n.xz;
-	tone = pow(COLOR.rgb, vec3(2.2)) * mix(tint_a, tint_b, step(0.55, fract(seed.w * 13.7))) * mix(1.0, 0.8, cover.b);
+	n = mix(normalize(n + vec3(0.0, 1.1, 0.0)), n, step(UV.x, -0.5)); // Leaves are lit as part of the turf, never as black cut-outs.
+	tone = pow(COLOR.rgb, vec3(2.2)) * mix(tint_a, tint_b, step(0.55, fract(seed.w * 13.7))) * mix(1.0, 0.92, cover.b);
 	solid_part = step(UV.x, -0.5);
-	open_sun = under_clouds(xz, TIME);
+	open_sun = under_clouds(xz);
 	haze = air(CAMERA_POSITION_WORLD, at);
 	VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
@@ -59,12 +60,13 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL; // Undo the engine's flip: both faces share the soft normal.
 	}
-	AO = 0.85;
+	AO = 1.0;
+	EMISSION = col * (0.05 + 0.05 * air_glow.rgb) * (1.0 - solid_part) * open_sun; // Leaves are thin: some light comes through.
 	AO_LIGHT_AFFECT = 0.0;
 	ROUGHNESS = 1.0;
 	FOG = haze;
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.3);
+	DIFFUSE_LIGHT += painted_light(dot(NORMAL, LIGHT), ATTENUATION * open_sun, LIGHT_COLOR, 0.5);
 }

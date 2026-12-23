@@ -96,9 +96,7 @@ func _paint_ground() -> void:
 	_ground.set_shader_parameter("yard_at", Vector4(yard.x, yard.y, yard.z, 13.6))
 	_ground.set_shader_parameter("hot_at", site("STACK"))
 	_ground.set_shader_parameter("flats_at", enu(-78, -108, 0.99))
-	for n: Node in terrain.get_children():
-		if n is MeshInstance3D:
-			n.material_override = _ground
+	terrain.paint(_ground)
 
 
 func _dress() -> void:

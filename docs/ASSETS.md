@@ -55,6 +55,7 @@
 | The Registrar of Lost Things | 2 | `scripts/art/registrar_model.gd`, `registrar_face.gd`, `registrar_mirrors.gd` | Project | 21,932 | none |
 | Field creatures: nipper, misprint, drummer, scanner, repeater, knot | 2 | `scripts/art/*_model.gd` | Project | 636, 636, 1,636, 1,008, 748, 1,060 | none |
 | Kiln Sound: kilns, molten river, tiled yard, glassworks | 2 | `scripts/world/kiln_*.gd`, `scripts/art/kiln_*.gd`, `molten.gdshader`, `kiln_ground.gdshader` | Project | shared meshes | brush |
+| Sewn cloth, layered rock, fallen plaster and litter on the ground | 2 | `scripts/art/solid_body.gdshaderinc`, `litter` in `scripts/art/surface.gdshaderinc`, `scripts/art/fold_kit.gd` | Project | none (drawn in the shader; litter is off with simple graphics) | brush |
 | The Fold: paper cliffs, fans, kites, bandstand | 2 | `scripts/world/fold_*.gd`, `scripts/art/fold_kit.gd`, `fold_cloth.gdshader` | Project | shared meshes | brush |
 | Lantern Deep: reef, caves, lighthouse, lift | 2 | `scripts/world/deep_*.gd`, `scripts/world/reef_tower.gd`, `scripts/art/cave_kit.gd`, `deep_*.gd` | Project | shared meshes | brush |
 | Bellwake: raft town, market, bell tower, night | 2 | `scripts/world/bell_*.gd`, `scripts/art/bell_tower_model.gd`, `boat_kit.gd` | Project | shared meshes | brush |

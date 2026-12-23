@@ -51,16 +51,8 @@ func _dock() -> void:
 	# Two tents folded like hats, a drying rack for kites, and bales of wool.
 	for t: Array in [[-176, 100, 0.5, 1.0], [-160, 121, -0.6, 0.85], [-181, 109, 1.2, 0.8]]:
 		_put(t[0], t[1], t[2], t[3])
-		var n: int = 10
-		for i: int in n:
-			var a: float = TAU * i / n
-			var b: float = TAU * (i + 1) / n
-			var r0: float = 2.6 if i % 2 == 0 else 2.1
-			var r1: float = 2.1 if i % 2 == 0 else 2.6
-			var col: Color = Art.c("fold_sky") if i % 4 < 2 else Art.c("fold_cream")
-			_k.quad(Vector3(cos(a) * r0, 0, -sin(a) * r0), Vector3(cos(b) * r1, 0, -sin(b) * r1), Vector3(cos(b) * r1 * 0.92, 1.8, -sin(b) * r1 * 0.92), Vector3(cos(a) * r0 * 0.92, 1.8, -sin(a) * r0 * 0.92), Art.c("fold_canvas"))
-			_k.tri(Vector3(cos(a) * r0 * 1.08, 1.75, -sin(a) * r0 * 1.08), Vector3(cos(b) * r1 * 1.08, 1.75, -sin(b) * r1 * 1.08), Vector3(0, 3.6, 0), col)
-		_k.box(Vector3(2.35, 0.85, 0), Vector3(0.12, 1.7, 1.0), Art.c("fold_plum_deep"))
+		FoldKit.tent(_k, "fold_sky")
+		_k.box(Vector3(2.35, 0.85, 0), Vector3(0.12, 1.7, 1.0), FoldKit.canvas("fold_plum_deep"))
 		_k.pop()
 		region.solids.pillar(region.on_ground(t[0], t[1]), 2.6, 2.3 * float(t[3]))
 	var last: Vector3 = Vector3.ZERO
@@ -72,8 +64,7 @@ func _dock() -> void:
 		last = top
 	for i: int in 7:
 		_put(-181.0 + (i % 4) * 1.35, 117.0 + int(i / 4.0) * 1.2, i * 0.7)
-		_k.cyl(Vector3(0, 0.42, -0.5), Vector3(0, 0.42, 0.5), 0.45, 0.45, Art.c("fold_wool") if i % 2 else Art.c("fold_wool_dark"), 9)
-		_k.ring(Vector3(0, 0.42, 0.2), Vector3.BACK, 0.46, 0.04, Art.c("fold_plum"), 12, 4)
+		FoldKit.bale(_k, 0.46, 0.56, Art.mat("fold_wool" if i % 2 else "fold_wool_dark", Art.CLOTH), Art.c("rope"))
 		_k.pop()
 	for i: int in 4:
 		_put(-155.5 + i * 1.6, 116.5 - i * 0.6, 0.35)

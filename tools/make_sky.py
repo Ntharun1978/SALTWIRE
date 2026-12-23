@@ -58,7 +58,7 @@ def volume():
     where = noise((NX, NX), 2.1, 2)
     tall = noise((NX, NX), 2.8, 2)
     shape = noise((NX, NY, NX), 2.0, 5, 12.0)
-    cover = smooth(0.54, 0.86, where)
+    cover = smooth(0.62, 0.90, where)
     height = 0.16 + 0.84 * smooth(0.25, 0.95, tall) * cover
     h = up[None, :, None] / height[:, None, :]
     profile = smooth(0.0, 0.06, up)[None, :, None] * (1 - smooth(0.35, 1.0, h))
@@ -126,7 +126,7 @@ def main():
     take = lambda m, p, q: map_coordinates(m, [p * n, q * n], order=1, mode="grid-wrap")
     warp = take(ice, a * 0.05 + 0.3, b * 0.05)
     veil = smooth(0.46, 0.95, take(ice, a * 0.045 + warp * 0.10, b * 0.16)) * (0.35 + 0.65 * take(comb, a * 0.05 + warp * 0.05, b * 0.42))
-    veil *= smooth(0.03, 0.25, y)[:, None] * 0.5
+    veil *= smooth(0.03, 0.25, y)[:, None] * 0.38
     total = cover + (1 - cover) * veil
     q = np.maximum(total, 1e-4)
     mix = lambda c, i: (c * cover + i * (1 - cover) * veil) / q

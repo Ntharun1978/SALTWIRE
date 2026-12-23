@@ -25,9 +25,9 @@ vec3 glint(vec3 n, vec3 view, vec3 to_light, vec3 light, float gloss) {
 	return light * (pow(s, tight) * (tight + 8.0) * 0.0045 * gloss);
 }
 
-// Shadows of the clouds, drifting over land and sea together. 1 is full sun.
-float under_clouds(vec2 xz, float t) {
-	vec2 p = xz * 0.0041 + t * vec2(0.0105, 0.0042);
+// Shadows of the clouds, moving over land and sea with the wind that moves the clouds themselves. 1 is full sun.
+float under_clouds(vec2 xz) {
+	vec2 p = (xz - sky_drift.xy) * 0.0041;
 	float heap = textureLod(paint, p, 0.0).r * 0.70 + textureLod(paint, p * 2.7 + 0.3, 0.0).r * 0.30;
-	return 1.0 - 0.52 * smoothstep(0.48, 0.70, heap);
+	return 1.0 - 0.52 * smoothstep(sky_drift.z, sky_drift.z + 0.15, heap);
 }

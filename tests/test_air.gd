@@ -88,3 +88,53 @@ func test_no_bank_of_mist_can_pale_a_ring_or_a_link() -> String:
 			bad.append("%s is drawn before the banks" % ring.name)
 	bot.stop()
 	return ", ".join(bad)
+
+
+func test_clouds_and_their_shadows_drift_together() -> String:
+	## Both read the same number, so this checks that it moves with the wind, and slows down with reduced motion.
+	await bot.start("air", ["Q_00"], Data.point("quay", "SPAWN"))
+	var bad: PackedStringArray = []
+	var air: SeaAir = App.world.sky.air
+	var gone: Array[Vector2] = []
+	for reduced: bool in [false, true]:
+		Settings.set_value("reduced_motion", reduced)
+		var from: Vector2 = air._clouds
+		await bot.frames(60)
+		gone.append(air._clouds - from)
+	Settings.set_value("reduced_motion", false)
+	if gone[0].length() <= 0.0 or absf(gone[0].angle_to(SeaAir.WIND)) > 0.01:
+		bad.append("moved %v, not with the wind %v" % [gone[0], SeaAir.WIND])
+	if gone[1].length() > gone[0].length() * 0.3:
+		bad.append("reduced motion still moves %.3f of %.3f m" % [gone[1].length(), gone[0].length()])
+	for file: String in ["paint.gdshaderinc", "sky_dome.gdshader"]:
+		var code: String = FileAccess.get_file_as_string("res://scripts/art/" + file)
+		if not code.contains("sky_drift"):
+			bad.append("%s does not follow the shared drift" % file)
+	bot.stop()
+	return ", ".join(bad)
+
+
+func test_the_festival_evening_keeps_its_own_sky() -> String:
+	## The air paints the sky all the time, so it must know the evening, and let go of it afterwards.
+	await bot.start("air", ["Q_00"], Data.point("quay", "SPAWN"))
+	var bad: PackedStringArray = []
+	var sky: SeaSky = App.world.sky
+	await bot.frames(5)
+	var day: Color = sky.dome.material_override.get_shader_parameter("top")
+	var evening: EveningSky = EveningSky.new(sky)
+	evening.set_evening(1.0)
+	sky._painted.clear()  # As when the air is still changing while the ending begins.
+	await bot.frames(30)
+	for part: MeshInstance3D in [sky.dome, sky.sea]:
+		for key: String in ["top", "middle_air", "low", "sun"]:
+			var want: Color = Art.c(EveningSky.DOME[key])
+			var got: Color = part.material_override.get_shader_parameter(key)
+			if not got.is_equal_approx(want):
+				bad.append("%s is %s in the evening, not %s" % [key, got.to_html(false), want.to_html(false)])
+	evening.set_evening(0.0)
+	await bot.frames(30)
+	var back: Color = sky.dome.material_override.get_shader_parameter("top")
+	if absf(back.r - day.r) + absf(back.g - day.g) + absf(back.b - day.b) > 0.03:
+		bad.append("the day sky came back as %s, not %s" % [back.to_html(false), day.to_html(false)])
+	bot.stop()
+	return ", ".join(bad)

@@ -79,6 +79,7 @@ func _process(_delta: float) -> void:
 	_mat.set_shader_parameter("night", depth)
 	if depth <= 0.001:
 		_day.clear()
+		App.world.sky._painted.clear()  # The sea has its colours of before the night: let the air paint it afresh.
 
 
 func _sea() -> ShaderMaterial:

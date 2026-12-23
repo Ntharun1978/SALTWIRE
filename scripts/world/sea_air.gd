@@ -4,12 +4,22 @@ extends Node
 ## and tells every shader once a frame through the global `air_...` numbers, see air.gdshaderinc.
 
 ## Numbers that fade from one place to the next.
-const FADED: Array[String] = ["density", "mist", "mist_m", "mist_at", "banks", "cards", "clear_m", "glow", "damp", "bounce", "ambient_power", "sun_power"]
-const DRIFT: Vector2 = Vector2(0.0016, 0.0007)
+const FADED: Array[String] = ["density", "mist", "mist_m", "mist_at", "banks", "cards", "clear_m", "glow", "damp", "bounce", "ambient_power", "sun_power", "sun_pitch", "sun_warm", "cloud_gap"]
+## Palette colours that fade as well: the island's key, and the sky colour used where it names none.
+const TONES: Dictionary = {"fog": "fog", "ambient": "ambient", "sun": "sun", "sky_top": "top", "sky_mid": "mid", "sky_low": "low"}
+## One wind moves clouds, their shadows and the banks of mist. Metres a second.
+const WIND: Vector2 = Vector2(3.7, 1.55)
+const BANK_SHARE: float = 0.0004
+## The shadows repeat after this many metres, see under_clouds(). A cloud roams 1300 m before it is replaced.
+const SHADE_REPEAT: float = 10.0 / 0.0041
+const ROAM: float = 1300.0
 
 var sky: SeaSky
 var now: Dictionary = {}
 var _drift: Vector2 = Vector2.ZERO
+var _clouds: Vector2 = Vector2.ZERO
+var _roamed: float = 0.22
+var _tones: Dictionary = {}
 var _calm: float = 0.0
 var _by_quest: Dictionary = {}
 
@@ -39,12 +49,21 @@ func breathe(at: Vector3, delta: float, room: Dictionary, k: float) -> void:
 	for id: String in FADED:
 		now[id] = lerpf(float(now.get(id, want[id])), float(want[id]), k)
 	var env: Environment = sky.env
-	env.fog_light_color = env.fog_light_color.lerp(Art.c(want["fog"]) if want.has("fog") else Art.sky("fog"), k)
+	for id: String in TONES:
+		var tone: Color = Art.c(want[id]) if want.has(id) else Art.sky(TONES[id])
+		_tones[id] = (_tones.get(id, tone) as Color).lerp(tone, k)
+	env.fog_light_color = _tones["fog"]
 	env.fog_density = now["density"]
-	env.ambient_light_color = env.ambient_light_color.lerp(Art.c(want["ambient"]) if want.has("ambient") else Art.sky("ambient"), k)
+	env.ambient_light_color = _tones["ambient"]
 	env.ambient_light_energy = now["ambient_power"]
 	sky.sun.light_energy = now["sun_power"]
-	_drift += DRIFT * delta * (1.0 - _calm)
+	sky.paint_sky(_tones, now["sun_pitch"])
+	var warm: float = now["sun_warm"]
+	sky.sun.light_color = (_tones["sun"] as Color) * Color(1.0, 1.0 - 0.17 * warm, 1.0 - 0.44 * warm)
+	var moved: Vector2 = WIND * delta * (1.0 - _calm)
+	_drift -= moved * BANK_SHARE
+	_clouds = (_clouds + moved).posmod(SHADE_REPEAT)
+	_roamed = fposmod(_roamed + moved.length() / ROAM, 1.0)
 
 
 func _thinned(want: Dictionary, by: Dictionary, share: float) -> Dictionary:
@@ -92,7 +111,8 @@ func _process(_delta: float) -> void:
 	var to_sun: Vector3 = sky.glow_from()
 	env.fog_sun_scatter = 0.0
 	RenderingServer.global_shader_parameter_set("air_haze", Vector4(haze.r, haze.g, haze.b, env.fog_density))
-	RenderingServer.global_shader_parameter_set("air_glow", Vector4(light.r, light.g, light.b, 0.0))
+	RenderingServer.global_shader_parameter_set("air_glow", Vector4(light.r, light.g, light.b, 1.0 if Settings.get_value("rich_detail") else 0.0))
 	RenderingServer.global_shader_parameter_set("air_sun", Vector4(to_sun.x, to_sun.y, to_sun.z, now["clear_m"]))
 	RenderingServer.global_shader_parameter_set("air_mist", Vector4(now["mist_at"], maxf(now["mist_m"], 0.5), now["mist"], now["banks"] if Settings.get_value("rich_detail") else 0.0))
+	RenderingServer.global_shader_parameter_set("sky_drift", Vector4(_clouds.x, _clouds.y, now["cloud_gap"], _roamed))
 	RenderingServer.global_shader_parameter_set("air_drift", Vector4(_drift.x, _drift.y, now["damp"], now["bounce"]))

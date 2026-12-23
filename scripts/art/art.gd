@@ -7,9 +7,11 @@ const BLOCK: float = 0.8
 const TILE: float = 0.7
 const PLASTER: float = 0.6
 const BRASS: float = 0.5
+const CLOTH: float = 0.4
 const BARK: float = 0.3
 const GLOW: float = 0.2
 const PAVING: float = 0.1
+const ROCK: float = 0.0
 const TEXTURES: Array[String] = ["paint", "water", "leaves", "blades", "clouds", "rock_tex", "grit_tex"]
 
 static var _mats: Dictionary = {}

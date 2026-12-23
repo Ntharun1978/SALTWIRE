@@ -27,7 +27,7 @@ void vertex() {
 	float t = TIME * (1.0 - calm);
 	float open = smoothstep(-0.6, -4.0, floor_at(wp.xz));
 	swell = sin(wp.x * 0.13 + wp.z * 0.06 + t * 0.95) * 0.55 + sin(wp.z * 0.21 - t * 1.25 + wp.x * 0.07) * 0.45;
-	open_sun = under_clouds(wp.xz, TIME);
+	open_sun = under_clouds(wp.xz);
 	float lowest = min(min(floor_at(wp.xz + vec2(26.0, 0.0)), floor_at(wp.xz - vec2(26.0, 0.0))), min(floor_at(wp.xz + vec2(0.0, 26.0)), floor_at(wp.xz - vec2(0.0, 26.0))));
 	surf = smoothstep(-1.6, -4.2, lowest);
 	VERTEX.y += swell * mix(0.05, 0.17, open);

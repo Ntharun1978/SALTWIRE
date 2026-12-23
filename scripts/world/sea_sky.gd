@@ -20,6 +20,7 @@ var plants: Array[GroundCover] = []
 ## Air of a large room Iri stands in, with the same keys as an island's `air`. Empty outdoors.
 var room: Dictionary = {}
 var _first: bool = true
+var _painted: Array = []
 var _calm: float = 0.0
 var _shore: PackedByteArray = []
 var _shore_size: Vector2i
@@ -29,7 +30,7 @@ var _shore_map: ImageTexture
 func _ready() -> void:
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(SUN_PITCH, SUN_YAW, 0)
-	sun.light_color = Color(1.0, 0.925, 0.80)
+	sun.light_color = Art.sky("sun")
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 78.0
 	sun.directional_shadow_split_1 = 0.26
@@ -55,6 +56,7 @@ func _ready() -> void:
 	for f: MeshInstance3D in [dome, sea]:
 		f.material_override.set_shader_parameter("middle_air", Art.sky("mid"))
 		f.material_override.set_shader_parameter("sun_dir", dir)
+	dome.material_override.set_shader_parameter("wind", SeaAir.WIND.normalized())
 	air = SeaAir.new(self)
 	add_child(air)
 	banks = MistBanks.new()
@@ -73,10 +75,10 @@ func _environment() -> void:
 	env.fog_light_color = Art.sky("fog")
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 5.0
-	env.tonemap_exposure = 1.12
+	env.tonemap_exposure = 1.0
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.06
+	env.adjustment_saturation = 1.14
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.03
@@ -136,6 +138,22 @@ func _sea_mesh() -> ArrayMesh:
 	var m: ArrayMesh = ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
+
+
+func paint_sky(tones: Dictionary, pitch: float) -> void:
+	## The colours of the air above this place and the height of its sun. Only what has changed is sent on.
+	var now: Array = [tones["sky_top"], tones["sky_mid"], tones["sky_low"], tones["sun"], snappedf(pitch, 0.02)]
+	if now == _painted:
+		return
+	_painted = now
+	sun.rotation_degrees = Vector3(now[4], SUN_YAW, 0)
+	for f: MeshInstance3D in [dome, sea]:
+		var m: ShaderMaterial = f.material_override
+		m.set_shader_parameter("top", now[0])
+		m.set_shader_parameter("middle_air", now[1])
+		m.set_shader_parameter("low", now[2])
+		m.set_shader_parameter("sun", now[3])
+		m.set_shader_parameter("sun_dir", sun.basis.z)
 
 
 func _apply_settings(_key: String) -> void:

@@ -47,6 +47,7 @@ static func window(k: MeshKit, at: Vector3, out: Vector3, w: float, h: float) ->
 	k.push(Transform3D(Basis.looking_at(-out), at))
 	k.box(Vector3.ZERO, Vector3(w + 0.16, h + 0.16, 0.05), Color(Art.c("hull_cream"), PLANK))
 	k.quad(Vector3(-w / 2, -h / 2, 0.04), Vector3(w / 2, -h / 2, 0.04), Vector3(w / 2, h / 2, 0.04), Vector3(-w / 2, h / 2, 0.04), Color(Art.c("bell_hearth"), GLASS))
+	k.box(Vector3(0, -h / 2 - 0.11, 0.07), Vector3(w + 0.3, 0.07, 0.17), Color(Art.c("hull_cream"), PLANK))
 	k.box(Vector3(0, 0, 0.045), Vector3(0.05, h, 0.02), Color(Art.c("wood_dark"), PLANK))
 	k.pop()
 
@@ -121,6 +122,13 @@ static func _gable(k: MeshKit, at: Vector3, wide: float, high: float, long: floa
 		else:
 			k.quad(a, m, rm, r0, roof)
 			k.quad(m, b, r1, rm, roof)
+		# Boards under the tiles, seen as a thick edge along the eaves.
+		var drop: Vector3 = Vector3(0, -0.17, 0)
+		var edge: Array[Vector3] = [a, m, b]
+		for i: int in 2:
+			var from: Vector3 = edge[i + 1] if s > 0.0 else edge[i]
+			var to: Vector3 = edge[i] if s > 0.0 else edge[i + 1]
+			k.quad(from + drop, to + drop, to, from, Color(Art.c("bell_timber"), PLANK))
 		k.beam(a, r0, 0.14, 0.18, Color(Art.c("hull_cream"), PLANK))
 		k.beam(b, r1, 0.14, 0.18, Color(Art.c("hull_cream"), PLANK))
 	var wx: float = x - 0.4
