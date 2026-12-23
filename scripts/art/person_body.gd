@@ -88,11 +88,14 @@ func _face(curve: float, girth: float) -> void:
 		face[key] = rng.randf_range(-0.9, 0.9) * (0.4 if child else 1.0)
 	if man < 0.5 and not child:
 		# Women: a finer jaw and brow and fuller lips.
-		face["male"] = -0.30
+		face["male"] = -0.40
+		face["child"] = {"young": 0.48, "adult": 0.36, "older": 0.15}.get(age, 0.3)
 		face["jaw"] = float(face["jaw"]) * 0.6 - 0.55
 		face["brow"] = float(face["brow"]) * 0.5 - 0.45
 		face["lips"] = float(face["lips"]) * 0.6 + 0.35
 		face["nose"] = float(face["nose"]) * 0.7 - 0.25
+	elif age == "young":
+		face["child"] = 0.20
 	face["hook"] = maxf(face["hook"], 0.0) * (0.4 + 0.6 * man)
 	face["lid"] = maxf(face["lid"], 0.0)
 	var own: Dictionary = look.get("face", {})

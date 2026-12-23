@@ -64,7 +64,7 @@ def weave():
     slub_u = rng.random(n)[np.floor(X * n).astype(int) % n]
     slub_v = rng.random(n)[np.floor(Y * n).astype(int) % n]
     h = h * (0.8 + 0.3 * np.where(over > 0, slub_u, slub_v)) + 0.12 * noise(0.4, 60)
-    tone = 0.36 + 0.20 * unit(h) + 0.10 * np.where(over > 0, slub_u, slub_v) + 0.14 * (noise(1.8, 1) - 0.5)
+    tone = 0.36 + 0.20 * unit(h) + 0.05 * np.where(over > 0, slub_u, slub_v) + 0.16 * (noise(1.8, 1) - 0.5) + 0.02
     return layer(gaussian_filter(h, 0.7, mode='wrap'), tone, h, 1.7)
 
 
@@ -88,7 +88,7 @@ def twill():
     t = np.abs(np.sin(np.pi * X * n * 1.0 + 0.4)) ** 0.5
     thread = rng.random(n * 2)[np.floor(X * n * 2).astype(int)]
     h = h * 0.8 + 0.25 * t + 0.15 * noise(0.4, 60)
-    tone = 0.34 + 0.16 * unit(h) + 0.16 * thread + 0.20 * (noise(1.7, 1) - 0.5)
+    tone = 0.385 + 0.16 * unit(h) + 0.07 * thread + 0.20 * (noise(1.7, 1) - 0.5)
     return layer(gaussian_filter(h, 0.7, mode='wrap'), tone, h, 1.5)
 
 

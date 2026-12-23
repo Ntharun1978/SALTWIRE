@@ -76,3 +76,35 @@ func people_row() -> void:
 		m.play(_env("CLIP", "idle"))
 	for i: int in 40:
 		await get_tree().physics_frame
+
+
+func people_faces() -> void:
+	## SETS="male=1;male=-0.3,child=0.3" HAIRS="hair_short,hair_bun": the town head with different faces, side by side.
+	var at: PackedFloat64Array = _env("LOOK", "0,1.475,0,16").split_floats(",")
+	await _scene(Vector3(at[0], at[1], at[2] - 1.6), Vector3(at[0], at[1], at[2]), at[3])
+	var sets: PackedStringArray = _env("SETS", ";male=1").split(";")
+	var hairs: PackedStringArray = _env("HAIRS", "").split(",")
+	var skins: PackedStringArray = _env("SKIN", "skin_c").split(",")
+	for i: int in sets.size():
+		var faces: Dictionary = {}
+		for q: String in sets[i].split(",", false):
+			faces[q.get_slice("=", 0)] = q.get_slice("=", 1).to_float()
+		var skin: Color = Art.c(skins[i % skins.size()])
+		var c: Dictionary = {"skin": skin, "iris": Art.c("wood_dark"), "hair": Art.c("hair"), "beard": Art.c("hair"), "band": Art.c("leather"), "hat": Art.c("sand"), "brow": Art.c("hair"), "lash": Art.c("hair"), "mouth": Color("#3a1414"), "teeth": Color("#d8d0c0")}
+		var ids: Array = ["head"]
+		if hairs[i % hairs.size()] != "":
+			ids.append_array(hairs[i % hairs.size()].split("+"))
+		_loose(ids, c, faces, Vector3(((sets.size() - 1) / 2.0 - i) * _env("SPAN", "0.21").to_float(), 1.36, 0), _env("YAW", "-20").to_float())
+
+
+func people_iri() -> void:
+	## LOOK="x,y,z,fov" YAW="0,180" SPAN=0.8 HOLD=shuttle
+	var at: PackedFloat64Array = _env("LOOK", "0,0.85,0,24").split_floats(",")
+	await _scene(Vector3(at[0], at[1] + 0.12, at[2] - 4.4), Vector3(at[0], at[1], at[2]), at[3])
+	var yaw: PackedFloat64Array = _env("YAW", "0,40,90,180").split_floats(",")
+	for i: int in yaw.size():
+		var t: int = Time.get_ticks_usec()
+		var m: Node3D = studio._iri(Vector3(((yaw.size() - 1) / 2.0 - i) * _env("SPAN", "0.85").to_float(), 0, 0), yaw[i], _env("HOLD", "shuttle"))
+		print("iri ", (m.get("model") as Node).get_meta("triangles"), " triangles, ", (Time.get_ticks_usec() - t) / 1000.0, " ms")
+	for i: int in 20:
+		await get_tree().physics_frame

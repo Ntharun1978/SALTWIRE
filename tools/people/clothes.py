@@ -204,7 +204,7 @@ def hip_x(g):
     return LEG_X
 
 
-def trousers(ease=(9.0, 11.0, 15.0), low=95.0, folds=LEG_FOLDS, crease=False):
+def trousers(ease=(8.0, 8.0, 9.0), low=95.0, folds=LEG_FOLDS, crease=False):
     """`ease` at the thigh, the knee and the hem."""
     def field(g, fine):
         body = Figure(**g)

@@ -114,7 +114,7 @@ class Head:
 
     def _neck(self, q, d):
         g = self.g
-        r = 43.0 + 9.5 * g['male'] + 9 * g['heavy'] - 7 * g['child'] - 1.5 * g['old']
+        r = 40.5 + 11.0 * g['male'] + 9 * g['heavy'] - 7 * g['child'] - 1.5 * g['old']
         n = rod(q * np.array([1.0, 1, 0.97], np.float32), [0, 44, -20], [0, -100, -27], r - 1.5, r + 4)
         n = smin(n, chain(q, [[54, 74, -26], [35, 0, -4], [11, -84, 20]], [9, 7.5 + g['male'], 6], 14), 26)
         n = smin(n, rod(q, [18, 100, -56], [30, -115, -58], 18 + 6 * g['male'], 24 + 6 * g['male']), 26)
