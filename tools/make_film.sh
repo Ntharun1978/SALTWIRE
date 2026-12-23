@@ -6,7 +6,7 @@ mkdir -p build/film; cd "$(dirname "$0")/.." || exit 1
 all="title town run way sail rainroot hem mother ray light moves bellwake registrar"
 scenes=${*:-$all}
 for s in $scenes; do
-	timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-method mobile --write-movie "build/film/$s.avi" --fixed-fps 30 \
+	timeout 3000 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-method mobile --write-movie "build/film/$s.avi" --fixed-fps 30 \
 		--script res://tests/reel.gd -- "$s" > "build/film/$s.txt" 2>&1
 	rm -f build/film/"$s"-*.mp4
 	i=0

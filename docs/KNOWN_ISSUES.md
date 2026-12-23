@@ -9,3 +9,5 @@
 | The title screen makes about 500 interface draw calls | Always | It is a paper theatre of many small pieces, and nothing else is drawn there | Bake it into fewer pieces if a phone struggles |
 | `tools/shots.sh` sometimes does not exit after its pictures are written | Now and then, on the software renderer | Only the picture tool does this. The pictures are complete | Stop it by hand or with `timeout` |
 | Pictures were judged on a software renderer | Always | Colours, haze and shadows may look a little different on a phone's own chip | Compare a phone screenshot with `build/shots` |
+| Tree crowns look like leaf cards up close | Always, within a few metres | Crowns have dark hearts, sunlit tops and a tone per tree, but each leaf cluster is a flat card | More geometry near the camera, if a phone has room for it |
+| The first way of a session takes a moment | Up to 2.2 s on the build machine | The first search also loads the samples of every island. It runs beside the game, so nothing stops | Load them while the title screen is up |

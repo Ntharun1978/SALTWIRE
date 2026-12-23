@@ -53,6 +53,8 @@ func test_slow_picture_lowers_the_detail_once() -> String:
 	var grass: MultiMesh = App.world.sky.plants[0]._kinds[0].multimesh
 	if grass.visible_instance_count >= grass.instance_count / 2.0:
 		bad.append("the grass is not thinner")
+	if get_tree().root.msaa_3d != Viewport.MSAA_DISABLED:
+		bad.append("the edges are still smoothed")
 	pace.free()
 	Engine.max_fps = was_max
 	Settings.set_value("rich_detail", true)

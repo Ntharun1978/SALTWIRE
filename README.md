@@ -7,7 +7,7 @@ built with Godot 4.8 and typed GDScript. All models, textures, sounds and music 
 techniques, nine bosses, eight side stories, three endings and the changed world after each. The four middle islands can be
 played in any order. It needs no network, account or permission except vibration.
 
-**State.** Version 0.9.1, a release candidate for testing. Automated players finish it from the first scene to the credits.
+**State.** Version 0.10.0, a release candidate for testing. Automated players finish it from the first scene to the credits.
 No person has played it yet, and it has never run on a phone.
 
 - [Controls](docs/CONTROLS.md)

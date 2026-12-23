@@ -160,6 +160,8 @@ func _apply_settings(_key: String) -> void:
 	sun.shadow_enabled = Settings.get_value("shadows")
 	var rich: bool = Settings.get_value("rich_detail")
 	sun.directional_shadow_max_distance = 78.0 if rich else 46.0
+	# Four samples or none: every phone chip has those two, and some lack the step between.
+	App.get_tree().root.msaa_3d = Viewport.MSAA_4X if rich else Viewport.MSAA_DISABLED
 	for p: GroundCover in plants:
 		p.thin(1.0 if rich else 0.45)
 	_calm = 0.8 if Settings.get_value("reduced_motion") else 0.0
