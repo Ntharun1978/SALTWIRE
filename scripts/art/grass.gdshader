@@ -35,7 +35,10 @@ void vertex() {
 	open_sun = under_clouds(xz);
 	float gleam = clamp(wind(xz, t).x * 0.55, 0.0, 0.5);
 	float vary = fract(seed.w * 23.1);
-	tone = mix(tone * 0.62, mix(tone, turf_sun, 0.06 + 0.24 * vary + gleam * 0.3) * (0.90 + 0.28 * vary), smoothstep(0.0, 0.8, tall));
+	// Neighbours differ: some tufts are cool and dark, some yellowed.
+	float kin = fract(seed.w * 57.3);
+	tone *= mix(vec3(0.74, 0.86, 0.92), vec3(1.10, 1.03, 0.72), kin) * (0.84 + 0.26 * fract(seed.w * 131.9));
+	tone = mix(tone * 0.56, mix(tone, turf_sun, 0.06 + 0.24 * vary + gleam * 0.3) * (0.90 + 0.28 * vary), smoothstep(0.0, 0.8, tall));
 	// Four tufts lie side by side in the picture.
 	UV = vec2((UV.x + floor(fract(seed.w * 91.7) * 4.0)) * 0.25, 1.0 - tall);
 	haze = air(CAMERA_POSITION_WORLD, at);
@@ -50,7 +53,7 @@ void fragment() {
 	vec4 blade = texture(blades, UV);
 	ALPHA = blade.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.36;
-	ALBEDO = mix(tone, turf_pale * 0.8, blade.g * 0.42) * (0.36 + 1.05 * blade.r);
+	ALBEDO = mix(tone, turf_pale * 0.8, blade.g * 0.30) * (0.36 + 1.05 * blade.r);
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL; // Undo the engine's flip: both faces share the soft normal.
 	}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Surfaces with real grain: broken rock, trodden grit, and tufts of grass. Run by hand; the PNGs are committed.
 
-python3 tools/make_ground_textures.py     writes assets/textures/{rock_tex,grit_tex,blades}.png
+python3 tools/make_ground_textures.py     writes assets/textures/{rock_tex,grit_tex,blades}.png; with the word `blades` only the last
 Needs numpy, scipy and Pillow. Nothing is downloaded: rock is split and worn noise, grit is thousands of pebbles laid on each
 other, grass is drawn blade by blade.
 
@@ -123,13 +123,14 @@ def grit():
 def blades():
     """Four tufts side by side. R light along the blade, G dry share, A cut-out."""
     w, hgt, s = 256, 256, 4
+    rng = np.random.default_rng(78)  # Its own, so that the grass can change without the rock.
     tiles = []
     for kind in range(4):
         shade = Image.new("L", (w * s, hgt * s), 0)
         dry = Image.new("L", (w * s, hgt * s), 0)
         cut = Image.new("L", (w * s, hgt * s), 0)
         ds, dd, dc = ImageDraw.Draw(shade), ImageDraw.Draw(dry), ImageDraw.Draw(cut)
-        count = [74, 64, 52, 68][kind]
+        count = [128, 112, 92, 118][kind]
         for i in range(count):
             q = i / count
             x0 = w / 2 + rng.normal(0, 42)
@@ -137,8 +138,8 @@ def blades():
             tall = hgt * float(np.clip(rng.normal(0.62, 0.17), 0.26, 0.96)) * (1 - 0.25 * abs(x0 - w / 2) / (w / 2))
             fall = (x0 - w / 2) * 0.55 + rng.normal(0, 26)
             fall = float(np.clip(fall, -(x0 - 6), w - 6 - x0))
-            wide = rng.uniform(3.0, 5.6) * (1.3 if kind == 2 else 1.0)
-            lite = 0.42 + 0.50 * q + rng.normal(0, 0.05)
+            wide = rng.uniform(1.7, 3.3) * (1.3 if kind == 2 else 1.0)
+            lite = 0.42 + 0.50 * q + rng.normal(0, 0.10)
             brown = max(0.0, rng.normal(0.18, 0.22))
             steps = 9
             row = []
@@ -169,6 +170,8 @@ def blades():
 
 
 if __name__ == "__main__":
-    rock()
-    grit()
+    import sys
+    if "blades" not in sys.argv:
+        rock()
+        grit()
     blades()
