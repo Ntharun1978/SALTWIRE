@@ -202,8 +202,6 @@ func _on_scene(id: String) -> void:
 # Where next
 
 func goal(id: String) -> Variant:
-	if world.region_now != "B" and not id.begins_with("S_") and world.player.skiff == null and Geo.flat_distance(world.player.global_position, Vector3.ZERO) < 150.0:
-		return world.skiff.global_position
 	match id:
 		"Q_B1":
 			if step() == 0:
@@ -213,9 +211,9 @@ func goal(id: String) -> Variant:
 			return at("WINDOW_IN")
 		"B_MB": return at("MB_ARENA")
 		"Q_B2": return bowls.goal()
-		"B_GB": return at("GB_ARENA") if world.player.global_position.y > 22.0 else at("POST_B1")
+		"B_GB": return at("GB_ARENA") if world.story.height_on("B") > 22.0 else at("POST_B1")
 		"Q_B3":
-			if world.player.global_position.y > 22.0:
+			if world.story.height_on("B") > 22.0:
 				return at("RAMP_TOP")
 			return at("TABLE") if not Dialogue.heard("B3_LAUGH") else _roll.global_position
 	return side.goal(id)

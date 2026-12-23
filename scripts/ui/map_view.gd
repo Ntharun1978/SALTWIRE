@@ -20,6 +20,7 @@ var _touches: Dictionary = {}
 ## Coasts and the ripples around them, in world metres, worked out once.
 var _coasts: Array[Dictionary] = []
 var _taken: Array[Rect2] = []
+var _fit_soon: bool = false
 
 
 func _ready() -> void:
@@ -36,6 +37,10 @@ func _ready() -> void:
 	var lines: Array[PackedVector3Array] = App.world.map_outlines()
 	for i: int in lines.size():
 		_add_coast(lines[i], ids[i] if i < ids.size() else "")
+	App.world.nav.found.connect(func(id: String) -> void:
+		if id == "" and _fit_soon:
+			fit_way()
+		queue_redraw())
 
 
 func view() -> Array:
@@ -75,6 +80,23 @@ func home() -> void:
 		queue_redraw()
 
 
+func fit_way() -> void:
+	## Shows the whole way to the followed letter, or as much as fits. Waits for it while it is being looked up.
+	var r: WayRoute = App.world.nav.route
+	_fit_soon = r == null or not r.is_real()
+	var box: Rect2 = Rect2(_flat(App.world.player.global_position), Vector2.ZERO)
+	if App.world.tracked_point() is Vector3:
+		box = box.expand(_flat(App.world.tracked_point()))
+	if not _fit_soon:
+		for p: Vector3 in r.points:
+			box = box.expand(_flat(p))
+	# The zoom buttons cover the left edge, so the way keeps clear of them.
+	var room: Vector2 = (size - Vector2(170, 90)).max(Vector2(60, 60))
+	_scale = clampf(minf(room.x / maxf(box.size.x, 1.0), room.y / maxf(box.size.y, 1.0)), FAR, 1.1)
+	_centre = box.get_center() - Vector2(26.0, 0.0) / _scale
+	queue_redraw()
+
+
 # Drawing
 
 func _draw() -> void:
@@ -88,10 +110,12 @@ func _draw() -> void:
 	var put: Transform2D = Transform2D(0.0, Vector2(_scale, _scale), 0.0, size / 2.0 - _centre * _scale)
 	for c: Dictionary in _coasts:
 		_draw_coast(c, put, ink)
+	_draw_paths(put, ink)
 	_draw_lanes(ink)
 	if not Ui.strong():
 		InkBox.grain(get_canvas_item(), Rect2(Vector2.ZERO, size), 0.8)
 	_draw_silhouettes(ink)
+	RouteInk.draw(self, App.world.nav.route, to_screen, App.world.nav.done_m)
 	for c: Dictionary in _coasts:
 		if c["id"] != "" and _scale < 0.75:
 			_name(put * (c["mid"] as Vector2), Data.text("region_" + str(c["id"])), 15, ink, Ui.capitals(800))
@@ -156,7 +180,23 @@ func _line(pts: PackedVector2Array, tone: Color, width: float) -> void:
 	draw_polyline(pts, tone, width, true)
 
 
+func _draw_paths(put: Transform2D, ink: Color) -> void:
+	## The trodden paths of each island, from close enough to be of use.
+	if _scale < 0.2:
+		return
+	for id: String in App.world.regions:
+		var area: String = Data.area_of(id)
+		var o: Vector2 = _flat(Data.origin(area))
+		for t: Dictionary in Dressing.block(area).get("paths", []):
+			var line: PackedVector2Array = []
+			for e: Array in t["p"]:
+				line.append(put * (o + Vector2(e[0], -e[1])))
+			draw_polyline(line, Color(ink, 0.3), clampf(float(t["w"]) * _scale, 1.0, 3.0), true)
+
+
 func _draw_lanes(ink: Color) -> void:
+	# A drawn way matters more than the lanes, so they step back.
+	var faint: float = 0.3 if App.world.nav.has_way() else 0.6
 	for lane: Array in SeaChart.lanes():
 		var a: Variant = SeaChart.centre(lane[0])
 		var b: Variant = SeaChart.centre(lane[1])
@@ -171,7 +211,7 @@ func _draw_lanes(ink: Color) -> void:
 			var t: float = i / float(n)
 			var at: Vector2 = from.lerp(to, t) + bow * sin(t * PI)
 			if i % 2 == 1:
-				draw_line(last, at, Color(ink, 0.6), 1.6, true)
+				draw_line(last, at, Color(ink, faint), 1.6, true)
 			last = at
 		var words: String = SeaChart.lane_name(lane[0], lane[1])
 		if words != "" and _scale > 0.22:
@@ -194,6 +234,7 @@ func _draw_silhouettes(ink: Color) -> void:
 
 
 func _draw_marks(ink: Color) -> void:
+	_name(to_screen(App.world.player.global_position), Data.text("you_here"), 13, ink, Ui.font(true), true)
 	for id: String in Travel.posts():
 		var p: Vector2 = to_screen(Travel.pad(id))
 		var on: bool = QuestBook.has_post(id)

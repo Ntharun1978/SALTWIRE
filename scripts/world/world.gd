@@ -9,6 +9,7 @@ var sky: SeaSky
 var fights: EncounterDirector
 var story: StoryDirector
 var tuck: Node3D
+var nav: Navigator
 var pin: Variant = null
 var photo_mode: bool = false
 var region_now: String = "H"
@@ -74,6 +75,9 @@ func _people() -> void:
 	story = StoryDirector.new()
 	story.world = self
 	add_child(story)
+	nav = Navigator.new()
+	nav.world = self
+	add_child(nav)
 	if OS.has_feature("mobile"):
 		add_child(Pace.new())
 	var film: Film = Film.new()

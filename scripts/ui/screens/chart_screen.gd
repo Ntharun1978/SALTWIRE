@@ -3,9 +3,15 @@ extends GameScreen
 
 const TABS: Array[String] = ["map", "letters", "gear", "people"]
 
+## Whether "Where next" is folded away. It stays as the player left it for the rest of the session.
+static var _folded: bool = false
+
 var tab: String = "map"
 var _side: VBoxContainer
 var _map: Control
+var _scroll: ScrollContainer
+var _unfold: Button
+var _order: Array[String] = []
 
 
 func build() -> void:
@@ -52,7 +58,7 @@ func _build_map() -> Control:
 	var before: Array = _map.view() if is_instance_valid(_map) else []
 	_map = preload("res://scripts/ui/map_view.gd").new()
 	_map.keep = before
-	Ui.grow(_map, 2.1)
+	Ui.grow(_map, 1.35 if narrow(600.0) else 2.0)
 	_map.picked.connect(_on_pick)
 	h.add_child(_map)
 	var tools: Array = [["plus", func() -> void: _map.zoom(1.35)], ["minus", func() -> void: _map.zoom(0.74)], ["track", func() -> void: _map.home()]]
@@ -62,15 +68,58 @@ func _build_map() -> Control:
 			b.get_theme_stylebox(state).set_content_margin_all(8)
 		_map.add_child(b)
 		b.position = Vector2(12, 12 + i * 56)
+	# Settled once, so the list does not jump under a finger when another letter is chosen.
+	_order = NavBar.open_letters()
 	_side = Ui.column(8)
-	h.add_child(Ui.grow(Ui.scroll(_side)))
+	_scroll = Ui.scroll(_side)
+	h.add_child(Ui.grow(_scroll))
+	_unfold = Ui.button(Data.text("where_next"), _fold.bind(false), 15, "paper", "flag")
+	_map.add_child(_unfold)
+	_map.resized.connect(_seat_unfold)
 	_on_pick("", "")
+	_fold(_folded)
 	return h
+
+
+func _fold(away: bool) -> void:
+	var on: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var had: bool = on != null and _scroll.is_ancestor_of(on)
+	_folded = away
+	_scroll.visible = not away
+	_unfold.visible = away
+	_seat_unfold()
+	if away and had:
+		_unfold.grab_focus()
+	elif not away and _shown:
+		focus_letter()
+
+
+func _seat_unfold() -> void:
+	_unfold.size = _unfold.get_combined_minimum_size()
+	_unfold.position = Vector2(_map.size.x - _unfold.size.x - 12.0, 12.0)
+
+
+func focus_letter() -> void:
+	## Keys and gamepad go straight to the letter that is followed.
+	if App.router.mode == "touch":
+		return
+	for b: Node in _side.find_children("*", "Button", true, false):
+		if b.get_meta("letter", "") == QuestBook.tracked() and b.is_inside_tree():
+			b.grab_focus()
+
+
+func _follow(_id: String) -> void:
+	_map.fit_way()
+	_on_pick("", "")
+	focus_letter()
 
 
 func _on_pick(kind: String, id: String) -> void:
 	for c: Node in _side.get_children():
+		_side.remove_child(c)
 		c.queue_free()
+	if kind != "" and _folded:
+		_fold(false)
 	var pres: Dictionary = Data.file("presentation_r1")
 	match kind:
 		"post": _show_post(id, pres["posts"][id])
@@ -83,7 +132,9 @@ func _on_pick(kind: String, id: String) -> void:
 		"spot":
 			_side.add_child(Ui.note(Data.text("empty_spot"), 16))
 			_side.add_child(Ui.button(Data.text("place_pin"), _pin.bind(_map.spot), 15, "main", "pin"))
-		_: _show_goal()
+		_: _show_letters()
+	if kind != "":
+		_side.add_child(Ui.button(Data.text("where_next"), _on_pick.bind("", ""), 15, "paper", "back"))
 	if _shown:
 		Motion.stagger(_side, 0, Vector2(10, 0))
 
@@ -109,15 +160,11 @@ func _show_post(id: String, post: Dictionary) -> void:
 		_side.add_child(Ui.button(Data.text("place_pin"), _pin.bind(Travel.pad(id)), 15, "paper", "pin"))
 
 
-func _show_goal() -> void:
-	var id: String = QuestBook.tracked()
-	if id != "":
-		_side.add_child(Ui.title(LetterText.title(id), 20))
-		_side.add_child(Ui.note(App.world.objective_text() if App.world != null else _next_step(), 16))
-		_side.add_child(ThreadRule.make(0.3))
-	if App.world != null and App.world.pin is Vector3:
-		_side.add_child(Ui.button(Data.text("clear_pin"), _pin.bind(null), 15, "paper", "pin"))
-	_side.add_child(Ui.soft(Data.text("map_help"), 14))
+func _show_letters() -> void:
+	var bar: NavBar = NavBar.make(narrow(800.0), _order)
+	bar.chosen.connect(_follow)
+	bar.shut.connect(_fold.bind(true))
+	_side.add_child(bar)
 
 
 func _next_step() -> String:

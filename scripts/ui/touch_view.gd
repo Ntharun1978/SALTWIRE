@@ -52,8 +52,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_top_buttons(p: Vector2) -> bool:
-	var s: Rect2 = App.safe_rect()
-	return p.y < 60.0 and p.x > s.end.x - 112.0
+	return App.hud != null and App.hud.status.holds(p)
 
 
 func _process(delta: float) -> void:
