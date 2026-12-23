@@ -25,7 +25,8 @@ const PARENT: Array[int] = [-1, HIPS, SPINE, CHEST, NECK,
 const ARM_SLOPE: float = 0.66
 ## Default measures in metres. A look can override any of them.
 const DIMS: Dictionary = {"hip_y": 0.85, "hip_x": 0.082, "spine": 0.11, "chest": 0.15, "neck": 0.196, "head": 0.054,
-	"shoulder_x": 0.134, "shoulder_y": 0.128, "upper": 0.235, "fore": 0.205, "thigh": 0.375, "shin": 0.385, "toe": 0.115}
+	"shoulder_x": 0.134, "shoulder_y": 0.128, "upper": 0.235, "fore": 0.205, "thigh": 0.375, "shin": 0.385, "toe": 0.115,
+	"eye_y": 0.125, "lip_y": 0.0635}
 
 var dims: Dictionary = {}
 var rest: PackedVector3Array = []
@@ -73,10 +74,10 @@ func _place_bones() -> void:
 		_leg_frame[s] = _frame(Vector3.DOWN, Vector3.DOWN.cross(Vector3(0, 0, -1))).inverse()
 		_hand_frame[s] = _frame(f, Vector3(0, 0, -1)).inverse()
 	var h: Vector3 = rest[HEAD]
-	rest[EYES] = h + Vector3(0, 0.125, 0)
+	rest[EYES] = h + Vector3(0, d["eye_y"], 0)
 	rest[GAZE] = rest[EYES]
 	rest[BROWS] = h + Vector3(0, 0.155, 0)
-	rest[MOUTH] = h + Vector3(0, 0.050, -0.085)
+	rest[MOUTH] = h + Vector3(0, d["lip_y"], -0.085)
 	rest[BUN] = h + Vector3(0, 0.245, 0.055)
 	rest[LOCKS] = h + Vector3(0, 0.20, 0)
 	rest[SIDE] = rest[HIPS] + Vector3(-0.15, 0.08, 0.02)

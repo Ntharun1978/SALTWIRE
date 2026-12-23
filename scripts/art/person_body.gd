@@ -1,25 +1,39 @@
 class_name PersonBody
 extends RefCounted
-## Builds one townsperson from a look in data/people_looks_r1.json, as a single skinned mesh.
+## Dresses one townsperson from a look in data/people_looks_r1.json, as a single skinned mesh.
+## The pieces are sculpted by tools/make_people.py; here they are chosen, bent to the person's build, painted and joined.
 
-## Height, half width, front and back for a straight and for a curved figure.
-const STRAIGHT: Array = [[0.800, 0.124, 0.086, 0.094], [0.850, 0.134, 0.093, 0.102], [0.910, 0.131, 0.093, 0.092], [0.985, 0.127, 0.092, 0.082], [1.060, 0.134, 0.098, 0.086], [1.130, 0.145, 0.105, 0.092], [1.190, 0.149, 0.097, 0.094], [1.235, 0.138, 0.076, 0.084], [1.265, 0.105, 0.060, 0.070], [1.290, 0.070, 0.050, 0.057], [1.312, 0.050, 0.044, 0.047]]
-const CURVED: Array = [[0.800, 0.132, 0.088, 0.104], [0.850, 0.150, 0.098, 0.116], [0.910, 0.140, 0.092, 0.102], [0.985, 0.112, 0.081, 0.076], [1.060, 0.121, 0.092, 0.080], [1.130, 0.133, 0.115, 0.088], [1.190, 0.135, 0.098, 0.088], [1.235, 0.124, 0.071, 0.078], [1.265, 0.094, 0.055, 0.064], [1.290, 0.062, 0.046, 0.052], [1.312, 0.044, 0.040, 0.043]]
+## Which pieces make up each kind of top: trunk, hem, collar and front.
+const TOPS: Dictionary = {
+	"shirt": ["trunk_thin", "", "collar_shirt", "front_shirt"],
+	"tunic": ["trunk_thin", "hem_tunic", "collar_band", ""],
+	"dress": ["trunk_thin", "hem_dress", "collar_band", ""],
+	"jumper": ["trunk_thick", "hem_shirt", "collar_knit", ""],
+	"jacket": ["trunk_thick", "hem_jacket", "collar_coat", "front_buttons"],
+	"coat": ["trunk_thick", "hem_coat", "collar_coat", "front_buttons"],
+}
+const STUFF: Dictionary = {"shirt": SkinKit.CLOTH, "tunic": SkinKit.CLOTH, "dress": SkinKit.CLOTH, "jumper": SkinKit.WOOL, "jacket": SkinKit.TWILL, "coat": SkinKit.WOOL}
+## The most triangles one person may have.
+const MOST: int = 10000
+const SHOULDER: float = 0.134
+## Where the right wrist of the sculpted pieces rests.
+const WRIST: Vector3 = Vector3(0.40380, 0.89045, 0.012)
 
 var kit: SkinKit = SkinKit.new()
 var rig: HumanRig
-var part: HumanParts
 var look: Dictionary
-var torso: Array = []
 var skin: Color
-var girth: float
 var child: bool
+## How much of each change of shape this person's clothes and face take.
+var build_shape: Dictionary = {}
+var face: Dictionary = {}
+var broad: float
+var paint: Dictionary = {}
 
 
 func _init(l: Dictionary) -> void:
 	look = l
 	child = l.get("age", "adult") == "child"
-	girth = l.get("girth", 1.0)
 	skin = Art.c(l.get("skin", "skin_c"))
 
 
@@ -29,252 +43,161 @@ func tint(key: String, other: String) -> Color:
 
 
 func head_scale() -> float:
-	return 1.42 if child else 1.04
+	# A woman's face is shorter from brow to chin. Slightly larger, it is the same share of her body as a man's: about 1 to 7.5.
+	return 1.36 if child else lerpf(1.0, 1.02, smoothstep(0.25, 0.75, float(look.get("curve", 0.5))))
 
 
 func build() -> HumanRig:
-	var broad: float = float(look.get("shoulders", 1.0)) * lerpf(1.10, 0.98, look.get("curve", 0.5)) * lerpf(1.0, girth, 0.5) * (0.92 if child else 1.0)
-	rig = HumanRig.make({"shoulder_x": 0.136 * broad, "hip_x": 0.080 * lerpf(1.0, girth, 0.5)})
-	part = HumanParts.new(kit, rig)
-	_measure(broad)
+	var curve: float = 0.42 if child else float(look.get("curve", 0.5))
+	var girth: float = float(look.get("girth", 1.0)) * (0.86 if child else 1.0)
+	broad = minf(lerpf(1.0, look.get("shoulders", 1.0), 0.7) * lerpf(1.08, 0.97, curve) * lerpf(1.0, girth, 0.2) * (0.92 if child else 0.97), 1.17)
+	build_shape = {"curve": (curve - 0.5) * 2.0, "girth": (girth - 1.0) / 0.25, "belly": float(look.get("belly", 0.0)) / 0.04, "broad": (broad - 1.0) / 0.18}
+	# Lids and lips turn about points that must lie on the eyes and the mouth of a larger head too.
+	# The head sits a little lower on the shoulders than Iri's, so that a third of its height shows as neck.
+	var low: float = 0.0 if child else lerpf(0.008, 0.016, curve)
+	rig = HumanRig.make({"neck": float(HumanRig.DIMS["neck"]) - low, "shoulder_x": SHOULDER * broad, "eye_y": float(HumanRig.DIMS["eye_y"]) * head_scale(), "lip_y": float(HumanRig.DIMS["lip_y"]) * head_scale()})
+	kit.lod_share = 0.82
+	_paints()
+	_face(curve, girth)
 	_head()
-	_mark("head")
-	_clothes()
-	_mark("clothes")
-	for s: int in 2:
-		_legs(s)
-	_mark("legs")
-	for s: int in 2:
-		_sleeve(s)
-	_mark("arms")
-	if look.get("apron", "") != "":
-		_apron()
-	if look.get("belt", "") != "":
-		_belt()
-	if look.get("scarf", "") != "":
-		_scarf()
-	PersonProps.new(self).add(look.get("prop", ""))
-	if look.get("badge", "") == "fish":
-		PersonProps.new(self).fish_badge()
-	_mark("extras")
+	_top()
+	_arms()
+	_legs()
+	_extras()
+	# Only a few people wear everything at once. What shows least on them is simplified first.
+	for id: String in ["seat", "trunk_thick", "trunk_thin", "scarf", "belt_over", "front_buttons", "scarf_end"]:
+		kit.spare(id, MOST)
 	return rig
 
 
-func _mark(part_name: String) -> void:
-	if OS.has_environment("COUNT_TRIS"):
-		print("  ", part_name, " ends at ", kit.triangles())
+func _paints() -> void:
+	var top: Color = tint("top_colour", "slate")
+	var trim: Color = tint("trim", look.get("top_colour", "slate"))
+	var has_trim: bool = look.has("trim")
+	var hair: Color = tint("hair_colour", "hair")
+	# Hair in sunlight looks paler and brighter than a flat swatch of the same colour.
+	if look.get("hair_colour", "") == "hair_grey":
+		hair = hair.darkened(0.22)
+	elif look.get("hair_colour", "") == "hair_red":
+		hair = hair.darkened(0.30).lerp(Color(0.25, 0.19, 0.16), 0.30)
+	var boot: Color = tint("boots", "leather")
+	paint = {
+		"skin": skin, "hand": tint("gloves", "leather") if look.get("gloves", "") != "" else skin, "iris": tint("iris", "wood_dark"),
+		"hair": hair, "lash": Art.c("hair").lerp(hair, 0.3), "brow": tint("beard_colour", look.get("hair_colour", "hair")).darkened(0.15).lerp(skin, 0.22),
+		"beard": tint("beard_colour", look.get("hair_colour", "hair")), "mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.44, 0.40, 0.35),
+		"top": top, "cuff": trim if has_trim else top.darkened(0.08), "trim": trim if has_trim else top.darkened(0.10), "collar": trim.darkened(0.05) if has_trim and look.get("top", "") != "coat" else top.darkened(0.06),
+		"button": Art.c("pearl").darkened(0.15), "metal": Art.c("brass"), "legs": tint("trousers", "ink"), "stocking": tint("trousers", "wood_dark").darkened(0.1),
+		"boot": boot, "sole": boot.darkened(0.55), "lace": boot.lightened(0.25), "apron": tint("apron", "linen").darkened(0.10), "belt": tint("belt", "leather"),
+		"scarf": tint("scarf", "cream"), "badge": Art.c("cream"), "hat": tint("hat_colour", "sand"), "band": tint("hat_band", "leather"),
+	}
 
 
-func _measure(broad: float) -> void:
-	var curve: float = look.get("curve", 0.5) * (0.3 if child else 1.0)
-	var belly: float = look.get("belly", 0.0)
-	var cloth: float = 0.004 if look.get("top", "shirt") in ["shirt", "dress"] else 0.011
-	for i: int in STRAIGHT.size():
-		var q: Array = [STRAIGHT[i][0]]
-		var up: float = smoothstep(1.10, 1.20, q[0])
-		for c: int in range(1, 4):
-			q.append(lerpf(STRAIGHT[i][c], CURVED[i][c], curve) * lerpf(girth, 1.0 if c > 1 else broad, up) + cloth)
-		q[2] += belly * exp(-pow((float(q[0]) - 0.99) / 0.10, 2.0))
-		torso.append(q)
+func _face(curve: float, girth: float) -> void:
+	## A face of their own. The same look always gives the same face; "face" in the look overrides single numbers.
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(JSON.stringify(look) + "face")
+	var man: float = 0.0 if child else 1.0 - smoothstep(0.25, 0.55, curve)
+	var age: String = look.get("age", "adult")
+	var stern: bool = look.get("stance", "") == "stern"
+	for key: String in ["nose", "broad", "lips", "jaw", "cheek", "brow", "long", "hook", "tilt", "small"]:
+		face[key] = rng.randf_range(-1.0, 1.0) * (0.35 if child else 1.0)
+	face["male"] = man * rng.randf_range(0.75, 1.10) - 0.35 * (1.0 - man)
+	face["old"] = {"older": rng.randf_range(0.60, 0.85), "adult": rng.randf_range(0.0, 0.16)}.get(age, 0.0)
+	face["child"] = rng.randf_range(0.95, 1.15) if child else {"young": 0.50, "adult": 0.30, "older": 0.15}.get(age, 0.0) * (1.0 - 0.7 * man)
+	face["heavy"] = 0.05 if child else clampf((girth - 1.0) * 3.4, -0.35, 0.95)
+	face["hook"] = maxf(face["hook"], 0.0) * lerpf(0.35, 0.9, man)
+	face["lid"] = rng.randf_range(0.0, 0.7)
+	# Half-shut lids only for the sleepy, wide eyes for children.
+	face["hood"] = clampf((1.0 - float(look.get("eye_open", 1.0))) * 1.6, 0.0, 0.8) + rng.randf_range(0.0, 0.45) * man
+	face["eyes"] = rng.randf_range(1.1, 1.4) if child else rng.randf_range(-0.2, 0.4) + 0.65 * (1.0 - man)
+	face["low"] = rng.randf_range(0.35, 1.0) * man + rng.randf_range(-0.3, 0.3) * (1.0 - man) + (0.25 if stern else 0.0)
+	# Everybody looks friendly at rest, some more than others.
+	face["smile"] = lerpf(0.35, 1.9, clampf(float(look.get("smile", 0.7)) / 1.5, 0.0, 1.0))
+	if child:
+		face["small"] = 0.9
+	elif man < 0.5:
+		face["jaw"] = float(face["jaw"]) * 0.6 - 0.60
+		face["lips"] = float(face["lips"]) * 0.6 + 0.55
+		face["nose"] = float(face["nose"]) * 0.8 - 0.30
+		face["brow"] = float(face["brow"]) * 0.4 - 0.4
+	var own: Dictionary = look.get("face", {})
+	for key: String in own:
+		face[key] = own[key]
 
 
 func _head() -> void:
-	kit.gloss = 0.08
-	kit.weigh = func(p: Vector3) -> PackedFloat32Array:
-		var a: float = smoothstep(1.30, 1.37, p.y)
-		return PackedFloat32Array([HumanRig.NECK, 1.0 - a, HumanRig.HEAD, a])
-	var n: float = lerpf(1.18, 1.0, look.get("curve", 0.5)) * lerpf(1.0, girth, 0.4)
-	kit.loft([HumanParts.ring([1.275, 0.052 * n, 0.046, 0.052, 0.006], 9), HumanParts.ring([1.320, 0.041 * n, 0.038 * n, 0.043 * n, 0.006], 9), HumanParts.ring([1.40, 0.043 * n, 0.032, 0.052, 0.002], 9)], [skin, skin, skin.darkened(0.2)])
-	kit.weigh = Callable()
-	kit.bone = HumanRig.HEAD
 	var at: Vector3 = rig.rest[HumanRig.HEAD]
 	var k: float = head_scale()
-	kit.xf = Transform3D(Basis.from_scale(Vector3.ONE * k), at - at * k)
-	var age: String = look.get("age", "adult")
-	var brow: Color = tint("beard_colour", look.get("hair_colour", "hair")).darkened(0.15)
-	var head: HumanHead = HumanHead.new(kit, at, {
-		"skin": skin, "lip": skin.lerp(Art.c("lip"), 0.55 if look.get("curve", 0.5) > 0.4 else 0.25), "iris": tint("iris", "wood_dark"), "hair": tint("hair_colour", "hair"), "brow_colour": brow,
-		"segments": 20, "width": lerpf(1.0, girth, 0.35), "jaw": lerpf(1.14, 0.98, look.get("curve", 0.5)) * lerpf(1.0, girth, 0.5) * (1.06 if child else 1.0),
-		"eye": look.get("eye", 1.26 if child else (0.98 if age == "older" else 1.06)), "eye_open": look.get("eye_open", 0.80 if age == "older" else 0.98), "lash": lerpf(0.55, 1.0, look.get("curve", 0.5)),
-		"brow": look.get("brow", lerpf(1.35, 0.95, look.get("curve", 0.5))), "nose": look.get("nose", 0.6 if child else lerpf(1.35, 1.05, look.get("curve", 0.5))),
-		"blush": look.get("blush", 1.0), "smile": look.get("smile", 0.8), "mouth": 1.05, "lips": lerpf(0.75, 1.1, look.get("curve", 0.5)), "simple": true})
-	head.build()
-	for s: float in [-1.0, 1.0]:
-		kit.ball(at + Vector3(s * 0.088 * lerpf(1.0, girth, 0.35), 0.108, 0.012), Vector3(0.010, 0.029, 0.018), skin, 6, 4, Basis.from_euler(Vector3(-0.18, s * 0.45, s * -0.1)))
-	head.eyes(HumanRig.EYES, HumanRig.GAZE, HumanRig.BROWS)
-	head.mouth(HumanRig.MOUTH)
-	if age == "older":
-		_lines(head)
-	PersonHair.new(self, head).build()
-	kit.xf = Transform3D.IDENTITY
-	kit.gloss = 0.0
+	var place: Transform3D = Transform3D(Basis.from_scale(Vector3(k, k, k)), at)
+	var from: int = kit.points()
+	kit.part("head", paint, face, place, {}, true)
+	if look.get("age", "adult") == "older":
+		kit.shift_skin(from, Vector2(0.5, 0.0))
+	PersonHair.new(self, place).build()
 
 
-func _lines(head: HumanHead) -> void:
-	## Smile lines and a crease under each eye.
-	kit.bone = HumanRig.HEAD
-	var c: Color = skin.darkened(0.30)
-	for s: float in [-1.0, 1.0]:
-		for path: Array in [[[0.0165, 0.083], [0.0225, 0.072], [0.0255, 0.060]], [[0.024, 0.1035], [0.034, 0.1015], [0.044, 0.105]]]:
-			var rows: Array = []
-			for i: int in 3:
-				var w: float = 0.0010 if i == 1 else 0.0002
-				var x: float = path[i][0]
-				var y: float = path[i][1]
-				var a: Vector3 = head.on_face(s * (x - w), y - w, 0.0014)
-				var b: Vector3 = head.on_face(s * (x + w), y + w, 0.0014)
-				rows.append(PackedVector3Array([a, b]))
-			# Drawn both ways round, since the lines run in different directions.
-			kit.loft(rows, [c], false)
-			rows.reverse()
-			kit.loft(rows, [c], false)
-
-
-func _clothes() -> void:
-	var top: Color = tint("top_colour", "slate")
-	var trim: Color = tint("trim", look.get("top_colour", "slate"))
-	var under: Color = tint("trousers", "ink")
+func _top() -> void:
 	var kind: String = look.get("top", "shirt")
-	var cols: Array = []
-	for q: Array in torso:
-		cols.append(top if q[0] > 0.93 or kind != "shirt" else under)
-	part.torso(torso, cols, 16)
-	var s: Callable = func(y: float, w: float, d: float) -> Array:
-		var st: Array = HumanParts.station_at(torso, maxf(y, 0.80))
-		return [y, float(st[1]) + w, float(st[2]) + d, float(st[3]) + d]
-	var dark: Color = top.darkened(0.14)
-	var edge: Color = trim if look.has("trim") else top.darkened(0.10)
-	match kind:
-		"jacket", "jumper":
-			part.skirt([s.call(0.95, 0.004, 0.004), s.call(0.88, 0.012, 0.012), s.call(0.811, 0.018, 0.018), s.call(0.809, 0.021, 0.021), s.call(0.785, 0.020, 0.020)], [top, top, dark, edge, edge], 16, 0.35, under.darkened(0.2), 0.0, 0.03 if kind == "jacket" else 0.0)
-		"tunic":
-			part.skirt([s.call(0.99, 0.004, 0.004), s.call(0.90, 0.016, 0.016), s.call(0.702, 0.045, 0.045), s.call(0.700, 0.047, 0.047), s.call(0.675, 0.048, 0.048)], [top, top, dark, edge, edge], 18, 0.6, under.darkened(0.2), 0.02, 0.04)
-		"coat":
-			part.skirt([s.call(0.99, 0.004, 0.004), s.call(0.88, 0.020, 0.020), s.call(0.70, 0.044, 0.044), s.call(0.442, 0.064, 0.074), s.call(0.440, 0.067, 0.077), s.call(0.41, 0.066, 0.076)], [top, top, top, dark, edge, edge], 18, 0.62, top.darkened(0.45), 0.02, 0.10)
-		"dress":
-			part.skirt([s.call(0.99, 0.002, 0.002), s.call(0.90, 0.018, 0.018), s.call(0.70, 0.052, 0.052), s.call(0.262, 0.092, 0.098), s.call(0.260, 0.095, 0.101), s.call(0.23, 0.095, 0.101)], [top, top, top, dark, edge, edge], 18, 0.55, top.darkened(0.45), 0.035)
-	if kind in ["coat", "jacket"]:
-		# A buttoned front with a turned collar.
-		part.strap(torso, [[90, 1.215], [90, 1.16], [90, 1.10], [90, 1.03], [90, 0.96], [90, 0.90]], 0.022, 0.005, edge, false, 0.009)
-		kit.gloss = 0.8
-		kit.weigh = part.weigh_torso
-		for y: float in [1.16, 1.09, 1.02]:
-			kit.ball(HumanParts.around(HumanParts.station_at(torso, y), deg_to_rad(112.0), 0.004), Vector3(0.008, 0.008, 0.005), Art.c("brass"), 5, 3)
-		kit.weigh = Callable()
-		kit.gloss = 0.0
+	var set_of: Array = TOPS[kind]
+	var stuff: Dictionary = {"top": STUFF[kind]}
+	kit.part(set_of[0], paint, build_shape, Transform3D.IDENTITY, stuff)
+	var hem: String = set_of[1]
+	if kind == "shirt" and look.get("belt", "") == "" and look.get("apron", "") == "":
+		hem = "hem_shirt"
+	if kind != "dress" and look.get("apron", "") != "":
+		# Tucked in, so that the apron lies flat.
+		hem = ""
+	if hem != "":
+		kit.part(hem, paint, build_shape, Transform3D.IDENTITY, stuff)
 	if look.get("scarf", "") == "":
-		_collar(top.lightened(0.10) if kind != "jumper" else edge, 0.012 if kind == "jumper" else 0.004)
+		kit.part(set_of[2], paint, build_shape, Transform3D.IDENTITY, {"top": STUFF[kind], "collar": STUFF[kind]})
+	if set_of[3] != "":
+		kit.part(set_of[3], paint, build_shape, Transform3D.IDENTITY, {"top": STUFF[kind], "trim": STUFF[kind]})
 
 
-func _collar(col: Color, thick: float) -> void:
-	kit.weigh = part.weigh_torso
-	var rows: Array = []
-	for q: Array in [[1.262, 0.030], [1.292, 0.022], [1.312, 0.018], [1.300, 0.004]]:
-		var st: Array = HumanParts.station_at(torso, 1.300)
-		var row: PackedVector3Array = HumanParts.ring([q[0], st[1], st[2], st[3], 0.006], 14, float(q[1]) + thick)
-		for j: int in row.size():
-			row[j].y -= 0.030 * pow(maxf(sin(TAU * j / 14.0), 0.0), 3.0)
-		rows.append(row)
-	kit.loft(rows, [col, col, col, col.darkened(0.35)])
-	kit.weigh = Callable()
+func _arms() -> void:
+	var top: String = look.get("top", "shirt")
+	var thick: bool = top in ["coat", "jacket", "jumper"]
+	var stuff: Dictionary = {"top": STUFF[top], "cuff": STUFF[top]}
+	for s: int in 2:
+		var side: String = ["_l", "_r"][s]
+		var kind: String = look.get("sleeves", "long")
+		if kind == "one_rolled":
+			kind = "rolled" if s == 1 else "long"
+		if kind == "":
+			kind = "long"
+		var shape: Dictionary = build_shape.duplicate()
+		if thick:
+			shape["girth"] = float(shape["girth"]) + 0.55
+		kit.part("sleeve_" + kind + side, paint, shape, Transform3D.IDENTITY, stuff)
+		if kind != "long":
+			kit.part("bare_arm" + side, paint, build_shape)
+		var wrist: Vector3 = rig.rest[HumanRig.HAND_L + s * 6]
+		var size: float = lerpf(1.10, 0.95, clampf(float(look.get("curve", 0.5)) * 1.2, 0.0, 1.0)) * (0.92 if child else 1.0)
+		kit.part(("glove" if look.get("gloves", "") != "" else "hand") + side, paint, {}, Transform3D(Basis.from_scale(Vector3.ONE * size), wrist - WRIST * Vector3(-size if s == 0 else size, size, size)))
 
 
-func _legs(s: int) -> void:
-	var c: Color = tint("trousers", "ink")
-	var boot: Color = tint("boots", "leather")
-	var g: float = lerpf(1.0, girth, 0.7)
+func _legs() -> void:
 	var tall: bool = look.get("tall_boots", false)
 	if look.get("top", "") == "dress":
-		part.leg(s, [[0.46, 0.055, 0.060], [0.30, 0.048, 0.054, 0.0, 0.008], [0.20, 0.038, 0.044, 0.0, 0.006], [0.12, 0.034, 0.040, 0.0, 0.003]], [c], 8)
-	elif tall:
-		part.leg(s, [[0.90, 0.056 * g, 0.074 * g], [0.84, 0.076 * g, 0.090 * g], [0.70, 0.080 * g, 0.086 * g], [0.52, 0.066 * g, 0.070 * g], [0.40, 0.058 * g, 0.064 * g]], [c, c, c, c, c.darkened(0.2)], 9)
-		part.leg(s, [[0.405, 0.066 * g, 0.072 * g], [0.425, 0.073 * g, 0.080 * g], [0.400, 0.074 * g, 0.081 * g], [0.30, 0.062 * g, 0.070 * g, 0.0, 0.006], [0.18, 0.048, 0.056, 0.0, 0.006], [0.09, 0.043, 0.053, 0.0, 0.004]], [boot.darkened(0.3), boot.lightened(0.1), boot.lightened(0.1), boot, boot, boot], 9)
+		kit.part("shins", paint, build_shape)
 	else:
-		part.leg(s, [[0.90, 0.056 * g, 0.074 * g], [0.84, 0.076 * g, 0.090 * g], [0.70, 0.080 * g, 0.086 * g], [0.48, 0.063 * g, 0.068 * g], [0.30, 0.060 * g, 0.066 * g, 0.0, 0.006], [0.155, 0.058 * g, 0.064 * g, 0.0, 0.004], [0.140, 0.050, 0.056, 0.0, 0.004]], [c, c, c, c.darkened(0.1), c, c, c.darkened(0.3)], 8)
-		part.leg(s, [[0.170, 0.044, 0.050, 0.0, 0.006], [0.085, 0.042, 0.051, 0.0, 0.004]], [boot], 8)
-	part.shoe(s, boot, boot.darkened(0.45), 0.98, 0.014, true)
+		kit.part("seat", paint, build_shape)
+		kit.part("breeches" if tall else "trousers", paint, build_shape)
+	kit.part("boots_tall" if tall else "boots", paint, build_shape)
 
 
-func _sleeve(s: int) -> void:
-	var top: Color = tint("top_colour", "slate")
-	var kind: String = look.get("sleeves", "long")
-	if kind == "one_rolled":
-		kind = "rolled" if s == 1 else "long"
-	var thick: float = lerpf(1.0, girth, 0.6) * (1.10 if look.get("top", "") in ["coat", "jumper", "jacket"] else 1.0) * lerpf(1.08, 0.94, look.get("curve", 0.5))
-	var hand_col: Color = tint("gloves", "leather") if look.get("gloves", "") != "" else skin
-	var w: Array = [[-0.062, 0.022, 0.030, -0.004], [-0.028, 0.044, 0.050, -0.003], [0.012, 0.050, 0.055], [0.110, 0.0455, 0.048]]
-	var cuff: Color = tint("trim", "cream") if look.has("trim") else top.darkened(0.14)
-	match kind:
-		"short": w.append_array([[0.150, 0.048, 0.050], [0.153, 0.036, 0.038]])
-		"rolled": w.append_array([[0.180, 0.0445, 0.047], [0.205, 0.0440, 0.046], [0.209, 0.0490, 0.051], [0.240, 0.0480, 0.050], [0.244, 0.0370, 0.039]])
-		_: w.append_array([[0.225, 0.0420, 0.045], [0.330, 0.0370, 0.040], [0.400, 0.0350, 0.038], [0.405, 0.0400, 0.043], [0.437, 0.0395, 0.042], [0.440, 0.0270, 0.029]])
-	var cols: Array = []
-	for i: int in w.size():
-		w[i][1] = float(w[i][1]) * thick
-		w[i][2] = float(w[i][2]) * thick
-		cols.append(cuff if (kind == "long" or kind == "") and i >= w.size() - 3 or kind == "rolled" and i >= w.size() - 3 else top)
-	part.arm(s, w, cols, 9)
-	if kind != "long":
-		part.arm(s, [[0.130, 0.036 * thick, 0.038 * thick], [0.235, 0.0360 * thick, 0.0375 * thick], [0.300, 0.0335 * thick, 0.0345 * thick], [0.440, 0.0235, 0.0250]], [skin], 8)
-	part.hand(s, hand_col, hand_col, 2, lerpf(1.10, 0.96, look.get("curve", 0.5)) * (0.9 if child else 1.0))
-
-
-func _apron() -> void:
-	## A bib and a long front panel that follow the clothes underneath.
-	var c: Color = tint("apron", "linen")
-	var long: float = {"dress": 0.36, "tunic": 0.50}.get(look.get("top", "shirt"), 0.52)
-	var lift: float = {"dress": 0.020, "tunic": 0.024, "coat": 0.03, "jacket": 0.024, "jumper": 0.024}.get(look.get("top", "shirt"), 0.010)
-	var rows: Array = []
-	for q: Array in [[long, 74.0, 0.082], [0.70, 74.0, 0.056], [0.88, 76.0, 0.020], [0.985, 74.0, 0.008], [1.01, 34.0, 0.006], [1.09, 30.0, 0.007], [1.17, 26.0, 0.004]]:
-		var st: Array = HumanParts.station_at(torso, maxf(q[0], 0.80))
-		var hang: Array = [q[0], float(st[1]) + q[2], float(st[2]) + q[2], st[3]]
-		var row: PackedVector3Array = []
-		for j: int in 9:
-			row.append(HumanParts.around(hang, deg_to_rad(90.0 + (j / 4.0 - 1.0) * q[1]), lift))
-		rows.append(row)
-	var skirt: Callable = part.weigh_skirt(0.55)
-	var body: Callable = part.weigh_torso
-	kit.weigh = func(p: Vector3) -> PackedFloat32Array: return skirt.call(p) if p.y < 0.86 else body.call(p)
-	kit.loft(rows, [c.darkened(0.08), c, c, c, c, c, c], false)
-	kit.weigh = Callable()
-	part.strap(torso, [[64, 1.165], [58, 1.215], [48, 1.262]], 0.020, 0.004, c.darkened(0.1), false, 0.010)
-	part.strap(torso, [[132, 1.262], [122, 1.215], [116, 1.165]], 0.020, 0.004, c.darkened(0.1), false, 0.010)
-
-
-func _belt() -> void:
-	var loop: Array = []
-	for i: int in 12:
-		loop.append([i * 30.0, 0.975])
-	part.strap(torso, loop, 0.038, 0.007, tint("belt", "leather"), true, 0.010)
-	kit.gloss = 0.8
-	kit.weigh = part.weigh_torso
-	kit.slab(HumanParts.around(HumanParts.station_at(torso, 0.975), deg_to_rad(90.0), 0.018), Basis.IDENTITY, Vector3(0.040, 0.044, 0.010), Art.c("brass"), 0.3)
-	kit.weigh = Callable()
-	kit.gloss = 0.0
-
-
-func _scarf() -> void:
-	var c: Color = tint("scarf", "cream")
-	kit.weigh = part.weigh_torso
-	var rows: Array = []
-	for q: Array in [[1.232, 0.020], [1.246, 0.040], [1.285, 0.036], [1.322, 0.016], [1.314, 0.000]]:
-		var st: Array = HumanParts.station_at(torso, 1.285)
-		var row: PackedVector3Array = HumanParts.ring([q[0], st[1], st[2], st[3], 0.004], 14, q[1])
-		for j: int in row.size():
-			var a: float = TAU * j / 14.0
-			row[j].y -= 0.034 * pow(maxf(sin(a), 0.0), 2.0) - 0.005 * sin(a * 5.0)
-		rows.append(row)
-	kit.loft(rows, [c.darkened(0.15), c, c, c, c.darkened(0.35)])
-	# The loose end hangs down the chest. Venn's carries a pattern of knots.
-	var knots: bool = look.get("scarf_knots", false)
-	var end: Vector3 = HumanParts.around(HumanParts.station_at(torso, 1.215), deg_to_rad(72.0), 0.024)
-	var pts: PackedVector3Array = []
-	var radii: Array = []
-	var count: int = 9 if knots else 5
-	for i: int in count:
-		var y: float = lerpf(1.225, 0.90 if knots else 1.02, float(i) / (count - 1))
-		pts.append(HumanParts.around(HumanParts.station_at(torso, y), deg_to_rad(72.0), 0.024))
-		radii.append(0.034 if knots and i in [2, 4, 5] else 0.024)
-	pts[0] = end
-	kit.tube(pts, radii, 6, [c, c.darkened(0.06)], true, true, 0.45, Vector3(1, 0, 0))
-	kit.weigh = Callable()
+func _extras() -> void:
+	var top: String = look.get("top", "shirt")
+	var thick: bool = top in ["coat", "jacket", "jumper"]
+	var over: Transform3D = Transform3D(Basis.from_scale(Vector3(1.05, 1.0, 1.07)), Vector3.ZERO) if thick else Transform3D.IDENTITY
+	if look.get("apron", "") != "":
+		kit.part("apron_long" if top == "dress" else "apron_short", paint, build_shape, over, {"apron": SkinKit.LEATHER} if look["apron"] == "leather" else {})
+	if look.get("belt", "") != "":
+		kit.part("belt_over" if thick or top == "tunic" or look.get("apron", "") != "" else "belt", paint, build_shape)
+	if look.get("scarf", "") != "":
+		kit.part("scarf", paint, build_shape)
+		kit.part("scarf_end_long" if look.get("scarf_knots", false) else "scarf_end", paint, build_shape)
+	if look.get("badge", "") == "fish":
+		kit.part("badge_fish", paint, build_shape)
+	PersonProps.new(self).add(look.get("prop", ""))

@@ -15,12 +15,14 @@
 | One-shot sounds, 31 cues in 37 files (`assets/audio`) | 1 | Synthesised by `tools/make_audio.py` and `tools/audio_cues.py`; no samples | Project | – | – |
 | Quay and Rainroot music, travel and danger layers | 1 | Composed and synthesised by `tools/audio_music.py`; no samples | Project | – | – |
 | Sea ambience loop | 1 | Synthesised by `tools/audio_music.py`; no samples | Project | – | – |
-| Iri, skinned body with face and hair | 2 | `scripts/art/iri_body.gd`, `iri_hair.gd`, `human_*.gd`, `skin_kit.gd` | Project | 10,231 | none |
-| Iri's cape, simulated cloth | 2 | `scripts/art/iri_cape.gd`, `cape.gdshader` | Project | 144 | none |
+| Iri, skinned body with face and hair | 2 | Sculpted by `tools/make_people.py`; put together in `scripts/art/iri_body.gd` | Project | 29,596, two lighter index lists for distance | people atlas and grain |
+| Sculpted parts for Iri and the townspeople: heads with face shapes, hands, clothes, hair, hats | 2 | `tools/make_people.py`, `tools/people/*.py`, `tools/pack_people.gd`, `assets/people/parts.res` | Project | – | – |
+| People atlas (normals and shade) and skin, cloth and hair grain | 2 | `tools/make_people.py`, `assets/people/atlas.png`, `grain.png` | Project | – | – |
+| Iri's cape, simulated cloth, 13 × 7 points smoothed over a finer sheet | 2 | `scripts/art/iri_cape.gd`, `cape.gdshader` | Project | 2,028 | grain |
 | Iri's animation, all by formula | 2 | `scripts/art/iri_anim.gd`, `iri_gait.gd`, `iri_moves.gd`, `iri_poses.gd` | Project | – | – |
-| Shuttle, Twin Needles, Great Spool | 2 | `scripts/art/iri_arms.gd` | Project | 690, 2 × 386, 1,596 | none |
+| Shuttle, Twin Needles, Great Spool | 2 | `scripts/art/iri_weapons.gd`, held by `iri_arms.gd` | Project | 3,818, 2 × 1,840, 6,586 | people atlas and grain |
 | Swing trails and one-shot bursts | 2 | `scripts/art/swing_trail.gd`, `burst.gd` and their shaders | Project | up to 56 a burst | none |
-| Townspeople, 25 named looks and any other name | 2 | `scripts/art/person_*.gd`, `data/people_looks_r1.json` | Project | 2,898 to 3,678 | none |
+| Townspeople, 25 named looks and any other name | 2 | `scripts/art/person_*.gd`, `people_parts.gd`, `people_store.gd`, `data/people_looks_r1.json` | Project | 7,705 to 9,880, never above 10,000, two lighter index lists for distance | people atlas and grain |
 | Tuck | 2 | `scripts/art/tuck_model.gd`, `scripts/actors/tuck.gd` | Project | 270 | none |
 | Grain, water and leaf textures | 2 | `tools/make_textures.py` | Project | – | 2 × 512 px, leaves 1024 px |
 | Rock, grit and grass blade textures | 2 | `tools/make_ground_textures.py` | Project | – | 2 × 1024 px, 1024 × 256 px |

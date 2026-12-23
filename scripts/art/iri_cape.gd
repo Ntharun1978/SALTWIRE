@@ -8,6 +8,8 @@ const ROWS: int = 7
 const FROM: float = 56.0
 const TO: float = -236.0
 const FULL_DRAG_SPEED: float = 6.0
+## The sheet that is drawn has this many cells. The shader lays it over the simulated points.
+const FINE: Vector2i = Vector2i(34, 14)
 
 var rig: HumanRig
 ## 0 hangs, 1 is stretched between her hands as a sail.
@@ -19,19 +21,19 @@ var _at: PackedVector3Array = []
 var _was: PackedVector3Array = []
 var _down: PackedFloat32Array = []
 var _over: PackedFloat32Array = []
-var _uv: PackedVector2Array = []
-var _index: PackedInt32Array = []
 var _time: float = 0.0
 var _origin: Vector3 = Vector3.ZERO
 var _fresh: bool = true
-var _array: ArrayMesh = ArrayMesh.new()
+var _shown: PackedVector3Array = []
 
 
 func _init(r: HumanRig) -> void:
 	rig = r
-	mesh = _array
-	extra_cull_margin = 1.0
+	mesh = _sheet()
+	# The shader moves every point, so the box around the cloth is fixed and roomy.
+	custom_aabb = AABB(Vector3(-1.6, -0.6, -1.6), Vector3(3.2, 3.2, 3.2))
 	var m: ShaderMaterial = Art.own("cape")
+	PeopleParts.dress(m)
 	m.set_shader_parameter("tint", Art.vermilion())
 	material_override = m
 	reline()
@@ -75,16 +77,14 @@ func _cut() -> void:
 			if behind > 0.86 and p.y > 1.02:
 				pin = 1.0
 			_pin.append(pin)
-			_uv.append(Vector2(u, float(j) / (ROWS - 1)))
 	for j: int in ROWS:
 		for i: int in COLS:
 			var k: int = j * COLS + i
 			_down.append(_home[k].distance_to(_home[k - COLS]) if j > 0 else 0.0)
 			_over.append(_home[k].distance_to(_home[k - 1]) * 1.02 if i > 0 else 0.0)
-			if i > 0 and j > 0:
-				_index.append_array([k - COLS - 1, k, k - COLS, k - COLS - 1, k - 1, k])
 	_at = _home.duplicate()
 	_was = _home.duplicate()
+	_shown = _home.duplicate()
 
 
 func tick(delta: float) -> void:
@@ -216,31 +216,50 @@ static func _off_bone(p: Vector3, a: Vector3, b: Vector3, r: float) -> Vector3:
 
 func _draw_cloth(body: Transform3D) -> void:
 	var back: Transform3D = body.affine_inverse()
-	var v: PackedVector3Array = []
-	var n: PackedVector3Array = []
-	var c: PackedColorArray = []
-	v.resize(_at.size())
-	n.resize(_at.size())
-	c.resize(_at.size())
 	for k: int in _at.size():
-		v[k] = back * _at[k]
-	for k: int in v.size():
-		var i: int = k % COLS
-		var du: Vector3 = v[k + 1 if i < COLS - 1 else k] - v[k - 1 if i > 0 else k]
-		var dv: Vector3 = v[k + COLS if k + COLS < v.size() else k] - v[k - COLS if k >= COLS else k]
-		n[k] = du.cross(dv).normalized()
-		# Hollows between folds are darker.
-		var hollow: float = 0.0
-		if i > 0 and i < COLS - 1:
-			hollow = ((v[k + 1] + v[k - 1]) * 0.5 - v[k]).dot(n[k]) * 28.0
-		var tone: float = clampf(0.86 - hollow, 0.0, 1.0)
-		c[k] = Color(tone, tone, tone)
-	var a: Array = []
-	a.resize(Mesh.ARRAY_MAX)
-	a[Mesh.ARRAY_VERTEX] = v
-	a[Mesh.ARRAY_NORMAL] = n
-	a[Mesh.ARRAY_COLOR] = c
-	a[Mesh.ARRAY_TEX_UV] = _uv
-	a[Mesh.ARRAY_INDEX] = _index
-	_array.clear_surfaces()
-	_array.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		_shown[k] = back * _at[k]
+	(material_override as ShaderMaterial).set_shader_parameter("cloth", _shown)
+
+
+static func _sheet() -> ArrayMesh:
+	## The outside, the lining and the edge that joins them, as places on the cloth.
+	var p: PackedVector3Array = []
+	var uv: PackedVector2Array = []
+	var side: PackedVector2Array = []
+	var index: PackedInt32Array = []
+	var row: int = FINE.x + 1
+	var all: int = row * (FINE.y + 1)
+	for layer: int in 2:
+		for j: int in FINE.y + 1:
+			for i: int in row:
+				uv.append(Vector2(float(i) / FINE.x, float(j) / FINE.y))
+				side.append(Vector2(layer, 0))
+				p.append(Vector3(uv[-1].x, 1.0 - uv[-1].y, layer))
+		for j: int in range(1, FINE.y + 1):
+			for i: int in range(1, row):
+				var k: int = layer * all + j * row + i
+				if layer == 0:
+					index.append_array([k - row - 1, k, k - row, k - row - 1, k - 1, k])
+				else:
+					index.append_array([k - row - 1, k - row, k, k - row - 1, k, k - 1])
+	var rim: PackedInt32Array = []
+	for j: int in FINE.y + 1:
+		rim.append(j * row)
+	for i: int in range(1, row):
+		rim.append(FINE.y * row + i)
+	for j: int in range(FINE.y - 1, -1, -1):
+		rim.append(j * row + FINE.x)
+	for i: int in range(1, rim.size()):
+		var a: int = rim[i - 1]
+		var b: int = rim[i]
+		index.append_array([a, a + all, b, b, a + all, b + all])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = p
+	arrays[Mesh.ARRAY_NORMAL] = p
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_TEX_UV2] = side
+	arrays[Mesh.ARRAY_INDEX] = index
+	var m: ArrayMesh = ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return m

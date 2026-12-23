@@ -28,5 +28,9 @@ changed: `tools/bake_ways.sh kiln sea`. `test_map_ways` fails when the samples n
 Sound and textures are in the repository. To make them again: `python3 tools/make_audio.py`, `python3 tools/check_audio.py`,
 `python3 tools/make_textures.py`.
 
+People are sculpted by a script as well. `python3 tools/make_people.py` makes every part, or name groups to make only those
+(`head headmap hands iri folk hair grain`). It needs numpy, scipy and Pillow. Then pack and import:
+`godot --headless --path . --script res://tools/pack_people.gd` and `godot --headless --path . --import`.
+
 The APK is signed with a local debug key, which stays outside the repository. A store release needs the owner's own key and
 an application id in place of `com.example.saltwire`.
