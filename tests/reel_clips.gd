@@ -65,6 +65,72 @@ func _walk(points: Array) -> void:
 	await bot.walk_path(points, 0.9)
 
 
+func moves() -> void:
+	## Walk, jog, run, sprint and a jump up the cliff road of The Fold, seen from the side.
+	await bot.start("reel", ["Q_00", "Q_C1"], Data.point("fold", "FORK"), 0.0)
+	bot.p.place(_fold(-158, 102), 0.0)
+	App.hud.visible = false
+	_beside()
+	await bot.seconds(0.6)
+	_paces()
+	await _keep(11.0)
+
+
+func _fold(east: float, north: float) -> Vector3:
+	return App.world.regions["C"].on_ground(east, north) if App.world != null else Data.origin("fold") + Geo.to_world(east, north, 3.0)
+
+
+func _paces() -> void:
+	## Each stretch is a little faster than the last.
+	var goal: Vector3 = _fold(-142, 72)
+	for stretch: Array in [[0.3, 2.4], [0.6, 2.0], [1.0, 1.6]]:
+		for i: int in int(stretch[1] * 60.0):
+			bot.steer(goal - bot.p.global_position, stretch[0])
+			await bot.frames(1)
+	bot.tap("step", 12)
+	for q: Vector3 in [goal, _fold(-132, 50), _fold(-124, 24)]:
+		await bot.walk_to(q, 1.5)
+
+
+func _beside() -> void:
+	## A camera that goes along at her side and a little ahead.
+	var side: Vector3 = Vector3.ZERO
+	while is_inside_tree() and bot.p != null:
+		var ahead: Vector3 = Geo.flat(bot.p.velocity)
+		if ahead.length() < 0.3:
+			ahead = _fold(-142, 72) - bot.p.global_position
+		var want: Vector3 = (Geo.flat(ahead).normalized() * 0.55 + Geo.flat(ahead).normalized().rotated(Vector3.UP, -PI / 2.0)).normalized()
+		side = want if side == Vector3.ZERO else side.slerp(want, 0.03)
+		var at: Vector3 = bot.p.global_position + Vector3.UP * 1.0
+		bot.p.camera.shot = {"from": at + side * 3.6 + Vector3.UP * 0.5, "look": at}
+		await get_tree().process_frame
+
+
+func way() -> void:
+	## The chart says where next, and the trail leads there.
+	await bot.start("reel", ["Q_00", "Q_A1"], Data.point("rainroot", "POST_A0"), 0.0)
+	QuestBook.track("B_MA")
+	var nav: Navigator = App.world.nav
+	await _wait_for(nav.has_way, 6.0)
+	bot.p.camera.yaw = Geo.yaw_to(bot.p.global_position, nav.aim())
+	App.push_screen("chart")
+	await bot.seconds(0.8)
+	await _keep(3.0)
+	App.pop_screen()
+	await bot.seconds(0.3)
+	nav.show_way()
+	_follow()
+	await _keep(5.0)
+
+
+func _follow() -> void:
+	await bot.seconds(0.8)
+	var nav: Navigator = App.world.nav
+	for i: int in 60 * 6:
+		bot.steer(nav.aim() - bot.p.global_position, 1.0)
+		await bot.frames(1)
+
+
 func sail() -> void:
 	await bot.start("reel", ["Q_00"], Geo.to_world(-55.8, 12, 1.0), PI / 2.0)
 	App.world.recall_skiff_to_dock("H")
