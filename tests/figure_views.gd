@@ -131,7 +131,7 @@ func _cycle(speed: float, yaw: float, id: String = "shuttle") -> void:
 
 
 func walk() -> void:
-	await _cycle(2.2, 90)
+	await _cycle(1.8, 90)
 
 
 func run() -> void:

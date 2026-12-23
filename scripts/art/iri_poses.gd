@@ -6,19 +6,24 @@ const HL: int = Pose.HAND_L
 const HR: int = Pose.HAND_R
 
 
-static func stand(p: Pose, t: float, idle: float) -> void:
-	## Breathes, shifts her weight from foot to foot, and after a while checks the satchel twice.
+static func stand(p: Pose, t: float, idle: float, effort: float = 0.0) -> void:
+	## Breathes, settles her weight on one leg and then the other, and after a while checks the satchel twice.
+	## `effort` is how out of breath she is.
 	var v: PackedVector3Array = p.v
-	var breath: float = sin(t * 1.9)
-	var w: float = smoothstep(-0.55, 0.55, sin(t * 0.42)) * 2.0 - 1.0
-	v[Pose.HIP_P] = Vector3(w * 0.028, -0.014 - 0.003 * breath, 0)
-	v[Pose.HIP_R] = Vector3(0.0, w * 0.05, w * 0.055)
-	v[Pose.SPINE] = Vector3(0.03 + 0.008 * breath, 0, -w * 0.045)
-	v[Pose.CHEST] = Vector3(-0.02 + 0.016 * breath, -w * 0.03, -w * 0.030)
-	v[Pose.HEAD] = Vector3(0.0 - 0.010 * breath, 0.16 * sin(t * 0.23) * sin(t * 0.61), w * 0.02)
-	v[Pose.CURL] = Vector3(0.38, 0.34, 0.012 * breath)
-	v[HL] = Vector3(-0.222, -0.275 + 0.004 * breath, -0.015)
-	v[HR] = Vector3(0.215, -0.280 + 0.004 * breath, -0.035)
+	var breath: float = lerpf(sin(t * 1.7), sin(t * 4.2), effort)
+	var deep: float = 1.0 + 2.2 * effort
+	# Nobody stands dead still: a slow sway that never repeats, over the shift from leg to leg.
+	var sway: float = 0.6 * sin(t * 0.71) + 0.4 * sin(t * 1.13 + 1.0)
+	var w: float = smoothstep(-0.35, 0.35, sin(t * 0.31)) * 2.0 - 1.0
+	var on: float = absf(w)
+	v[Pose.HIP_P] = Vector3(w * 0.034 + 0.004 * sway, -0.020 - 0.004 * on - 0.002 * breath * deep, 0.006 * sway)
+	v[Pose.HIP_R] = Vector3(0.01, w * 0.06, w * 0.075)
+	v[Pose.SPINE] = Vector3(0.02 + 0.006 * breath * deep - 0.07 * effort, -w * 0.02, -w * 0.065 + 0.006 * sway)
+	v[Pose.CHEST] = Vector3(-0.02 + 0.014 * breath * deep - 0.05 * effort, -w * 0.05, -w * 0.045)
+	v[Pose.HEAD] = Vector3(-0.012 * breath * deep + 0.07 * effort, 0.16 * sin(t * 0.23) * sin(t * 0.61), w * 0.030 - 0.01 * sway)
+	v[Pose.CURL] = Vector3(0.40, 0.34, 0.012 * breath * deep)
+	v[HL] = Vector3(-0.222, -0.275 + 0.004 * breath, -0.015 + 0.004 * sway)
+	v[HR] = Vector3(0.215, -0.280 + 0.004 * breath, -0.035 - 0.004 * sway)
 	v[Pose.FOOT_L] = Vector3(-0.092, 0, -0.035)
 	v[Pose.FOOT_R] = Vector3(0.105, 0, 0.035)
 	v[Pose.TREAD_L] = Vector3(0, 0.10, 0)
@@ -37,36 +42,11 @@ static func stand(p: Pose, t: float, idle: float) -> void:
 	p.v = v
 
 
-static func air(p: Pose, vy: float, jump: float, t: float, speed: float) -> void:
-	var v: PackedVector3Array = p.v
-	var up: float = smoothstep(-2.0, 3.5, vy)
-	var fast: float = clampf(speed / 5.5, 0.0, 1.0)
-	var kick: float = 1.0 - smoothstep(0.0, 0.16, jump)
-	# Rising: one knee drives up, arms swing high. Falling: legs reach down, arms float.
-	v[Pose.HIP_P] = Vector3(0, 0.0, 0)
-	v[Pose.HIP_R] = Vector3(lerpf(0.06, -0.14, up) - 0.08 * fast, lerpf(0.05, 0.18, up), 0)
-	v[Pose.SPINE] = Vector3(lerpf(-0.10, 0.06, up), 0, 0)
-	v[Pose.CHEST] = Vector3(lerpf(-0.08, 0.12, up), lerpf(-0.05, -0.20, up), 0)
-	v[Pose.HEAD] = Vector3(lerpf(-0.18, 0.14, up), 0, 0)
-	var foot_up: float = maxf(kick, 0.0)
-	v[Pose.FOOT_L] = Vector3(-0.09, 0.06, 0.12).lerp(Vector3(-0.09, lerpf(0.04, 0.0, foot_up), 0.26), up)
-	v[Pose.FOOT_R] = Vector3(0.10, 0.17, -0.12).lerp(Vector3(0.09, lerpf(0.34, 0.10, foot_up), -0.17), up)
-	v[Pose.TREAD_L] = Vector3(lerpf(-0.55, -1.05, up), 0.08, 0)
-	v[Pose.TREAD_R] = Vector3(lerpf(-0.35, -0.65, up), -0.08, 0)
-	var flap: float = sin(t * 13.0) * 0.012 * (1.0 - up)
-	v[HL] = Vector3(-0.37, 0.10 + flap, 0.02).lerp(Vector3(-0.20, 0.17, -0.33), up)
-	v[HR] = Vector3(0.38, 0.08 - flap, 0.03).lerp(Vector3(0.33, -0.12, 0.16), up)
-	v[Pose.POLE_L] = Vector3(-0.4, -0.7, 0.7)
-	v[Pose.POLE_R] = Vector3(0.4, -0.7, 0.7)
-	v[Pose.CURL] = Vector3(0.18, 0.25, 0.05)
-	p.v = v
-
-
 static func lift(p: Pose, t: float) -> void:
 	## Hot air throws her up: a tight tuck and one full spin, then she opens out.
 	var u: float = clampf(t / 0.75, 0.0, 1.0)
 	var tuck: float = smoothstep(0.0, 0.18, u) * (1.0 - smoothstep(0.62, 1.0, u))
-	air(p, 4.0, t, t, 0.0)
+	IriJump.air(p, 4.0, t, 0.0, 1, 0.0)
 	var v: PackedVector3Array = p.v
 	v[Pose.ROLL] = Vector3(-0.30 * tuck, TAU * smoothstep(0.02, 0.92, u), 0.12 * tuck)
 	v[Pose.SPINE] = v[Pose.SPINE].lerp(Vector3(-0.38, 0, 0), tuck)
@@ -100,26 +80,6 @@ static func glide(p: Pose, t: float, turn: float, vel: Vector3) -> void:
 	v[Pose.FOOT_R] = Vector3(0.09, 0.10 - 0.03 * sin(t * 2.3), 0.20)
 	v[Pose.TREAD_L] = Vector3(-1.1, 0, 0)
 	v[Pose.TREAD_R] = Vector3(-1.2, 0, 0)
-	p.v = v
-
-
-static func land(p: Pose, t: float, hard: float, speed: float) -> void:
-	## Sinks into the knees and comes up again. After a real drop one hand touches the ground.
-	var k: float = smoothstep(0.0, 0.055, t) * (1.0 - smoothstep(0.10, 0.42, t)) * hard
-	var v: PackedVector3Array = p.v
-	v[Pose.HIP_P].y -= 0.30 * k
-	v[Pose.HIP_R].x -= 0.42 * k
-	v[Pose.SPINE].x -= 0.28 * k
-	v[Pose.HEAD].x += 0.45 * k
-	if speed < 1.0:
-		v[Pose.HIP_P].z += 0.10 * k
-		v[Pose.FOOT_L].z -= 0.16 * k
-		v[Pose.FOOT_R].z += 0.12 * k
-		v[Pose.KNEE] += Vector3(0.3, 0.4, 0) * k
-		v[HL] = v[HL].lerp(Vector3(-0.40, 0.08, 0.10), k * 0.9)
-		var low: float = smoothstep(0.5, 1.0, hard) * k / maxf(hard, 0.01)
-		v[HR] = v[HR].lerp(Vector3(0.12, -0.33, -0.28), low)
-		v[Pose.CURL].y = lerpf(v[Pose.CURL].y, 0.1, low)
 	p.v = v
 
 

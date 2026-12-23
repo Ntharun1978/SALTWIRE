@@ -16,7 +16,7 @@ func _run() -> void:
 		if file == "shot_views.gd" or (file.begins_with("shots_") and file.ends_with(".gd")):
 			sets.append(load("res://tests/" + file).new())
 			root.add_child(sets.back())
-	var studio: Node = load("res://tests/figure_views.gd").new()
+	var studio: Node = load("res://tests/motion_views.gd").new()
 	root.add_child(studio)
 	var census: Node = load("res://tests/census.gd").new()
 	root.add_child(census)

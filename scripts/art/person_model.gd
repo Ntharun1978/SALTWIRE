@@ -12,6 +12,10 @@ var rig: HumanRig
 var clip: String = "idle"
 var _pose: Pose = Pose.new()
 var _shown: Pose = Pose.new()
+var _final: Pose = Pose.new()
+var _gap: Pose = Pose.new()
+var _plant: FootPlant = FootPlant.new()
+var _doing: String = ""
 var _gait: IriGait = IriGait.new()
 var _time: float = 0.0
 var _blend: float = 1.0
@@ -90,6 +94,12 @@ func _ready() -> void:
 	set_meta("triangles", _built[key]["triangles"])
 	_time = float(hash(key) % 1000) * 0.037
 	_was = global_position
+	# Everyone walks a little differently: older people take shorter steps and swing their arms less.
+	var old: float = 1.0 if look.get("age", "") == "older" else 0.0
+	var own: float = float(hash(key + "gait") % 100) / 100.0
+	_gait.reach = lerpf(0.94, 1.05, own) - 0.13 * old
+	_gait.swing = lerpf(0.75, 1.15, float(hash(key + "arms") % 100) / 100.0) - 0.30 * old
+	_gait.sway = lerpf(0.8, 1.35, clampf(float(look.get("curve", 0.5)), 0.0, 1.0))
 	_step(0.0)
 
 
@@ -99,10 +109,7 @@ static func release_all() -> void:
 
 func play(id: String) -> void:
 	## idle, talk, wave, work, sit or walk.
-	if id == clip:
-		return
 	clip = id
-	_blend = 0.0
 
 
 func look_at_point(p: Variant) -> void:
@@ -118,29 +125,47 @@ func _physics_process(delta: float) -> void:
 	_skip += 1
 	if far > 60.0 and _skip % 12 != 0 or far > 26.0 and _skip % 3 != 0:
 		return
-	_step(_late)
+	_step(_late, far < 26.0)
 	_late = 0.0
 
 
-func _step(delta: float) -> void:
+func _step(delta: float, near: bool = true) -> void:
 	_time += delta
 	var moved: Vector3 = global_position - _was
 	_was = global_position
 	if delta > 0.0:
 		_speed = lerpf(_speed, minf(Vector2(moved.x, moved.z).length() / delta, 6.0), 1.0 - exp(-10.0 * delta))
 	var k: float = rig.scale.x
-	if clip == "walk":
-		_gait.advance(maxf(_speed / k, 0.3), delta)
-	_pose.stand()
 	# Standing still in a walk loop falls back to idle, so nobody marches on the spot.
 	var id: String = "idle" if clip == "walk" and _speed < 0.12 else clip
+	var changed: bool = id != _doing
+	if changed and id == "walk":
+		# The foot that is behind takes the first step.
+		var into: Transform3D = rig.global_transform.affine_inverse()
+		_gait.start(0 if (into * _plant.at_world[0]).z > (into * _plant.at_world[1]).z else 1, _speed / k)
+	_doing = id
+	if id == "walk":
+		_gait.advance(_speed / k, delta)
+	_pose.stand()
 	PersonClips.fill(_pose, id, _time, look, _gait, _speed / k)
 	_look_round(delta)
-	_blend = minf(_blend + delta / 0.35, 1.0)
-	_shown.mix(_pose, 1.0 if _blend >= 1.0 else 1.0 - exp(-12.0 * delta))
-	if delta == 0.0:
-		_shown.copy(_pose)
-	rig.hold(_shown)
+	if changed:
+		# Starts from what is on screen and lets the difference fade, so nothing snaps or lags.
+		_blend = 1.0 if delta > 0.0 else 0.0
+		for i: int in Pose.COUNT:
+			_gap.v[i] = _shown.v[i] - _pose.v[i]
+	_blend = maxf(_blend - delta / 0.40, 0.0)
+	var w: float = _blend * _blend * (3.0 - 2.0 * _blend)
+	_shown.copy(_pose)
+	if w > 0.0:
+		for i: int in Pose.COUNT:
+			_shown.v[i] += _gap.v[i] * w
+	_final.copy(_shown)
+	if near:
+		_plant.settle(_final, rig.global_transform, FootPlant.STEPS if id == "walk" else (FootPlant.FREE if id == "sit" else FootPlant.STAND), _gait, delta)
+	else:
+		_plant.forget()
+	rig.hold(_final)
 	_blink -= delta
 	if _blink < -0.14:
 		_blink = randf_range(1.5, 5.0)

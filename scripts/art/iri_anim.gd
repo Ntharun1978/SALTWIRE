@@ -6,8 +6,11 @@ extends RefCounted
 var model: Node3D
 var rig: HumanRig
 var gait: IriGait = IriGait.new()
+var plant: FootPlant = FootPlant.new()
 var goal: Pose = Pose.new()
 var shown: Pose = Pose.new()
+## What the skeleton gets: `shown` with the feet held to the ground.
+var final: Pose = Pose.new()
 var mode: String = ""
 var time: float = 0.0
 var mode_time: float = 0.0
@@ -39,6 +42,21 @@ var _brow: float = 0.0
 ## How far the cape is spread as a sail.
 var glide: float = 0.0
 var _mark: bool = false
+## Landing pushes this spring down, in metres and metres a second.
+var _sink: float = 0.0
+var _sink_speed: float = 0.0
+## The leg in front during a jump, 0 left or 1 right.
+var _lead: int = 1
+var _near: float = 0.0
+var _since_step: float = 0.0
+var _along: float = 0.0
+var _rising: float = 0.0
+var _was_at: Vector3 = Vector3.ZERO
+var _moved: Vector3 = Vector3.ZERO
+## Out of breath after running, 0 to 1.
+var _effort: float = 0.0
+## A foot came down in this frame.
+var footfall: bool = false
 ## A scene can put her hands somewhere: called with the pose and the time after the usual pose is set.
 var over: Callable
 
@@ -54,6 +72,10 @@ func cue(id: String) -> void:
 		_swing_id += 1
 	if id == "land":
 		since["land_speed"] = absf(_fall)
+		_sink_speed = minf(absf(_fall), 13.0) * (0.34 if _speed > 2.4 else 0.52)
+		_fall = 0.0
+	if id == "jump":
+		_take_off()
 	if id == "cast":
 		_spin_speed = 46.0
 
@@ -80,24 +102,87 @@ func tick(p: Node, delta: float) -> void:
 	if w > 0.0:
 		for i: int in Pose.COUNT:
 			shown.v[i] += _gap.v[i] * w
-	rig.hold(shown)
+		if _kind(p) != FootPlant.FREE:
+			# Feet that should stand reach the ground first, the rest of the body follows.
+			for i: int in [Pose.FOOT_L, Pose.FOOT_R]:
+				shown.v[i].y = goal.v[i].y + _gap.v[i].y * maxf(1.0 - (1.0 - w) * 3.0, 0.0)
+	_feet(p, delta)
+	rig.hold(final)
 	_loose_parts(delta)
 	_face(p, delta)
 
 
+func _take_off() -> void:
+	## Running, the standing leg pushes and the free one drives up. From a stand both push.
+	if _speed > 2.0:
+		_lead = 1 if plant.held[0] else 0
+	else:
+		_lead = 1 - _lead
+
+
+func _kind(p: Node) -> int:
+	if over.is_valid() or not p.is_on_floor():
+		return FootPlant.FREE
+	if mode == "move":
+		return FootPlant.STEPS
+	if mode in ["stand", "guard", "talk", "drink", "cast", "hurt"] or mode.begins_with("strike"):
+		return FootPlant.STAND
+	return FootPlant.FREE
+
+
+func _feet(p: Node, delta: float) -> void:
+	final.copy(shown)
+	var at: Transform3D = model.global_transform
+	if _moved.length() > 0.7:
+		plant.forget()
+	elif _speed < 0.1 and p.is_on_floor():
+		plant.carry(_moved)
+	if mode == "air" and ago("jump") < 0.20:
+		IriJump.leave(final, ago("jump"), smoothstep(1.6, 3.6, _speed))
+		plant.push(final, at, ago("jump"), delta)
+		return
+	var body: Player = p as Player
+	var space: PhysicsDirectSpaceState3D = body.get_world_3d().direct_space_state if body != null else null
+	plant.settle(final, at, _kind(p), gait, delta, mode != "stand" and mode != "talk", space, body.get_rid() if body != null else RID())
+	_since_step += delta
+	if plant.tired >= 0 and mode == "move" and _since_step > 0.14:
+		# Changing speed or direction quickly takes an extra step.
+		_since_step = 0.0
+		gait.start(plant.tired, _speed)
+		_blend_s = 0.13
+		_mark = true
+	footfall = plant.tapped or (mode == "move" and gait.step != 0)
+
+
 func _measure(p: Node, delta: float) -> void:
+	_moved = model.global_position - _was_at
+	_was_at = model.global_position
+	# The knees are a damped spring. What is left of a fall presses them down.
+	_sink_speed += (-170.0 * _sink - 21.0 * _sink_speed) * delta
+	_sink = clampf(_sink + _sink_speed * delta, -0.03, 0.40)
 	var vel: Vector3 = p.velocity
 	_speed = Vector2(vel.x, vel.z).length()
 	if vel.y < -0.6:
 		_fall = vel.y
 	var yaw: float = model.global_rotation.y
+	_along = -vel.rotated(Vector3.UP, -yaw).z
 	var rate: float = angle_difference(_was_yaw, yaw) / maxf(delta, 0.001)
 	_was_yaw = yaw
 	_turn = lerpf(_turn, clampf(rate, -9.0, 9.0), 1.0 - exp(-10.0 * delta))
 	var push: Vector3 = (vel - _was_vel) / maxf(delta, 0.001)
 	_was_vel = vel
 	var ahead: Vector3 = push.rotated(Vector3.UP, -yaw)
-	_lean = _lean.lerp(Vector2(clampf(-ahead.z / 40.0, -1.0, 1.0), clampf(ahead.x / 40.0, -1.0, 1.0)), 1.0 - exp(-9.0 * delta))
+	var pull: Vector2 = Vector2(clampf(-ahead.z / 24.0, -1.0, 1.0), clampf(ahead.x / 24.0, -1.0, 1.0)) if p.is_on_floor() else Vector2.ZERO
+	_lean = _lean.lerp(pull, 1.0 - exp(-10.0 * delta))
+	_effort = move_toward(_effort, 1.0 if _speed > 6.5 else (0.6 if _speed > 4.0 else 0.0), delta / (7.0 if _speed > 4.0 else 5.0))
+	_near = 0.0
+	var body: Player = p as Player
+	if vel.y < -1.0 and body != null and body.state == Player.State.AIR:
+		var from: Vector3 = body.global_position + Vector3.UP * 0.2
+		var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * (vel.y * 0.17 - 0.2), body.collision_mask, [body.get_rid()])
+		var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			_near = 1.0 - clampf((from.y - 0.2 - hit["position"].y) / (-vel.y * 0.17), 0.0, 1.0)
 	var world: Node = p.world
 	var combat: bool = world != null and world.has_method("in_combat") and world.in_combat()
 	_fight = 1.2 if combat else maxf(_fight - delta, 0.0)
@@ -107,9 +192,7 @@ func _measure(p: Node, delta: float) -> void:
 func _choose(p: Node) -> String:
 	match int(p.state):
 		Player.State.GROUND:
-			if ago("land") < 0.10 and _speed < 1.0:
-				return "stand"
-			if _speed > 0.35 or absf(_turn) > 2.4:
+			if _speed > (0.35 if mode != "move" else 0.22):
 				return "move"
 			return "guard" if _fight > 0.0 or ago("strike") < 1.6 else "stand"
 		Player.State.AIR: return "lift" if ago("lift") < 0.75 else "air"
@@ -145,6 +228,17 @@ func _enter(next: String) -> void:
 		_blend_s = 0.32
 	if from == "":
 		_blend_s = 0.001
+	elif next == "move":
+		_blend_s = 0.18
+	if from in ["air", "lift"] and next in ["stand", "guard"]:
+		_blend_s = 0.20
+	if next == "move":
+		if from in ["air", "lift", "glide", "dodge", "mantle"]:
+			gait.start(_lead, _speed, true)
+		else:
+			# The foot that is behind takes the first step.
+			var into: Transform3D = model.global_transform.affine_inverse()
+			gait.start(0 if (into * plant.at_world[0]).z > (into * plant.at_world[1]).z else 1, _speed)
 	_mark = true
 
 
@@ -154,10 +248,10 @@ func _fill(p: Node, delta: float) -> void:
 		_strike(p)
 	else:
 		match mode:
-			"stand": IriPoses.stand(goal, time, p.idle_time if "idle_time" in p else 0.0)
+			"stand": IriPoses.stand(goal, time, p.idle_time if "idle_time" in p else 0.0, _effort)
 			"guard": _guard()
 			"move": _move(delta)
-			"air": IriPoses.air(goal, p.velocity.y, ago("jump"), time, _speed)
+			"air": _air(p)
 			"lift": IriPoses.lift(goal, ago("lift"))
 			"mantle": IriPoses.mantle(goal, clampf(p.state_time / 0.34, 0.0, 1.0))
 			"swim": IriPoses.swim(goal, time, _speed)
@@ -192,18 +286,29 @@ func _guard() -> void:
 	goal.v[Pose.HAND_R].y += b * 0.008
 
 
+func _air(p: Node) -> void:
+	# On the frame she touches down the physics has already stopped her.
+	if not p.is_on_floor():
+		_rising = p.velocity.y
+	IriJump.air(goal, _rising, time, _speed, _lead, _near)
+
+
 func _move(delta: float) -> void:
-	# Turning on the spot takes small steps too.
-	var pace: float = maxf(_speed, minf(absf(_turn) * 0.16, 0.8))
-	gait.advance(pace, delta)
-	gait.fill(goal, pace)
-	if gait.step != 0 and pace > 3.0:
+	gait.advance(maxf(_along, _speed * 0.4), delta)
+	gait.fill(goal, _speed)
+	if gait.step != 0 and _speed > 3.0:
 		_springs[1].y -= 0.9
-	goal.v[Pose.HIP_R].z += clampf(_turn * _speed * 0.0085, -0.30, 0.30)
+	# She leans into a turn from the ground up, as a cyclist does, and into getting going or stopping.
+	var bank: float = clampf(_turn * _speed * 0.018, -0.26, 0.26)
+	goal.v[Pose.HIP_P].x -= sin(bank) * 0.42
+	goal.v[Pose.HIP_R].z += bank * 0.75
+	goal.v[Pose.HEAD].z -= bank * 0.45
 	goal.v[Pose.SPINE].y += clampf(_turn * 0.03, -0.2, 0.2)
 	goal.v[Pose.HEAD].y += clampf(_turn * 0.06, -0.4, 0.4)
-	goal.v[Pose.HIP_R].x -= _lean.x * 0.16
-	goal.v[Pose.HIP_P].z += _lean.x * 0.02
+	goal.v[Pose.HIP_R].x -= _lean.x * 0.17
+	goal.v[Pose.SPINE].x -= _lean.x * 0.08
+	goal.v[Pose.HEAD].x += _lean.x * 0.12
+	goal.v[Pose.HIP_P] += Vector3(0, -0.035 * absf(_lean.x), -0.075 * _lean.x)
 	if is_armed():
 		_carry_weapon(minf(_speed / 5.0, 1.0))
 
@@ -283,9 +388,8 @@ func _layer(p: Node) -> void:
 	elif mode == "air" or mode == "lift":
 		if is_armed():
 			_carry_weapon(0.7)
-	if ago("land") < 0.42 and mode in ["stand", "guard", "move"]:
-		var hard: float = clampf((float(since.get("land_speed", 0.0)) - 4.0) / 7.0, 0.25, 1.0) * (0.55 if _speed > 1.0 else 1.0)
-		IriPoses.land(goal, ago("land"), hard, _speed)
+	if absf(_sink) > 0.002 and mode in ["stand", "guard", "move", "talk"]:
+		IriJump.give(goal, _sink, _speed)
 	if ago("cast") < 0.5 and not mode in ["cast", "skiff", "swim", "climb"]:
 		IriPoses.cast(goal, ago("cast"))
 	if ago("swap") < 0.32 and mode in ["stand", "guard", "move"]:

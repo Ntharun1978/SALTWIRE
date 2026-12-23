@@ -12,7 +12,6 @@ var _tilt_time: float = 0.0
 var _mantle_from: Vector3
 var _mantle_to: Vector3
 var _ladder: Node3D = null
-var _step_dist: float = 0.0
 var gravity: float
 var jump_speed: float
 
@@ -44,7 +43,12 @@ func target_speed(tilt: float, delta: float) -> float:
 	if tilt < feel["walk_below"]:
 		_tilt_time = 0.0
 		sprinting = false
-		return Data.tune("move", "walk")
+		return Data.tune("move", "walk") * lerpf(0.45, 1.0, clampf((tilt - 0.05) / 0.17, 0.0, 1.0))
+	if tilt < feel["run_from"]:
+		# Between a walk and a full run the stick chooses a jog.
+		_tilt_time = 0.0
+		sprinting = false
+		return lerpf(feel["jog"], Data.tune("move", "run"), (tilt - float(feel["walk_below"])) / (float(feel["run_from"]) - float(feel["walk_below"])))
 	_tilt_time = _tilt_time + delta if tilt > 0.95 and not p.world.in_combat() else 0.0
 	sprinting = _tilt_time > feel["sprint_after_s"]
 	return Data.tune("move", "sprint") if sprinting else Data.tune("move", "run")
@@ -61,10 +65,9 @@ func walk(delta: float) -> void:
 		speed *= feel["wade_mult"]
 	var want: Vector3 = wish.normalized() * speed if speed > 0.0 else Vector3.ZERO
 	var flat: Vector3 = Geo.flat(p.velocity)
-	var rate: float = feel["air_accel"] if not grounded else (feel["accel"] if want != Vector3.ZERO else feel["brake"])
-	flat = flat.move_toward(want, rate * delta)
+	flat = flat.move_toward(want, _push(flat, want, grounded) * delta)
 	if want != Vector3.ZERO:
-		p.turn_to(atan2(-want.x, -want.z), delta, feel["turn_rate"])
+		p.turn_to(atan2(-want.x, -want.z), delta, feel["turn_rate"], deg_to_rad(feel["turn_max_deg"]))
 	var vy: float = p.velocity.y
 	if _buffer > 0.0 and _coyote > 0.0:
 		_buffer = 0.0
@@ -92,10 +95,18 @@ func walk(delta: float) -> void:
 			p.visual.cue("land")
 			Burst.at(p.get_parent(), p.global_position, "dust")
 			_step_sound()
-		_step_dist += flat.length() * delta
-		if _step_dist > (1.1 if flat.length() < 3.0 else 1.9):
-			_step_dist = 0.0
+		elif p.visual.anim.footfall and flat.length() > 0.5:
 			_step_sound()
+
+
+func _push(flat: Vector3, want: Vector3, grounded: bool) -> float:
+	## How hard she can change speed. Strong from a stand, less as she nears full speed, strongest against her own motion.
+	if not grounded:
+		return feel["air_accel"]
+	if want == Vector3.ZERO or flat.dot(want) < 0.0:
+		return feel["brake"]
+	var part: float = clampf(flat.length() / want.length(), 0.0, 1.0)
+	return lerpf(feel["accel"], feel["accel_top"], part * part)
 
 
 func _integrate(flat: Vector3, vy: float, delta: float, stuck_to_floor: bool) -> void:

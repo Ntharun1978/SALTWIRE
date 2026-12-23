@@ -6,6 +6,7 @@ var who: String = ""
 var model: PersonModel
 var path: Array[Vector3] = []
 var speed: float = 1.7
+var _pace: float = 0.0
 var rest_clip: String = "idle"
 var talk: Interactable
 signal arrived
@@ -42,6 +43,7 @@ func walk(points: Array, pace: float = 1.7) -> void:
 
 func _physics_process(delta: float) -> void:
 	if path.is_empty():
+		_pace = 0.0
 		_notice()
 		return
 	var to: Vector3 = Geo.flat(path[0] - global_position)
@@ -51,13 +53,19 @@ func _physics_process(delta: float) -> void:
 			model.play(rest_clip)
 			arrived.emit()
 		return
-	var step: Vector3 = to.normalized() * minf(speed * delta, to.length())
+	# Gets going and slows down like a person, and slows for a sharp corner instead of walking sideways.
+	var left: float = to.length() if path.size() == 1 else 9.0
+	var askew: float = absf(angle_difference(rotation.y, atan2(-to.x, -to.z)))
+	var want: float = minf(speed, maxf(sqrt(2.0 * 2.2 * maxf(left - 0.2, 0.0)), 0.35)) * lerpf(1.0, 0.25, smoothstep(0.5, 1.7, askew))
+	_pace = move_toward(_pace, want, (2.6 if want > _pace else 4.5) * delta)
+	var step: Vector3 = to.normalized() * minf(_pace * delta, to.length())
 	var next: Vector3 = global_position + step
 	var floor_y: Variant = _floor(next)
 	if floor_y == null:
 		return
 	global_position = Vector3(next.x, lerpf(global_position.y, floor_y, 1.0 - exp(-14.0 * delta)), next.z)
-	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), 1.0 - exp(-8.0 * delta))
+	var turn: float = angle_difference(rotation.y, atan2(-to.x, -to.z))
+	rotation.y += clampf(turn * (1.0 - exp(-8.0 * delta)), -4.6 * delta, 4.6 * delta)
 
 
 func _floor(at: Vector3) -> Variant:
