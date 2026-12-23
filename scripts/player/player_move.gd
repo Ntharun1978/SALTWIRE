@@ -72,7 +72,7 @@ func walk(delta: float) -> void:
 	var flat: Vector3 = Geo.flat(p.velocity)
 	flat = flat.move_toward(want, _push(flat, want, grounded) * delta)
 	if want != Vector3.ZERO:
-		p.turn_to(atan2(-want.x, -want.z), delta, feel["turn_rate"], deg_to_rad(feel["turn_max_deg"]))
+		p.turn_to(atan2(-want.x, -want.z), delta, feel["turn_rate"], 99.0 if p.world.in_combat() else deg_to_rad(feel["turn_max_deg"]))
 	var vy: float = p.velocity.y
 	if _buffer > 0.0 and _coyote > 0.0:
 		_buffer = 0.0
@@ -108,6 +108,9 @@ func _push(flat: Vector3, want: Vector3, grounded: bool) -> float:
 	## How hard she can change speed. Strong from a stand, less as she nears full speed, strongest against her own motion.
 	if not grounded:
 		return feel["air_accel"]
+	# In a fight she is on her toes: warnings and openings are timed for these quicker starts and stops.
+	if p.world.in_combat():
+		return feel["accel_fight"] if want != Vector3.ZERO else feel["brake_fight"]
 	if want == Vector3.ZERO or flat.dot(want) < 0.0:
 		return feel["brake"]
 	var part: float = clampf(flat.length() / want.length(), 0.0, 1.0)

@@ -5,6 +5,8 @@
   "fall_mult": 1.35,
   "accel": 26.0,
   "accel_top": 11.0,
+  "accel_fight": 38.0,
+  "brake_fight": 46.0,
   "brake": 28.0,
   "air_accel": 14.0,
   "turn_rate": 13.0,
