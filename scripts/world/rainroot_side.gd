@@ -163,3 +163,10 @@ func goal(id: String) -> Variant:
 			return at("BOARD_LOW") if not QuestBook.puzzle("board_low", false) else at("BOARD_HIGH")
 		"S_A2": return at("PLANTER_RING_1") if Dialogue.heard("SA2_START") else at("GARDENER")
 	return null
+
+
+func goal_line(id: String) -> String:
+	match id:
+		"S_A1": return Data.text("sa1_goal_2") if _has_boards() else ""
+		"S_A2": return Data.text("sa2_goal_1") if Dialogue.heard("SA2_START") else ""
+	return ""

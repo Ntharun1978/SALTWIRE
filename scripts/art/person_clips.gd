@@ -9,7 +9,7 @@ const HR: int = Pose.HAND_R
 static func fill(p: Pose, id: String, t: float, look: Dictionary, gait: IriGait, speed: float) -> void:
 	match id:
 		"walk":
-			gait.fill(p, clampf(speed, 0.4, 5.0))
+			gait.fill(p, minf(speed, 5.0))
 		"sit": _sit(p, t)
 		"wave": _wave(p, t)
 		"work": _work(p, t, look)

@@ -57,7 +57,7 @@ func step() -> int:
 func _make_people() -> void:
 	lio = Npc.make("Lio", at("LIO"), deg_to_rad(-60))
 	region.add_child(lio)
-	lio.on_talk(func() -> void: Dialogue.request("A1_ARRIVE"), func() -> bool: return step() == 0 and Dialogue.can_play("A1_ARRIVE") and not Dialogue.heard("A1_ARRIVE"))
+	lio.on_talk(func() -> void: Dialogue.request("A1_ARRIVE"), func() -> bool: return step() < 2 and Dialogue.can_play("A1_ARRIVE") and not Dialogue.heard("A1_ARRIVE"))
 	daughter = Npc.make("Daughter", at("LIO") + Vector3(1.5, 0, 0.9), deg_to_rad(-30), "sleep")
 	region.add_child(daughter)
 	daughter.on_talk(_compare, func() -> bool: return step() == 1 or (step() == 0 and Dialogue.heard("A1_ARRIVE")), "step_look")
@@ -104,6 +104,8 @@ func _show_rack() -> void:
 func _compare() -> void:
 	var tile: String = QuestBook.puzzle("tile", "")
 	if tile == "fish":
+		# Whoever found the tile first still hears what it is for.
+		Dialogue.request("A1_ARRIVE")
 		Dialogue.request("A1_DAUGHTER")
 	elif tile == "":
 		Events.toast.emit(Data.text("coat_fish"))
@@ -286,7 +288,7 @@ func _restore() -> void:
 
 
 func _process(_delta: float) -> void:
-	if step() == 0 and world.region_now == "A" and world.player.is_settled() and Geo.flat_distance(world.player.global_position, at("LIO")) < 9.0:
+	if step() < 2 and world.region_now == "A" and world.player.is_settled() and Geo.flat_distance(world.player.global_position, at("LIO")) < 9.0:
 		Dialogue.request("A1_ARRIVE")
 	if Dialogue.heard("A3_NOTE") and QuestBook.is_open("Q_A3") and Dialogue.current == "" and not _homing:
 		_bring_home()
@@ -307,9 +309,6 @@ func _bring_home() -> void:
 
 func _on_scene(id: String) -> void:
 	match id:
-		"A1_ARRIVE":
-			if step() == 0:
-				Events.toast.emit(Data.text("coat_fish"))
 		"A1_DAUGHTER":
 			QuestBook.set_puzzle("a1_step", 2)
 			_show_rack()
@@ -338,4 +337,12 @@ func goal(id: String) -> Variant:
 
 
 func goal_line(id: String) -> String:
-	return Data.text("a1_goal_%d" % step()) if id == "Q_A1" else ""
+	match id:
+		"Q_A1":
+			return Data.text("a1_goal_tile" if step() == 0 and Dialogue.heard("A1_ARRIVE") else "a1_goal_%d" % step())
+		"Q_A2":
+			var up: float = world.player.global_position.y
+			if baskets_match():
+				return Data.text("a2_goal_2" if up < 24.0 else "a2_goal_3")
+			return Data.text("a2_goal_1" if up > 12.0 else "a2_goal_0")
+	return side.goal_line(id)

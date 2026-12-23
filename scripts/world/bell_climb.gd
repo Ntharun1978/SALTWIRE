@@ -294,7 +294,7 @@ func _make_rope() -> void:
 	k.lathe([Vector2(0.09, 0.0), Vector2(0.17, 0.25), Vector2(0.17, 1.0), Vector2(0.08, 1.2)], 9, [c("hull_rose", 1.0)], true)
 	_rope.add_child(k.node(region.paint))
 	_rope.get_child(0).position = Vector3.ZERO
-	var pull: Interactable = Interactable.make("step_pull", 2.4, _ride_rope, func() -> bool: return QuestBook.is_done("Q_42") and not riding)
+	var pull: Interactable = Interactable.make("step_hold_on", 2.4, _ride_rope, func() -> bool: return QuestBook.is_done("Q_42") and not riding)
 	pull.priority = 1
 	add_child(pull)
 	pull.global_position = foot

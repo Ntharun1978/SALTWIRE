@@ -1,6 +1,6 @@
 {
   "project": {"working_title": "Saltwire", "subtitle": "The Unlisted Sea", "max_release": 5, "data_version": 2},
-  "move": {"walk": 2.2, "run": 5.5, "sprint": 7.2, "jump_apex": 1.2, "coyote_s": 0.12, "jump_buffer_s": 0.15, "mantle_max": 1.6, "max_slope_deg": 42, "swim": 3.0},
+  "move": {"walk": 1.8, "run": 5.5, "sprint": 7.2, "jump_apex": 1.2, "coyote_s": 0.12, "jump_buffer_s": 0.15, "mantle_max": 1.6, "max_slope_deg": 42, "swim": 3.0},
   "camera": {"back": 4.8, "up": 2.3, "fov_deg": 60, "recentre_s": 1.5, "auto_frame_on_lock": true},
   "skiff": {"push": 9.0, "sail": 16.0, "dock_align_m": 5.0, "collision_damage": 0},
   "thread": {"origin_m": 4.0, "range_m": 22.0, "range_rootline_m": 35.0, "hold_preview_s": 0.25, "form_s": 0.4, "width_m": 1.6, "max_temporary": 1},
