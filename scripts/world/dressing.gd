@@ -51,6 +51,7 @@ func begin(r: Region) -> void:
 		add_child(n)
 		weather.append(n)
 	_shafts()
+	add_child(SmallLife.make(self))
 
 
 func _heal() -> void:

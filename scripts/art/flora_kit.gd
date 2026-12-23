@@ -16,11 +16,13 @@ var high: Color = Color.WHITE
 var bark: Color = Color.WHITE
 var pale: Color = Color.WHITE
 var _u: PackedVector2Array = []
+var _core: Vector2 = Vector2.ZERO
 
 
 func _vert(p: Vector3, n: Vector3, c: Color) -> void:
 	super(p, n, Color(c.r, c.g, c.b, sway))
-	_u.append(Vector2(-1.0, 0.0))
+	# The heart of a crown wears the dense middle of its own spray.
+	_u.append(Vector2(-1.0, 0.0) if _core == Vector2.ZERO else _core + Vector2(fposmod(p.x + p.z * 0.3, 1.0) - 0.5, fposmod(p.y + p.z * 0.2, 1.0) - 0.5) * 0.16)
 
 
 func _leaf(p: Vector3, n: Vector3, c: Color, uv: Vector2) -> void:
@@ -47,7 +49,7 @@ func build(recipe: Dictionary, lod: int) -> ArrayMesh:
 			reeds(18)
 		"boulder":
 			boulder(1.0)
-	return commit()
+	return commit(Art.shader("boulder") if recipe["shape"] == "boulder" else null)
 
 
 func card(centre: Vector3, right: Vector3, up: Vector3, tile: int, low: Color, high: Color, normal: Vector3) -> void:
@@ -61,7 +63,7 @@ func card(centre: Vector3, right: Vector3, up: Vector3, tile: int, low: Color, h
 
 func puff(centre: Vector3, r: Vector3, cards: int, size: float, tile: int, top_tone: Color = high) -> void:
 	## A heap of leaves: a dark core and sprays standing off it.
-	var core: float = 0.74 if cards > 0 else 1.0
+	var core: float = 0.66 if cards > 0 else 1.0
 	var rows: Array[PackedVector3Array] = []
 	var cols: Array[Color] = []
 	var seg: int = 7 if cards > 12 else 5
@@ -75,8 +77,10 @@ func puff(centre: Vector3, r: Vector3, cards: int, size: float, tile: int, top_t
 			row.append(centre + Vector3(cos(a) * cos(v) * r.x * k, sin(v) * r.y * k, -sin(a) * cos(v) * r.z * k))
 		rows.append(row)
 		var tone: Color = low.lerp(top_tone, smoothstep(0.35, 1.0, float(i) / last) * (0.45 if cards > 0 else 0.95))
-		cols.append(tone.darkened(0.30) if cards > 0 else tone.darkened(0.08))
+		cols.append(tone.darkened(0.42) if cards > 0 else tone.darkened(0.08))
+	_core = Vector2(tile % 2, floorf(tile / 2.0)) * 0.5 + Vector2(0.25, 0.25)
 	grid(rows, cols, true, true)
+	_core = Vector2.ZERO
 	for i: int in cards:
 		# Even spread over the ball, thinner underneath.
 		var y: float = 1.0 - 1.72 * (i + 0.5) / cards
@@ -242,28 +246,37 @@ func flowers(count: int) -> void:
 
 
 func pebbles() -> void:
+	## Rounded stones, half sunk.
 	jitter = 0.12
-	for i: int in 3:
+	for i: int in 2:
 		var a: float = i * 2.1
-		var r: float = rng.randf_range(0.05, 0.17)
+		var r: float = rng.randf_range(0.05, 0.13)
 		at(Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.1, 0.42), a)
-		ball(Vector3(0, r * 0.25, 0), Vector3(r, r * 0.62, r * 0.8), Color.WHITE, 5, 2 + i % 2, false)
+		ball(Vector3(0, r * 0.08, 0), Vector3(r, r * 0.55, r * 0.74), Color.WHITE, 6, 3, true)
 		pop()
 
 
 func boulder(r: float) -> void:
-	## A cut stone with moss on its back.
+	## A worn block with a few flat sides. Its breaks and stains are in the picture, see boulder.gdshader.
+	var cuts: Array[Vector4] = []
+	for i: int in 5:
+		var a: float = i * 2.4 + rng.randf()
+		var d: Vector3 = Vector3(cos(a), rng.randf_range(-0.2, 0.9), sin(a)).normalized()
+		cuts.append(Vector4(d.x, d.y, d.z, rng.randf_range(0.66, 0.88)))
 	var rows: Array[PackedVector3Array] = []
 	for i: int in 6:
 		var v: float = -PI / 2.0 + PI * i / 5.0
 		var row: PackedVector3Array = []
-		for j: int in 7:
-			var a: float = TAU * j / 7.0 + i * 0.35
-			var k: float = r * rng.randf_range(0.80, 1.12)
-			row.append(Vector3(cos(a) * cos(v) * k * 1.15, sin(v) * k * 0.85 + r * 0.3, -sin(a) * cos(v) * k))
+		for j: int in 8:
+			var a: float = TAU * j / 8.0 + i * 0.35
+			var d: Vector3 = Vector3(cos(a) * cos(v), sin(v), -sin(a) * cos(v))
+			var k: float = 1.0
+			for c: Vector4 in cuts:
+				k = minf(k, c.w / maxf(d.dot(Vector3(c.x, c.y, c.z)), 0.05))
+			row.append(d * k * r * rng.randf_range(0.94, 1.06) * Vector3(1.18, 0.90, 1.04) + Vector3.UP * r * 0.28)
 		rows.append(row)
-	jitter = 0.10
-	grid(rows, [low.darkened(0.25), low.darkened(0.12), low, low, high], true, false)
+	jitter = 0.03
+	grid(rows, [low.darkened(0.12), low, low, low.lerp(high, 0.25), high], true, true)
 
 
 func bamboo(count: int, lod: int) -> void:

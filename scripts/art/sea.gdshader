@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
-// One moving sheet. One shore map of the whole world tells it how deep the water is, so it needs no depth buffer: clear jade
-// shallows with a net of light, lapping foam at the shore, and a sheen of the real sky further out.
+// One moving sheet. One shore map of the whole world tells it how deep the water is, so it needs no depth buffer. Light that
+// enters dies away with depth, red first; what is left mirrors the sky more the lower one looks.
 #include "paint.gdshaderinc"
 #include "sky_tone.gdshaderinc"
 uniform sampler2D water : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -16,6 +16,7 @@ uniform float calm = 0.0;
 varying vec3 wp;
 varying float swell;
 varying float open_sun;
+varying float surf; // 1 on coasts that face open water, 0 in canals and pools
 
 float floor_at(vec2 p) {
 	return textureLod(shore, (p - shore_rect.xy) / shore_rect.zw, 0.0).r * 8.0 - 6.0;
@@ -27,6 +28,8 @@ void vertex() {
 	float open = smoothstep(-0.6, -4.0, floor_at(wp.xz));
 	swell = sin(wp.x * 0.13 + wp.z * 0.06 + t * 0.95) * 0.55 + sin(wp.z * 0.21 - t * 1.25 + wp.x * 0.07) * 0.45;
 	open_sun = under_clouds(wp.xz, TIME);
+	float lowest = min(min(floor_at(wp.xz + vec2(26.0, 0.0)), floor_at(wp.xz - vec2(26.0, 0.0))), min(floor_at(wp.xz + vec2(0.0, 26.0)), floor_at(wp.xz - vec2(0.0, 26.0))));
+	surf = smoothstep(-1.6, -4.2, lowest);
 	VERTEX.y += swell * mix(0.05, 0.17, open);
 }
 
@@ -35,59 +38,63 @@ void fragment() {
 	vec2 xz = wp.xz;
 	float h = floor_at(xz);
 	float dist = distance(wp, CAMERA_POSITION_WORLD);
-	float near = 1.0 - smoothstep(30.0, 260.0, dist);
-	vec4 w1 = texture(water, xz * 0.021 + t * vec2(0.010, 0.006));
-	vec4 w2 = texture(water, xz * 0.067 - t * vec2(0.009, 0.014));
+	float near = 1.0 - smoothstep(20.0, 190.0, dist);
+	float mids = 1.0 - smoothstep(120.0, 700.0, dist);
+	// Long swell, wind waves and ripples, each turned against the others so that no square repeats.
+	vec4 w1 = texture(water, mat2(vec2(0.0214, 0.0065), vec2(-0.0065, 0.0214)) * xz + t * vec2(0.0095, 0.0055));
+	vec4 w2 = texture(water, mat2(vec2(0.061, -0.041), vec2(0.041, 0.061)) * xz - t * vec2(0.009, 0.015));
 	vec4 w3 = texture(water, xz * 0.0043 + t * 0.0016);
-	vec2 lean = (w1.rg - 0.5) * 0.9 + (w2.rg - 0.5) * 0.9 * near + (w3.rg - 0.5) * 0.5;
-	vec3 n = normalize(vec3(-lean.x * 0.55, 1.0, -lean.y * 0.55));
+	vec4 w4 = texture(water, mat2(vec2(0.17, 0.13), vec2(-0.13, 0.17)) * xz + t * vec2(0.021, -0.017));
+	vec2 lean = (w3.rg - 0.5) * 0.55 + (w1.rg - 0.5) * 0.75 * mids + (w2.rg - 0.5) * 0.46 * near + (w4.rg - 0.5) * 0.20 * near * near;
+	float still = mix(0.45, 1.0, smoothstep(-0.1, -2.5, h)) * mix(0.42, 1.0, surf);
+	vec3 n = normalize(vec3(-lean.x * 0.42 * still, 1.0, -lean.y * 0.42 * still));
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wp);
 
-	// Body colour by depth, with slow drifting shoals of tone.
-	float drift = w3.b;
-	vec3 col = mix(deep, mid, smoothstep(0.25, 0.75, drift * 0.6 + w1.b * 0.4));
-	float lagoon = smoothstep(-5.0, -0.9, h + (w1.b - 0.5) * 0.7);
-	col = mix(col, shallow, lagoon * 0.92);
-	float clear = smoothstep(-1.9, -0.12, h);
-	float net = min(texture(water, xz * 0.085 + lean * 0.05 + t * 0.013).a, texture(water, xz * 0.074 + 0.4 - t * 0.011).a + 0.25);
-	vec3 seen = bed * (0.80 + 0.55 * net * near);
-	col = mix(col, seen, clear * mix(0.62, 0.95, smoothstep(-0.7, 0.0, h)));
-	col += shallow * net * near * lagoon * (1.0 - clear) * 0.16;
-	col *= 0.90 + 0.16 * (swell * 0.5 + 0.5) + (w2.b - 0.5) * 0.12 * near;
+	// What the water itself looks like: the bed through it, then its own colour.
+	float down = max(-h, 0.0) + 0.02;
+	float path = down * (1.0 + 0.9 * (1.0 - v.y));
+	vec3 left = exp(-path * vec3(1.35, 0.42, 0.36));
+	float gust = smoothstep(0.30, 0.75, w3.b * 0.7 + w1.b * 0.3);
+	vec3 body = mix(deep, mid, gust * 0.55 + 0.10);
+	body = mix(body, shallow, exp(-down * 0.42) * 0.62);
+	float net = min(texture(water, xz * 0.085 + lean * 0.05 + t * 0.013).a, w4.a + 0.35);
+	vec3 seen = bed * (0.66 + 0.75 * net * near) * mix(0.80, 1.1, w2.b);
+	vec3 col = mix(body, seen * mix(shallow, vec3(1.0), left), left.g);
+	col *= mix(0.62, 1.0, (open_sun - 0.48) / 0.52);
+	// Light comes through the backs of the waves.
+	col += shallow * max(swell, 0.0) * smoothstep(0.52, 0.80, w1.b) * 0.10 * near;
 
-	col *= mix(0.72, 1.0, (open_sun - 0.48) / 0.52);
-
-	// Sky sheen.
-	float grazing = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+	// Fresnel for water, softened far away where the waves are smaller than a pixel.
+	float facing = max(dot(n, v), 0.0);
+	float mirror = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+	mirror = min(mirror, mix(0.62, 0.90, near));
 	vec3 r = reflect(-v, n);
-	r.y = abs(r.y);
-	col = mix(col, sky_tone(normalize(r)), clamp(grazing * 0.80 + 0.04, 0.0, 0.80) * (1.0 - clear * 0.5));
+	r.y = abs(r.y) + 0.02;
+	vec3 sky = sky_tone(normalize(r)) * mix(0.86, 1.04, w3.r);
+	col = mix(col, sky, mirror);
 
-	// Sun on the ripples, as a broken path of glints.
-	float spec = max(dot(normalize(v + sun_dir), normalize(vec3(n.x * 1.6, n.y, n.z * 1.6))), 0.0);
-	float chips = w1.b * w2.b;
-	chips *= open_sun;
-	col += sun * smoothstep(0.985, 0.998, spec) * smoothstep(0.24, 0.42, chips) * 0.85;
-	col += sun * pow(spec, 60.0) * 0.10;
+	// The sun's road: many small mirrors near by, one soft sheen far off.
+	float spec = max(dot(normalize(v + sun_dir), n), 0.0);
+	float road = pow(spec, 420.0) * 3.2 * near + pow(spec, 90.0) * 0.30;
+	road *= 0.4 + 1.2 * smoothstep(0.35, 0.75, w4.b * 0.6 + w2.b * 0.4);
+	col += sun * road * open_sun;
 
-	// Foam: a solid lip at the shore, two lacy lines rolling in, and a few crests in open water.
-	float lace = texture(water, xz * 0.12 + lean * 0.10 + t * vec2(0.007, -0.004)).a * 0.6 + texture(water, xz * 0.27 - t * 0.006).a * 0.55;
-	float wob = (w1.b - 0.5) * 1.1 + (w2.b - 0.5) * 0.4;
-	float d = -h + wob * 0.55;
+	// Foam: a thin lace at the lip, lines that roll in and break up, and torn crests in open water.
+	float lace = texture(water, xz * 0.12 + lean * 0.10 + t * vec2(0.007, -0.004)).a * 0.6 + texture(water, xz * 0.31 - t * 0.006).a * 0.55;
+	float bubbles = lace * 0.75 + (w4.b - 0.5) * 0.7;
+	float d = -h + ((w1.b - 0.5) * 1.1 + (w2.b - 0.5) * 0.4) * 0.55 * mix(0.35, 1.0, surf);
 	float lap = 0.10 * sin(t * 0.8 + w3.b * 20.0);
-	float lip = smoothstep(0.02, 0.07, d + lap) * (1.0 - smoothstep(0.10, 0.24, d + lap)) * smoothstep(0.12, 0.42, lace + 0.12);
+	float lip = smoothstep(0.0, 0.05, d + lap) * (1.0 - smoothstep(0.05, 0.24, d + lap)) * smoothstep(0.18, 0.58, bubbles) * mix(0.35, 1.0, surf);
 	float roll = fract(d * 0.62 + t * 0.085 + w3.b * 2.0);
-	float line = smoothstep(0.70, 0.90, roll) * smoothstep(1.0, 0.965, roll) * smoothstep(2.9, 0.4, d) * step(0.0, d);
-	float wash = line * smoothstep(0.10, 0.50, lace + (0.5 - w2.b) * 0.3 + smoothstep(1.4, 0.2, d) * 0.3);
-	float spread = smoothstep(1.1, 0.1, d) * smoothstep(0.38, 0.66, lace) * 0.55;
-	float crest = smoothstep(0.80, 0.93, w1.b * 0.62 + w3.b * 0.25 + swell * 0.12 + 0.05) * smoothstep(0.22, 0.60, lace) * near * smoothstep(-2.5, -4.5, h);
-	float white = clamp(max(max(lip, wash), max(spread, crest * 0.75)), 0.0, 1.0);
-	col = mix(col, foam, white * 0.94);
+	float line = smoothstep(0.62, 0.93, roll) * smoothstep(1.0, 0.95, roll) * smoothstep(2.2, 0.3, d) * step(0.0, d);
+	float wash = line * smoothstep(0.26, 0.74, bubbles + smoothstep(1.0, 0.1, d) * 0.22);
+	float spread = smoothstep(0.7, 0.05, d) * smoothstep(0.36, 0.82, bubbles) * 0.40;
+	float crest = smoothstep(0.86, 0.99, w1.b * 0.62 + w3.b * 0.25 + swell * 0.12 + 0.05) * smoothstep(0.30, 0.74, bubbles) * mids * smoothstep(-2.5, -4.5, h);
+	float white = clamp(max(max(lip, wash * surf), max(spread * surf, crest * 0.55)), 0.0, 1.0);
+	col = mix(col, foam * mix(0.70, 0.96, (open_sun - 0.48) / 0.52), white * 0.86);
 	ALBEDO = col;
 
-	// The far edge melts into the painted horizon.
-	vec3 flat_dir = normalize(vec3(-v.x, 0.001, -v.z));
-	float haze = 1.0 - exp(-dist * 0.00135);
-	haze = max(haze, smoothstep(700.0, 1450.0, dist));
-	FOG = vec4(sky_tone(flat_dir), haze);
+	vec4 haze = air(CAMERA_POSITION_WORLD, wp);
+	haze.a = max(haze.a, smoothstep(520.0, 1450.0, dist));
+	FOG = haze;
 }

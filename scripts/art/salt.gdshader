@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled;
 // Brine over salt. White ridges in between a thin mirror. The mirror is worked out, not rendered: the reflected ray meets
 // one tall card on which the glass ribbon and the furnace are drawn, and the painted sky behind it.
+#include "paint.gdshaderinc"
+#include "surface.gdshaderinc"
 uniform sampler2D cells : repeat_enable, filter_linear_mipmap;
 uniform sampler2D card : repeat_disable, filter_linear;
 uniform vec3 card_at;
@@ -41,17 +43,30 @@ vec3 seen(vec3 from, vec3 ray) {
 }
 
 void fragment() {
-	float c1 = texture(cells, wp.xz * 0.062).r;
-	float c2 = texture(cells, wp.xz * 0.17 + 0.3).r;
+	vec4 broad = texture(paint, wp.xz * 0.013);
+	vec4 crust = texture(grit_tex, wp.xz * 0.31);
+	float c1 = texture(cells, wp.xz * 0.062 + (broad.rg - 0.5) * 0.10).r;
+	float c2 = texture(cells, wp.xz * 0.17 + 0.3 + (broad.gr - 0.5) * 0.12).r;
 	float dist = length(wp - CAMERA_POSITION_WORLD);
-	float ridge = max(1.0 - smoothstep(0.03, 0.12, c1), (1.0 - smoothstep(0.02, 0.09, c2)) * 0.45);
-	ridge *= smoothstep(70.0, 20.0, dist);
-	float dry = smoothstep(0.42, 0.75, texture(cells, wp.xz * 0.011 + 0.1).r);
+	float close = smoothstep(80.0, 18.0, dist);
+	// Broken, crumbling rims of salt, some of them already drowned.
+	float rim = (1.0 - smoothstep(0.02, 0.13, c1 + (crust.b - 0.5) * 0.09)) * smoothstep(0.25, 0.55, broad.r + 0.1);
+	float ridge = max(rim, (1.0 - smoothstep(0.02, 0.09, c2 + (crust.b - 0.5) * 0.07)) * 0.35) * close;
+	float deep = smoothstep(0.62, 0.30, texture(cells, wp.xz * 0.011 + 0.1).r * 0.6 + broad.r * 0.4);
 	vec3 ray = normalize(wp - CAMERA_POSITION_WORLD);
-	vec2 rip = vec2(sin(wp.x * 1.3 + TIME * 0.8 + wp.z * 0.4), sin(wp.z * 1.1 - TIME * 0.7 + wp.x * 0.3)) * 0.006;
-	vec3 back = normalize(vec3(ray.x + rip.x, max(-ray.y, 0.015), ray.z + rip.y));
-	float gloss = mix(0.45, 0.94, pow(1.0 - clamp(-ray.y, 0.0, 1.0), 3.0)) * wet;
-	vec3 floor_col = mix(salt_shade, salt, 0.35 + 0.65 * c2);
-	gloss *= 1.0 - max(ridge * 0.85, dry * 0.55);
-	ALBEDO = mix(floor_col, seen(wp, back), gloss);
+	float t = TIME;
+	vec2 rip = (texture(paint, wp.xz * vec2(0.21, 0.13) + t * vec2(0.013, 0.021)).rg - 0.5) + (texture(paint, wp.zx * vec2(0.09, 0.05) - t * vec2(0.009, 0.006)).gr - 0.5);
+	rip *= 0.045 * smoothstep(120.0, 10.0, dist);
+	vec3 back = normalize(vec3(ray.x + rip.x, max(-ray.y + rip.y * 0.3, 0.02), ray.z + rip.y));
+	float graze = 0.03 + 0.97 * pow(1.0 - clamp(-ray.y, 0.0, 1.0), 4.0);
+	// Under the brine the salt floor shows, blue-grey where the water is deeper.
+	vec3 dry_salt = mix(salt_shade * 0.72, salt * 0.92, crust.b) * mix(0.82, 1.0, broad.g);
+	vec3 under = mix(dry_salt * vec3(0.62, 0.72, 0.74), salt_shade * vec3(0.20, 0.30, 0.34), deep * 0.85);
+	float sheet = clamp((1.0 - ridge * 1.15) * wet, 0.0, 1.0);
+	vec3 col = mix(under, seen(wp, back), clamp(graze + 0.16 * deep, 0.0, 0.95));
+	col = mix(dry_salt * under_clouds(wp.xz, TIME), col, smoothstep(0.1, 0.55, sheet));
+	float s = max(dot(back, air_sun.xyz), 0.0);
+	col += air_glow.rgb * pow(s, 260.0) * 3.0 * sheet;
+	ALBEDO = col;
+	FOG = air(CAMERA_POSITION_WORLD, wp);
 }

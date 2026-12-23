@@ -10,7 +10,7 @@ const BRASS: float = 0.5
 const BARK: float = 0.3
 const GLOW: float = 0.2
 const PAVING: float = 0.1
-const TEXTURES: Array[String] = ["paint", "water", "leaves"]
+const TEXTURES: Array[String] = ["paint", "water", "leaves", "blades", "clouds", "rock_tex", "grit_tex"]
 
 static var _mats: Dictionary = {}
 
