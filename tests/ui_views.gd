@@ -369,12 +369,14 @@ func hud_way_isle() -> void:
 func hud_way_sea() -> void:
 	await _world(["Q_00"], "quay", "SPAWN", 0)
 	QuestBook.track("Q_A1")
-	App.world.player.enter_skiff(App.world.skiff)
-	App.world.skiff.global_position = Vector3(-150, 0, -40)
+	App.world.skiff.moor(Vector3(-150, 0, -40), 1.0)
+	App.world.skiff.board()
 	for i: int in 30:
 		await get_tree().physics_frame
 	await _wait_way()
-	App.world.player.camera.yaw = Geo.yaw_to(App.world.skiff.global_position, App.world.nav.aim())
+	App.world.skiff.rotation.y = Geo.yaw_to(App.world.skiff.global_position, App.world.nav.aim()) + 0.25
+	await get_tree().physics_frame
+	App.world.player.camera.snap_behind()
 	App.world.nav.show_way()
 	for i: int in 45:
 		await get_tree().physics_frame

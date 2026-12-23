@@ -20,7 +20,7 @@ void fragment() {
 	float rim = smoothstep(0.62, 0.80, side) * edge;
 	float along = smoothstep(near_m, near_m + 2.5, UV2.x) * smoothstep(far_m, far_m - gap_m * 5.0, UV2.x);
 	// A dark hem behind each chevron, so that pearl reads on pale sand and paving too.
-	float hem = smoothstep(0.42, 0.50, wave) * smoothstep(0.66, 0.52, wave);
+	float hem = smoothstep(0.36, 0.46, wave) * smoothstep(0.70, 0.54, wave);
 	ALBEDO = mix(mix(brass, pearl, clamp(chevron + 0.2, 0.0, 1.0)), hem_tone, hem);
-	ALPHA = clamp(0.20 * edge + 0.30 * rim + 0.80 * chevron * edge + 0.42 * hem * edge, 0.0, 0.95) * along * strength;
+	ALPHA = clamp(0.24 * edge + 0.30 * rim + 0.86 * chevron * edge + 0.60 * hem * edge, 0.0, 0.97) * along * strength;
 }

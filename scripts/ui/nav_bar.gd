@@ -6,6 +6,7 @@ signal chosen(id: String)
 signal shut
 
 var _far: Dictionary = {}
+var _total: Label
 var _legs: HBoxContainer
 var _nav: Navigator
 
@@ -34,8 +35,12 @@ static func open_letters() -> Array[String]:
 func _build(tight: bool, ids: Array[String]) -> void:
 	var head: HBoxContainer = Ui.row(4)
 	var title: Label = Ui.title(Data.text("where_next"), 18)
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	head.add_child(Ui.grow(title))
+	var words: VBoxContainer = Ui.column(-1)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_child(title)
+	_total = Ui.label("", 13.5, true)
+	words.add_child(_total)
+	head.add_child(Ui.grow(words))
 	var away: Button = Ui.icon_button("next", func() -> void: shut.emit())
 	away.tooltip_text = Data.text("where_shut")
 	head.add_child(away)
@@ -76,7 +81,12 @@ func _row(id: String, tight: bool) -> Control:
 	var words: VBoxContainer = Ui.column(0)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_child(Ui.title(LetterText.title(id), 16))
-	words.add_child(Ui.note(_line(id), 14))
+	var step: Label = Ui.note(_line(id), 14)
+	if not on:
+		# One line each keeps the list short. The followed letter says all of it.
+		step.max_lines_visible = 1
+		step.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	words.add_child(step)
 	var foot: Label = Ui._label("", Ui.font(true), 12.5, Ui.region_ink(region) if not Ui.strong() else Color.BLACK, true)
 	_far[id] = foot
 	words.add_child(foot)
@@ -133,20 +143,18 @@ func _show_legs(r: WayRoute) -> void:
 	for c: Node in _legs.get_children():
 		_legs.remove_child(c)
 		c.queue_free()
-	_legs.visible = r != null and r.is_real()
+	_total.visible = r != null and r.is_real()
+	_total.text = Data.text("way_total", [RouteInk.metres(r.length() + r.rest())]) if _total.visible else ""
+	var sail: float = r.metres_by(WayRoute.By.SAIL) if _total.visible else 0.0
+	_legs.visible = sail > 0.0
 	if not _legs.visible:
 		return
-	var sail: float = r.metres_by(WayRoute.By.SAIL)
 	var v: HFlowContainer = HFlowContainer.new()
 	v.add_theme_constant_override("h_separation", 12)
 	v.add_theme_constant_override("v_separation", 0)
-	var parts: Array = [["walk", r.length() - sail]]
-	if sail > 0.0:
-		parts.append(["skiff", sail])
-	for part: Array in parts:
+	for part: Array in [["walk", r.length() - sail], ["skiff", sail]]:
 		var h: HBoxContainer = Ui.row(4)
 		h.add_child(Ui.glyph(part[0], 16, Ui.pen_soft()))
 		h.add_child(Ui.label(RouteInk.metres(part[1]), 13.5, false, false))
 		v.add_child(h)
-	v.add_child(Ui.label(Data.text("way_total", [RouteInk.metres(r.length() + r.rest())]), 13.5, true, false))
 	_legs.add_child(Ui.grow(v))

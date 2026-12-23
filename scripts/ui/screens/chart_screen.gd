@@ -73,9 +73,9 @@ func _build_map() -> Control:
 	_side = Ui.column(8)
 	_scroll = Ui.scroll(_side)
 	h.add_child(Ui.grow(_scroll))
-	_unfold = Ui.button(Data.text("where_next"), _fold.bind(false), 15, "paper", "track")
+	_unfold = Ui.button(Data.text("where_next"), _fold.bind(false), 15, "paper", "flag")
 	_map.add_child(_unfold)
-	_unfold.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	_map.resized.connect(_seat_unfold)
 	_on_pick("", "")
 	_fold(_folded)
 	return h
@@ -87,10 +87,16 @@ func _fold(away: bool) -> void:
 	_folded = away
 	_scroll.visible = not away
 	_unfold.visible = away
+	_seat_unfold()
 	if away and had:
 		_unfold.grab_focus()
 	elif not away and _shown:
 		focus_letter()
+
+
+func _seat_unfold() -> void:
+	_unfold.size = _unfold.get_combined_minimum_size()
+	_unfold.position = Vector2(_map.size.x - _unfold.size.x - 12.0, 12.0)
 
 
 func focus_letter() -> void:
