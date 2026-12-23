@@ -120,7 +120,7 @@ void fragment() {
 		shade *= mix(1.0, 1.0 - 0.60 * smoothstep(0.74, 1.0, abs(curve)), keep);
 		shade *= mix(1.0, 0.46 + 0.54 * smoothstep(1.0, 0.80, f.y), keep);
 		shade *= mix(1.0, 1.16, keep * smoothstep(0.18, 0.02, f.y));
-		col = mix(col, vec3(0.13, 0.16, 0.08), smoothstep(0.62, 0.84, broad.r + (fine.g - 0.5) * 0.35) * 0.6);
+		col = mix(col, vec3(0.13, 0.16, 0.08), smoothstep(0.62, 0.84, broad.r + (fine.g - 0.5) * 0.35) * 0.6 * smoothstep(0.0, 0.3, n.y)); // Never on the underside.
 	} else if (kind == 6) { // Lime plaster: patched, streaked by rain, damp at the foot.
 		float patches = smoothstep(0.55, 0.62, broad.a + (fine.g - 0.5) * 0.35);
 		float streak = texture(paint, vec2(uv.x * 0.45, uv.y * 0.028 + 0.2)).g;

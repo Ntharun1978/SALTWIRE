@@ -6,6 +6,9 @@ extends MultiMeshInstance3D
 const COUNT: int = 13
 const SPAN: float = 170.0
 const SIDE: int = 7
+const PRIORITY: int = -60
+## Rings and links are drawn right after the banks and before all else that is see-through, so no bank ever pales them.
+const OVER: int = -50
 
 var _plain: ImageTexture
 
@@ -21,8 +24,7 @@ func _init() -> void:
 	custom_aabb = AABB(Vector3(-200, -40, -200), Vector3(400, 160, 400))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	material_override = Art.own("mist")
-	# Behind every other see-through thing: links, rings and warnings always draw over it.
-	material_override.render_priority = -60
+	material_override.render_priority = PRIORITY
 	material_override.set_shader_parameter("span", SPAN)
 	_plain = ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RH))
 

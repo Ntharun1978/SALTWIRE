@@ -36,6 +36,7 @@ func _ready() -> void:
 	add_child(spin)
 	var k: MeshKit = MeshKit.new()
 	_mat = Art.own("ring")
+	_mat.render_priority = MistBanks.OVER
 	k.ring(Vector3.ZERO, Vector3.BACK, 0.62, 0.085, Art.signal_yellow(), 22, 6)
 	Etch.draw(k, etch, 0.34, Art.signal_yellow())
 	spin.add_child(k.node(_mat, false))

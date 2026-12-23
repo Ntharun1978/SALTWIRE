@@ -65,3 +65,26 @@ func test_reduced_motion_slows_the_drifting_banks() -> String:
 	Settings.set_value("reduced_motion", false)
 	bot.stop()
 	return "" if gone[0] > 0.0 and gone[1] < gone[0] * 0.3 else "moved %.5f, reduced %.5f" % [gone[0], gone[1]]
+
+
+func test_no_bank_of_mist_can_pale_a_ring_or_a_link() -> String:
+	var bad: PackedStringArray = []
+	var banks: MistBanks = MistBanks.new()
+	var link: LinkStrip = LinkStrip.new()
+	for what: String in ["ring", "link"]:
+		var code: String = (load("res://scripts/art/%s.gdshader" % what) as Shader).code
+		if not code.contains("FOG =") or not code.contains("ALPHA = 1.0"):
+			bad.append("%s takes the full haze or is drawn before the banks" % what)
+	if link.material_override.render_priority <= banks.material_override.render_priority:
+		bad.append("the link is drawn before the banks")
+	banks.free()
+	link.free()
+	await bot.start("air", ["Q_00"], Data.point("quay", "SPAWN"))
+	var rings: Array[Node] = App.get_tree().get_nodes_in_group("rings")
+	if rings.is_empty():
+		bad.append("no ring to look at")
+	for ring: Node in rings:
+		if (ring as ThreadRing)._mat.render_priority <= MistBanks.PRIORITY:
+			bad.append("%s is drawn before the banks" % ring.name)
+	bot.stop()
+	return ", ".join(bad)
