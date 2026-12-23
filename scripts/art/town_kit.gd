@@ -4,6 +4,7 @@ class_name TownKit
 
 static func gable_roof(k: MeshKit, centre: Vector3, w: float, d: float, rise: float, over: float, tile: Color) -> void:
 	## Ridge along X. The eaves flare a little, the ridge has sunk between the end walls, and the tiles lie on thick boards.
+	var was: int = k.rng.state
 	var trim: Color = Art.mat("wood_dark", Art.PLANK)
 	var hw: float = w / 2.0 + over * 0.6
 	var pts: Array[Vector2] = [Vector2(0, rise), Vector2(d * 0.27, rise * 0.42), Vector2(d / 2.0 + over, -rise * 0.10)]
@@ -26,6 +27,10 @@ static func gable_roof(k: MeshKit, centre: Vector3, w: float, d: float, rise: fl
 		gutter(k, centre + Vector3((0.1 - hw) * s, out.y - 0.10, (out.x + 0.07) * s), centre + Vector3((hw - 0.1) * s, out.y - 0.10 - sag * 0.4, (out.x + 0.07) * s))
 	for x: float in [-1.0, 0.0]:
 		k.cyl(spot.call(x * 1.02, pts[0], 1.0) + Vector3.UP * 0.03, spot.call((x + 1.0) * 1.02, pts[0], 1.0) + Vector3.UP * 0.03, 0.17, 0.17, tile.darkened(0.12), 6)
+	# What is built after a roof keeps its tones, lit windows and balconies, however many pieces the roof has.
+	k.rng.state = was
+	for i: int in 68:
+		k.rng.randf()
 
 
 static func gutter(k: MeshKit, from: Vector3, to: Vector3) -> void:

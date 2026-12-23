@@ -12,6 +12,7 @@ varying vec3 wp;
 varying vec3 wn;
 varying float gloss;
 varying float open_sun;
+varying vec4 cover; // As in ground.gdshader: worn, open, shade, grass.
 
 float hash(vec2 p) {
 	p = fract(p * vec2(0.1031, 0.1030));
@@ -39,6 +40,7 @@ vec3 hexes(vec2 p) {
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
+	cover = COLOR;
 	open_sun = under_clouds(wp.xz);
 }
 
@@ -59,6 +61,20 @@ void fragment() {
 	flat_col *= mix(mix(0.38, 1.0, seam), 0.90, far) * mix(0.58, 1.22, face.x);
 	float damp = smoothstep(0.52, 0.72, noise(wp.xz * 0.11 + 3.0) * 0.7 + noise(wp.xz * 0.9) * 0.3);
 	flat_col = mix(flat_col, weed * mix(0.40, 1.15, grit.a), damp * smoothstep(0.9, 2.2, wp.y) * (1.0 - smoothstep(5.0, 9.0, wp.y)) * 0.85);
+	// Soil has gathered between the drums where things grow, and feet have ground shells to a pale way over them.
+	vec4 grit_b = texture(grit_tex, mat2(vec2(0.081, 0.053), vec2(-0.053, 0.081)) * wp.xz);
+	float soil = smoothstep(0.30, 0.75, cover.a + (grit.b - 0.5) * 0.35 + (big - 0.5) * 0.7 - (pick - 0.5) * 0.35 * (1.0 - far));
+	vec3 mossy = mix(vec3(0.052, 0.062, 0.034), vec3(0.135, 0.165, 0.080), grit.a * 0.65 + grit_b.a * 0.35);
+	flat_col = mix(flat_col, mossy, soil * 0.88);
+	float worn = smoothstep(0.34, 0.62, cover.r + (grit_b.b - 0.5) * 0.45 + (grit.b - 0.5) * 0.30);
+	vec3 way = mix(vec3(0.19, 0.165, 0.14), vec3(0.42, 0.385, 0.335), grit.b * 0.6 + grit_b.b * 0.4) * mix(0.72, 1.0, seam);
+	flat_col = mix(flat_col, way, worn * 0.90);
+	vec2 press = (grit.rg * 2.0 - 1.0) * 0.5;
+	float px = max(fwidth(wp.x), fwidth(wp.z));
+	vec4 fallen = litter(wp.xz, 0.05 + 0.15 * soil, 0.22 + 0.3 * worn, px, press);
+	flat_col = mix(flat_col, fallen.rgb, fallen.a * 0.9);
+	push = mix(push, vec3(press.x, 0.0, press.y), max(soil, worn) * smoothstep(0.70, 0.84, up));
+	seam = mix(seam, 1.0, max(soil, worn) * 0.8);
 	float band = noise(vec2(wp.y * 0.9 + noise(wp.xz * 0.21) * 2.4, (wp.x - wp.z) * 0.12));
 	vec3 wall = mix(reef_dark, mix(reef, reef_light, 0.25), band * band * 0.7 + face.x * 0.6) * mix(0.50, 1.35, face.x);
 	if (air_glow.w > 0.5 && up < 0.84) { // Ledges as big as houses, for arches and far walls.
@@ -74,7 +90,7 @@ void fragment() {
 	vec3 tide = tide_marks(wp.y, noise(wp.xz * 0.6));
 	col = mix(col, vec3(0.040, 0.055, 0.038), tide.y * 0.7);
 	col = mix(col, reef_light * 1.3, tide.z * smoothstep(0.55, 0.85, grit.b) * 0.5);
-	gloss = max(tide.x * 0.75, 0.42 * step(0.6, pick) * smoothstep(0.7, 0.84, up) * (1.0 - far));
+	gloss = max(tide.x * 0.75, 0.42 * (1.0 - max(soil, worn)) * step(0.6, pick) * smoothstep(0.7, 0.84, up) * (1.0 - far));
 	n = normalize(n - push * mix(1.0, 0.65, far) * 0.85 * mix(0.5, 1.0, seam));
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wp);
 	ALBEDO = col;

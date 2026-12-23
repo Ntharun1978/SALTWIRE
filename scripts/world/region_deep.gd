@@ -35,9 +35,7 @@ func berth() -> Dictionary:
 
 
 func _layout() -> void:
-	for n: Node in terrain.get_children():
-		if n is MeshInstance3D:
-			n.material_override = Art.shader("reef_ground")
+	terrain.paint(Art.shader("reef_ground"))
 	for foot: Array in ReefTower.FEET:
 		solids.pillar(on_ground(foot[0], foot[1]) - Vector3.UP * 2.0, 14.0, foot[2])
 	_build_dock()

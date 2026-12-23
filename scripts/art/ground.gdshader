@@ -69,8 +69,8 @@ void fragment() {
 	bump = mix(bump, bump * 0.35 + vec2(ripple * 0.05 * smoothstep(30.0, 8.0, dist)), on_sand);
 
 	// Slopes slip and wash out: earth, scree and roots show between the turf, and runnels cut the sand.
-	float slope = smoothstep(0.955, 0.84, n.y);
-	float slipped = slope * smoothstep(0.44, 0.60, mid.r * 0.5 + broad.g * 0.3 + grit_b.b * 0.3) * (1.0 - on_sand);
+	float slope = smoothstep(0.94, 0.80, n.y);
+	float slipped = slope * smoothstep(0.62, 0.74, mid.r * 0.55 + broad.g * 0.30 + grit_b.b * 0.30) * (1.0 - on_sand);
 	vec3 scree = mix(path_edge * 0.62, mix(cliff, cliff_warm, broad.r), smoothstep(0.35, 0.75, stones)) * mix(0.55, 1.15, grit.b);
 	col = mix(col, scree, slipped * 0.85);
 	float bank = slope * on_sand;
@@ -83,7 +83,7 @@ void fragment() {
 	bump = mix(bump, bump * 1.5, max(slipped, bank));
 
 	// Bare rock wherever the ground stands too steep for soil, and ribs of it break through lower down.
-	float steep = 1.0 - smoothstep(0.64 + 0.15 * on_sand, 0.84 + 0.11 * on_sand, n.y + (mid.g - 0.5) * 0.26 + (mats - 0.5) * 0.10 + (broad.r - 0.5) * 0.24);
+	float steep = 1.0 - smoothstep(0.63 + 0.15 * on_sand, 0.81 + 0.13 * on_sand, n.y + (mid.g - 0.5) * 0.26 + (mats - 0.5) * 0.10 + (broad.r - 0.5) * 0.18);
 	vec3 lean = vec3(bump.x, 0.0, bump.y);
 	if (steep > 0.002) {
 		vec3 push;

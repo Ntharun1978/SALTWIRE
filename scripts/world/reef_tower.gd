@@ -60,7 +60,7 @@ static func _rib(k: MeshKit, pts: PackedVector3Array, rad: Array[float], side: V
 			var r: float = rad[i] * k.rng.randf_range(0.74, 1.16)
 			row.append(pts[i] + (side * cos(a) * 0.82 + up * sin(a) * 1.12) * r + way * k.rng.randf_range(-0.5, 0.5) * rad[i] * 0.4)
 		rows.append(row)
-	k.grid(rows, [Color.WHITE], true, false)
+	k.grid(rows, [Color(0, 1, 0, 0)], true, false) # Bare rock in the cover map.
 
 
 func _build(aim: Vector3) -> void:
