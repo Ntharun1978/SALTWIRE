@@ -1,35 +1,60 @@
 class_name SkinKit
 extends RefCounted
-## Builds one smooth skinned mesh out of lofts, tubes and patches, so a whole character is one draw call.
-## Rows are wound so that (along the row) x (to the next row) points outwards, the same as MeshKit.grid.
-## UV.x carries gloss and UV.y how much a part lights itself.
+## Puts one skinned mesh together out of sculpted parts (PeopleParts) and simple shapes made here: lofts, tubes and patches.
+## A whole character stays one draw call. Rows are wound so that (along the row) x (to the next row) points outwards.
+
+## What a surface is made of. The numbers are layers of assets/people/grain.png and are known to figure.gdshader.
+enum {SKIN, CLOTH, WOOL, TWILL, LEATHER, METAL, HAIR, WOOD, EYE, GLOW, PLAIN}
+## Distances in metres at which one texture tile repeats on simple shapes.
+const TILE: float = 0.09
+## The place of the shared texture that holds a flat normal.
+const FLAT: Vector2 = Vector2(0.998, 0.998)
+## The size of error the cheaper versions of a part may show, in metres. Godot switches when that is less than a pixel.
+const LOD_ERROR: Array[float] = [0.0085, 0.024]
 
 var xf: Transform3D = Transform3D.IDENTITY
 var gloss: float = 0.0
 var glow: float = 0.0
+## The material of new vertices, or -1 to choose metal or plain by gloss.
+var kind: int = -1
 ## The bone every new vertex follows, unless `weigh` is set.
 var bone: int = 0
 ## func(p: Vector3) -> PackedFloat32Array of [bone, weight, bone, weight, ...].
 var weigh: Callable = Callable()
 var _v: PackedVector3Array = []
 var _n: PackedVector3Array = []
+var _t: PackedFloat32Array = []
 var _c: PackedColorArray = []
 var _uv: PackedVector2Array = []
+var _uv2: PackedVector2Array = []
+var _info: PackedByteArray = []
 var _b: PackedInt32Array = []
 var _w: PackedFloat32Array = []
 var _i: PackedInt32Array = []
+var _far: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
+## Ranges of vertices whose normals are still sums: [first, one past the last].
+var _raw: Array[Vector2i] = []
 
 
 func triangles() -> int:
 	return int(_i.size() / 3.0)
 
 
-func vert(p: Vector3, c: Color) -> int:
+func vert(p: Vector3, c: Color, uv2: Vector2 = Vector2.ZERO) -> int:
 	var at: Vector3 = xf * p
+	var id: int = _v.size()
+	if _raw.is_empty() or _raw[-1].y != id:
+		_raw.append(Vector2i(id, id + 1))
+	else:
+		_raw[-1].y = id + 1
 	_v.append(at)
 	_n.append(Vector3.ZERO)
-	_c.append(c)
-	_uv.append(Vector2(gloss, glow))
+	_t.append_array([1.0, 0.0, 0.0, 1.0])
+	_c.append(Color(c, 1.0))
+	_uv.append(FLAT)
+	_uv2.append(uv2)
+	var made_of: int = kind if kind >= 0 else (GLOW if glow > 0.5 else (METAL if gloss > 0.6 else PLAIN))
+	_info.append_array([made_of * 17, int(gloss * 255.0), int(glow * 255.0), 128])
 	if weigh.is_valid():
 		var w: PackedFloat32Array = weigh.call(at)
 		var total: float = 0.0
@@ -43,7 +68,85 @@ func vert(p: Vector3, c: Color) -> int:
 	else:
 		_b.append_array([bone, 0, 0, 0])
 		_w.append_array([1.0, 0.0, 0.0, 0.0])
-	return _v.size() - 1
+	return id
+
+
+func part(id: String, colours: Dictionary, faces: Dictionary = {}, place: Transform3D = Transform3D.IDENTITY, stuff: Dictionary = {}) -> void:
+	## Adds a sculpted piece. `colours` gives each of its colour slots a paint, `faces` says how much of each change of shape to use
+	## and `stuff` may make a slot of another material.
+	var q: Dictionary = PeopleParts.get_part(id)
+	var from: int = _v.size()
+	# Packed arrays are shared, so everything that changes is copied first.
+	var p: PackedVector3Array = (q["p"] as PackedVector3Array).duplicate()
+	var changes: Dictionary = q["morphs"]
+	for key: String in faces:
+		var much: float = faces[key]
+		if not changes.has(key) or absf(much) < 0.01:
+			continue
+		var d: PackedVector3Array = changes[key]
+		if d.size() == p.size():
+			for i: int in p.size():
+				p[i] += d[i] * much
+	var n: PackedVector3Array = q["n"]
+	var moved: Transform3D = xf * place
+	if moved != Transform3D.IDENTITY:
+		p = moved * p
+		n = Transform3D(moved.basis.orthonormalized(), Vector3.ZERO) * n
+	_v.append_array(p)
+	_n.append_array(n)
+	_t.append_array(q["t"])
+	_uv.append_array(q["uv"])
+	_uv2.append_array(q["uv2"])
+	_info.append_array(q["info"])
+	_b.append_array(q["b"])
+	_w.append_array(q["w"])
+	_paint(q, colours)
+	if not stuff.is_empty():
+		_change(q, stuff, from)
+	for k: int in 3:
+		var list: PackedInt32Array = (q["i%d" % k] as PackedInt32Array).duplicate()
+		if from > 0:
+			for i: int in list.size():
+				list[i] += from
+		if k == 0:
+			_i.append_array(list)
+		else:
+			_far[k - 1].append_array(list)
+
+
+func _paint(q: Dictionary, colours: Dictionary) -> void:
+	var tone: PackedColorArray = (q["c"] as PackedColorArray).duplicate()
+	var slot: PackedByteArray = q["slot"]
+	var paints: PackedColorArray = []
+	for name: String in q["slots"]:
+		paints.append(colours.get(name, Color.MAGENTA))
+	for i: int in tone.size():
+		tone[i] *= paints[slot[i]]
+	_c.append_array(tone)
+
+
+func _change(q: Dictionary, stuff: Dictionary, from: int) -> void:
+	var slot: PackedByteArray = q["slot"]
+	var names: PackedStringArray = q["slots"]
+	for name: String in stuff:
+		var k: int = names.find(name)
+		if k < 0:
+			continue
+		var made_of: int = int(stuff[name]) * 17
+		for i: int in slot.size():
+			if slot[i] == k:
+				_info[(from + i) * 4] = made_of
+
+
+func shift_skin(from: int, by: Vector2) -> void:
+	## Moves a head to another sheet of the shared texture: the old and the young one lie side by side in its upper half.
+	for i: int in range(from, _uv.size()):
+		if _uv[i].y < 0.5:
+			_uv[i] += by
+
+
+func points() -> int:
+	return _v.size()
 
 
 func face(a: int, b: int, c: int) -> void:
@@ -55,17 +158,25 @@ func face(a: int, b: int, c: int) -> void:
 	_n[b] += n
 	_n[c] += n
 	_i.append_array([a, c, b])
+	_far[0].append_array([a, c, b])
+	_far[1].append_array([a, c, b])
 
 
 func loft(rows: Array, cols: Array, closed: bool = true, cap_a: bool = false, cap_b: bool = false) -> void:
 	## Skins rows of points. A row with one point is a tip. `cols` holds a Color or a PackedColorArray per row.
 	var ids: Array[PackedInt32Array] = []
+	var down: float = 0.0
 	for i: int in rows.size():
 		var row: PackedVector3Array = rows[i]
 		var col: Variant = cols[mini(i, cols.size() - 1)]
 		var line: PackedInt32Array = []
+		var over: float = 0.0
+		if i > 0:
+			down += (row[0].distance_to(rows[i - 1][0])) / TILE
 		for j: int in row.size():
-			line.append(vert(row[j], col if col is Color else col[j]))
+			if j > 0:
+				over += row[j].distance_to(row[j - 1]) / TILE
+			line.append(vert(row[j], col if col is Color else col[j], Vector2(over, down)))
 		ids.append(line)
 	for i: int in rows.size() - 1:
 		var a: PackedInt32Array = ids[i]
@@ -208,26 +319,37 @@ func fan(points: PackedVector3Array, col: Color, rim: Variant = null) -> void:
 
 
 func mesh(material: Material) -> ArrayMesh:
-	var normals: PackedVector3Array = []
-	var shades: PackedColorArray = _c.duplicate()
-	for i: int in _n.size():
-		var n: Vector3 = _n[i].normalized()
-		normals.append(n)
-		# A little sky light from above, baked so that undersides sit back.
-		if _uv[i].y < 0.05:
-			var k: float = lerpf(0.80, 1.04, n.y * 0.5 + 0.5)
-			shades[i] = Color(_c[i].r * k, _c[i].g * k, _c[i].b * k)
+	PeopleParts.dress(material)
+	for span: Vector2i in _raw:
+		for i: int in range(span.x, span.y):
+			var n: Vector3 = _n[i].normalized()
+			_n[i] = n
+			var side: Vector3 = Vector3(n.z, 0.0, -n.x) if absf(n.y) < 0.95 else Vector3.RIGHT
+			side = (side - n * side.dot(n)).normalized()
+			_t[i * 4] = side.x
+			_t[i * 4 + 1] = side.y
+			_t[i * 4 + 2] = side.z
+			# A little sky light from above, baked so that undersides sit back.
+			_c[i].a = lerpf(0.72, 1.0, n.y * 0.5 + 0.5)
+	_raw.clear()
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = _v
-	a[Mesh.ARRAY_NORMAL] = normals
-	a[Mesh.ARRAY_COLOR] = shades
+	a[Mesh.ARRAY_NORMAL] = _n
+	a[Mesh.ARRAY_TANGENT] = _t
+	a[Mesh.ARRAY_COLOR] = _c
 	a[Mesh.ARRAY_TEX_UV] = _uv
+	a[Mesh.ARRAY_TEX_UV2] = _uv2
+	a[Mesh.ARRAY_CUSTOM0] = _info
 	a[Mesh.ARRAY_BONES] = _b
 	a[Mesh.ARRAY_WEIGHTS] = _w
 	a[Mesh.ARRAY_INDEX] = _i
+	var lods: Dictionary = {}
+	for k: int in 2:
+		if _far[k].size() < _i.size() * 0.8:
+			lods[LOD_ERROR[k]] = _far[k]
 	var m: ArrayMesh = ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	m.surface_set_material(0, material)
 	return m
 

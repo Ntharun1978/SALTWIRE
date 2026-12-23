@@ -1,0 +1,78 @@
+extends Node
+## Close studio views of people. Run with tools/shots.sh people_portrait people_hands and so on.
+
+var studio: Node
+
+
+func _scene(eye: Vector3, look: Vector3, fov: float) -> void:
+	if studio == null:
+		studio = load("res://tests/figure_views.gd").new()
+		add_child(studio)
+	await studio._studio(eye, look, fov)
+	# The light of the game outdoors: the same sun, tone curve and colour as in sea_sky.gd.
+	for n: Node in studio.stage.get_children():
+		if n is WorldEnvironment:
+			var e: Environment = (n as WorldEnvironment).environment
+			e.ambient_light_color = Art.sky("ambient")
+			e.ambient_light_energy = load("res://scripts/world/sea_sky.gd").AMBIENT
+			e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+			e.tonemap_white = 4.0
+			e.adjustment_enabled = true
+			e.adjustment_contrast = 1.15
+			e.adjustment_saturation = 1.20
+		elif n is DirectionalLight3D:
+			(n as DirectionalLight3D).light_energy = load("res://scripts/world/sea_sky.gd").SUN
+			(n as DirectionalLight3D).directional_shadow_max_distance = 12.0
+
+
+func _loose(ids: Array, colours: Dictionary, faces: Dictionary, at: Vector3, yaw: float) -> void:
+	## Shows single sculpted pieces without a skeleton.
+	var kit: SkinKit = SkinKit.new()
+	for id: String in ids:
+		kit.part(id, colours, faces)
+	var m: MeshInstance3D = MeshInstance3D.new()
+	m.mesh = kit.mesh(Art.shader("figure"))
+	print(ids, " ", kit.triangles())
+	studio.stage.add_child(m)
+	m.position = at
+	m.rotation.y = deg_to_rad(yaw)
+
+
+func people_piece() -> void:
+	## PIECES="head,hand_r" FACES="male=1,old=0.5" SKIN=skin_c LOOK="x,y,z,fov" TURN="0,40,90" SPAN=0.25
+	var at: PackedFloat64Array = _env("LOOK", "0,1.475,0,15").split_floats(",")
+	await _scene(Vector3(at[0], at[1], at[2] - 1.6), Vector3(at[0], at[1], at[2]), at[3])
+	var faces: Dictionary = {}
+	for q: String in _env("FACES", "").split(",", false):
+		faces[q.get_slice("=", 0)] = q.get_slice("=", 1).to_float()
+	var skin: Color = Art.c(_env("SKIN", "skin"))
+	var c: Dictionary = {"skin": skin, "hand": skin, "iris": Art.c("iris"), "hair": Art.c("hair"), "brow": Art.c("hair"), "lash": Art.c("hair"), "mouth": Color("#3a1414"), "teeth": Color("#d8d0c0")}
+	for id: String in _env("PAINT", "").split(",", false):
+		c[id.get_slice("=", 0)] = Art.c(id.get_slice("=", 1)) if not "red" in id.get_slice("=", 1) else Art.vermilion()
+	var turns: PackedFloat64Array = _env("TURN", "0,-40,-90").split_floats(",")
+	for i: int in turns.size():
+		var pivot: Vector3 = Vector3(at[0], 0, at[2])
+		var kit_at: Vector3 = Vector3(((turns.size() - 1) / 2.0 - i) * _env("SPAN", "0.25").to_float(), 1.36 if "head" in _env("PIECES", "") else 0.0, 0)
+		_loose(_env("PIECES", "head").split(","), c, faces, pivot + kit_at - pivot.rotated(Vector3.UP, deg_to_rad(turns[i])), turns[i])
+
+
+func _env(id: String, other: String) -> String:
+	return OS.get_environment(id) if OS.has_environment(id) else other
+
+
+func people_row() -> void:
+	## WHO="Sela,Teo" LOOK="x,y,z,fov" SPAN=0.7 YAW="20,-20" CLIP=idle
+	var at: PackedFloat64Array = _env("LOOK", "0,0.85,0,30").split_floats(",")
+	await _scene(Vector3(at[0], at[1] + 0.12, at[2] - 4.4), Vector3(at[0], at[1], at[2]), at[3])
+	var who: PackedStringArray = _env("WHO", "Sela,Teo,Dev,Jaya").split(",")
+	var yaw: PackedFloat64Array = _env("YAW", "0").split_floats(",")
+	for i: int in who.size():
+		var t: int = Time.get_ticks_usec()
+		var m: PersonModel = PersonModel.make(who[i])
+		studio.stage.add_child(m)
+		print(who[i], " ", m.get_meta("triangles"), " triangles, ", (Time.get_ticks_usec() - t) / 1000.0, " ms")
+		m.position = Vector3(((who.size() - 1) / 2.0 - i) * _env("SPAN", "0.7").to_float(), 0, 0)
+		m.rotation.y = deg_to_rad(yaw[i % yaw.size()])
+		m.play(_env("CLIP", "idle"))
+	for i: int in 40:
+		await get_tree().physics_frame
