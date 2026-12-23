@@ -28,10 +28,7 @@
     "span_m": 60,
     "size": 1.0,
     "want": 0.8,
-    "tints": [
-     "weed",
-     "teal"
-    ],
+    "tints": ["frond", "vine"],
     "likes": [
      -1.0,
      0.35,

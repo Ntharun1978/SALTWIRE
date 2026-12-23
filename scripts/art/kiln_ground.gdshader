@@ -60,6 +60,9 @@ void fragment() {
 	vec3 earth = mix(yard_sand_dark, yard_sand, smoothstep(0.4, 0.85, cover.r + (fine.r - 0.5) * 0.5));
 	float pebble = smoothstep(0.42, 0.62, texture(paint, wp.xz * 0.21).b);
 	top = mix(top, mix(earth * mix(0.62, 1.16, grit.b), salt * 0.9, pebble * 0.22), worn * 0.9);
+	float px = max(fwidth(wp.x), fwidth(wp.z));
+	vec4 fallen = litter(wp.xz, 0.06 + cover.b * 0.6, 0.30 + 0.3 * worn, px, bump);
+	top = mix(top, fallen.rgb, fallen.a * 0.92);
 	// The yard is raked in rings.
 	float r = length(wp.xz - yard_at.xz);
 	float in_yard = smoothstep(yard_at.w + 0.6, yard_at.w - 0.4, r + (brush - 0.5)) * step(abs(wp.y - yard_at.y), 0.8);
@@ -77,14 +80,20 @@ void fragment() {
 	stone = mix(stone, turf_deep * mats, smoothstep(0.50, 0.70, n.y * 0.6 + mid.r * 0.4) * 0.6);
 	float bed = fract(wp.y * 0.21 + big.r * 0.8);
 	stone = mix(stone, cliff_warm * 1.05, smoothstep(0.90, 0.99, bed) * 0.35);
-	float flat_part = smoothstep(0.66, 0.82, n.y + (brush - 0.5) * 0.16);
+	float flat_part = smoothstep(0.70, 0.86, n.y + (brush - 0.5) * 0.22 + (big.g - 0.5) * 0.12);
 	vec3 c = mix(stone, top, flat_part);
 
 	// Salt: a white margin at the sea and round the flats.
 	float low = 1.0 - smoothstep(1.0, 2.1, wp.y + (mid.r - 0.5) * 1.8);
-	float pan = 1.0 - smoothstep(48.0, 74.0, length(wp.xz - flats_at.xz) + (big.r - 0.5) * 34.0);
+	float pan = 1.0 - smoothstep(48.0, 74.0, length(wp.xz - flats_at.xz) + (big.r - 0.5) * 44.0 + (mid.r - 0.5) * 16.0 + (fine.g - 0.5) * 7.0 + (mats - 0.5) * 5.0);
+	// Where the brine has shrunk back it leaves a crust, thick at its edge and thin and broken higher up.
+	float rise = wp.y - flats_at.y + (mid.r - 0.5) * 0.7 + (fine.g - 0.5) * 0.35;
+	float crust = (1.0 - smoothstep(0.02, 0.62, rise)) * (1.0 - smoothstep(78.0, 112.0, length(wp.xz - flats_at.xz)));
+	pan = max(pan, crust);
 	float white = clamp(max(low, pan * 0.85), 0.0, 1.0) * smoothstep(0.7, 0.85, n.y);
 	c = mix(c, salt * mix(0.70, 1.02, grit.b * 0.6 + fine.g * 0.4), white * (1.0 - split * 0.35 * close));
+	float dried = clamp(crust * 1.25 - split * 0.5 * close - smoothstep(0.35, 0.75, mid.g * 0.5 + grit.b * 0.5) * (1.0 - crust) * 1.2, 0.0, 1.0) * smoothstep(0.7, 0.85, n.y);
+	c = mix(c, vec3(0.66, 0.645, 0.61) * mix(0.66, 1.06, grit.b * 0.5 + fine.g * 0.5), dried * 0.88);
 	// Round the brine the ground is dark and wet, with a thin line of fresh crust above it.
 	float brine = pan * (1.0 - smoothstep(0.02, 0.22, wp.y - flats_at.y + (grit.b - 0.5) * 0.12));
 	c *= 1.0 - 0.34 * brine * flat_part;
@@ -98,7 +107,7 @@ void fragment() {
 	float glow = split * smoothstep(75.0, 20.0, length(wp.xz - hot_at.xz)) * heat * step(3.0, wp.y);
 	ALBEDO = c * mix(0.64, 1.05, cover.g);
 	EMISSION = ember * glow * 0.8 + ALBEDO * thrown_back(n.y);
-	AO = sky_open(n.y) * mix(0.52, 1.0, cover.g) * (1.0 - cover.b * 0.35);
+	AO = sky_open(n.y) * mix(0.66, 1.0, cover.g) * (1.0 - cover.b * 0.35);
 	AO_LIGHT_AFFECT = 0.0;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

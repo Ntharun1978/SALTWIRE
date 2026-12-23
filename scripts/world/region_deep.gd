@@ -108,9 +108,9 @@ func _build_tide_cave() -> void:
 	for i: int in [1, 2, 3]:
 		solids.block(stops[i] - Vector3.UP * 0.22, Vector3(4.6, 0.4, 3.8), Art.c("wood_dark"), 0.0, true, wood)
 	for at: Vector3 in shelves():
-		solids.block(at - Vector3.UP * 1.05, Vector3(3.6, 2.1, 2.8), Art.c("reef"), 0.0, true, Art.c("nacre").darkened(0.12))
+		solids.block(at - Vector3.UP * 1.05, Vector3(3.6, 2.1, 2.8), Art.mat("reef", Art.ROCK), 0.0, true, Art.c("nacre").darkened(0.12))
 	var foot: Vector3 = pt("SAFE_LADDER")
-	solids.block(foot + Geo.to_world(0, -0.9) - Vector3.UP * 1.05, Vector3(5.0, 2.1, 3.6), Art.c("reef"), 0.0, true, Art.c("nacre").darkened(0.12))
+	solids.block(foot + Geo.to_world(0, -0.9) - Vector3.UP * 1.05, Vector3(5.0, 2.1, 3.6), Art.mat("reef", Art.ROCK), 0.0, true, Art.c("nacre").darkened(0.12))
 	add_child(Ladder.make(foot, site("CAT_C").y - foot.y, Geo.to_world(0, -1)))
 	solids.block(enu(-29.4, 41, 11.7), Vector3(3.4, 0.6, 3.6), Art.c("wood_dark"), 0.0, true, wood)
 	add_child(Ladder.make(site("TIDE_EXIT"), 10.8, Geo.to_world(1, 0)))
@@ -134,12 +134,12 @@ func _build_rooms() -> void:
 	for at: Vector3 in kitchens():
 		solids.pillar(at - Vector3.UP * 0.4, 0.38, 4.1)
 	# The wall of switches and Una's steps.
-	solids.block(enu(-23, -37.0, 6.6), Vector3(29, 8.4, 0.8), Art.c("reef_dark"), 0.0, false)
+	solids.block(enu(-23, -37.0, 6.6), Vector3(29, 8.4, 0.8), Art.mat("reef", Art.ROCK), 0.0, false)
 	# Omi's hut. Its one window looks up at the keeper's booth.
 	var face: Vector3 = booth_line()
 	solids.block(pt("OMI_WINDOW") - face * 2.05 + Vector3.UP * 1.3, Vector3(4.2, 3.4, 4.0), Art.c("shutter").lightened(0.1), atan2(face.x, face.z), false)
 	# The keeper's booth stands on the lookout.
-	solids.block(pt("KEEPER_BOOTH") + Geo.to_world(-1.5, 1.5, 1.5), Vector3(3.2, 3.0, 3.2), Art.c("reef_light"), 0.4, false)
+	solids.block(pt("KEEPER_BOOTH") + Geo.to_world(-1.5, 1.5, 1.5), Vector3(3.2, 3.0, 3.2), Art.mat("reef_light", Art.ROCK), 0.4, false)
 
 
 func platform(i: int) -> Vector3:

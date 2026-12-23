@@ -7,7 +7,7 @@
   "broadleaf": {"shape": "broadleaf", "kind": 0, "low": "canopy_deep", "high": "canopy_sun", "bark": "wood_dark"},
   "blossom": {"shape": "broadleaf", "kind": 1, "low": "rose", "high": "blossom_pale", "bark": "wood_dark"},
   "cypress": {"shape": "cypress", "low": "canopy_deep", "high": "canopy_sun", "bark": "bark"},
-  "bamboo": {"shape": "bamboo", "low": "canopy", "high": "canopy_sun", "bark": "vine"},
+  "bamboo": {"shape": "bamboo", "low": "canopy_deep", "high": "canopy_sun", "bark": "vine"},
   "reeds": {"shape": "reeds", "low": "canopy", "high": "canopy_sun", "bark": "bark"},
   "boulder": {"shape": "boulder", "low": "cliff", "high": "cliff_warm"},
   "rock": {"shape": "boulder", "low": "cliff_warm", "high": "cliff"}
@@ -71,7 +71,7 @@
  "rainroot": {
     "restored": {"air": {"density": 0.0017, "mist": 0.0036, "cards": 0.36, "damp": 0.35, "ambient_power": 0.62, "sun_power": 2.15, "cloud_gap": 0.72}, "grow": {"flower": [1.0, 1.45], "grass": [1.0, 1.4]},
       "weather": [{"tint": "blossom_pale", "power": 0.8, "box": [34, 16, 34], "drift": [0.7, -0.45, 0.3], "stretch": [0.5, 0.35], "wander": 1.2, "size": 0.05}]},
-  "ground": {"turf": "canopy", "turf_sun": "frond", "turf_pale": "canopy_sun", "turf_deep": "canopy_deep"},
+  "ground": {"turf": "canopy_deep", "turf_sun": "frond", "turf_pale": "canopy_sun", "turf_deep": "canopy"},
   "air": {"fog": "mist", "density": 0.0036, "mist_m": 6.0, "mist": 0.0075, "banks": 0.95, "ambient_power": 0.64, "sun_power": 1.95, "sun_warm": 0.35, "glow": 0.62, "cloud_gap": 0.66},
   "species": ["mangrove_a", "mangrove_b", "mangrove_a", "mangrove_b", "blossom"],
   "cover": [
@@ -79,7 +79,7 @@
    {"shape": "flower", "count": 420, "seed": 5, "span_m": 60, "size": 1.0, "want": 0.75, "tints": ["blossom_pale", "pearl"], "likes": [0.0, 0.95, -0.9]},
    {"shape": "pebble", "count": 260, "seed": 6, "span_m": 44, "size": 1.0, "want": 0.6, "tints": ["stone", "cliff"], "likes": [1.0, 0.12, 0.0]},
    {"shape": "fern", "count": 440, "seed": 7, "span_m": 62, "size": 1.35, "want": 1.0, "tints": ["frond", "canopy_sun"], "likes": [-1.2, 0.35, 1.6]},
-   {"shape": "broad", "count": 170, "seed": 8, "span_m": 70, "size": 1.3, "want": 1.0, "tints": ["moss", "frond"], "likes": [-1.5, 0.2, 1.2]}
+   {"shape": "broad", "count": 170, "seed": 8, "span_m": 70, "size": 1.3, "want": 1.0, "tints": ["vine", "canopy_sun"], "likes": [-1.5, 0.2, 1.2]}
   ],
   "shade_m": 8.5,
   "trunk_m": 0.95,

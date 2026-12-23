@@ -3,7 +3,7 @@
 // Thin haze grows with distance. Mist lies on low ground and water, thins with height, and drifts in banks. Both turn
 // bright towards the sun. Nothing here reads the depth buffer, which is slow on a phone.
 global uniform vec4 air_haze; // colour, and thickness for each metre
-global uniform vec4 air_glow; // sunlight caught in the haze
+global uniform vec4 air_glow; // sunlight caught in the haze, and 0 when simple graphics leave the fine ground detail out
 global uniform vec4 air_sun; // direction to the sun or moon, and the metres around the eye that stay clear
 global uniform vec4 air_mist; // foot in metres, depth in metres, thickness at the foot, share that drifts in banks
 global uniform vec4 air_drift; // how far the banks have moved, wet weather from 0 to 1, light thrown back by the ground

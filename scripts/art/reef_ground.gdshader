@@ -60,8 +60,14 @@ void fragment() {
 	float damp = smoothstep(0.52, 0.72, noise(wp.xz * 0.11 + 3.0) * 0.7 + noise(wp.xz * 0.9) * 0.3);
 	flat_col = mix(flat_col, weed * mix(0.40, 1.15, grit.a), damp * smoothstep(0.9, 2.2, wp.y) * (1.0 - smoothstep(5.0, 9.0, wp.y)) * 0.85);
 	float band = noise(vec2(wp.y * 0.9 + noise(wp.xz * 0.21) * 2.4, (wp.x - wp.z) * 0.12));
-	vec3 wall = mix(reef_dark * 0.7, reef, band * band * 0.8 + face.x * 0.5) * mix(0.50, 1.25, face.x);
-	wall = mix(wall, reef_light, smoothstep(0.62, 0.86, face.y) * 0.4);
+	vec3 wall = mix(reef_dark, mix(reef, reef_light, 0.25), band * band * 0.7 + face.x * 0.6) * mix(0.50, 1.35, face.x);
+	if (air_glow.w > 0.5 && up < 0.84) { // Ledges as big as houses, for arches and far walls.
+		vec3 broad_push;
+		vec2 broad_face = rock_at(wp.zyx, n.zyx, 0.045, broad_push);
+		wall *= 0.62 + 0.80 * broad_face.x;
+		push += broad_push.zyx * 1.1 * (1.0 - smoothstep(0.70, 0.84, up));
+	}
+	wall = mix(wall, reef_light, smoothstep(0.55, 0.82, face.y) * 0.5);
 	vec3 col = mix(wall, flat_col, smoothstep(0.70, 0.84, up));
 	float edge = wp.y + big * 0.7 + (noise(wp.xz * 0.8) - 0.5) * 0.5;
 	col = mix(mix(reef_light, reef, noise(wp.xz * 2.1) * 0.7), col, smoothstep(0.55, 1.25, edge));
@@ -69,7 +75,7 @@ void fragment() {
 	col = mix(col, vec3(0.040, 0.055, 0.038), tide.y * 0.7);
 	col = mix(col, reef_light * 1.3, tide.z * smoothstep(0.55, 0.85, grit.b) * 0.5);
 	gloss = max(tide.x * 0.75, 0.42 * step(0.6, pick) * smoothstep(0.7, 0.84, up) * (1.0 - far));
-	n = normalize(n - push * (1.0 - far) * 0.85 * mix(0.5, 1.0, seam));
+	n = normalize(n - push * mix(1.0, 0.65, far) * 0.85 * mix(0.5, 1.0, seam));
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wp);
 	ALBEDO = col;
 	EMISSION = col * thrown_back(up) + air_haze.rgb * pow(1.0 - max(dot(n, v), 0.0), 4.0) * gloss * 0.5;

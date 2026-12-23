@@ -10,6 +10,85 @@ static func loose(col: Color, amount: float) -> Color:
 	return Color(col, 1.0 - amount)
 
 
+static func canvas(id: String, faded: float = 0.22) -> Color:
+	## Dyed sailcloth that has stood in the sun for years. For the solid material.
+	return Color(Art.c(id).lerp(Art.c("fold_canvas"), faded), Art.CLOTH)
+
+
+static func curtain(k: MeshKit, foot: Vector3, foot_in: Vector3, head_in: Vector3, head: Vector3, marks: Array, turned: bool, inward: Vector3) -> void:
+	## One side of a tent wall, from the pole at its crest to the seam in the valley. The cloth sags between them.
+	## The dye runs in strata; the side that faces away from the light has the deeper colour.
+	var tones: Array = [["fold_plum_pale", "fold_plum"], ["fold_paper", "lilac"], ["fold_sky", "fold_sky_deep"], ["fold_cream", "fold_plum_pale"], ["fold_plum", "fold_plum_deep"]]
+	var hang: Vector3 = inward.normalized() * minf(foot.distance_to(foot_in) * 0.05, 0.20)
+	var rows: Array[PackedVector3Array] = []
+	for m: float in marks:
+		var row: PackedVector3Array = []
+		for i: int in 4:
+			var u: float = i / 3.0
+			var p: Vector3 = foot.lerp(foot_in, u).lerp(head.lerp(head_in, u), m)
+			p += hang * sin(u * PI) * (0.35 + 0.65 * sin(m * PI)) * k.rng.randf_range(0.7, 1.2)
+			row.append(p + Vector3.DOWN * 0.16 * sin(u * PI) * m)
+		rows.append(row)
+	for m: int in marks.size() - 1:
+		var dye: Color = canvas(tones[m][0 if turned else 1])
+		for i: int in 3:
+			if turned:
+				k.quad(rows[m][i], rows[m][i + 1], rows[m + 1][i + 1], rows[m + 1][i], dye)
+			else:
+				k.quad(rows[m][i + 1], rows[m][i], rows[m + 1][i], rows[m + 1][i + 1], dye)
+
+
+static func stay(k: MeshKit, foot: Vector3, head: Vector3, anchor: Vector3) -> void:
+	## The pole that carries a crest, and the rope that holds its head back.
+	var up: Vector3 = (head - foot).normalized()
+	var out: Vector3 = Geo.flat(head - anchor).normalized() * 0.07
+	k.tube(PackedVector3Array([foot + out, head + out + up * 0.75]), [0.13, 0.09], 5, [Art.mat("wood", Art.BARK)], true, false)
+	k.tube(PackedVector3Array([head + out + up * 0.55, head.lerp(anchor, 0.55) + Vector3.UP * 0.22, anchor]), [0.035, 0.035, 0.035], 3, [Art.c("rope")], true, false)
+
+
+static func tent(k: MeshKit, dye: String, sides: int = 10) -> void:
+	## A round tent: a pole in the middle, a roof that sags between its ribs, walls laced to pegs.
+	for i: int in sides:
+		var a: float = TAU * i / sides
+		var b: float = TAU * (i + 1) / sides
+		var m: float = (a + b) / 2.0
+		var wall: Color = canvas("fold_canvas", 0.0)
+		var roof: Color = canvas(dye if i % 4 < 2 else "fold_cream", 0.3)
+		k.quad(_spot(a, 2.5, 0), _spot(m, 2.24, 0), _spot(m, 2.10, 1.72), _spot(a, 2.32, 1.8), wall)
+		k.quad(_spot(m, 2.24, 0), _spot(b, 2.5, 0), _spot(b, 2.32, 1.8), _spot(m, 2.10, 1.72), wall)
+		var rows: Array = [[2.66, 1.66, 2.52, 1.50], [1.55, 2.36, 1.40, 2.17], [0.62, 3.14, 0.56, 3.05]]
+		for j: int in 2:
+			var p: Array = rows[j]
+			var q: Array = rows[j + 1]
+			k.quad(_spot(a, p[0], p[1]), _spot(m, p[2], p[3]), _spot(m, q[2], q[3]), _spot(a, q[0], q[1]), roof)
+			k.quad(_spot(m, p[2], p[3]), _spot(b, p[0], p[1]), _spot(b, q[0], q[1]), _spot(m, q[2], q[3]), roof)
+		k.tri(_spot(a, 0.62, 3.14), _spot(b, 0.62, 3.14), Vector3(0, 3.66, 0), roof)
+		# The valance, and a guy rope from every second rib.
+		k.quad(_spot(a, 2.62, 1.44), _spot(m, 2.50, 1.22), _spot(m, 2.53, 1.50), _spot(a, 2.67, 1.66), roof.darkened(0.12))
+		k.quad(_spot(m, 2.50, 1.22), _spot(b, 2.62, 1.44), _spot(b, 2.67, 1.66), _spot(m, 2.53, 1.50), roof.darkened(0.12))
+		if i % 2 == 0:
+			k.tube(PackedVector3Array([_spot(a, 2.62, 1.68), _spot(a, 3.7, 0.02)]), [0.02, 0.02], 3, [Art.c("rope")], true, false)
+			k.tube(PackedVector3Array([_spot(a, 3.72, -0.15), _spot(a, 3.80, 0.22)]), [0.045, 0.035], 4, [Art.mat("wood", Art.BARK)], true, false)
+	k.cyl(Vector3(0, 3.4, 0), Vector3(0, 4.25, 0), 0.06, 0.04, Art.mat("wood", Art.BARK), 5)
+
+
+static func _spot(a: float, r: float, y: float) -> Vector3:
+	return Vector3(cos(a) * r, y, -sin(a) * r)
+
+
+static func bale(k: MeshKit, r: float, half: float, col: Color, cord: Color) -> void:
+	## A roll of raw wool along Z, lying on the ground: soft shoulders, a coil at each end, two cords that bite in.
+	var rows: Array[PackedVector3Array] = []
+	for q: Array in [[-1.0, 0.0], [-0.95, 0.34], [-1.02, 0.60], [-0.90, 0.93], [-0.50, 1.02], [-0.42, 0.90], [-0.32, 1.03], [0.32, 1.05], [0.42, 0.90], [0.50, 1.02], [0.90, 0.93], [1.02, 0.60], [0.95, 0.34], [1.0, 0.0]]:
+		var row: PackedVector3Array = []
+		for j: int in 10:
+			var a: float = TAU * j / 10.0
+			var w: float = r * float(q[1]) * k.rng.randf_range(0.93, 1.05)
+			row.append(Vector3(cos(a) * w * 1.05, maxf(r * 0.9 + sin(a) * w, 0.0), half * float(q[0])))
+		rows.append(row)
+	k.grid(rows, [col, col.darkened(0.35), col, col, cord, cord, col, col, cord, cord, col, col, col.darkened(0.35), col])
+
+
 static func fan(k: MeshKit, radius: float, spread: float, pleats: int, bands: Array, depth: float = 0.07) -> void:
 	## A pleated half-disc in the XY plane with its hub at the origin. `bands` holds [share of radius, colour].
 	var n: int = pleats * 2

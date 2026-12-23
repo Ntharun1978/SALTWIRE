@@ -54,6 +54,8 @@ void fragment() {
 	open_sun = under_clouds(at_world.xz);
 	int kind = int(code * 10.0 + 0.5);
 	vec3 n = normalize(on);
+	bool boards = kind == 7 && n.y < -0.25; // Roofs seen from below.
+	kind = boards ? 9 : kind;
 	bool flat_face = abs(n.y) > 0.86;
 	vec3 along = flat_face ? vec3(1.0, 0.0, 0.0) : normalize(vec3(n.z, 0.0, -n.x));
 	vec3 upward = cross(n, along);
@@ -61,7 +63,7 @@ void fragment() {
 	float px = max(fwidth(uv.x), fwidth(uv.y));
 	vec4 broad = texture(paint, uv * 0.10 + 0.13);
 	vec4 fine = texture(paint, uv * 0.46);
-	vec3 col = COLOR.rgb;
+	vec3 col = boards ? vec3(0.17, 0.125, 0.09) : COLOR.rgb;
 	float shade = 1.0 + (broad.r - 0.5) * 1.4 * grain + (fine.g - 0.5) * 1.6 * grain;
 	vec3 lean = vec3(0.0);
 	float metal = 0.0;
@@ -125,6 +127,14 @@ void fragment() {
 		float patches = smoothstep(0.55, 0.62, broad.a + (fine.g - 0.5) * 0.35);
 		float streak = texture(paint, vec2(uv.x * 0.45, uv.y * 0.028 + 0.2)).g;
 		shade *= (0.86 + 0.16 * patches) * (0.84 + 0.30 * fine.g);
+		// Where it has fallen off, the stones of the wall look out from under a ragged lip.
+		float lost = texture(paint, uv * vec2(0.071, 0.083) + 0.57).r + (fine.g - 0.5) * 0.10 + (stone.b - 0.5) * 0.06;
+		float gone = smoothstep(0.865, 0.875, lost);
+		vec2 course = uv / vec2(0.62, 0.26);
+		course.x += 0.5 * mod(floor(course.y), 2.0);
+		vec2 gap = (0.5 - abs(fract(course) - 0.5)) * vec2(0.62, 0.26);
+		vec3 bare = vec3(0.30, 0.25, 0.20) * (0.62 + 0.6 * hash(floor(course))) * mix(0.55, 1.0, smoothstep(0.008, 0.035, min(gap.x, gap.y)));
+		col = mix(col * (1.0 - 0.35 * smoothstep(0.845, 0.865, lost) * (1.0 - gone)), bare, gone);
 		shade *= 1.0 - 0.20 * smoothstep(0.52, 0.80, streak);
 		col = mix(col, col * vec3(0.86, 0.80, 0.68), smoothstep(0.42, 0.75, broad.r) * 0.55);
 		lean = (along * rough.x + upward * rough.y) * 0.32;
@@ -132,6 +142,40 @@ void fragment() {
 		metal = 1.0;
 		shade *= 0.62 + 0.62 * texture(paint, vec2(uv.x * 0.15, uv.y * 2.2)).g;
 		col = mix(col, col * vec3(0.52, 0.50, 0.42), smoothstep(0.50, 0.78, broad.r + (fine.g - 0.5) * 0.4) * 0.65);
+	} else if (kind == 4) { // Canvas: strips sewn side by side, hanging in folds, patched, bleached and streaked by rain.
+		float w = 1.3;
+		float x = uv.x / w;
+		float strip = floor(x);
+		float own = hash(vec2(strip, 5.0));
+		float e = (0.5 - abs(fract(x) - 0.5)) * w;
+		float keep = 1.0 - smoothstep(0.03, 0.12, px);
+		vec2 hang = vec2(uv.x * 0.19, uv.y * 0.022 + own * 0.21);
+		float fold = texture(paint, hang).g;
+		float next = texture(paint, hang + vec2(0.014, 0.0)).g;
+		float weave = texture(paint, uv * 1.9).b;
+		shade *= (0.86 + 0.20 * own) * (0.58 + 0.78 * fold) * mix(1.0, 0.86 + 0.26 * weave, keep);
+		col = mix(col, vec3(dot(col, vec3(0.36))) * vec3(1.07, 1.02, 0.92), 0.16 + 0.42 * broad.r);
+		// A patch here and there, in cloth of another age.
+		vec2 q = vec2(uv.x + own * 2.0, uv.y) / vec2(2.3, 1.7);
+		vec2 inside = (0.5 - abs(fract(q) - 0.5)) * vec2(2.3, 1.7) - 0.45;
+		float patch_edge = min(inside.x, inside.y);
+		float patched = step(0.86, hash(floor(q) + 0.5)) * step(0.0, patch_edge);
+		col = mix(col, mix(vec3(0.46, 0.41, 0.33), col, 0.45), patched * 0.8);
+		float stitch = smoothstep(0.016, 0.008, abs(min(e - 0.035, mix(9.0, patch_edge - 0.03, patched)))) * step(0.42, fract((uv.x + uv.y) * 11.0));
+		shade *= 1.0 - keep * max(0.42 * smoothstep(0.030, 0.006, e), 0.32 * stitch * (1.0 - smoothstep(0.006, 0.02, px)));
+		// Rain and rust run down from the ropes.
+		float run = texture(paint, vec2(uv.x * 0.52, uv.y * 0.024 + 0.4)).r;
+		col = mix(col, col * vec3(0.62, 0.55, 0.46), smoothstep(0.58, 0.82, run) * 0.6);
+		lean = along * ((fold - next) * 4.2 + sign(fract(x) - 0.5) * smoothstep(0.07, 0.0, e) * 0.4 * keep) + upward * rough.y * 0.10;
+	} else if (kind == 0) { // Bare rock, split along its beds.
+		vec4 broken = texture(rock_tex, uv.yx * vec2(0.13, -0.13) + 0.31);
+		float keep = 1.0 - smoothstep(0.05, 0.2, px);
+		float bed = uv.y * 0.82 + (broken.b - 0.5) * 0.34 + hash(floor(op.xz * 0.7)) * 2.0 * (flat_face ? 0.0 : 0.3);
+		float crack = flat_face ? 0.0 : smoothstep(0.055, 0.015, abs(fract(bed) - 0.5)) * smoothstep(0.35, 0.6, stone.b + broken.a * 0.4);
+		shade *= (0.44 + 0.66 * stone.b + 0.42 * broken.b) * (1.0 - 0.5 * crack * keep) * (0.88 + 0.24 * hash(vec2(floor(bed + 0.5), 2.0)));
+		col = mix(col, col * vec3(1.14, 0.98, 0.82), smoothstep(0.55, 0.85, broken.a) * 0.6);
+		col = mix(col, vec3(0.34, 0.35, 0.28), smoothstep(0.62, 0.72, fine.a * 0.6 + fine.g * 0.4) * smoothstep(-0.1, 0.7, n.y) * 0.45);
+		lean = (along * (rough.x + broken.r * 2.0 - 1.0) + upward * (rough.y + broken.g * 2.0 - 1.0)) * 0.75;
 	} else if (kind == 3) { // Bark.
 		vec4 ridge = texture(rock_tex, vec2(uv.x * 0.62, uv.y * 0.16));
 		shade *= 0.34 + 1.05 * ridge.b;
@@ -188,7 +232,7 @@ void fragment() {
 		// The left half of the map is the town, the right half the ledges and the landing above it.
 		float above = step(12.0, wp.y);
 		vec2 where = (wp.xz - glow_rect.xy) / glow_rect.zw;
-		vec3 near_lamps = texture(glow_map, vec2((where.x + above) * 0.5, where.y)).rgb * 2.0 * mix(smoothstep(12.0, 2.5, wp.y), 0.8, above);
+		vec3 near_lamps = texture(glow_map, vec2((where.x + above) * 0.5, where.y)).rgb * vec3(3.5, 2.75, 2.05) * mix(smoothstep(12.0, 2.5, wp.y), 0.8, above);
 		float spot = texture(paint, wp.xz * 0.021 + wp.y * 0.013).r * 0.7 + texture(paint, wp.zx * 0.053).a * 0.3;
 		vec3 loose = lamp * (0.06 + 0.5 * smoothstep(0.42, 0.66, spot) * smoothstep(6.0, 16.0, wp.y));
 		EMISSION += ALBEDO * (near_lamps + loose) * min(lit, 1.4);

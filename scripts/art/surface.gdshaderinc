@@ -34,3 +34,36 @@ vec3 tide_marks(float y, float wobble) {
 	float h = y + (wobble - 0.5) * 0.9;
 	return vec3(1.0 - smoothstep(0.35, 0.85, h), 1.0 - smoothstep(0.55, 1.15, h), smoothstep(0.75, 1.1, h) * (1.0 - smoothstep(1.2, 1.9, h)));
 }
+
+vec4 cell_hash(vec2 c) {
+	vec4 p = fract(vec4(c.xyx, c.y + 1.7) * vec4(0.1031, 0.1030, 0.0973, 0.1099));
+	p += dot(p, p.wzxy + 33.33);
+	return fract((p.xxyz + p.yzzw) * p.zywx);
+}
+
+// Fallen leaves and small stones pressed into the ground, one place in a cell. Returns their colour and how much of the
+// ground they cover; `lean` gets the round back of a stone. They fade out before they are too small to draw steadily.
+vec4 litter(vec2 xz, float leaves, float stones, float px, inout vec2 lean) {
+	vec2 grid = xz * 2.6;
+	vec4 h = cell_hash(floor(grid));
+	float near = air_glow.w * (1.0 - smoothstep(0.012, 0.035, px));
+	bool stone = h.w > 0.5;
+	if (near <= 0.0 || h.z > (stone ? stones : leaves)) {
+		return vec4(0.0);
+	}
+	vec2 q = fract(grid) - 0.28 - 0.44 * h.xy;
+	float a = h.w * 61.0;
+	q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * q / (0.7 + 0.6 * fract(h.z * 17.0));
+	if (stone) {
+		q.y *= 1.35;
+		float r = length(q) / 0.17;
+		float on = smoothstep(1.0, 0.86, r);
+		lean = mix(lean, (xz - (floor(grid) + 0.28 + 0.44 * h.xy) / 2.6) * -9.0, on);
+		float rim = smoothstep(1.45, 0.95, r) * (1.0 - on);
+		return vec4(mix(vec3(0.05, 0.045, 0.035), vec3(0.27, 0.255, 0.235) * (0.7 + 0.7 * h.x), on), max(on, rim * 0.55) * near);
+	}
+	float width = 0.095 * (1.0 - pow(abs(q.x) / 0.21, 2.0));
+	float on = smoothstep(0.0, 0.018, width - abs(q.y));
+	vec3 dry = mix(vec3(0.22, 0.13, 0.055), vec3(0.24, 0.21, 0.085), h.x) * (0.55 + 0.8 * h.y);
+	return vec4(dry * mix(0.72, 1.0, smoothstep(0.004, 0.012, abs(q.y))), on * near);
+}

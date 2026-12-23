@@ -42,10 +42,25 @@ static func _arches(region: Region) -> MeshInstance3D:
 			var rise: float = float(q[4]) * pow(sin(u * PI), 0.72)
 			pts.append(a.lerp(b, u) + Vector3.UP * (rise - 5.0) + side * k.rng.randf_range(-1.0, 1.0) * float(q[5]) * 0.12)
 			rad.append(float(q[5]) * (1.5 - 0.95 * sin(u * PI)) * k.rng.randf_range(0.84, 1.14))
-		k.tube(pts, rad, 9, [Art.c("reef"), Art.c("reef_dark")], false, true)
+		_rib(k, pts, rad, side)
 	var n: MeshInstance3D = k.node(Art.shader("reef_ground"))
 	n.top_level = true
 	return n
+
+
+static func _rib(k: MeshKit, pts: PackedVector3Array, rad: Array[float], side: Vector3) -> void:
+	## A bent back of rock with ledges and hollows. Both ends stand in the ground.
+	var rows: Array[PackedVector3Array] = []
+	for i: int in pts.size():
+		var way: Vector3 = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var up: Vector3 = way.cross(side).normalized()
+		var row: PackedVector3Array = []
+		for j: int in 10:
+			var a: float = TAU * j / 10.0
+			var r: float = rad[i] * k.rng.randf_range(0.74, 1.16)
+			row.append(pts[i] + (side * cos(a) * 0.82 + up * sin(a) * 1.12) * r + way * k.rng.randf_range(-0.5, 0.5) * rad[i] * 0.4)
+		rows.append(row)
+	k.grid(rows, [Color.WHITE], true, false)
 
 
 func _build(aim: Vector3) -> void:

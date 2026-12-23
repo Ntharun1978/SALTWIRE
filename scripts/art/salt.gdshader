@@ -22,8 +22,10 @@ uniform vec3 cold : source_color;
 uniform float heat = 1.0;
 uniform float wet = 1.0;
 varying vec3 wp;
+varying flat vec2 mid_at;
 
 void vertex() {
+	mid_at = MODEL_MATRIX[3].xz;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -66,9 +68,14 @@ void fragment() {
 	vec3 under = mix(dry_salt * vec3(0.62, 0.72, 0.74), salt_shade * vec3(0.20, 0.30, 0.34), deep * 0.85);
 	// The brine runs out thinly over its shore: no hard line where it meets the ground.
 	float under_it = wp.y - texture(ground_map, ((wp.xz - rect.xy) / rect.z * (rect.w - 1.0) + 0.5) / rect.w + 0.5 * (rect.w - 1.0) / rect.w).r;
+	// The brine ends in a ragged line of tongues and puddles, never along the edge of the sheet it is drawn on.
+	vec2 off = abs(wp.xz - mid_at) + (broad.rg - 0.5) * 26.0 + (crust.b - 0.5) * 2.0;
+	if (under_it < 0.012 + (crust.b - 0.40) * 0.13 + (broad.g - 0.5) * 0.10 || max(off.x, off.y) > 54.0 + (c1 - 0.3) * 6.0) {
+		discard;
+	}
 	float shore_k = smoothstep(0.0, 0.16, under_it + (crust.b - 0.5) * 0.10 + (broad.r - 0.5) * 0.06);
 	float sheet = clamp((1.0 - ridge * 1.15) * wet, 0.0, 1.0) * mix(0.25, 1.0, shore_k);
-	under = mix(dry_salt * vec3(0.66, 0.66, 0.62), under, shore_k);
+	under = mix(dry_salt * vec3(0.80, 0.79, 0.76), under, shore_k);
 	vec3 col = mix(under, seen(wp, back), clamp(graze + 0.16 * deep, 0.0, 0.95));
 	col = mix(dry_salt * under_clouds(wp.xz), col, smoothstep(0.1, 0.55, sheet));
 	float s = max(dot(back, air_sun.xyz), 0.0);

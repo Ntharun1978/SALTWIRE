@@ -50,6 +50,10 @@ void fragment() {
 	vec3 col = mix(grass, earth, worn);
 	bump *= mix(0.25, 0.75, worn);
 
+	float px = max(fwidth(wp.x), fwidth(wp.z));
+	vec4 fallen = litter(wp.xz, 0.10 + cover.b * 0.8 + 0.25 * (1.0 - cover.g), 0.16 + worn * (1.0 - worn) * 2.0 + 0.2 * worn, px, bump);
+	col = mix(col, fallen.rgb, fallen.a * 0.92);
+
 	// Sand: dry and pale above the last tide, dark and shining below it, a line of shells and weed between.
 	float reach = wp.y + (broad.r - 0.5) * 0.8 + (mid.g - 0.5) * 0.22;
 	float on_sand = 1.0 - smoothstep(0.95, 1.45, reach + (mats - 0.5) * 0.5);
@@ -64,8 +68,22 @@ void fragment() {
 	col = mix(col, sand, on_sand);
 	bump = mix(bump, bump * 0.35 + vec2(ripple * 0.05 * smoothstep(30.0, 8.0, dist)), on_sand);
 
-	// Bare rock wherever the ground stands too steep for soil.
-	float steep = 1.0 - smoothstep(0.62, 0.80, n.y + (mid.g - 0.5) * 0.22 + (mats - 0.5) * 0.10);
+	// Slopes slip and wash out: earth, scree and roots show between the turf, and runnels cut the sand.
+	float slope = smoothstep(0.955, 0.84, n.y);
+	float slipped = slope * smoothstep(0.44, 0.60, mid.r * 0.5 + broad.g * 0.3 + grit_b.b * 0.3) * (1.0 - on_sand);
+	vec3 scree = mix(path_edge * 0.62, mix(cliff, cliff_warm, broad.r), smoothstep(0.35, 0.75, stones)) * mix(0.55, 1.15, grit.b);
+	col = mix(col, scree, slipped * 0.85);
+	float bank = slope * on_sand;
+	if (bank * air_glow.w > 0.01) {
+		float across = (wp.x * n.z - wp.z * n.x) / max(length(n.xz), 0.05);
+		float runnel = texture(paint, vec2(across * 0.16, wp.y * 0.035 + broad.r * 0.2)).g;
+		col *= mix(1.0, 0.62 + 0.62 * runnel, bank);
+		col = mix(col, cliff_dark * (0.7 + 0.8 * stones), bank * smoothstep(0.66, 0.80, grit_b.b * 0.6 + mid.g * 0.4) * 0.8);
+	}
+	bump = mix(bump, bump * 1.5, max(slipped, bank));
+
+	// Bare rock wherever the ground stands too steep for soil, and ribs of it break through lower down.
+	float steep = 1.0 - smoothstep(0.64 + 0.15 * on_sand, 0.84 + 0.11 * on_sand, n.y + (mid.g - 0.5) * 0.26 + (mats - 0.5) * 0.10 + (broad.r - 0.5) * 0.24);
 	vec3 lean = vec3(bump.x, 0.0, bump.y);
 	if (steep > 0.002) {
 		vec3 push;
@@ -79,8 +97,8 @@ void fragment() {
 		float track = texture(paint, vec2((wp.x - wp.z) * 0.11, wp.y * 0.012)).g;
 		rock *= mix(1.0, 0.66, smoothstep(0.55, 0.80, track) * 0.7);
 		float mossy = smoothstep(0.54, 0.74, n.y * 0.55 + mid.r * 0.40 + (face.x - 0.5) * 0.25) * smoothstep(1.0, 2.6, wp.y);
-		rock = mix(rock, moss * (0.35 + 0.75 * mats), mossy * 0.85);
-		rock = mix(rock, vec3(0.045, 0.060, 0.040), tide.y * 0.80);
+		rock = mix(rock, mix(moss, cliff_warm, 0.45) * (0.32 + 0.75 * mats), mossy * 0.8);
+		rock = mix(rock, vec3(0.075, 0.090, 0.060), tide.y * 0.62);
 		rock = mix(rock, beach * 0.80, tide.z * smoothstep(0.52, 0.80, grit.b) * 0.35);
 		col = mix(col, rock, steep);
 		lean = mix(lean, push * 1.15, steep);
@@ -97,10 +115,10 @@ void fragment() {
 	float wet = max(max(tide.x * max(on_sand, steep), damp * worn * 0.55), pool);
 	gloss = wet * mix(0.55, 0.95, pool);
 	float up = n.y;
-	ALBEDO = col * mix(0.62, 1.05, cover.g);
+	ALBEDO = col * mix(0.74, 1.05, cover.g);
 	EMISSION = air_haze.rgb * grazing * wet * mix(0.35, 0.80, pool) + ALBEDO * thrown_back(up);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	AO = sky_open(up) * mix(0.50, 1.0, cover.g) * (1.0 - cover.b * 0.40) * mix(0.80, 1.0, stones);
+	AO = sky_open(up) * mix(0.66, 1.0, cover.g) * (1.0 - cover.b * 0.32) * mix(0.80, 1.0, stones);
 	AO_LIGHT_AFFECT = 0.0;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

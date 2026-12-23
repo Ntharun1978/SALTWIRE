@@ -111,7 +111,7 @@ func _process(_delta: float) -> void:
 	var to_sun: Vector3 = sky.glow_from()
 	env.fog_sun_scatter = 0.0
 	RenderingServer.global_shader_parameter_set("air_haze", Vector4(haze.r, haze.g, haze.b, env.fog_density))
-	RenderingServer.global_shader_parameter_set("air_glow", Vector4(light.r, light.g, light.b, 0.0))
+	RenderingServer.global_shader_parameter_set("air_glow", Vector4(light.r, light.g, light.b, 1.0 if Settings.get_value("rich_detail") else 0.0))
 	RenderingServer.global_shader_parameter_set("air_sun", Vector4(to_sun.x, to_sun.y, to_sun.z, now["clear_m"]))
 	RenderingServer.global_shader_parameter_set("air_mist", Vector4(now["mist_at"], maxf(now["mist_m"], 0.5), now["mist"], now["banks"] if Settings.get_value("rich_detail") else 0.0))
 	RenderingServer.global_shader_parameter_set("sky_drift", Vector4(_clouds.x, _clouds.y, now["cloud_gap"], _roamed))

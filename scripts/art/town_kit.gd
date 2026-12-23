@@ -3,22 +3,44 @@ class_name TownKit
 
 
 static func gable_roof(k: MeshKit, centre: Vector3, w: float, d: float, rise: float, over: float, tile: Color) -> void:
-	## Ridge along X. The eaves flare a little, so the roofline curves.
-	var trim: Color = Art.c("trim")
+	## Ridge along X. The eaves flare a little, the ridge has sunk between the end walls, and the tiles lie on thick boards.
+	var trim: Color = Art.mat("wood_dark", Art.PLANK)
 	var hw: float = w / 2.0 + over * 0.6
 	var pts: Array[Vector2] = [Vector2(0, rise), Vector2(d * 0.27, rise * 0.42), Vector2(d / 2.0 + over, -rise * 0.10)]
+	var sag: float = minf(w * 0.018, 0.15) * k.rng.randf_range(0.7, 1.3)
+	var spot: Callable = func(x: float, p: Vector2, s: float) -> Vector3:
+		return centre + Vector3(x * hw * s, p.y - sag * (1.0 - x * x) * (1.0 if p.x < 0.1 else 0.6), p.x * s)
 	for s: float in [1.0, -1.0]:
+		var drop: Vector3 = Vector3(0, -0.20, 0)
 		for i: int in 2:
 			var a: Vector2 = pts[i]
 			var b: Vector2 = pts[i + 1]
-			var p: Array[Vector3] = [Vector3(-hw * s, b.y, b.x * s), Vector3(hw * s, b.y, b.x * s), Vector3(hw * s, a.y, a.x * s), Vector3(-hw * s, a.y, a.x * s)]
-			k.quad(centre + p[0], centre + p[1], centre + p[2], centre + p[3], tile)
-			var drop: Vector3 = Vector3(0, -0.16, 0)
-			k.quad(centre + p[3] + drop, centre + p[2] + drop, centre + p[1] + drop, centre + p[0] + drop, trim)
+			for x: float in [-1.0, 0.0]:
+				k.quad(spot.call(x, b, s), spot.call(x + 1.0, b, s), spot.call(x + 1.0, a, s), spot.call(x, a, s), tile)
+			k.quad(spot.call(-1.0, a, s) + drop, spot.call(1.0, a, s) + drop, spot.call(1.0, b, s) + drop, spot.call(-1.0, b, s) + drop, tile)
 			for e: float in [-1.0, 1.0]:
-				k.beam(centre + Vector3(hw * e, a.y - 0.06, a.x * s), centre + Vector3(hw * e, b.y - 0.06, b.x * s), 0.12, 0.26, trim)
-		k.beam(centre + Vector3(-hw, pts[2].y - 0.08, pts[2].x * s), centre + Vector3(hw, pts[2].y - 0.08, pts[2].x * s), 0.12, 0.2, trim)
-	k.cyl(centre + Vector3(-hw - 0.1, rise + 0.03, 0), centre + Vector3(hw + 0.1, rise + 0.03, 0), 0.17, 0.17, tile.darkened(0.12), 6)
+				k.beam(centre + Vector3(hw * e, a.y - 0.08, a.x * s), centre + Vector3(hw * e, b.y - 0.08, b.x * s), 0.13, 0.30, trim)
+		var out: Vector2 = pts[2]
+		k.quad(spot.call(-1.0, out, s) + drop, spot.call(0.0, out, s) + drop, spot.call(0.0, out, s), spot.call(-1.0, out, s), trim)
+		k.quad(spot.call(0.0, out, s) + drop, spot.call(1.0, out, s) + drop, spot.call(1.0, out, s), spot.call(0.0, out, s), trim)
+		gutter(k, centre + Vector3((0.1 - hw) * s, out.y - 0.10, (out.x + 0.07) * s), centre + Vector3((hw - 0.1) * s, out.y - 0.10 - sag * 0.4, (out.x + 0.07) * s))
+	for x: float in [-1.0, 0.0]:
+		k.cyl(spot.call(x * 1.02, pts[0], 1.0) + Vector3.UP * 0.03, spot.call((x + 1.0) * 1.02, pts[0], 1.0) + Vector3.UP * 0.03, 0.17, 0.17, tile.darkened(0.12), 6)
+
+
+static func gutter(k: MeshKit, from: Vector3, to: Vector3) -> void:
+	## Half a zinc pipe under an eave, open to the sky. Seen from the outside, `from` is on the left.
+	var way: Vector3 = (to - from).normalized()
+	var out: Vector3 = way.cross(Vector3.UP).normalized()
+	var rows: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
+	for q: Vector2 in [Vector2(-0.4, -0.10), Vector2(0.6, -0.08), Vector2(1.0, 0.06), Vector2(0.7, 0.06)]:
+		var p: Vector3 = out * q.x * 0.10 + Vector3.UP * q.y
+		rows[0].append(from + p)
+		rows[1].append(to + p)
+	for i: int in 3:
+		k.quad(rows[0][i], rows[1][i], rows[1][i + 1], rows[0][i + 1], Art.c("stone_dark"))
+	k.quad(rows[0][3], rows[0][0], rows[0][1], rows[0][2], Art.c("stone_dark"))
+	k.quad(rows[1][0], rows[1][3], rows[1][2], rows[1][1], Art.c("stone_dark"))
 
 
 static func gable_wall(k: MeshKit, centre: Vector3, w: float, d: float, rise: float, wall: Color) -> void:
@@ -115,6 +137,9 @@ static func house(k: MeshKit, fine: MeshKit, w: float, d: float, floors: int, wa
 	else:
 		gable_wall(k, Vector3(0, h, 0), w, d, rise, plaster)
 		gable_roof(k, Vector3(0, h, 0), w, d, rise, 0.75, tile)
+		# Rain runs down a pipe at one corner, tied to the timber.
+		var pipe: Vector3 = Vector3(w / 2.0 + 0.10, 0, d / 2.0 + 0.24)
+		fine.tube(PackedVector3Array([Vector3(pipe.x, h - rise * 0.10 - 0.16, d / 2.0 + 0.78), Vector3(pipe.x, h - 0.75, pipe.z), Vector3(pipe.x, 0.35, pipe.z), Vector3(pipe.x + 0.05, 0.12, pipe.z + 0.22)]), [0.055, 0.055, 0.055, 0.06], 5, [Art.c("stone_dark")], true, false)
 	var stack: Vector3 = Vector3(w * 0.28, h + rise * 0.8, -d * 0.16)
 	k.box(stack, Vector3(0.72, rise * 1.1, 0.72), Art.mat("stone_warm", Art.BLOCK))
 	k.box(stack + Vector3(0, rise * 0.56, 0), Vector3(0.94, 0.16, 0.94), Art.c("stone"))
