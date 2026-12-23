@@ -1,5 +1,5 @@
 class_name CrabModel
-extends Node3D
+extends FieldBody
 ## The Inward Light: a shy hermit crab as big as a house, with a lighthouse for a shell. Its feet stay where they
 ## are put until the body has moved on, and its claws reach for points in the world.
 
@@ -29,10 +29,12 @@ var spin: float = 0.0
 var tilt: float = 0.0
 ## World points for the left and right claw, or null to guard the tower.
 var reach: Array = [null, null]
+## True while a claw comes down.
+var striking: bool = false
 var grip: Array[float] = [0.3, 0.3]
 var _face: Node3D = Node3D.new()
 var _stalks: Array[Node3D] = []
-var _legs: Array[Dictionary] = []
+var _bones: Array[MultiMesh] = []
 var _arms: Array[Dictionary] = []
 var _lids: Array[Node3D] = []
 var _eye: ShaderMaterial = Art.own("lampglass")
@@ -40,10 +42,17 @@ var _eye_warm: MeshInstance3D
 var _mats: Array[ShaderMaterial] = []
 var _clasp: MeshInstance3D
 var _time: float = 0.0
-var _sit: float = 0.0
+var _sit: Spring = Spring.new()
+var _sway: Spring.Place = Spring.Place.new()
+var _tower: Spring.Place = Spring.Place.new()
+var _hide: Spring = Spring.new()
+var _peer: Array[Spring] = [Spring.new(), Spring.new()]
+var _snap: Array[Spring] = [Spring.new(0.3), Spring.new(0.3)]
+var _claw: Array[Spring.Place] = [Spring.Place.new(Vector3.INF), Spring.Place.new(Vector3.INF)]
+var _seat: Spring.Seat = Spring.Seat.new()
 
 
-func _own(k: MeshKit, parent: Node3D, shadow: bool = true) -> MeshInstance3D:
+func _skin(k: MeshKit, parent: Node3D, shadow: bool = true) -> MeshInstance3D:
 	if _mats.is_empty():
 		_mats.append(Art.own("solid"))
 	var n: MeshInstance3D = k.node(_mats[0], shadow)
@@ -58,8 +67,7 @@ func _ready() -> void:
 	_build_face()
 	_build_head()
 	_build_key()
-	for i: int in 6:
-		_build_leg(i)
+	_grow_legs()
 	for i: int in 2:
 		_build_arm(i)
 
@@ -94,7 +102,7 @@ func _build_shell() -> void:
 		var a: float = 0.6 + i * 0.72
 		var p: Vector3 = Vector3(cos(a) * 2.5, 2.5, sin(a) * 2.5)
 		k.tube(PackedVector3Array([p, p + Vector3(cos(a) * 0.5, -0.5, sin(a) * 0.5), p + Vector3(cos(a) * 0.55, -1.3 - 0.2 * (i % 3), sin(a) * 0.55)]), [0.1, 0.07, 0.02], 5, [Art.c("weed")])
-	_own(k, body)
+	_skin(k, body)
 
 
 func _build_face() -> void:
@@ -108,7 +116,7 @@ func _build_face() -> void:
 			var x: float = (0.25 + i * 0.28) * s
 			k.tube(PackedVector3Array([Vector3(x, 1.25, -3.3), Vector3(x * 1.1, 0.9, -3.65), Vector3(x * 0.8, 0.6, -3.5)]), [0.12, 0.09, 0.03], 5, [limb.lightened(0.1)])
 		k.tube(PackedVector3Array([Vector3(0.55 * s, 2.2, -3.0), Vector3(1.5 * s, 3.1, -4.2), Vector3(2.9 * s, 2.9, -5.6), Vector3(3.7 * s, 2.1, -6.6)]), [0.08, 0.06, 0.04, 0.015], 5, [Art.c("coral")])
-	_own(k, _face)
+	_skin(k, _face)
 	for s: float in [-1.0, 1.0]:
 		var stalk: Node3D = Node3D.new()
 		stalk.position = Vector3(0.62 * s, 2.35, -2.75)
@@ -117,7 +125,7 @@ func _build_face() -> void:
 		m.tube(PackedVector3Array([Vector3.ZERO, Vector3(0.12 * s, 0.5, -0.12), Vector3(0.18 * s, 1.0, -0.3)]), [0.17, 0.13, 0.15], 7, [limb.lightened(0.08)])
 		m.ball(Vector3(0.18 * s, 1.2, -0.36), Vector3.ONE * 0.32, Art.c("pearl"), 10, 7)
 		m.ball(Vector3(0.17 * s, 1.22, -0.58), Vector3(0.15, 0.17, 0.12), Art.c("ink"), 8, 5)
-		_own(m, stalk)
+		_skin(m, stalk)
 		_stalks.append(stalk)
 
 
@@ -135,7 +143,7 @@ func _build_head() -> void:
 	k.push(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0.08, 0.55)))
 	k.lathe([Vector2(0.95, -0.2), Vector2(0.7, 0.3), Vector2(0.0, 0.5)], 12, [Art.mat("brass", Art.BRASS)], false)
 	k.pop()
-	_own(k, head)
+	_skin(k, head)
 	var e: MeshKit = MeshKit.new()
 	e.jitter = 0.16
 	e.ball(Vector3(0, 0.08, -0.1), Vector3.ONE * 0.84, Art.c("coldbeam"), 9, 6, false)
@@ -162,7 +170,7 @@ func _build_head() -> void:
 			rows.append(row)
 		m.grid(rows, [Art.mat("brass", Art.BRASS), Art.mat("brass_dark", Art.BRASS)], false, false)
 		m.tube(rows[0], [0.05], 5, [Art.mat("brass_dark", Art.BRASS)])
-		_own(m, lid)
+		_skin(m, lid)
 		_lids.append(lid)
 
 
@@ -176,7 +184,7 @@ func _build_key() -> void:
 	for s: float in [-1.0, 1.0]:
 		k.ring(Vector3(0.52 * s, 0, 0.85), Vector3.BACK, 0.36, 0.12, Art.mat("brass", Art.BRASS), 16, 6)
 	k.ball(Vector3(0, 0, 0.85), Vector3.ONE * 0.2, Art.mat("brass_dark", Art.BRASS), 8, 5)
-	_own(k, key)
+	_skin(k, key)
 	var c: MeshKit = MeshKit.new()
 	c.ring(Vector3(0, 0, 0.5), Vector3.BACK, 1.1, 0.075, Art.c("lampglow"), 24, 5)
 	_clasp = c.node(Art.own("lampglass"), false)
@@ -189,20 +197,43 @@ func _segment(length: float, r0: float, r1: float, col: Color, spikes: int) -> N
 	var n: Node3D = Node3D.new()
 	n.top_level = true
 	add_child(n)
+	_skin(_shaft(length, r0, r1, col, spikes, false), n)
+	return n
+
+
+func _shaft(length: float, r0: float, r1: float, col: Color, spikes: int, upright: bool = true) -> MeshKit:
 	var k: MeshKit = MeshKit.new(int(length * 10.0))
+	if upright:
+		k.push(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO))
 	k.tube(PackedVector3Array([Vector3.ZERO, Vector3(0, 0.05, -length * 0.3), Vector3(0, 0.03, -length * 0.75), Vector3(0, 0, -length)]), [r0 * 0.7, r0, (r0 + r1) / 2.0, r1], 7, [col, col.lightened(0.08), col.darkened(0.1)], false)
 	for i: int in spikes:
 		var z: float = -length * (0.25 + 0.6 * i / float(spikes))
 		k.cyl(Vector3(0, r1 * 0.6, z), Vector3(0, r0 + 0.32, z - 0.12), 0.1, 0.015, Art.c("nacre"), 5)
-	_own(k, n)
-	return n
+	if upright:
+		k.pop()
+	return k
 
 
-func _build_leg(i: int) -> void:
-	var s: float = -1.0 if i < 3 else 1.0
+func _grow_legs() -> void:
+	## Six legs in two sets of three. While one tripod swings, the other carries the lighthouse.
+	legs = Legs.new()
+	legs.upper = THIGH
+	legs.lower = SHIN
+	legs.reach = 3.0
+	legs.duty = 0.52
+	legs.slow_s = 0.9
+	legs.quick_s = 0.3
+	legs.lift = 1.0
+	legs.slack = 0.55
+	legs.shuffle_s = 0.26
+	legs.shuffle_most = 3
+	for i: int in 6:
+		var s: float = -1.0 if i < 3 else 1.0
+		var row: int = i % 3
+		legs.add(Vector3(1.7 * s, 1.5, -1.3 + row * 1.1), FEET[row] * Vector3(s, 1, 1), Vector3(0.12 * s, 1.0, 0.0), fposmod(0.5 * (i % 2) + 0.05 * (row - 1), 1.0))
 	var limb: Color = Art.c("crablimb")
-	var rest: Vector3 = FEET[i % 3] * Vector3(s, 1, 1)
-	_legs.append({"rest": rest, "hip": Vector3(1.7 * s, 1.5, -1.3 + (i % 3) * 1.1), "thigh": _segment(THIGH, 0.42, 0.3, limb, 3), "shin": _segment(SHIN, 0.32, 0.07, limb.darkened(0.12), 2), "foot": Vector3.INF, "from": Vector3.ZERO, "t": 1.0})
+	for kit: MeshKit in [_shaft(THIGH, 0.42, 0.3, limb, 3), _shaft(SHIN, 0.32, 0.07, limb.darkened(0.12), 2)]:
+		_bones.append(_many(kit, 6, 9.0, _mats[0]))
 
 
 func _build_arm(i: int) -> void:
@@ -217,14 +248,14 @@ func _build_arm(i: int) -> void:
 	k.tube(PackedVector3Array([Vector3(0, -0.2, -1.2) * big, Vector3(0, -0.45, -2.0) * big, Vector3(0, -0.12, -2.8) * big]), [0.42 * big, 0.3 * big, 0.06], 7, [limb.lightened(0.16)], false)
 	for q: int in 4:
 		k.cyl(Vector3(0, 0.45, -0.1 - q * 0.35) * big, Vector3(0, 0.95, -0.2 - q * 0.36) * big, 0.13, 0.02, Art.c("nacre"), 5)
-	_own(k, hand)
+	_skin(k, hand)
 	var jaw: Node3D = Node3D.new()
 	jaw.position = Vector3(0, 0.2, -1.1) * big
 	hand.add_child(jaw)
 	var m: MeshKit = MeshKit.new(30 + i)
 	m.tube(PackedVector3Array([Vector3.ZERO, Vector3(0, 0.4, -0.9) * big, Vector3(0, 0.0, -1.75) * big]), [0.34 * big, 0.26 * big, 0.05], 7, [Art.c("crabshell").lightened(0.1)], false)
-	_own(m, jaw)
-	_arms.append({"side": s, "upper": _segment(ARM, 0.42, 0.34, limb, 2), "fore": _segment(ARM, 0.44, 0.36, limb, 2), "hand": hand, "jaw": jaw, "at": Vector3.INF})
+	_skin(m, jaw)
+	_arms.append({"side": s, "upper": _segment(ARM, 0.42, 0.34, limb, 2), "fore": _segment(ARM, 0.44, 0.36, limb, 2), "hand": hand, "jaw": jaw})
 
 
 # Movement
@@ -232,94 +263,86 @@ func _build_arm(i: int) -> void:
 func stand(at: Vector3, yaw: float) -> void:
 	## Puts the whole animal down at once.
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), at)
-	for l: Dictionary in _legs:
-		l["foot"] = _floor(to_global(l["rest"]))
-		l["t"] = 1.0
-	for a: Dictionary in _arms:
-		a["at"] = Vector3.INF
+	legs.ground = ground
+	legs.place(global_transform)
+	_seat = Spring.Seat.new()
+	_seat.turn.snap(yaw)
+	for a: Spring.Place in _claw:
+		a.snap(Vector3.INF)
 
 
-func _floor(p: Vector3) -> Vector3:
-	return Vector3(p.x, ground.call(p) if ground.is_valid() else p.y, p.z)
+func move(at: Vector3, yaw: float, delta: float) -> void:
+	## Follows its rules with the weight of a house: it leans into a start and rocks on after a stop.
+	global_transform = Transform3D(Basis(Vector3.UP, _seat.turn.turn(yaw, 14.0, delta)), at + _seat.glide.follow(at, delta, 8.0, 0.3))
+	ride(Vector3.UP, _seat.glide, _seat.turn.v)
+
+
+func ground_at(p: Vector3) -> float:
+	return ground.call(p) if ground.is_valid() else global_position.y
 
 
 func pose(delta: float) -> void:
 	_time += delta
-	var bob: float = 0.07 * sin(_time * 1.3)
-	_sit = lerpf(_sit, crouch, 1.0 - exp(-7.0 * delta))
-	body.position.y = bob - 0.85 * _sit
-	body.rotation.x = lerpf(body.rotation.x, -0.05 + 0.12 * _sit, 1.0 - exp(-5.0 * delta))
-	body.rotation.z = lerpf(body.rotation.z, tilt, 1.0 - exp(-7.0 * delta))
-	var hide: float = 1.0 - exp(-9.0 * delta)
-	_face.position = _face.position.lerp(Vector3(0, -0.25, 1.15) * duck, hide)
-	_face.scale = _face.scale.lerp(Vector3.ONE * (1.0 - 0.18 * duck), hide)
+	var go: float = clampf(legs.speed / 4.0, 0.0, 1.0)
+	var sit: float = _sit.to(crouch, 13.0, delta, 0.75)
+	var lean: Vector3 = _sway.to(Vector3(legs.load_at.x * 0.07, -absf(sin(legs.phase * TAU)) * 0.14 * go, legs.load_at.z * 0.07), 9.0, delta)
+	# The tower is tall and thin and swings after the body.
+	var mast: Vector3 = _tower.to(Vector3(clampf(push.z * 0.003, -0.08, 0.08), 0.0, clampf(-push.x * 0.003, -0.08, 0.08) + tilt), 9.0, delta, 0.45)
+	body.position = Vector3(lean.x, 0.07 * sin(_time * 1.3) - 0.85 * sit + lean.y, lean.z)
+	body.rotation = Vector3(-0.05 + 0.12 * sit + mast.x, 0.0, mast.z - lean.x * 0.15)
+	var hide: float = _hide.to(duck, 16.0, delta, 0.8)
+	_face.position = Vector3(0, -0.25, 1.15) * hide
+	_face.scale = Vector3.ONE * (1.0 - 0.18 * clampf(hide, 0.0, 1.2))
 	for i: int in 2:
-		_stalks[i].rotation.x = 0.9 * duck + 0.08 * sin(_time * 1.7 + i * 1.3)
-		_stalks[i].rotation.z = 0.12 * sin(_time * 0.9 + i * 2.0)
-	head.rotation.y = eye_yaw - global_rotation.y
+		# Each eye picks its own thing to look at, and the stalk trembles when it arrives.
+		var pick: float = sin(floorf(_time * 0.7 + i * 0.4) * 7.3 + i * 2.0)
+		_peer[i].to(0.9 * duck + 0.16 * pick * (1.0 - duck) - mast.x * 2.0, 15.0, delta, 0.35)
+		_stalks[i].rotation = Vector3(_peer[i].x + 0.04 * sin(_time * 1.7 + i * 1.3), 0.0, 0.12 * sin(_time * 0.9 + i * 2.0) - mast.z * 1.6)
+	head.rotation = Vector3(-body.rotation.x * 0.6, eye_yaw - global_rotation.y, -body.rotation.z * 0.6)
 	for i: int in 2:
 		var s: float = 1.0 if i == 1 else -1.0
 		_lids[i].rotation.x = s * lerpf(0.95, 0.06, narrow)
 	_eye.set_shader_parameter("power", power)
 	_eye_warm.visible = warm > 0.5
 	key.rotation.z += spin * delta
-	_step_legs(delta)
+	_step_legs(body.transform, delta)
+	for i: int in 6:
+		_bones[0].set_instance_transform(i, Legs.bone(legs.hip[i], legs.knee[i], THIGH, 1.0, Vector3.DOWN))
+		_bones[1].set_instance_transform(i, Legs.bone(legs.knee[i], legs.foot[i], SHIN, 1.0, Vector3(signf(legs.hip[i].x), 0, 0) * -1.0))
 	_move_arms(delta)
 
 
-func _step_legs(delta: float) -> void:
-	for i: int in 6:
-		var l: Dictionary = _legs[i]
-		var want: Vector3 = _floor(to_global(l["rest"]))
-		if l["foot"] == Vector3.INF:
-			l["foot"] = want
-		# Neighbours never lift together.
-		var free: bool = _legs[(i + 3) % 6]["t"] >= 1.0 and (i % 3 == 0 or _legs[i - 1]["t"] >= 1.0) and (i % 3 == 2 or _legs[i + 1]["t"] >= 1.0)
-		if l["t"] >= 1.0 and free and Vector3(l["foot"]).distance_to(want) > 0.8:
-			l["from"] = l["foot"]
-			l["t"] = 0.0
-		var at: Vector3 = l["foot"]
-		if l["t"] < 1.0:
-			l["t"] = minf(l["t"] + delta / 0.17, 1.0)
-			at = Vector3(l["from"]).lerp(want, l["t"]) + Vector3.UP * 0.9 * sin(PI * l["t"])
-			l["foot"] = want if l["t"] >= 1.0 else l["foot"]
-		_two_bone(body.to_global(l["hip"]), at, THIGH, SHIN, l["thigh"], l["shin"])
+func _two_bone(a: Vector3, b: Vector3, out: Vector3, first: Node3D, second: Node3D) -> void:
+	## Bends up and outwards, so the elbows stand higher than the back and never swap sides.
+	var knee: Vector3 = Limb.knee(a, b, out, ARM, ARM)
+	_point(first, a, knee, out)
+	_point(second, knee, a + (b - a).limit_length(ARM * 2.0 - 0.02), out)
 
 
-func _two_bone(a: Vector3, b: Vector3, l1: float, l2: float, first: Node3D, second: Node3D) -> void:
-	## Bends upwards, so the knees stand higher than the back.
-	var d: float = clampf(a.distance_to(b), absf(l1 - l2) + 0.05, l1 + l2 - 0.02)
-	var dir: Vector3 = (b - a).normalized()
-	var along: float = (d * d + l1 * l1 - l2 * l2) / (2.0 * d)
-	var up: Vector3 = (Vector3.UP - dir * dir.y).normalized() if absf(dir.y) < 0.98 else Geo.flat(a - global_position).normalized()
-	var knee: Vector3 = a + dir * along + up * sqrt(maxf(l1 * l1 - along * along, 0.0))
-	_point(first, a, knee)
-	_point(second, knee, a + dir * d)
-
-
-func _point(n: Node3D, a: Vector3, b: Vector3) -> void:
-	var dir: Vector3 = (b - a).normalized()
-	n.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.97 else global_basis.x), a)
+func _point(n: Node3D, a: Vector3, b: Vector3, up: Vector3) -> void:
+	n.global_transform = Transform3D(Basis.looking_at((b - a).normalized(), up), a)
 
 
 func _move_arms(delta: float) -> void:
 	for i: int in 2:
 		var a: Dictionary = _arms[i]
 		var s: float = a["side"]
-		var want: Vector3 = body.to_global(Vector3(1.75 * s, 0.75 + 0.8 * duck, -4.4 + 1.9 * duck) + Vector3(0, 0.12 * sin(_time * 1.1 + i), 0))
-		if reach[i] is Vector3:
+		var want: Vector3 = body.to_global(Vector3(1.75 * s, 0.75 + 0.8 * duck, -4.4 + 1.9 * duck) + Vector3(0, 0.12 * sin(_time * 1.1 + i), 0.1 * sin(_time * 0.8 + i * 2.0)))
+		var aimed: bool = reach[i] is Vector3
+		if aimed:
 			want = reach[i]
-		if a["at"] == Vector3.INF:
-			a["at"] = want
-		a["at"] = Vector3(a["at"]).lerp(want, 1.0 - exp(-(22.0 if reach[i] is Vector3 else 6.0) * delta))
+		if _claw[i].x == Vector3.INF or _claw[i].x.distance_to(want) > 30.0:
+			_claw[i].snap(want)
+		var at: Vector3 = _claw[i].to(want, 46.0 if striking else 14.0, delta, 1.0 if aimed else 0.7)
 		var from: Vector3 = body.to_global(Vector3(1.55 * s, 1.75, -1.9))
-		_two_bone(from, a["at"], ARM, ARM, a["upper"], a["fore"])
-		var out: Vector3 = Geo.flat(Vector3(a["at"]) - from).normalized()
+		_two_bone(from, at, body.global_basis * Vector3(0.75 * s, 1.0, 0.35), a["upper"], a["fore"])
+		var out: Vector3 = Geo.flat(at - from).normalized()
 		var hand: Node3D = a["hand"]
 		if out.length() > 0.1:
-			hand.global_transform = Transform3D(Basis.looking_at((out + Vector3(0, -0.25, 0)).normalized(), Vector3.UP), a["at"])
-		var jaw: Node3D = a["jaw"]
-		jaw.rotation.x = lerpf(jaw.rotation.x, grip[i], 1.0 - exp(-14.0 * delta))
+			# The wrist trails: the claw points up on the way up and down on the way down.
+			var droop: float = clampf(-0.25 + _claw[i].v.y * 0.025, -1.1, 0.5)
+			hand.global_transform = Transform3D(Basis.looking_at((out + Vector3(0, droop, 0)).normalized(), Vector3.UP), at)
+		(a["jaw"] as Node3D).rotation.x = _snap[i].to(grip[i], 26.0, delta, 0.4)
 
 
 func eye_point() -> Vector3:

@@ -60,4 +60,4 @@ func _act(delta: float) -> void:
 
 
 func _pose(delta: float) -> void:
-	_model.pose(State.keys()[state], time, tell_length(), Geo.flat(velocity).length(), delta)
+	_model.pose(State.keys()[state], time, tell_length(), float(tune["lunge_s"]), Geo.flat(velocity).length(), delta)

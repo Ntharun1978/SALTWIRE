@@ -326,6 +326,7 @@ func _face(dir: Vector3, delta: float, rate: float = 7.0) -> void:
 
 func _run_pose(delta: float) -> void:
 	rotation.y = yaw
+	seat.settle(self, model, delta, 15.0, 8.0, 0.35, 0.6)
 	var want: Dictionary = {}
 	var rate: float = 10.0
 	match state:
@@ -334,7 +335,7 @@ func _run_pose(delta: float) -> void:
 		State.TELL: want = _tell_pose()
 		State.ACT:
 			if _move in ["charge", "hook", "bounce"]:
-				want = {"neck": 1.0, "head": 0.55, "crouch": 0.35, "pitch": 0.12}
+				want = {"neck": 1.0, "head": 0.55, "crouch": 0.35, "pitch": 0.12, "back": -0.1}
 				rate = 18.0
 			elif _move == "feint":
 				# One tap, a snort and a sidelong look. No run follows.
@@ -349,9 +350,9 @@ func _run_pose(delta: float) -> void:
 		State.HALF_BREAK:
 			want = {"turn": sin(time * 14.0) * 0.8} if time < 0.6 else {}
 			if time > 1.8 and time < 2.5:
-				want = {"pitch": 0.55, "neck": 0.9, "crouch": 0.3}
+				want = {"pitch": 0.45, "neck": 0.9, "crouch": 0.3, "kick": sin(clampf((time - 2.0) / 0.45, 0.0, 1.0) * PI)}
 		State.RELEASED: want = {"sit": 0.8, "neck": 0.5} if not _set_free else {"neck": 0.4, "head": -0.3, "turn": 0.3 * sin(time * 1.3)}
-	model.drive(want, _speed, delta, rate)
+	model.drive(want, delta, rate)
 	model.show_clasp(is_exposed(), time)
 
 
@@ -360,12 +361,12 @@ func _tell_pose() -> Dictionary:
 		var t: float = time / tell_for("blare")
 		return {"chest": t * (1.0 + 0.3 * sin(time * 26.0)), "neck": -0.7 * t, "head": -0.5 * t, "lift": 0.12 * t}
 	if _move == "bounce":
-		return {"crouch": 0.9, "pitch": -0.2, "neck": 0.9, "head": 0.4}
+		return {"crouch": 0.9, "pitch": -0.2, "neck": 0.9, "head": 0.4, "back": 0.25}
 	var u: float = time / tell_for("charge")
 	# Taps at one sixth and at one half, then it lowers its head.
 	var tap: float = sin(clampf(u / 0.16, 0.0, 1.0) * PI) + sin(clampf((u - 0.34) / 0.16, 0.0, 1.0) * PI)
 	var low: float = smoothstep(0.5, 0.9, u)
-	return {"tap": tap, "crouch": 0.5 * low, "neck": 0.95 * low, "head": 0.4 * low, "pitch": -0.1 * low, "chest": 0.25 + 0.6 * tap, "turn": sin(time * 15.0) * 0.75 * (1.0 - low) if half == 2 else 0.0}
+	return {"tap": tap, "crouch": 0.5 * low, "neck": 0.95 * low, "head": 0.4 * low, "pitch": -0.1 * low, "back": 0.28 * low, "chest": 0.25 + 0.6 * tap, "turn": sin(time * 15.0) * 0.75 * (1.0 - low) if half == 2 else 0.0}
 
 
 func _calm_pose() -> Dictionary:

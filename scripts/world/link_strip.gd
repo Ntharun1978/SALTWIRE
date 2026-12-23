@@ -8,6 +8,7 @@ var width: float = 0.3
 func _init(w: float = 0.3, dotted: bool = false) -> void:
 	width = w
 	material_override = Art.own("link")
+	material_override.render_priority = MistBanks.OVER
 	material_override.set_shader_parameter("dotted", dotted)
 	material_override.set_shader_parameter("tint", Art.signal_yellow())
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

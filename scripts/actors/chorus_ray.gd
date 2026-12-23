@@ -350,8 +350,8 @@ func _run_pose(delta: float) -> void:
 		State.EXPOSED: want.merge({"flap": 0.12, "settle": 1.0}, true)
 		State.CAPPED: want.merge({"flap": 2.2, "pitch": -0.2}, true)
 		State.RELEASED: want.merge({"flap": 0.15, "spread": 0.75, "settle": 1.0}, true)
-	for key: String in want:
-		model.pose[key] = lerpf(model.pose[key], want[key], 1.0 - exp(-6.0 * delta))
+	seat.settle(self, model, delta, 14.0, 7.0, 1.3)
+	model.drive(want, delta)
 	if state != State.ACT and state != State.TELL and state != State.DORMANT:
 		bowl.lay_shadow(bowl.shadow, global_position, yaw, clampf(1.1 - (global_position.y - arena_centre.y) * 0.04, 0.4, 1.0))
 	elif state == State.ACT and _move != "dive":

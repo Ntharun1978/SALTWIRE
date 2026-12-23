@@ -119,14 +119,3 @@ func _blend(k: float) -> void:
 		_sea().set_shader_parameter(id, (_day["sea"][id] as Color).lerp(Art.c(SEA[id]) * (0.55 if id == "sun" else 1.0), k))
 	if _day["glint"] is Vector3:
 		_sea().set_shader_parameter("sun_dir", (_day["glint"] as Vector3).slerp(MOON.normalized(), k))
-	_tint_islands(k)
-
-
-func _tint_islands(k: float) -> void:
-	## The other islands stand on the same evening horizon. Their material is shared and outlives this world.
-	for id: String in ["fog", "mid"]:
-		Art.shader("far").set_shader_parameter(id, Art.sky(id).lerp(Art.c("bell_low"), k))
-
-
-func _exit_tree() -> void:
-	_tint_islands(0.0)

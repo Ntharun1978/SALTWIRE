@@ -211,7 +211,9 @@ func _run_tell() -> void:
 				var to: Vector3 = Geo.flat(p - global_position).limit_length(float(tune["slam_reach"]))
 				_spots[0].global_position = _floor(global_position + to)
 			_spots[0].show_at(_spots[0].global_position, 0.0, t)
-			model.held[_finger] = model.home(_finger).lerp(_spots[0].global_position, smoothstep(0.0, 0.7, t)) + Vector3.UP * 4.2 * sin(minf(t * 1.2, 1.0) * PI / 2.0)
+			# It hangs over the mark and falls in the last moment, so that it lands when it hits.
+			var fall: float = clampf(1.0 - (tell_length() - time) / 0.14, 0.0, 1.0)
+			model.held[_finger] = model.home(_finger).lerp(_spots[0].global_position, smoothstep(0.0, 0.7, t)) + Vector3.UP * 4.2 * sin(minf(t * 1.2, 1.0) * PI / 2.0) * (1.0 - fall * fall)
 		"gobs":
 			for i: int in _spots.size():
 				_spots[i].show_at(_spots[i].global_position, 0.0, t - 0.12 * i)
@@ -240,6 +242,7 @@ func _low() -> bool:
 
 func _slam(at: Vector3) -> void:
 	model.held[_finger] = at
+	model.thud()
 	_walk_to = global_position
 	Audio.play("glass_slam", at)
 	Burst.at(region, at + Vector3.UP * 0.2, "heavy")

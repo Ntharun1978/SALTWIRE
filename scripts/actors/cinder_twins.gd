@@ -355,8 +355,11 @@ func _on_pulse(id: String) -> void:
 	if id != "COLD_WALL" or half != 2 or _move != "vent":
 		return
 	_flight = -1.0
-	global_position = _to[0]
-	image.global_position = _to[1]
+	# The rules are there at once. What is seen drops out of the air a moment later.
+	var seen: Array[Vector3] = [model.global_position, image.model.global_position]
+	_stand()
+	model.global_position = seen[0]
+	image.model.global_position = seen[1]
 	_venting = -1.0
 	Audio.play("cold_shock", frost.global_position)
 	open_clasp()

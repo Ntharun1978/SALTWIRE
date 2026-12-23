@@ -6,9 +6,6 @@ const SUN_YAW: float = -52.0
 const SUN_PITCH: float = -41.0
 ## The shore map covers this many metres, measured from the Quay: west, east, south, north.
 const WORLD_M: Array[float] = [-1000.0, 1100.0, -900.0, 1200.0]
-const SUN: float = 1.34
-const AMBIENT: float = 0.52
-const FOG: float = 0.0009
 const TEXEL_M: float = 3.0
 const SHORE_LOW: float = -6.0
 const SHORE_HIGH: float = 2.0
@@ -17,10 +14,13 @@ var sea: MeshInstance3D
 var dome: MeshInstance3D
 var sun: DirectionalLight3D
 var env: Environment
+var air: SeaAir
+var banks: MistBanks
 var plants: Array[GroundCover] = []
 ## Air of a large room Iri stands in, with the same keys as an island's `air`. Empty outdoors.
 var room: Dictionary = {}
 var _first: bool = true
+var _calm: float = 0.0
 var _shore: PackedByteArray = []
 var _shore_size: Vector2i
 var _shore_map: ImageTexture
@@ -30,7 +30,6 @@ func _ready() -> void:
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(SUN_PITCH, SUN_YAW, 0)
 	sun.light_color = Color(1.0, 0.925, 0.80)
-	sun.light_energy = SUN
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 78.0
 	sun.directional_shadow_split_1 = 0.26
@@ -56,6 +55,10 @@ func _ready() -> void:
 	for f: MeshInstance3D in [dome, sea]:
 		f.material_override.set_shader_parameter("middle_air", Art.sky("mid"))
 		f.material_override.set_shader_parameter("sun_dir", dir)
+	air = SeaAir.new(self)
+	add_child(air)
+	banks = MistBanks.new()
+	add_child(banks)
 	_apply_settings("")
 	Events.settings_changed.connect(_apply_settings)
 
@@ -66,17 +69,14 @@ func _environment() -> void:
 	env.background_color = Art.sky("low")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Art.sky("ambient")
-	env.ambient_light_energy = AMBIENT
 	env.fog_enabled = true
 	env.fog_light_color = Art.sky("fog")
-	env.fog_density = FOG
-	env.fog_sun_scatter = 0.12
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 4.0
-	env.tonemap_exposure = 1.0
+	env.tonemap_white = 5.0
+	env.tonemap_exposure = 1.12
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.15
-	env.adjustment_saturation = 1.20
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.06
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.03
@@ -144,8 +144,10 @@ func _apply_settings(_key: String) -> void:
 	sun.directional_shadow_max_distance = 78.0 if rich else 46.0
 	for p: GroundCover in plants:
 		p.thin(1.0 if rich else 0.45)
-	var calm: float = 0.8 if Settings.get_value("reduced_motion") else 0.0
+	_calm = 0.8 if Settings.get_value("reduced_motion") else 0.0
+	var calm: float = _calm
 	Art.set_calm(calm)
+	air.set_calm(calm)
 	for f: MeshInstance3D in [dome, sea]:
 		f.material_override.set_shader_parameter("calm", calm)
 	for p: GroundCover in plants:
@@ -186,30 +188,27 @@ func _press(t: Terrain) -> void:
 				_shore[k] = v
 
 
-func _breathe(at: Vector3, delta: float) -> void:
-	## Each island has its own air. The open sea keeps the clear one. See `air` in data/dressing_*.json.
-	var air: Dictionary = {}
+func glow_from() -> Vector3:
+	## Where the brightest light stands, as the sea sees it: the sun, or the moon over Bellwake.
+	var v: Variant = sea.material_override.get_shader_parameter("sun_dir")
+	return v if v is Vector3 else sun.basis.z
+
+
+func ground_here(at: Vector3) -> GroundCover:
 	for g: GroundCover in plants:
-		if Geo.flat_distance(at, g.terrain.centre) < g.terrain.half + 10.0:
-			air = g.air
-	if not room.is_empty():
-		air = room
-	var k: float = 1.0 if _first else 1.0 - exp(-(0.8 if room.is_empty() else 2.5) * delta)
-	_first = false
-	env.fog_light_color = env.fog_light_color.lerp(Art.c(air["fog"]) if air.has("fog") else Art.sky("fog"), k)
-	env.fog_density = lerpf(env.fog_density, air.get("density", FOG), k)
-	env.fog_height = lerpf(env.fog_height, air.get("mist_m", 0.0), k)
-	env.fog_height_density = lerpf(env.fog_height_density, air.get("mist", 0.0), k)
-	env.ambient_light_color = env.ambient_light_color.lerp(Art.c(air["ambient"]) if air.has("ambient") else Art.sky("ambient"), k)
-	env.ambient_light_energy = lerpf(env.ambient_light_energy, air.get("ambient_power", AMBIENT), k)
-	sun.light_energy = lerpf(sun.light_energy, air.get("sun_power", SUN), k)
+		if Geo.flat_distance(at, g.terrain.centre) < g.terrain.half + 60.0:
+			return g
+	return null
 
 
 func _process(delta: float) -> void:
 	var c: Camera3D = get_viewport().get_camera_3d()
 	if c == null:
 		return
-	_breathe(c.global_position, delta)
+	var k: float = 1.0 if _first else 1.0 - exp(-(0.8 if room.is_empty() else 2.5) * delta)
+	_first = false
+	air.breathe(c.global_position, delta, room, k)
+	banks.follow(c.global_position, ground_here(c.global_position), float(air.now["cards"]), _calm)
 	dome.global_position = c.global_position
 	sea.global_position = Vector3(c.global_position.x, 0.0, c.global_position.z)
 	for g: GroundCover in plants:

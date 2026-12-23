@@ -30,6 +30,8 @@ func _init(t: Terrain) -> void:
 	_paint()
 	for r: Array in spec.get("bare", []):
 		_clear_rect(r)
+	for h: Array in spec.get("houses", []):
+		_stand(Vector2(h[0], h[1]), deg_to_rad(h[2]), Vector2(h[3], h[4]) / 2.0)
 	_plan_trees()
 	for tree: Dictionary in trees:
 		_shade(tree["at"], float(tree["size"]) * float(spec.get("shade_m", 4.0)))
@@ -103,6 +105,21 @@ func _clear_rect(r: Array) -> void:
 		for i: int in range(lo.x, hi.x + 1):
 			colours[j * _n + i].a = 0.0
 			route[j * _n + i] = minf(route[j * _n + i], 0.0)
+
+
+func _stand(c: Vector2, yaw: float, half: Vector2) -> void:
+	## Less sky reaches the ground beside a wall, and nothing grows tall against it.
+	var reach: float = half.length() + 2.6
+	var lo: Vector2i = _cell_of(c.x - reach, c.y + reach)
+	var hi: Vector2i = _cell_of(c.x + reach, c.y - reach)
+	for j: int in range(lo.y, hi.y + 1):
+		for i: int in range(lo.x, hi.x + 1):
+			var p: Vector2 = (Vector2(terrain.east(i), terrain.north(j)) - c).rotated(-yaw).abs() - half
+			var near: float = 1.0 - clampf(p.max(Vector2.ZERO).length() / 2.6, 0.0, 1.0)
+			if near > 0.0:
+				var k: int = j * _n + i
+				colours[k].g *= 1.0 - 0.75 * near * near
+				colours[k].a *= 1.0 - 0.7 * near
 
 
 func _shade(at: Vector3, r: float) -> void:

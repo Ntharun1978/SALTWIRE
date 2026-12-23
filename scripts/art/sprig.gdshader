@@ -10,6 +10,7 @@ uniform float stiff = 0.0;
 varying vec3 tone;
 varying float solid_part;
 varying float open_sun;
+varying vec4 haze;
 
 void vertex() {
 	vec4 seed = INSTANCE_CUSTOM;
@@ -39,6 +40,7 @@ void vertex() {
 	tone = pow(COLOR.rgb, vec3(2.2)) * mix(tint_a, tint_b, step(0.55, fract(seed.w * 13.7))) * mix(1.0, 0.8, cover.b);
 	solid_part = step(UV.x, -0.5);
 	open_sun = under_clouds(xz, TIME);
+	haze = air(CAMERA_POSITION_WORLD, at);
 	VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }
@@ -49,7 +51,9 @@ void fragment() {
 		vec4 leaf = texture(leaves, UV);
 		ALPHA = leaf.a;
 		ALPHA_SCISSOR_THRESHOLD = 0.42;
-		col *= 0.45 + 0.85 * leaf.r;
+		col *= 0.36 + 1.02 * leaf.r;
+	} else {
+		col *= 0.62 + 0.62 * texture(paint, VERTEX.xy * 1.7 + tone.rg * 7.0).g;
 	}
 	ALBEDO = col;
 	if (!FRONT_FACING) {
@@ -58,6 +62,7 @@ void fragment() {
 	AO = 0.85;
 	AO_LIGHT_AFFECT = 0.0;
 	ROUGHNESS = 1.0;
+	FOG = haze;
 }
 
 void light() {

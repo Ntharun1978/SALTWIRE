@@ -1,5 +1,7 @@
 {
  "scenery": {
+  "deep_haze": "#AEBECB",
+  "deep_ambient": "#B4B9D6",
   "reef": "#3A4152",
   "reef_dark": "#242A3A",
   "reef_light": "#5A6478",
@@ -12,7 +14,7 @@
   "coldbeam": "#D9EEF2",
   "tile": "#8FA6A8",
   "coral": "#8E6C7E",
-  "weed": "#4C7470",
+  "weed": "#28382A",
   "key_white": "#F1EBDD",
   "key_black": "#23252F",
   "eelskin": "#6E8A86",

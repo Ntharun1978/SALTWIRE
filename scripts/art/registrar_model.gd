@@ -29,8 +29,17 @@ var _rings: Array[Node3D] = []
 var _press: Array[Node3D] = []
 var _upper: Array[Node3D] = []
 var _lower: Array[Node3D] = []
-var _now: Array[Vector3] = []
-var _tilt: Array[float] = [0.0, 0.0, 0.0]
+var _now: Array[Spring.Place] = []
+var _tilt: Array[Spring] = [Spring.new(), Spring.new(), Spring.new()]
+## Storeys full of paper take their time to get going, and to stop.
+var _whirl: Array[Spring] = [Spring.new(), Spring.new(), Spring.new()]
+var _elbow: Array[Vector3] = [Vector3.UP, Vector3.UP, Vector3.UP]
+var _rise: Spring = Spring.new()
+var _turn: Spring = Spring.new()
+var _bow: Spring = Spring.new()
+## The whole tower rocks slowly after a blow, the way a mast does.
+var _sway: Spring.Place = Spring.Place.new()
+var _tremble: float = 0.0
 var _mats: Array[ShaderMaterial] = []
 var _time: float = 0.0
 var _jolt: float = 0.0
@@ -59,7 +68,7 @@ func _ready() -> void:
 	neck.add_child(mirrors)
 	for i: int in 3:
 		heads.append(rest(i))
-		_now.append(rest(i))
+		_now.append(Spring.Place.new(rest(i)))
 		_upper.append(_limb(true))
 		_lower.append(_limb(false))
 		_press.append(_press_head(i))
@@ -256,6 +265,8 @@ func flash(i: int, v: float) -> void:
 
 
 func jolt(strength: float) -> void:
+	if strength > _jolt + 0.2:
+		_sway.v += Vector3(0.24 * signf(sin(_time * 5.0)), 0.0, -0.4) * strength
 	_jolt = maxf(_jolt, strength)
 
 
@@ -274,13 +285,16 @@ func show_arms() -> void:
 func pose(delta: float) -> void:
 	_time += delta
 	_jolt = move_toward(_jolt, 0.0, delta * 1.6)
-	cage.position.y = lerpf(cage.position.y, lift, 1.0 - exp(-1.8 * delta))
-	cage.rotation = Vector3(sin(_time * 39.0) * 0.02, 0, sin(_time * 33.0) * 0.025) * _jolt
+	_tremble = lerpf(_tremble, _jolt, 1.0 - exp(-14.0 * delta)) if not Settings.get_value("reduced_motion") else 0.0
+	cage.position.y = _rise.to(lift, 3.6, delta)
+	var rock: Vector3 = _sway.to(Vector3.ZERO, 6.0, delta, 0.16)
+	cage.rotation = Vector3(sin(_time * 39.0) * 0.010 * _tremble + rock.z, 0, sin(_time * 33.0) * 0.012 * _tremble + rock.x)
 	for i: int in 3:
-		_rings[i].rotation.y += delta * spin * [0.28, -0.42, 0.2][i]
-		_rings[i].position.y = [4.35, 6.7, 8.75][i] + sin(_time * 1.7 + i) * 0.03 * minf(spin, 1.5)
-	neck.rotation.y = lerp_angle(neck.rotation.y, clampf(look_yaw, -1.25, 1.25), 1.0 - exp(-3.2 * delta))
-	face.rotation = Vector3(lerp_angle(face.rotation.x, nod + 0.12, 1.0 - exp(-7.0 * delta)), 0, sin(_time * 0.7) * 0.06 + _jolt * sin(_time * 27.0) * 0.08)
+		_rings[i].rotation.y += delta * _whirl[i].to(spin, 2.4 - i * 0.4, delta) * [0.28, -0.42, 0.2][i]
+		_rings[i].position.y = [4.35, 6.7, 8.75][i] + sin(_time * 1.7 + i) * 0.03 * minf(absf(_whirl[i].x), 1.5)
+	neck.rotation.y = _turn.turn(clampf(look_yaw, -1.25, 1.25), 6.4, delta)
+	# The porcelain is heavy at the top: it leans into its own turns and hangs back in a jolt.
+	face.rotation = Vector3(_bow.to(nod + 0.12, 13.0, delta, 0.55) - rock.z * 1.5, 0, sin(_time * 0.7) * 0.06 - clampf(_turn.v * 0.16, -0.2, 0.2) - rock.x * 1.5 + _tremble * sin(_time * 27.0) * 0.05)
 	face.pose(smile, speak, delta)
 	for i: int in 3:
 		_pose_arm(i, delta)
@@ -292,21 +306,29 @@ func _pose_arm(i: int, delta: float) -> void:
 		goal = Vector3(shoulder(i).x * 1.5, shoulder(i).y - 3.0 + sin(_time * 1.4 + i) * 0.12, shoulder(i).z + 1.7)
 	elif rates[i] < 9.0:
 		goal += Vector3(sin(_time * 1.1 + i * 2.0) * 0.12, sin(_time * 1.6 + i) * 0.14, 0)
-	_now[i] = _now[i].lerp(goal, 1.0 - exp(-rates[i] * delta))
-	_tilt[i] = lerpf(_tilt[i], 0.25 if limp[i] else tilts[i], 1.0 - exp(-maxf(rates[i], 7.0) * delta))
+	# Slow moves swing a little past their end. A strike goes straight down.
+	_now[i].to(goal, minf(rates[i], 5.0) * 1.3 if limp[i] else rates[i] * 2.0, delta, 0.35 if limp[i] else (0.75 if rates[i] < 9.0 else 1.0))
+	var tip: float = _tilt[i].to(0.25 if limp[i] else tilts[i], 10.0 if limp[i] else maxf(rates[i], 7.0) * 2.0, delta, 0.8)
 	var from: Vector3 = shoulder(i)
-	var to: Vector3 = _now[i]
+	var to: Vector3 = _now[i].x
 	var reach: Vector3 = to - from
 	var d: float = maxf(reach.length(), 0.6)
 	var bone: float = maxf(BONE, d * 0.53)
 	var dir: Vector3 = reach.normalized()
 	var bend: Vector3 = Vector3(signf(from.x) * 0.45, 1.0, -0.1)
 	bend = (bend - dir * bend.dot(dir)).normalized()
+	# The elbow rolls round to its best side. It never flips over.
+	var held: Vector3 = (_elbow[i] - dir * _elbow[i].dot(dir)).normalized()
+	bend = held.rotated(dir, held.signed_angle_to(bend, dir) * (1.0 - exp(-6.0 * delta)))
+	_elbow[i] = bend
 	var half: float = minf(d / 2.0, bone)
 	var elbow: Vector3 = from + dir * half + bend * sqrt(maxf(bone * bone - half * half, 0.0))
 	_aim(_upper[i], from, elbow)
 	_aim(_lower[i], elbow, to)
-	var turn: Basis = Basis(Vector3.UP, atan2(to.x, maxf(to.z, 0.5)) * 0.3 * _tilt[i]) * Basis(Vector3.RIGHT, -PI / 2.0 * _tilt[i])
+	var turn: Basis = Basis(Vector3.UP, atan2(to.x, maxf(to.z, 0.5)) * 0.3 * tip) * Basis(Vector3.RIGHT, -PI / 2.0 * tip)
+	if limp[i]:
+		# A press that hangs loose swings on its hinge.
+		turn = Basis.from_euler(Vector3(clampf(_now[i].v.z * 0.06, -0.4, 0.4), 0, clampf(-_now[i].v.x * 0.06, -0.4, 0.4))) * turn
 	_press[i].transform = Transform3D(turn, to)
 
 

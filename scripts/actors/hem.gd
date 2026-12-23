@@ -259,38 +259,68 @@ func _face(dir: Vector3, delta: float, rate: float = 6.0) -> void:
 
 func _run_pose(delta: float) -> void:
 	rotation.y = yaw
-	var want: Dictionary = {"crouch": 0.15, "lean": 0.0, "neck": 0.35, "head": 0.0, "spread": 0.12, "sweep": 0.0, "lift": 0.0, "flap": 0.0}
+	seat.settle(self, model, delta, 14.0)
+	var want: Dictionary = {}
 	var rate: float = 9.0
 	match state:
-		State.INTRO: want.merge({"spread": 1.0, "neck": 0.1, "head": -0.5, "flap": 0.5}, true)
+		State.INTRO: want = {"spread": 1.0, "neck": 0.1, "head": -0.5, "flap": 0.5}
 		State.TELL:
 			if _move == "wing":
-				want.merge({"spread": 1.0, "sweep": _sweep_side * 0.9, "crouch": 0.6, "neck": 0.6}, true)
+				want = {"spread": 1.0, "sweep": _sweep_side * 0.9, "crouch": 0.6, "neck": 0.6}
 			else:
-				want.merge({"neck": 1.0, "head": -0.2, "crouch": 0.4, "lean": -0.12}, true)
+				want = {"neck": 1.0, "head": -0.2, "crouch": 0.4, "lean": -0.12}
 		State.ACT:
 			rate = 16.0
 			if _move == "hop":
-				var t: float = clampf(time / float(tune["hop_s"]), 0.0, 1.0)
-				want.merge({"spread": 0.9 * sin(t * PI) + 0.1, "lift": 2.2 * sin(clampf(t * 1.1, 0.0, 1.0) * PI), "flap": 0.9 * sin(t * PI)}, true)
+				want = _hop_pose(clampf(time / float(tune["hop_s"]), 0.0, 1.0))
 			elif _move == "wing":
-				want.merge({"spread": 1.0, "sweep": -_sweep_side * 1.5, "crouch": 0.9, "lean": 0.25}, true)
+				want = {"spread": 1.0, "sweep": -_sweep_side * 1.5, "crouch": 0.9, "lean": 0.25}
 			else:
-				want.merge(_stab_pose(), true)
+				want = _stab_pose()
+				want["air"] = float(time < float(tune["stitch_act_s"]))
 				rate = 22.0
 		State.EXPOSED:
-			want.merge(_stab_pose() if pinned else {"crouch": 1.0, "neck": 0.8}, true)
-			want["flap"] = 0.12
-			want["spread"] = 0.45
-		State.CAPPED: want.merge({"spread": 0.8, "neck": 0.0, "lean": -0.3, "flap": 0.3}, true)
-		State.HALF_BREAK: want.merge({"spread": 1.0, "flap": 1.0, "lift": 2.6 * sin(clampf(time / 2.6, 0.0, 1.0) * PI)}, true)
+			want = _stab_pose() if pinned else {"crouch": 1.0, "neck": 0.8}
+			# It braces its legs and pulls, and the needle does not come.
+			var tug: float = pow(maxf(sin(time * 2.6), 0.0), 2.0)
+			want.merge({"flap": 0.12 + 0.3 * tug, "spread": 0.45 + 0.15 * tug, "crouch": 0.75 + 0.2 * tug}, true)
+		State.CAPPED: want = {"spread": 0.8, "neck": 0.0, "lean": -0.3, "flap": 0.3}
+		State.HALF_BREAK:
+			var t: float = clampf(time / 2.6, 0.0, 1.0)
+			want = {"spread": 1.0, "flap": 1.0, "lift": 2.6 * sin(t * PI), "air": float(t > 0.05 and t < 0.93), "reach": smoothstep(0.5, 0.9, t) * 1.4 - 0.5}
 		State.RELEASED:
 			if not _set_free:
-				want.merge({"crouch": 1.35, "neck": 0.9, "spread": 0.5}, true)
+				want = {"crouch": 1.35, "neck": 0.9, "spread": 0.5}
 			else:
-				want.merge({"spread": 1.0, "flap": 0.6, "neck": 0.05}, true)
+				want = {"spread": 1.0, "flap": 0.6, "neck": 0.05}
+				if global_position.y - world.ground_height(global_position) > 0.25:
+					want.merge({"air": 1.0, "flap": 0.95, "lean": 0.3, "reach": -0.9}, true)
+	if state in [State.PATTERN, State.ACT] and not _move.begins_with("stitch"):
+		want["look"] = clampf(angle_difference(yaw, Geo.yaw_to(global_position, world.player.global_position)), -0.8, 0.8)
 	model.drive(want, delta, rate)
 	model.show_clasp(is_exposed(), time)
+
+
+func _hop_pose(t: float) -> Dictionary:
+	## A deep crouch, one push with both legs, two beats, then she sits back on her wings and reaches for the ground.
+	var away: float = clampf((t - 0.09) / 0.79, 0.0, 1.0)
+	var out: Dictionary = {"crouch": 0.15, "spread": 0.35 + 0.65 * sin(minf(t * 1.6, 1.0) * PI / 2.0), "flap": 0.95}
+	if t < 0.09:
+		out["crouch"] = 0.95
+		out["lean"] = 0.18
+	elif away < 1.0:
+		out["lift"] = 2.35 * sin(away * PI)
+		out["air"] = 1.0
+		out["reach"] = -0.9 + 1.75 * smoothstep(0.35, 0.85, away)
+		out["lean"] = 0.22 - 0.62 * smoothstep(0.45, 0.85, away)
+		out["neck"] = 0.12 + 0.35 * smoothstep(0.1, 0.5, away)
+	else:
+		# The landing goes into the knees, and the wings fold after it.
+		var after: float = time - float(tune["hop_s"]) * 0.88
+		out["crouch"] = 0.15 + 0.75 * exp(-4.5 * after)
+		out["flap"] = 0.3 * exp(-5.0 * after)
+		out["spread"] = 0.12 + 0.6 * exp(-3.5 * after)
+	return out
 
 
 func _stab_pose() -> Dictionary:
@@ -307,7 +337,7 @@ func on_set_free() -> void:
 	Dialogue.request("MA_FREE")
 	var goal: Vector3 = _floor(region.site("HEM_PERCH"))
 	var from: Vector3 = global_position
-	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	var t: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_interval(1.4)
 	t.tween_method(func(v: float) -> void:
 		global_position = from.lerp(goal, v) + Vector3.UP * sin(v * PI) * 5.0

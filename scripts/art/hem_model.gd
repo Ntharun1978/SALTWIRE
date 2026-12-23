@@ -1,20 +1,32 @@
 class_name HemModel
-extends Node3D
+extends FieldBody
 ## The sailcloth heron: pearl canvas over wooden ribs, brass joints, a sailmaker's needle for a beak.
+
+const THIGH: float = 1.057
+const SHANK: float = 1.02
+const STAND: float = 2.55
+const REST: Dictionary = {"crouch": 0.15, "lean": 0.0, "neck": 0.35, "head": 0.0, "spread": 0.12, "sweep": 0.0, "lift": 0.0, "flap": 0.0, "air": 0.0, "reach": 0.0, "look": 0.0}
 
 var neck: Array[Node3D] = []
 var head: Node3D
 var wings: Array[Node3D] = []
 var tips: Array[Node3D] = []
-var legs: Array[Node3D] = []
 var shins: Array[Node3D] = []
 var torso: Node3D
 var clasp: MeshInstance3D
 var needle_tip: Node3D
 var stitches: MeshInstance3D
 var _mats: Array[ShaderMaterial] = []
-var _p: Dictionary = {"crouch": 0.0, "lean": 0.0, "neck": 0.35, "head": 0.0, "spread": 0.12, "sweep": 0.0, "lift": 0.0, "flap": 0.0}
-var _walk: float = 0.0
+var _p: Spring.Many = Spring.Many.new(REST, REST)
+var _bones: Array[MultiMesh] = []
+var _neck: Array[Spring] = []
+var _nod: Spring = Spring.new()
+var _tip: Array[Spring] = [Spring.new(), Spring.new()]
+var _sway: Spring.Place = Spring.Place.new()
+var _tilt: Spring = Spring.new()
+var _glance: float = 0.0
+var _clock: float = 0.0
+var _beat: float = 0.0
 
 
 func _part(k: MeshKit, parent: Node3D) -> MeshInstance3D:
@@ -76,29 +88,44 @@ func _ready() -> void:
 		var tip: Node3D = _joint(shoulder, Vector3(2.6 * s, 0, 0))
 		tips.append(tip)
 		_part(_wing_panel(s, 2.7, 2.1, 0.5, cloth, rib), tip)
-		var hip: Node3D = _joint(torso, Vector3(0.3 * s, -0.5, 0.15))
-		legs.append(hip)
-		var l: MeshKit = MeshKit.new(5)
-		l.ball(Vector3.ZERO, Vector3(0.17, 0.2, 0.17), brass, 8, 5)
-		l.cyl(Vector3.ZERO, Vector3(0, -1.05, 0.12), 0.09, 0.055, rib, 7)
-		_part(l, hip)
-		var knee: Node3D = _joint(hip, Vector3(0, -1.05, 0.12))
-		shins.append(knee)
-		var c: MeshKit = MeshKit.new(6)
-		c.ball(Vector3.ZERO, Vector3.ONE * 0.09, brass, 7, 4)
-		c.cyl(Vector3.ZERO, Vector3(0, -0.98, -0.12), 0.05, 0.045, brass, 6)
-		for t: float in [-0.55, 0.0, 0.55]:
-			c.cyl(Vector3(0, -0.96, -0.12), Vector3(sin(t) * 0.55, -1.02, -0.12 - cos(t) * 0.55), 0.04, 0.012, brass, 5)
-		c.cyl(Vector3(0, -0.96, -0.12), Vector3(0, -1.02, 0.25), 0.04, 0.012, brass, 5)
-		_part(c, knee)
-	var b: MeshKit = MeshKit.new()
-	b.ring(Vector3(0, -0.72, -0.1), Vector3.UP, 0.2, 0.075, brass, 12, 6)
-	b.box(Vector3(0, -0.72, -0.34), Vector3(0.2, 0.26, 0.14), Art.c("brass_dark"))
-	clasp = _part(b, shins[0])
+	_grow_legs(rib, brass)
 	var st: MeshKit = MeshKit.new()
 	for i: int in 9:
 		st.box(Vector3(-0.5 - i * 0.5, 0.04, 0.35 + sin(i * 1.3) * 0.12), Vector3(0.05, 0.05, 0.3), Art.c("ink"))
 	stitches = _part(st, wings[0])
+
+
+func _grow_legs(rib: Color, brass: Color) -> void:
+	## Long stilts. The joint in the middle is the ankle, so it bends backwards.
+	legs = Legs.new()
+	legs.upper = THIGH
+	legs.lower = SHANK
+	legs.reach = 1.0
+	legs.slow_s = 1.1
+	legs.quick_s = 0.5
+	legs.lift = 0.55
+	legs.slack = 0.28
+	legs.shuffle_s = 0.36
+	for s: float in [-1.0, 1.0]:
+		legs.add(Vector3(0.3 * s, -0.5, 0.15), Vector3(0.36 * s, 0.0, 0.02), Vector3(0.1 * s, 0.0, 1.0), 0.0 if s < 0.0 else 0.5)
+		shins.append(_joint(self, Vector3.ZERO))
+	var l: MeshKit = MeshKit.new(5)
+	l.ball(Vector3.ZERO, Vector3(0.17, 0.2, 0.17), brass, 8, 5)
+	l.cyl(Vector3.ZERO, Vector3(0, THIGH, 0), 0.09, 0.055, rib, 7)
+	var c: MeshKit = MeshKit.new(6)
+	c.ball(Vector3.ZERO, Vector3.ONE * 0.09, brass, 7, 4)
+	c.cyl(Vector3.ZERO, Vector3(0, SHANK - 0.03, 0), 0.05, 0.045, brass, 6)
+	var f: MeshKit = MeshKit.new(7)
+	for t: float in [-0.55, 0.0, 0.55]:
+		f.cyl(Vector3(0, 0.05, 0), Vector3(sin(t) * 0.55, 0.012, -cos(t) * 0.55), 0.04, 0.012, brass, 5)
+	f.cyl(Vector3(0, 0.05, 0), Vector3(0, 0.012, 0.35), 0.04, 0.012, brass, 5)
+	for k: MeshKit in [l, c, f]:
+		_mats.append(Art.own("solid"))
+		_bones.append(_many(k, 2, 4.0, _mats.back()))
+	var b: MeshKit = MeshKit.new()
+	b.ring(Vector3(0, 0.72, 0), Vector3.UP, 0.2, 0.075, brass, 12, 6)
+	b.box(Vector3(0, 0.72, -0.24), Vector3(0.2, 0.26, 0.14), Art.c("brass_dark"))
+	clasp = _part(b, shins[0])
 
 
 func _wing_panel(s: float, span: float, root: float, tip: float, cloth: Color, rib: Color) -> MeshKit:
@@ -143,22 +170,73 @@ func show_clasp(open: bool, pulse: float) -> void:
 
 
 func drive(want: Dictionary, delta: float, rate: float = 9.0) -> void:
-	## Eases every joint towards a pose.
-	for key: String in want:
-		_p[key] = lerpf(_p[key], want[key], 1.0 - exp(-rate * delta))
-	_walk += delta
-	var breath: float = sin(_walk * 1.7) * 0.03
-	torso.position.y = 2.55 - float(_p["crouch"]) + breath + float(_p["lift"])
-	torso.rotation.x = -float(_p["lean"])
+	## Every joint has weight. `rate` says how quickly the pose is taken.
+	_clock += delta
+	var calm: float = 0.3 if Settings.get_value("reduced_motion") else 1.0
+	_p.to(want, rate * 2.0, delta)
+	var q: Dictionary = _p.x
+	_beat = fposmod(_beat + delta * 9.0, TAU)
+	# The body rises on the downstroke and sinks while the wings come up again.
+	var flap: float = q["flap"]
+	var heave: float = cos(_beat) * 0.13 * flap
+	var breath: float = sin(_clock * 1.7) * 0.03
+	var lean: Vector3 = _sway.to(Vector3(legs.load_at.x * 0.55, 0.0, 0.0), 9.0, delta)
+	_tilt.to(clampf(turning * 0.05, -0.18, 0.18), 7.0, delta)
+	torso.position = Vector3(lean.x, STAND - float(q["crouch"]) + breath + float(q["lift"]) + heave, 0.05 * float(q["crouch"]))
+	torso.rotation = Vector3(-float(q["lean"]) + clampf(push.z * 0.006, -0.12, 0.12), 0.0, _tilt.x - lean.x * 0.25)
+	_beat_wings(flap, delta)
+	_hold_neck(rate, heave + breath, calm, delta)
+	_lay_legs(delta)
+
+
+func _beat_wings(flap: float, delta: float) -> void:
+	# Down with the whole sail spread, up half folded. The outer wing follows the inner one.
+	var stroke: float = sin(_beat)
+	var up: float = maxf(cos(_beat), 0.0) * flap
+	var spread: float = clampf(float(_p.x["spread"]) - up * 0.16, 0.0, 1.05)
 	for i: int in 2:
 		var s: float = -1.0 if i == 0 else 1.0
-		var spread: float = _p["spread"]
-		var beat: float = sin(_walk * 9.0) * float(_p["flap"])
-		wings[i].rotation = Vector3(0, -s * (1.0 - spread) * 1.25 + float(_p["sweep"]), s * (-(1.0 - spread) * 0.55 + 0.12 + beat * 0.55))
-		tips[i].rotation = Vector3(0, -s * (1.0 - spread) * 1.7, s * (0.12 + beat * 0.4))
-		var bend: float = clampf(float(_p["crouch"]) * 0.75, 0.0, 1.35)
-		legs[i].rotation.x = -bend + float(_p["lean"]) + float(_p["lift"]) * 0.35
-		shins[i].rotation.x = bend * 2.0 + float(_p["lift"]) * 0.25
+		wings[i].rotation = Vector3(-0.22 * cos(_beat) * flap, -s * (1.0 - spread) * 1.25 + float(_p.x["sweep"]), s * (-(1.0 - spread) * 0.55 + 0.12 + stroke * flap * 0.55))
+		var drag: float = clampf(-s * _p.speed("sweep") * 0.07, -0.55, 0.55) + clampf(-_p.speed("lift") * 0.05, -0.3, 0.3)
+		_tip[i].to(0.12 + sin(_beat - 0.95) * flap * 0.5 + drag, 16.0, delta, 0.5)
+		tips[i].rotation = Vector3(0.0, -s * clampf((1.0 - spread) * 1.7 + up * 0.35, 0.0, 1.75), s * _tip[i].x)
+
+
+func _hold_neck(rate: float, bob: float, calm: float, delta: float) -> void:
+	## The base of the neck starts a movement and the head ends it. The head itself hangs still in the air
+	## while the body works under it, and turns in quick glances with rests between them, as birds do.
+	if _neck.is_empty():
+		for i: int in 4:
+			_neck.append(Spring.new(neck[i].rotation.x))
+	var fold: float = float(_p.x["neck"]) + bob * 0.5
+	var slow: float = rate * 2.6
 	for i: int in 4:
-		neck[i].rotation.x = float(_p["neck"]) * [-1.1, 0.9, 1.0, 0.7][i] + float(_p["head"]) * 0.33
-	head.rotation.x = -float(_p["neck"]) * 1.4 + float(_p["lean"]) * 0.3 + float(_p["head"]) * 0.2
+		var goal: float = fold * [-1.1, 0.9, 1.0, 0.7][i] + float(_p.x["head"]) * 0.33
+		neck[i].rotation.x = _neck[i].to(goal - (torso.rotation.x * 0.35 if i == 0 else 0.0), slow * (1.25 - i * 0.14), delta, 0.8)
+	var pick: float = floorf(_clock * 0.55)
+	var glance: float = 0.0
+	if rate < 10.0:
+		glance = sin(pick * 12.9898) * 0.45 * calm
+	_glance += angle_difference(_glance, clampf(float(_p.x["look"]) + glance, -0.9, 0.9)) * (1.0 - exp(-16.0 * delta))
+	for i: int in 4:
+		neck[i].rotation.y = _glance * 0.12
+	var level: float = -float(_p.x["neck"]) * 1.4 + float(_p.x["lean"]) * 0.3 + float(_p.x["head"]) * 0.2
+	head.rotation = Vector3(_nod.to(level, slow, delta, 0.85), _glance * 0.52, -torso.rotation.z * 0.8)
+
+
+func _lay_legs(delta: float) -> void:
+	legs.flight = clampf(_p.x["air"], 0.0, 1.0)
+	var high: float = float(_p.x["lift"]) + 0.02
+	for i: int in 2:
+		# Trailing after the push, folded in the middle, stretched forward to land.
+		var side: float = -0.34 if i == 0 else 0.34
+		var reach: float = _p.x["reach"]
+		var hang: Vector3 = torso.transform * Vector3(side, -0.5, 0.15) + Vector3(0, -1.55 - 0.3 * absf(reach), -1.05 * reach + 0.12 * (i - 0.5))
+		legs.hang[i] = Vector3(hang.x, maxf(hang.y, minf(high * 0.3, 0.3)), hang.z)
+	_step_legs(torso.transform, delta)
+	for i: int in 2:
+		var shank: Transform3D = Legs.bone(legs.knee[i], legs.foot[i], SHANK)
+		_bones[0].set_instance_transform(i, Legs.bone(legs.hip[i], legs.knee[i], THIGH))
+		_bones[1].set_instance_transform(i, shank)
+		_bones[2].set_instance_transform(i, _flat_foot(i, -1.0 * legs.flight * clampf(0.6 - _p.x["reach"], 0.0, 1.0)))
+		shins[i].transform = shank

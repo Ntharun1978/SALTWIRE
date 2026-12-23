@@ -21,6 +21,10 @@ var base: Dictionary = Data.file("fights_r1")["creature"]
 var tell_s: float = 1.0
 var body: Node3D
 var _rest: float = 0.0
+## What is seen follows the rules with some weight: no jerk at a start or a stop, no turn at an even rate.
+var _turn: Spring = Spring.new()
+var _glide: Spring.Glide = Spring.Glide.new()
+var _slope: Vector3 = Vector3.UP
 var _hum: float = 0.0
 
 
@@ -42,6 +46,7 @@ func _ready() -> void:
 	body = _make_body()
 	add_child(body)
 	yaw = randf() * TAU
+	_turn.snap(yaw)
 	Art.hide_beyond.call_deferred(self, 70.0)
 
 
@@ -99,7 +104,7 @@ func _on_clink() -> void:
 
 
 func _flash() -> void:
-	for m: Node in body.find_children("*", "MeshInstance3D", true, false):
+	for m: Node in body.find_children("*", "GeometryInstance3D", true, false):
 		var t: Tween = create_tween()
 		t.tween_method(func(v: float) -> void:
 			if is_instance_valid(m) and m.material_override is ShaderMaterial:
@@ -171,7 +176,17 @@ func _physics_process(raw: float) -> void:
 				scale = scale.move_toward(Vector3.ONE * 0.02, delta)
 				if scale.x < 0.05:
 					queue_free()
+	_settle_body(delta)
 	_pose(delta)
+
+
+func _settle_body(delta: float) -> void:
+	if is_on_floor():
+		_slope = _slope.lerp(get_floor_normal(), 1.0 - exp(-10.0 * delta))
+	body.rotation.y = _turn.turn(yaw, float(base["turn_omega"]), delta)
+	body.position = _glide.follow(global_position, delta, float(base["glide_omega"]), float(base["glide_m"]))
+	if body is FieldBody:
+		body.ride(_slope, _glide, _turn.v)
 
 
 func _exposed_length() -> float:
@@ -197,7 +212,6 @@ func _pose(_delta: float) -> void:
 func _face(dir: Vector3, delta: float, rate: float = 7.0) -> void:
 	if dir.length() > 0.05:
 		yaw = lerp_angle(yaw, atan2(-dir.x, -dir.z), 1.0 - exp(-rate * delta))
-	body.rotation.y = yaw
 
 
 func _move(flat: Vector3, delta: float) -> void:
