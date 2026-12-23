@@ -26,6 +26,7 @@ var _answer: WayRoute = null
 var _queue: Array[String] = []
 var _key: Array = []
 var _age: float = 0.0
+var _asked_from: Vector3 = Vector3.ZERO
 var _look: float = 0.0
 var _bend: Vector3 = Vector3.ZERO
 var _stale: bool = false
@@ -153,7 +154,8 @@ func _is_old() -> bool:
 		return true
 	if _age < 0.6:
 		return false
-	return _age > float(tune["refresh_s"]) or _is_lost()
+	# Someone who stands still needs no new answer.
+	return (_age > float(tune["refresh_s"]) and _me().distance_to(_asked_from) > 3.0) or _is_lost()
 
 
 func _pin_ground(at: Vector3) -> Vector3:
@@ -176,6 +178,7 @@ func _ask(id: String, goal: Vector3) -> void:
 	if id == "":
 		_stale = false
 		_age = 0.0
+		_asked_from = _me()
 	_asked = question(goal)
 	_asked["quest"] = id
 	_task = WorkerThreadPool.add_task(_work, false, "way")

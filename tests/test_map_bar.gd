@@ -22,6 +22,17 @@ func _settle(n: int = 6) -> void:
 		await get_tree().process_frame
 
 
+func _wait_way(goal: Vector3) -> void:
+	## The search runs on its own thread in real time, however fast the frames go by.
+	for i: int in 1500:
+		var nav: Navigator = App.world.nav
+		if nav.has_way() and Geo.flat_distance(nav.route.goal, goal) < 3.0 and not nav._stale:
+			break
+		OS.delay_msec(4)
+		await get_tree().process_frame
+	await _settle(20)
+
+
 func _letter(screen: Control, id: String) -> Button:
 	for b: Node in screen.find_children("*", "Button", true, false):
 		if b.get_meta("letter", "") == id and not b.is_queued_for_deletion():
@@ -44,8 +55,8 @@ func test_choosing_a_letter_leads_there_and_is_saved() -> String:
 	if b == null:
 		return "the side letter is not on the bar"
 	b.pressed.emit()
-	await _settle(40)
 	var jaya: Vector3 = Data.point("rainroot", "JAYA")
+	await _wait_way(jaya)
 	var why: String = ""
 	if QuestBook.tracked() != "S_A1" or App.world.pin != null or Geo.flat_distance(App.world.tracked_point(), jaya) > 3.0:
 		why = "tracked %s, pin %s, goal %s" % [QuestBook.tracked(), App.world.pin, App.world.tracked_point()]
@@ -207,7 +218,7 @@ func test_a_tap_on_the_compass_shows_the_way() -> String:
 	await _start(["Q_00"])
 	QuestBook.track("Q_A1")
 	App.router.mode = "touch"
-	await _settle(60)
+	await _wait_way(App.world.tracked_point())
 	var status: Control = App.hud.status
 	var trail: WayTrail = App.world.nav.trail
 	var bad: String = "" if not trail.is_shown() else "the trail shows without being asked"
@@ -249,7 +260,7 @@ func test_the_compass_turns_with_the_way() -> String:
 	await _start(["Q_00"])
 	SaveStore.state["bridges"].append("BR_H_CANAL")
 	QuestBook.track("Q_A1")
-	await _settle(90)
+	await _wait_way(App.world.tracked_point())
 	var nav: Navigator = App.world.nav
 	var straight: float = Geo.flat_distance(App.world.tracked_point(), bot.p.global_position)
 	var bad: String = ""
