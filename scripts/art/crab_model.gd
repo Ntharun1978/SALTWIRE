@@ -287,7 +287,7 @@ func pose(delta: float) -> void:
 	var sit: float = _sit.to(crouch, 13.0, delta, 0.75)
 	var lean: Vector3 = _sway.to(Vector3(legs.load_at.x * 0.07, -absf(sin(legs.phase * TAU)) * 0.14 * go, legs.load_at.z * 0.07), 9.0, delta)
 	# The tower is tall and thin and swings after the body.
-	var mast: Vector3 = _tower.to(Vector3(clampf(push.z * 0.004, -0.14, 0.14), 0.0, clampf(-push.x * 0.004, -0.14, 0.14) + tilt), 9.0, delta, 0.45)
+	var mast: Vector3 = _tower.to(Vector3(clampf(push.z * 0.003, -0.08, 0.08), 0.0, clampf(-push.x * 0.003, -0.08, 0.08) + tilt), 9.0, delta, 0.45)
 	body.position = Vector3(lean.x, 0.07 * sin(_time * 1.3) - 0.85 * sit + lean.y, lean.z)
 	body.rotation = Vector3(-0.05 + 0.12 * sit + mast.x, 0.0, mast.z - lean.x * 0.15)
 	var hide: float = _hide.to(duck, 16.0, delta, 0.8)
