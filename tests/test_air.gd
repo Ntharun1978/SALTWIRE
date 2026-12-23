@@ -112,3 +112,28 @@ func test_clouds_and_their_shadows_drift_together() -> String:
 			bad.append("%s does not follow the shared drift" % file)
 	bot.stop()
 	return ", ".join(bad)
+
+
+func test_the_festival_evening_keeps_its_own_sky() -> String:
+	## The air paints the sky all the time, so it must know the evening, and let go of it afterwards.
+	await bot.start("air", ["Q_00"], Data.point("quay", "SPAWN"))
+	var bad: PackedStringArray = []
+	var sky: SeaSky = App.world.sky
+	await bot.frames(5)
+	var day: Color = sky.dome.material_override.get_shader_parameter("top")
+	var evening: EveningSky = EveningSky.new(sky)
+	evening.set_evening(1.0)
+	await bot.frames(30)
+	for part: MeshInstance3D in [sky.dome, sky.sea]:
+		for key: String in ["top", "middle_air", "low", "sun"]:
+			var want: Color = Art.c(EveningSky.DOME[key])
+			var got: Color = part.material_override.get_shader_parameter(key)
+			if not got.is_equal_approx(want):
+				bad.append("%s is %s in the evening, not %s" % [key, got.to_html(false), want.to_html(false)])
+	evening.set_evening(0.0)
+	await bot.frames(30)
+	var back: Color = sky.dome.material_override.get_shader_parameter("top")
+	if absf(back.r - day.r) + absf(back.g - day.g) + absf(back.b - day.b) > 0.03:
+		bad.append("the day sky came back as %s, not %s" % [back.to_html(false), day.to_html(false)])
+	bot.stop()
+	return ", ".join(bad)
