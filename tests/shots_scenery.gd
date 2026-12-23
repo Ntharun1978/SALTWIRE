@@ -49,6 +49,8 @@ func scenery() -> void:
 	SaveStore.state["scene_queue"].clear()
 	App.enter_world()
 	App.hud.visible = false
+	# LOW=1 shows the simple graphics that slow phones get.
+	Settings.set_value("rich_detail", not OS.has_environment("LOW"))
 	for w: String in walk:
 		var area: String = w.get_slice("/", 0)
 		for id: String in STOPS[area]:
