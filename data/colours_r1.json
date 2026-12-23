@@ -158,9 +158,9 @@
   "fog": "#BCCBD2",
   "sea_deep": "#0C3A4C",
   "sea_mid": "#1B5A66",
-  "sea_shallow": "#4E9A94",
+  "sea_shallow": "#5B938C",
   "foam": "#F2F7EF",
-  "ambient": "#A9BEDB",
+  "ambient": "#B4C1D4",
   "cloud_lit": "#FFF8EC",
   "cloud_shade": "#8E9DB4",
   "bed": "#C5BC9B"

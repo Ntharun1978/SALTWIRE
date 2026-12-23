@@ -236,10 +236,24 @@ static func pile(k: MeshKit, foot: Vector3, top: Vector3) -> void:
 
 static func flower_tub(k: MeshKit, at: Vector3) -> void:
 	k.lathe_at(at, [Vector2(0, 0), Vector2(0.42, 0), Vector2(0.56, 0.5), Vector2(0.6, 0.56), Vector2(0.5, 0.56), Vector2(0, 0.5)], 8, Art.c("roof"))
-	for i: int in 9:
+	posy(k, at + Vector3.UP * 0.5, Vector3(0.46, 0.42, 0.46), 22)
+
+
+static func posy(k: MeshKit, at: Vector3, size: Vector3, leaves: int) -> void:
+	## A bunch of pointed leaves that lean outward, with small blooms among them.
+	for i: int in leaves:
 		var a: float = i * 2.4
-		var r: float = 0.4 * sqrt(i / 9.0)
-		k.ball(at + Vector3(cos(a) * r, 0.72 - r * 0.3, sin(a) * r), Vector3.ONE * 0.19, Art.c(["leaf", "blossom", "leaf_light", "blossom_pale"][i % 4]), 5, 3, false)
+		var r: float = sqrt((i + 0.5) / leaves)
+		var out: Vector3 = Vector3(cos(a) * size.x, 0, sin(a) * size.z)
+		var side: Vector3 = out.cross(Vector3.UP).normalized() * size.y * 0.17
+		var foot: Vector3 = at + out * r * 0.45
+		var tip: Vector3 = at + out * r * 1.25 + Vector3.UP * size.y * (1.0 - r * 0.55)
+		var mid: Vector3 = (foot + tip) * 0.5 + Vector3.UP * size.y * 0.16
+		var tone: Color = Art.c("canopy").lerp(Art.c("canopy_sun"), 0.25 + 0.5 * fposmod(i * 0.37, 1.0))
+		k.quad(foot, mid + side, tip, mid - side, tone)
+		k.quad(foot, mid - side, tip, mid + side, tone.darkened(0.2))
+		if i % 3 == 0:
+			k.ball(tip + Vector3.UP * 0.02, Vector3(1.0, 0.7, 1.0) * size.y * 0.15, Art.c("blossom" if i % 2 == 0 else "blossom_pale"), 5, 2, true)
 
 
 static func mast(k: MeshKit, cloth: MeshKit, at: Vector3, yaw: float, pennant: Color) -> void:

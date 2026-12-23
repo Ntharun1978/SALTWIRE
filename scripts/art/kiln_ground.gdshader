@@ -85,10 +85,13 @@ void fragment() {
 	float pan = 1.0 - smoothstep(48.0, 74.0, length(wp.xz - flats_at.xz) + (big.r - 0.5) * 34.0);
 	float white = clamp(max(low, pan * 0.85), 0.0, 1.0) * smoothstep(0.7, 0.85, n.y);
 	c = mix(c, salt * mix(0.70, 1.02, grit.b * 0.6 + fine.g * 0.4), white * (1.0 - split * 0.35 * close));
+	// Round the brine the ground is dark and wet, with a thin line of fresh crust above it.
+	float brine = pan * (1.0 - smoothstep(0.02, 0.22, wp.y - flats_at.y + (grit.b - 0.5) * 0.12));
+	c *= 1.0 - 0.34 * brine * flat_part;
 	vec3 tide = tide_marks(wp.y, mid.r);
 	c = mix(c, vec3(0.045, 0.055, 0.042), tide.y * (1.0 - flat_part) * 0.8);
 	c *= mix(1.0, 0.60, tide.x * flat_part) * mix(0.70, 1.0, smoothstep(-1.6, 0.3, wp.y));
-	gloss = max(tide.x * 0.65, split * bare * 0.2);
+	gloss = max(max(tide.x * 0.65, brine * 0.5 * flat_part), split * bare * 0.2);
 	vec3 lean = mix(push * 1.1, vec3(bump.x, 0.0, bump.y) * (1.0 - white * 0.5), flat_part);
 	n = normalize(n - lean * smoothstep(80.0, 25.0, dist) * 0.8);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

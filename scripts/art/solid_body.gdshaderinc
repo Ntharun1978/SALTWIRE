@@ -125,7 +125,7 @@ void fragment() {
 		float patches = smoothstep(0.55, 0.62, broad.a + (fine.g - 0.5) * 0.35);
 		float streak = texture(paint, vec2(uv.x * 0.45, uv.y * 0.028 + 0.2)).g;
 		shade *= (0.86 + 0.16 * patches) * (0.84 + 0.30 * fine.g);
-		shade *= 1.0 - 0.30 * smoothstep(0.52, 0.80, streak);
+		shade *= 1.0 - 0.20 * smoothstep(0.52, 0.80, streak);
 		col = mix(col, col * vec3(0.86, 0.80, 0.68), smoothstep(0.42, 0.75, broad.r) * 0.55);
 		lean = (along * rough.x + upward * rough.y) * 0.32;
 	} else if (kind == 5) { // Brushed brass, brown in the hollows.
@@ -156,7 +156,7 @@ void fragment() {
 		gloss = 0.30 * air_drift.z * smoothstep(0.55, 0.35, tone_b);
 	} else { // Painted wood, iron and paper: scuffed and handled.
 		float worn = smoothstep(0.60, 0.80, fine.g * 0.6 + stone.b * 0.5);
-		shade *= 0.76 + 0.42 * stone.b;
+		shade *= 0.77 + 0.20 * stone.b + 0.22 * fine.g;
 		col = mix(col, vec3(dot(col, vec3(0.34))) * 1.10, worn * 0.16);
 		lean = (along * rough.x + upward * rough.y) * 0.24;
 	}

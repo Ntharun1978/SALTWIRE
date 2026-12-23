@@ -22,7 +22,10 @@
 | Swing trails and one-shot bursts | 2 | `scripts/art/swing_trail.gd`, `burst.gd` and their shaders | Project | up to 56 a burst | none |
 | Townspeople, 25 named looks and any other name | 2 | `scripts/art/person_*.gd`, `data/people_looks_r1.json` | Project | 2,898 to 3,678 | none |
 | Tuck | 2 | `scripts/art/tuck_model.gd`, `scripts/actors/tuck.gd` | Project | 270 | none |
-| Brush, water and leaf textures | 2 | `tools/make_textures.py` | Project | – | 3 × 512 px |
+| Grain, water and leaf textures | 2 | `tools/make_textures.py` | Project | – | 2 × 512 px, leaves 1024 px |
+| Rock, grit and grass blade textures | 2 | `tools/make_ground_textures.py` | Project | – | 2 × 1024 px, 1024 × 256 px |
+| Clouds | 2 | `tools/make_sky.py`, takes some minutes | Project | – | 1024 px, two halves of the sky |
+| Low banks of mist, smoke, spray, gulls | 2 | `mist_banks.gd`, `small_life.gd` | Project | none | grain |
 | Scenery shaders (ground, grass, foliage, stone and timber, sea, sky, water, cloth, sail, rain, sunbeams, horizon) | 2 | `scripts/art/*.gdshader` | Project | – | shared |
 | Island colours and layout of scenery | 2 | `data/dressing_r1.json`, `data/colours_r1.json` | Project | – | – |
 | Trees, bamboo, ferns, flowers, grass, stones | 2 | `scripts/art/flora_kit.gd` | Project | mangrove 1230 / 374 / 126, broadleaf 704 / 280 / 136, bamboo 552 / 126 / 84 | leaves |

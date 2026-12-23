@@ -56,7 +56,7 @@ void fragment() {
 	vec3 left = exp(-path * vec3(1.35, 0.42, 0.36));
 	float gust = smoothstep(0.30, 0.75, w3.b * 0.7 + w1.b * 0.3);
 	vec3 body = mix(deep, mid, gust * 0.55 + 0.10);
-	body = mix(body, shallow, exp(-down * 0.42) * 0.62);
+	body = mix(body, shallow, exp(-down * 0.42) * 0.46);
 	float net = min(texture(water, xz * 0.085 + lean * 0.05 + t * 0.013).a, w4.a + 0.35);
 	vec3 seen = bed * (0.66 + 0.75 * net * near) * mix(0.80, 1.1, w2.b);
 	vec3 col = mix(body, seen * mix(shallow, vec3(1.0), left), left.g);

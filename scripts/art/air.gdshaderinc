@@ -28,7 +28,9 @@ vec4 air(vec3 eye, vec3 at) {
 	float b = max(at.y - air_mist.x, 0.0) / air_mist.y;
 	float mean = abs(a - b) < 0.01 ? exp(-a) : (exp(-b) - exp(-a)) / (a - b);
 	float mist = min(run, 240.0) * air_mist.z * mean;
-	mist *= mix(1.0, air_bank(at.xz) * 1.9, air_mist.w * smoothstep(4.0, 26.0, run));
+	if (air_mist.w > 0.0) { // Simple graphics leave the banks out, and the two texture reads with them.
+		mist *= mix(1.0, air_bank(at.xz) * 1.9, air_mist.w * smoothstep(4.0, 26.0, run));
+	}
 	return vec4(air_colour(ray / max(dist, 0.01)), 1.0 - exp(-run * air_haze.a - mist));
 }
 

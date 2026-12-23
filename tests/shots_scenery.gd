@@ -54,6 +54,7 @@ func scenery() -> void:
 		for id: String in STOPS[area]:
 			if w == area or id in w.get_slice("/", 1).split(","):
 				await _stop(area, id)
+	print("walk done")
 
 
 func _stop(area: String, id: String) -> void:

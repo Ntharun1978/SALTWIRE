@@ -6,6 +6,8 @@ render_mode unshaded, shadows_disabled;
 #include "surface.gdshaderinc"
 uniform sampler2D cells : repeat_enable, filter_linear_mipmap;
 uniform sampler2D card : repeat_disable, filter_linear;
+uniform sampler2D ground_map : repeat_disable, filter_linear;
+uniform vec4 rect; // centre x, centre z, size in metres, samples per side
 uniform vec3 card_at;
 uniform vec3 card_side;
 uniform vec2 card_size = vec2(180.0, 140.0);
@@ -62,7 +64,11 @@ void fragment() {
 	// Under the brine the salt floor shows, blue-grey where the water is deeper.
 	vec3 dry_salt = mix(salt_shade * 0.72, salt * 0.92, crust.b) * mix(0.82, 1.0, broad.g);
 	vec3 under = mix(dry_salt * vec3(0.62, 0.72, 0.74), salt_shade * vec3(0.20, 0.30, 0.34), deep * 0.85);
-	float sheet = clamp((1.0 - ridge * 1.15) * wet, 0.0, 1.0);
+	// The brine runs out thinly over its shore: no hard line where it meets the ground.
+	float under_it = wp.y - texture(ground_map, ((wp.xz - rect.xy) / rect.z * (rect.w - 1.0) + 0.5) / rect.w + 0.5 * (rect.w - 1.0) / rect.w).r;
+	float shore_k = smoothstep(0.0, 0.16, under_it + (crust.b - 0.5) * 0.10 + (broad.r - 0.5) * 0.06);
+	float sheet = clamp((1.0 - ridge * 1.15) * wet, 0.0, 1.0) * mix(0.25, 1.0, shore_k);
+	under = mix(dry_salt * vec3(0.66, 0.66, 0.62), under, shore_k);
 	vec3 col = mix(under, seen(wp, back), clamp(graze + 0.16 * deep, 0.0, 0.95));
 	col = mix(dry_salt * under_clouds(wp.xz, TIME), col, smoothstep(0.1, 0.55, sheet));
 	float s = max(dot(back, air_sun.xyz), 0.0);

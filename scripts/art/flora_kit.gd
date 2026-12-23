@@ -267,8 +267,8 @@ func boulder(r: float) -> void:
 	for i: int in 6:
 		var v: float = -PI / 2.0 + PI * i / 5.0
 		var row: PackedVector3Array = []
-		for j: int in 8:
-			var a: float = TAU * j / 8.0 + i * 0.35
+		for j: int in 7:
+			var a: float = TAU * j / 7.0 + i * 0.35
 			var d: Vector3 = Vector3(cos(a) * cos(v), sin(v), -sin(a) * cos(v))
 			var k: float = 1.0
 			for c: Vector4 in cuts:
