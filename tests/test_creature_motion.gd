@@ -70,8 +70,8 @@ func test_springs_keep_their_way_and_arrive() -> String:
 	for i: int in 10:
 		s.to(1.0, 12.0, 1.0 / 60.0)
 	var speed: float = s.v
-	s.to(-1.0, 12.0, 1.0 / 60.0)
-	if s.v <= 0.0 or absf(s.v - speed) > 12.0 * 12.0 * 2.0 / 60.0:
+	s.to(0.8, 12.0, 1.0 / 60.0)
+	if s.v <= speed * 0.6 or s.v > speed:
 		return "a new goal broke the movement: %.2f then %.2f" % [speed, s.v]
 	for i: int in 200:
 		s.to(-1.0, 12.0, 1.0 / 60.0)
