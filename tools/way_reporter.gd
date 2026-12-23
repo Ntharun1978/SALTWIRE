@@ -32,6 +32,20 @@ func report() -> void:
 			print("%-6s %-5s %s %5.0f m walk %5.0f sail %5.0f rest %4.0f  %3d points %4.0f ms  ends %s goal %s" % [id, from, "WHOLE" if r.whole else "short", r.length(), r.metres_by(WayRoute.By.WALK), r.metres_by(WayRoute.By.SAIL), r.rest(), r.points.size(), r.cost_ms, end, Geo.from_world(goal - o).snappedf(0.1)])
 
 
+	_time_the_frame()
+
+
+func _time_the_frame() -> void:
+	## What the main thread pays. The search itself runs beside it.
+	var nav: Navigator = App.world.nav
+	nav._take("", nav.find_now(App.world.tracked_point()))
+	for part: Array in [["gathering a question", func() -> void: nav.question(App.world.tracked_point())], ["following the way", func() -> void: nav._look = 0.0; nav._follow(0.0)], ["laying the trail", func() -> void: nav.trail._lay()], ["placing the corner map", func() -> void: CornerMap.find_room(App.safe_rect(), App.hud.touch.logic.layout)]]:
+		var t: int = Time.get_ticks_usec()
+		for i: int in 50:
+			part[1].call()
+		print("%s: %.2f ms" % [part[0], (Time.get_ticks_usec() - t) / 50000.0])
+
+
 func _ready_for(id: String, quests: Dictionary) -> void:
 	SaveStore.new_game(1)
 	SaveStore.state["bridges"].append("BR_H_CANAL")
@@ -45,6 +59,7 @@ func _ready_for(id: String, quests: Dictionary) -> void:
 		QuestBook.set_puzzle("bell_reply", true)
 	for basket: Array in [["1", "fish"], ["2", "drum"], ["3", "bird"]]:
 		QuestBook.set_puzzle("orchard_basket_" + basket[0], basket[1] if QuestBook.is_done("Q_A2") else "")
+	QuestBook.set_puzzle("organ_solved", QuestBook.is_done("Q_C2"))
 	if QuestBook.is_done("Q_B2"):
 		QuestBook.set_puzzle("cart_rail", "left")
 	SaveStore.state["scene_queue"].clear()

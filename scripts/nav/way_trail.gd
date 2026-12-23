@@ -65,6 +65,7 @@ func _lay() -> void:
 	mesh = _ribbon(_eased(points), metres, wide)
 	material_override.set_shader_parameter("far_m", end + 0.1)
 	material_override.set_shader_parameter("gap_m", 6.0 if sea else 2.2)
+	material_override.set_shader_parameter("hem_strength", 0.22 if sea else 0.6)
 	material_override.set_shader_parameter("flow", 0.0 if Ui.calm() else 1.0)
 
 

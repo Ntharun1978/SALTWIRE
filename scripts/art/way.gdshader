@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 uniform vec3 pearl : source_color = vec3(0.95, 0.92, 0.85);
 uniform vec3 brass : source_color = vec3(0.89, 0.80, 0.63);
 uniform vec3 hem_tone : source_color = vec3(0.10, 0.24, 0.28);
+uniform float hem_strength = 0.6;
 uniform float strength = 0.0;
 uniform float near_m = 0.0;
 uniform float far_m = 40.0;
@@ -22,5 +23,5 @@ void fragment() {
 	// A dark hem behind each chevron, so that pearl reads on pale sand and paving too.
 	float hem = smoothstep(0.36, 0.46, wave) * smoothstep(0.70, 0.54, wave);
 	ALBEDO = mix(mix(brass, pearl, clamp(chevron + 0.2, 0.0, 1.0)), hem_tone, hem);
-	ALPHA = clamp(0.24 * edge + 0.30 * rim + 0.86 * chevron * edge + 0.60 * hem * edge, 0.0, 0.97) * along * strength;
+	ALPHA = clamp(0.24 * edge + 0.30 * rim + 0.86 * chevron * edge + hem_strength * hem * edge, 0.0, 0.97) * along * strength;
 }

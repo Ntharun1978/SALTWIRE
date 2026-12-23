@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Alegreya Sans Medium, Bold | 2 | github.com/google/fonts, Huerta Tipográfica | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | – | – |
 | Alegreya and Alegreya Italic, variable weight | 2 | github.com/google/fonts, Huerta Tipográfica | SIL OFL 1.1 (`assets/fonts/OFL-Alegreya.txt`) | – | – |
-| Action and menu icons, 72 line drawings | 2 | `tools/ui_art/icons.py`, `assets/icons/` | Project | – | 32x32 drawing, 128 px in use |
+| Action and menu icons, 73 line drawings | 2 | `tools/ui_art/icons.py`, `assets/icons/` | Project | – | 32x32 drawing, 128 px in use |
 | Engraved region stamps, seven | 2 | `tools/ui_art/pictures.py`, `assets/ui/stamp_*.png` | Project | – | 320x400 |
 | Engraved weapon pictures, three | 2 | `tools/ui_art/pictures.py`, `assets/ui/arm_*.png` | Project | – | 320x200 |
 | Paper grain | 2 | `tools/ui_art/pictures.py`, `assets/ui/grain.png` | Project | – | 512x512 |
@@ -38,6 +38,7 @@
 | Kiln Sound, Fold, Lantern Deep, Bellwake and title music | 1 | Composed and synthesised by `tools/audio_islands.py`; no samples | Project | – | – |
 | Boss layers, Registrar's waltz and ending music | 1 | Composed and synthesised by `tools/audio_bosses.py`; no samples | Project | – | – |
 | Glide wind loop | 1 | Synthesised by `tools/audio_cues_home.py`; no samples | Project | – | – |
+| Corner maps, ground samples | 2 | Baked by `tools/bake_ways.sh` from the project's own islands | Project | – | `assets/map/`, `data/ways_*.res` |
 | Interface atlas | 2 | Baked by `tools/make_atlas.gd` from the project's own icons and shapes | Project | – | `assets/ui/hud_atlas.png` |
 | Cloud shadows over land and sea | 2 | `under_clouds` in `scripts/art/paint.gdshaderinc` | Project | none | brush |
 | Hem, the Sailcloth Heron | 2 | `scripts/art/hem_model.gd` | Project | 4,200 | none |
