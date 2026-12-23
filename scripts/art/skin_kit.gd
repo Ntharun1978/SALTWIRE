@@ -19,6 +19,8 @@ var glow: float = 0.0
 var kind: int = -1
 ## The bone every new vertex follows, unless `weigh` is set.
 var bone: int = 0
+## Below 1 the cheaper versions take over at that share of the usual distance.
+var lod_share: float = 1.0
 ## In how many of the two cheaper versions new faces show. Small things are left out of them.
 var reach: int = 2
 ## func(p: Vector3) -> PackedFloat32Array of [bone, weight, bone, weight, ...].
@@ -384,7 +386,7 @@ func mesh(material: Material) -> ArrayMesh:
 	var lods: Dictionary = {}
 	for k: int in 2:
 		if _far[k].size() < _i.size() * 0.8:
-			lods[LOD_ERROR[k]] = _far[k]
+			lods[LOD_ERROR[k] * lod_share] = _far[k]
 	var m: ArrayMesh = ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	m.surface_set_material(0, material)

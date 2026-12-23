@@ -141,3 +141,32 @@ func people_heads() -> void:
 		m.position += Vector3(((count - 1) / 2.0 - i) * _env("SPAN", "0.21").to_float(), 1.5, 0) - Vector3(eyes.x, eyes.y, eyes.z + 0.03)
 	for i: int in 3:
 		await get_tree().physics_frame
+
+
+func people_lod() -> void:
+	## WHO=Lio TALL=1080 FROM=8 MANY=12: how many triangles one person is drawn with at each distance, with the lens of the game.
+	var lens: float = Data.tune("camera", "fov_deg")
+	get_window().size = Vector2i(int(_env("TALL", "720").to_float() * 16.0 / 9.0), _env("TALL", "720").to_int())
+	await _scene(Vector3(0, 1.1, 0), Vector3(0, 1.0, -5), lens)
+	var who: Array[Node3D] = []
+	if _env("WHO", "Lio") == "Iri":
+		who.append(studio._iri(Vector3.ZERO, 0.0, "shuttle"))
+	else:
+		var m: PersonModel = PersonModel.make(_env("WHO", "Lio"))
+		studio.stage.add_child(m)
+		who.append(m)
+	var last: int = -1
+	for i: int in _env("MANY", "160").to_int():
+		var far: float = _env("FROM", "1.5").to_float() + i * 0.25
+		who[0].position = Vector3(0, 0, -far)
+		var seen: Array[int] = []
+		for on: bool in [true, false]:
+			who[0].visible = on
+			for k: int in 3:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			seen.append(get_tree().root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
+		who[0].visible = true
+		if seen[0] - seen[1] != last:
+			last = seen[0] - seen[1]
+			print("%s at %.2f m: %d triangles" % [_env("WHO", "Lio"), far, last])

@@ -51,6 +51,7 @@ func build() -> HumanRig:
 	build_shape = {"curve": (curve - 0.5) * 2.0, "girth": (girth - 1.0) / 0.25, "belly": float(look.get("belly", 0.0)) / 0.04, "broad": (broad - 1.0) / 0.18}
 	# Lids and lips turn about points that must lie on the eyes and the mouth of a larger head too.
 	rig = HumanRig.make({"shoulder_x": SHOULDER * broad, "eye_y": float(HumanRig.DIMS["eye_y"]) * head_scale(), "lip_y": float(HumanRig.DIMS["lip_y"]) * head_scale()})
+	kit.lod_share = 0.82
 	_paints()
 	_face(curve, girth)
 	_head()
