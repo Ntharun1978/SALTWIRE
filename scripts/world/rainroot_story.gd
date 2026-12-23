@@ -317,8 +317,6 @@ func _on_scene(id: String) -> void:
 
 
 func goal(id: String) -> Variant:
-	if world.region_now != "A" and not id.begins_with("S_") and world.player.skiff == null and Geo.flat_distance(world.player.global_position, Vector3.ZERO) < 150.0:
-		return world.skiff.global_position
 	match id:
 		"Q_A1":
 			if step() == 0:
@@ -329,9 +327,9 @@ func goal(id: String) -> Variant:
 		"B_MA": return at("MA_ARENA")
 		"Q_A2":
 			if baskets_match():
-				return at("RAIN_LIFT") if world.player.global_position.y < 24.0 else _tangle.global_position
-			return at("ORCHARD") if world.player.global_position.y > 12.0 else region.site("HEM_PERCH")
-		"B_GA": return at("GA_ARENA") if world.player.global_position.y > 24.0 else at("RAIN_LIFT")
+				return at("RAIN_LIFT") if world.story.height_on("A") < 24.0 else _tangle.global_position
+			return at("ORCHARD") if world.story.height_on("A") > 12.0 else region.site("HEM_PERCH")
+		"B_GA": return at("GA_ARENA") if world.story.height_on("A") > 24.0 else at("RAIN_LIFT")
 		"Q_A3": return _order.global_position if _order != null else at("GA_ARENA")
 	return side.goal(id)
 
@@ -339,9 +337,11 @@ func goal(id: String) -> Variant:
 func goal_line(id: String) -> String:
 	match id:
 		"Q_A1":
-			return Data.text("a1_goal_tile" if step() == 0 and Dialogue.heard("A1_ARRIVE") else "a1_goal_%d" % step())
+			# The wrong tile in hand still means that the right one has to be found.
+			var seeks: bool = (step() == 0 and Dialogue.heard("A1_ARRIVE")) or (step() == 1 and QuestBook.puzzle("tile", "") != "fish")
+			return Data.text("a1_goal_tile" if seeks else "a1_goal_%d" % step())
 		"Q_A2":
-			var up: float = world.player.global_position.y
+			var up: float = world.story.height_on("A")
 			if baskets_match():
 				return Data.text("a2_goal_2" if up < 24.0 else "a2_goal_3")
 			return Data.text("a2_goal_1" if up > 12.0 else "a2_goal_0")

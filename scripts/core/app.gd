@@ -88,6 +88,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			push_screen("chart")
 		elif top_name() == "chart":
 			pop_screen()
+	elif event.is_action_pressed("way") and world != null and stack.is_empty() and not Dialogue.is_blocking() and not Travel.moving:
+		world.nav.show_way()
 	elif event.is_action_pressed("ui_cancel") and not stack.is_empty():
 		get_viewport().set_input_as_handled()
 		back()

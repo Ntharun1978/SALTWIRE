@@ -20,6 +20,11 @@ The endurance run takes thirty minutes. Add `--fixed-fps 60` to run it faster th
 
     godot --headless --path . --script res://tests/loop_30min.gd -- 30
 
+The ways on the chart come from samples of the ground in `data/ways_*.res`, and the round corner map from `assets/map/`.
+Run `tools/bake_ways.sh` (about 5 minutes) after ground, buildings, gates or docks move, or with the names of the areas that
+changed: `tools/bake_ways.sh kiln sea`. `test_map_ways` fails when the samples no longer match. Gates and rides stand in
+`data/ways.json`. `godot --headless --path . --script res://tools/way_report.gd` prints the way to every letter.
+
 Sound and textures are in the repository. To make them again: `python3 tools/make_audio.py`, `python3 tools/check_audio.py`,
 `python3 tools/make_textures.py`.
 
