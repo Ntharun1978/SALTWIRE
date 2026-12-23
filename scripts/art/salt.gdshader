@@ -70,7 +70,7 @@ void fragment() {
 	float sheet = clamp((1.0 - ridge * 1.15) * wet, 0.0, 1.0) * mix(0.25, 1.0, shore_k);
 	under = mix(dry_salt * vec3(0.66, 0.66, 0.62), under, shore_k);
 	vec3 col = mix(under, seen(wp, back), clamp(graze + 0.16 * deep, 0.0, 0.95));
-	col = mix(dry_salt * under_clouds(wp.xz, TIME), col, smoothstep(0.1, 0.55, sheet));
+	col = mix(dry_salt * under_clouds(wp.xz), col, smoothstep(0.1, 0.55, sheet));
 	float s = max(dot(back, air_sun.xyz), 0.0);
 	col += air_glow.rgb * pow(s, 260.0) * 3.0 * sheet;
 	ALBEDO = col;

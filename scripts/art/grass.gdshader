@@ -32,7 +32,7 @@ void vertex() {
 	float e = 0.6;
 	vec3 n = normalize(vec3(ground_at(xz - vec2(e, 0.0)) - ground_at(xz + vec2(e, 0.0)), 2.0 * e, ground_at(xz - vec2(0.0, e)) - ground_at(xz + vec2(0.0, e))));
 	tone = turf_tone(xz, cover);
-	open_sun = under_clouds(xz, TIME);
+	open_sun = under_clouds(xz);
 	float gleam = clamp(wind(xz, t).x * 0.55, 0.0, 0.5);
 	float vary = fract(seed.w * 23.1);
 	tone = mix(tone * 0.62, mix(tone, turf_sun, 0.06 + 0.24 * vary + gleam * 0.3) * (0.90 + 0.28 * vary), smoothstep(0.0, 0.8, tall));

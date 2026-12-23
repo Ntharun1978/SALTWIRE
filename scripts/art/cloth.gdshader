@@ -12,7 +12,7 @@ varying vec4 haze;
 void vertex() {
 	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	open_sun = under_clouds(wp.xz, TIME);
+	open_sun = under_clouds(wp.xz);
 	haze = air(CAMERA_POSITION_WORLD, wp);
 	thread = VERTEX.xz + VERTEX.yy * vec2(0.7, 0.4);
 	float t = TIME * (1.0 - calm) * speed;

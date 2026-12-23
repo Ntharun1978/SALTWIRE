@@ -13,8 +13,8 @@
   "rock": {"shape": "boulder", "low": "cliff_warm", "high": "cliff"}
  },
  "quay": {
-  "air": {"density": 0.0010, "mist_m": 4.0, "mist": 0.0034, "banks": 0.9, "cards": 0.34, "clear_m": 12.0, "glow": 0.42, "damp": 0.12, "bounce": 0.12, "ambient_power": 0.57, "sun_power": 1.62},
-  "air_by_quest": [["Q_A3", {"mist": 0.0026, "cards": 0.28, "damp": 0.05}], ["Q_D3", {"mist": 0.0044, "cards": 0.42}]],
+  "air": {"density": 0.0015, "mist_m": 3.5, "mist": 0.0022, "banks": 0.95, "cards": 0.24, "clear_m": 14.0, "glow": 0.34, "damp": 0.10, "bounce": 0.20, "ambient_power": 0.60, "sun_power": 2.25, "sun_warm": 0.36, "cloud_gap": 0.75},
+  "air_by_quest": [["Q_A3", {"mist": 0.0018, "cards": 0.20, "damp": 0.05}], ["Q_D3", {"mist": 0.0032, "cards": 0.32}]],
   "ground": {},
   "species": ["broadleaf", "cypress", "broadleaf", "blossom"],
   "cover": [
@@ -69,17 +69,17 @@
   "trees": [[17, -21, 0.85, 3], [22.5, 18, 0.8, 3], [-28, 48, 0.9, 3], [41, -10, 0.8, 3], [44, 34, 0.9, 3]]
  },
  "rainroot": {
-    "restored": {"air": {"density": 0.0014, "mist": 0.0050, "cards": 0.4, "damp": 0.35, "ambient_power": 0.63, "sun_power": 1.62}, "grow": {"flower": [1.0, 1.45], "grass": [1.0, 1.4]},
+    "restored": {"air": {"density": 0.0017, "mist": 0.0036, "cards": 0.36, "damp": 0.35, "ambient_power": 0.62, "sun_power": 2.15, "cloud_gap": 0.72}, "grow": {"flower": [1.0, 1.45], "grass": [1.0, 1.4]},
       "weather": [{"tint": "blossom_pale", "power": 0.8, "box": [34, 16, 34], "drift": [0.7, -0.45, 0.3], "stretch": [0.5, 0.35], "wander": 1.2, "size": 0.05}]},
   "ground": {"turf": "canopy", "turf_sun": "frond", "turf_pale": "canopy_sun", "turf_deep": "canopy_deep"},
-  "air": {"fog": "mist", "density": 0.0026, "mist_m": 7.0, "mist": 0.010, "ambient_power": 0.61, "sun_power": 1.25},
+  "air": {"fog": "mist", "density": 0.0036, "mist_m": 6.0, "mist": 0.0075, "banks": 0.95, "ambient_power": 0.64, "sun_power": 1.95, "sun_warm": 0.35, "glow": 0.62, "cloud_gap": 0.66},
   "species": ["mangrove_a", "mangrove_b", "mangrove_a", "mangrove_b", "blossom"],
   "cover": [
    {"shape": "grass", "count": 4200, "seed": 3, "span_m": 52, "size": 1.3, "want": 1.0},
    {"shape": "flower", "count": 420, "seed": 5, "span_m": 60, "size": 1.0, "want": 0.75, "tints": ["blossom_pale", "pearl"], "likes": [0.0, 0.95, -0.9]},
    {"shape": "pebble", "count": 260, "seed": 6, "span_m": 44, "size": 1.0, "want": 0.6, "tints": ["stone", "cliff"], "likes": [1.0, 0.12, 0.0]},
-   {"shape": "fern", "count": 440, "seed": 7, "span_m": 62, "size": 1.35, "want": 1.0, "tints": ["canopy", "canopy_sun"], "likes": [-1.2, 0.35, 1.6]},
-   {"shape": "broad", "count": 170, "seed": 8, "span_m": 70, "size": 1.3, "want": 1.0, "tints": ["frond", "canopy"], "likes": [-1.5, 0.2, 1.2]}
+   {"shape": "fern", "count": 440, "seed": 7, "span_m": 62, "size": 1.35, "want": 1.0, "tints": ["frond", "canopy_sun"], "likes": [-1.2, 0.35, 1.6]},
+   {"shape": "broad", "count": 170, "seed": 8, "span_m": 70, "size": 1.3, "want": 1.0, "tints": ["moss", "frond"], "likes": [-1.5, 0.2, 1.2]}
   ],
   "shade_m": 8.5,
   "trunk_m": 0.95,

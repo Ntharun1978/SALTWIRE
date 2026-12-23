@@ -20,7 +20,7 @@ void vertex() {
 	VERTEX.y += 0.07 * sin(t * 2.3 + wp.x * 0.9 + wp.z * 0.7) * COLOR.a;
 	tint = COLOR.rgb * (0.90 + 0.2 * fract(dot(MODEL_MATRIX[3].xz, vec2(0.137, 0.219))));
 	solid_part = step(UV.x, -0.5);
-	open_sun = under_clouds(wp.xz, TIME);
+	open_sun = under_clouds(wp.xz);
 	haze = air(CAMERA_POSITION_WORLD, wp);
 	vary = fract(dot(floor(wp * 0.9), vec3(0.371, 0.713, 0.531)));
 }

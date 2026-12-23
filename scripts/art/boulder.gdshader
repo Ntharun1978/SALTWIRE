@@ -14,7 +14,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	foot = VERTEX.y;
-	open_sun = under_clouds(wp.xz, TIME);
+	open_sun = under_clouds(wp.xz);
 	haze = air(CAMERA_POSITION_WORLD, wp);
 }
 

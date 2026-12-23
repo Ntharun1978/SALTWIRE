@@ -51,7 +51,7 @@ void vertex() {
 }
 
 void fragment() {
-	open_sun = under_clouds(at_world.xz, TIME);
+	open_sun = under_clouds(at_world.xz);
 	int kind = int(code * 10.0 + 0.5);
 	vec3 n = normalize(on);
 	bool flat_face = abs(n.y) > 0.86;

@@ -85,6 +85,10 @@ air_mist={
 "type": "vec4",
 "value": Vector4(0, 4, 0.002, 0.8)
 }
+sky_drift={
+"type": "vec4",
+"value": Vector4(0, 0, 0.54, 0)
+}
 air_drift={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0.1)

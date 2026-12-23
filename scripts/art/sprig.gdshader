@@ -39,7 +39,7 @@ void vertex() {
 	n.xz = spin * n.xz;
 	tone = pow(COLOR.rgb, vec3(2.2)) * mix(tint_a, tint_b, step(0.55, fract(seed.w * 13.7))) * mix(1.0, 0.8, cover.b);
 	solid_part = step(UV.x, -0.5);
-	open_sun = under_clouds(xz, TIME);
+	open_sun = under_clouds(xz);
 	haze = air(CAMERA_POSITION_WORLD, at);
 	VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

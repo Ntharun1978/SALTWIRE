@@ -123,7 +123,7 @@ func _shafts() -> void:
 	var v: PackedVector3Array = []
 	var uv: PackedVector2Array = []
 	var n: PackedVector3Array = []
-	var down: Vector3 = Basis.from_euler(Vector3(deg_to_rad(SeaSky.SUN_PITCH), deg_to_rad(SeaSky.SUN_YAW), 0)) * Vector3.FORWARD
+	var down: Vector3 = Basis.from_euler(Vector3(deg_to_rad(float(spec.get("air", {}).get("sun_pitch", SeaSky.SUN_PITCH))), deg_to_rad(SeaSky.SUN_YAW), 0)) * Vector3.FORWARD
 	for q: Array in rows:
 		var foot: Vector3 = region.on_ground(q[0], q[1], -0.5)
 		var top: Vector3 = foot - down * float(q[3])

@@ -39,7 +39,7 @@ vec3 hexes(vec2 p) {
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
-	open_sun = under_clouds(wp.xz, TIME);
+	open_sun = under_clouds(wp.xz);
 }
 
 void fragment() {

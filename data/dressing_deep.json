@@ -15,8 +15,8 @@
  },
  "deep": {
   "ground": {},
-  "air": {"fog": "deep_haze", "density": 0.0013, "mist_m": 3.5, "mist": 0.0060, "mist_at": -0.5, "banks": 0.9, "cards": 0.5, "clear_m": 10.0, "glow": 0.38, "damp": 0.35, "bounce": 0.08, "ambient": "deep_ambient", "ambient_power": 0.69, "sun_power": 1.40},
-  "air_by_quest": [["B_GD", {"mist": 0.0042, "cards": 0.34, "sun_power": 1.55}]],
+  "air": {"fog": "deep_haze", "density": 0.0026, "mist_m": 3.5, "mist": 0.0046, "mist_at": -0.5, "banks": 0.95, "cards": 0.42, "clear_m": 12.0, "glow": 0.34, "damp": 0.35, "bounce": 0.24, "ambient": "deep_ambient", "ambient_power": 1.30, "sun_power": 1.95, "sun_warm": 0.2, "cloud_gap": 0.70},
+  "air_by_quest": [["B_GD", {"mist": 0.0034, "cards": 0.30, "sun_power": 2.1}]],
   "species": [
    "cypress"
   ],
