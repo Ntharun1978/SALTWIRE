@@ -189,7 +189,7 @@ def leg_folds(seed, big):
         j = rng.uniform(-6, 6, 2)
         lines.append([-250 + rng.uniform(-20, 20), t + j[0], -95 + rng.uniform(-20, 20), t + j[1] + (t - 452) * 0.3, (t - 452) * 0.3, rng.uniform(5.5, 9), big])
         if t in (422, 462, 508):
-            lines.append([-60, t + 12, 60, t + 12 + j[1], -12, 7, big * 0.5])
+            lines.append([-60, t + 12, 60, t + 12 + j[1] * 3, -22, 7, big * 0.22])
     lines += scatter(rng, 16, 345, (100, 215), (60, 150), (5.5, 9), (0.5 * big, 1.05 * big), 24, 12)
     lines += scatter(rng, 9, 345, (560, 800), (70, 150), (5, 9), (0.25 * big, 0.55 * big), 65, 14)
     for u0, u1 in ((-70, 10), (60, -20), (100, 30)):
@@ -204,9 +204,9 @@ def hip_x(g):
     return LEG_X
 
 
-def trousers(ease=(8.0, 8.0, 9.0), low=95.0, folds=LEG_FOLDS, table=None):
+def trousers(ease=(9.0, 10.0, 17.0), low=95.0, folds=LEG_FOLDS, table=None):
     """`ease` at the thigh, the knee and the hem, or a `table` of heights and eases for trousers worn inside boots."""
-    line, room = table or ([90, 180, 330, 455, 700], [ease[2] + 6, ease[2], ease[1], ease[1], ease[0]])
+    line, room = table or ([90, 180, 290, 455, 700], [ease[2] + 5, ease[2], ease[1], ease[1], ease[0]])
     tight = 0.0 if table is None else 300.0
     def field(g, fine):
         body = Figure(**g)

@@ -78,6 +78,21 @@ def knot_ball(hair, d, r, seed, up=0.0):
     return p0, c
 
 
+def framing(hair, seed, many=9):
+    """Fine strands that came loose at the temples and fall beside the face."""
+    rng = np.random.default_rng(seed)
+    for k in (-1, 1):
+        az = k * rng.uniform(0.62, 1.02, many)
+        d = aim(az, hairline(az) - rng.uniform(-0.08, 0.05, many))
+        s = np.linspace(0, 1, 7)
+        long = rng.uniform(55, 105, many)[:, None]
+        root = on_head(d, hair.head)
+        out = unit(d * [1, 0, 1])
+        way = root[:, None] + out[:, None] * (1.5 + 13 * np.sin(np.pi * (0.10 + 0.60 * s)))[None, :, None] + np.array([0, -1.0, 0]) * (long * s ** 1.15 - 4 * np.sin(np.pi * s))[..., None]
+        way = way + np.array([k * 1.0, 0, -0.55]) * (16 * s ** 1.5 * rng.uniform(0.5, 1.2, many)[:, None])[..., None]
+        hair.locks(way, np.repeat(out[:, None], 7, 1), 9.0 * np.interp(s, [0, 0.3, 1], [0.6, 1, 0.4])[None] * np.ones((many, 1)), cut0=0.2, cut1=0.85, both=True, move=hair.shift(d), seed=seed + k, tone=rng.uniform(0.85, 1.15, many))
+
+
 def hang_weights(q):
     a = step(30, -90, q[:, 1]) * 0.75
     return np.tile([HEAD, CHEST, 0, 0], (len(q), 1)), np.stack([1 - a, a, 0 * a, 0 * a], 1)
@@ -156,6 +171,7 @@ def styles(out):
             k = [0, -0.10, -1.0] if flat else [0, 0.34, -0.94]
             h.cap(k, lift, cols=52, rows=9)
             knot_ball(h, k, (37, 30, 34) if not flat else (33, 25, 28), 4)
+            framing(h, 21, 7)
 
         def topknot(h):
             if flat:
@@ -165,8 +181,8 @@ def styles(out):
             knot_ball(h, k, (26, 29, 26), 5)
 
         def curls(h):
-            h.cap(WHORL, lift if flat else 9.0, layers=((0, 0.0),), cols=36, rows=8)
-            d = spread(225, -0.62, 0.99, 1)
+            h.cap(WHORL, lift if flat else 9.0, layers=((0, 0.0),), cols=36, rows=8, low=-0.05)
+            d = spread(250, -0.62, 0.99, 1)
             d = d[above_line(d, -0.05)]
             if flat:
                 d = d[(d[:, 1] < 0.18)]
@@ -176,6 +192,7 @@ def styles(out):
             k = [0, -0.28, -0.96]
             h.cap(k, lift * 1.7, cols=52, rows=10)
             p0 = on_head(unit(np.array([k])), h.head)[0]
+            framing(h, 33, 12)
             braid(h, p0 + [0, 0, -6], np.array([14.0, -128, -120]))
 
         def long(h):
@@ -185,7 +202,7 @@ def styles(out):
         def tails(h):
             for s in (-1, 1):
                 k = unit(np.array([s * 0.86, 0.12, -0.50]))
-                h.cap(k, lift, cols=26, rows=8, span=(0, s * np.pi), tiles=2.5 * s)
+                h.cap(k, lift, cols=40, rows=8, tiles=4, part_side=s, wisps=0.0)
                 p0 = on_head(k[None], h.head)[0] + k * 6
                 put(h.part, tube([p0 - k * 5, p0 + k * 4], 11, 9), 'band', 'cloth', h.weigh, few=(9, 2), moves={m: v[0] for m, v in h.shift(k[None]).items()})
                 n, rng = 26, np.random.default_rng(5 + s)

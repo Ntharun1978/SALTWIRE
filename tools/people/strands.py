@@ -74,12 +74,20 @@ class Hair:
         two = lambda t: np.concatenate([t, t[:, ::-1]]) if both else t
         self.part.add(p, two(g), self.slot, 'hair', n=n, t=tangents(p, g, n, uv), uv2=uv, ao=full(ao), gloss=gloss, glow=full(cut), tone=full(tone), weigh=lambda _: self.weigh(q.reshape(-1, 3)), lods=[two(t) for t in lods], morphs={k: to_game(m.reshape(-1, 3)) for k, m in moves.items()})
 
-    def cap(self, knot, lift=5.0, layers=((0.0, 0.0), (2.5, 0.42)), cols=48, rows=10, raise_=0.0, tiles=5.0, span=(0, 2 * np.pi), fall=1.0, wisps=0.03, groove=0.8, low=0.0, stop=1.0):
-        """Hair drawn from the hairline to a knot, or lying from the crown to the hairline."""
+    def cap(self, knot, lift=5.0, layers=((0.0, 0.0), (2.5, 0.42)), cols=48, rows=10, raise_=0.0, tiles=5.0, span=(0, 2 * np.pi), fall=1.0, wisps=0.03, groove=0.8, low=0.0, stop=1.0, part_side=0):
+        """Hair drawn from the hairline to a knot, or lying from the crown to the hairline. With `part_side` only the hair of that
+        side is drawn, out of a parting over the middle of the head."""
         az = np.linspace(*span, cols + 1)
         v = np.concatenate([[-wisps], np.linspace(0, 1, rows + 1) ** 1.15 * stop * 0.985])
         A, V = np.meshgrid(az, v)
         edge = aim(A, hairline(A, raise_) + low)
+        if part_side:
+            # Half of the columns follow the parting from the brow over the crown to the nape, the rest the hairline.
+            u = np.linspace(0, 1, cols + 1)
+            over = np.interp(u, [0, 0.45], [hairline(np.array([0.0]))[0], np.pi - hairline(np.array([np.pi]))[0]])
+            round_ = np.interp(u, [0.45, 1], [np.pi, 0.0])
+            line = np.where((u <= 0.45)[:, None], np.stack([0 * u + part_side * 0.012, np.sin(over), np.cos(over)], 1), aim(part_side * round_, hairline(round_)))
+            edge = np.broadcast_to(unit(line), edge.shape)
         k = unit(np.asarray(knot, float))
         d = slerp(edge, np.broadcast_to(k, edge.shape), V[..., None])
         root = self.head

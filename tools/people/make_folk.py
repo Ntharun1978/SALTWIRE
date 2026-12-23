@@ -272,15 +272,24 @@ def lip(p, net, cols, share, thick=5.0):
     put(p, rows({}), 'top', 'cloth', skirt_weights(share, 920, 740), closed=False, moves={k: rows(g) for k, g in SHAPES.items()}, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
 
 
+def over_shoulder(field, s, x=58.0):
+    """Places (degrees, height) along a line over the shoulder, close to the neck."""
+    z = np.array([92, 78, 60, 38, 14, -12, -36, -58, -76], np.float32)
+    start = np.stack([np.full(9, s * x), np.full(9, 1200.0), z * 0.5], 1).astype(np.float32)
+    way = np.stack([0 * z, np.full(9, 1.0), z * 0.012], 1).astype(np.float32)
+    q, _ = march(field(BASE, False), start, way / np.linalg.norm(way, axis=1, keepdims=True), 190.0, 40)
+    return [[float(np.degrees(np.arctan2(a[0], a[2] + 6))), float(a[1])] for a in q]
+
+
 def aprons(out):
     for name, low, ease, over in (('short', 545, 15, 52), ('long', 372, 16, 92)):
         p = Part()
-        net = Net(None, lambda q, s=1: blend(q), sheet=apron(low, ease, over), tile=(8, (1172 - low) / 75.0), g=BASE)
+        net = Net(None, lambda q, s=1: blend(q), sheet=apron(low, ease, over), tile=(8, (1172 - low) / 75.0), g=BASE, turn=-1)
         rows = np.concatenate([np.linspace(0, 0.25, 6), np.linspace(0.30, 0.985, 9), [1.0]])
         net.add(p, even(18), rows, 'apron', 'twill', 1, SHAPES, both=2.5, thin=((2, 2), (4, 3)))
         f = trunk(6.5 + ease - 9, THIN_FOLDS)
-        add_strap(p, f, [[25, 1160], [25, 1195], [27, 1230], [33, 1254], [46, 1276], [68, 1291], [95, 1294], [122, 1284], [146, 1255], [164, 1190], [174, 1100], [180, 1000]], 17, 2.0, 22, 'apron', 'twill', 3, lift=2.0)
-        add_strap(p, f, [[-25, 1160], [-25, 1195], [-27, 1230], [-33, 1254], [-46, 1276], [-68, 1291], [-95, 1294], [-122, 1284], [-146, 1255], [-164, 1190], [-174, 1100], [-180, 1000]], 17, 2.0, 22, 'apron', 'twill', 3, lift=2.0)
+        for s in (-1, 1):
+            add_strap(p, f, [[s * 25, 1160], [s * 25, 1195]] + over_shoulder(f, s) + [[s * 172, 1130], [s * 180, 1000]], 17, 2.0, 24, 'apron', 'twill', 3, lift=2.0)
         add_strap(p, f, [[70, 985], [100, 987], [140, 985], [178, 984]], 14, 1.8, 6, 'apron', 'twill', 3, lift=6.0)
         add_strap(p, f, [[-70, 985], [-100, 987], [-140, 985], [-178, 984]], 14, 1.8, 6, 'apron', 'twill', 3, lift=6.0)
         a, n, m = anchor(f, np.pi, 984, 9.0)

@@ -4,7 +4,7 @@ import heapq
 import numpy as np
 
 # How many millimetres of error a change of one in each quantity counts as.
-NORMAL, ATLAS, GRAIN, SHADE, CUT, WEIGHT = 5.0, 500.0, 12.0, 4.0, 4.0, 8.0
+NORMAL, ATLAS, GRAIN, SHADE, CUT, WEIGHT = 5.0, 500.0, 12.0, 4.0, 30.0, 8.0
 
 
 def space(d):

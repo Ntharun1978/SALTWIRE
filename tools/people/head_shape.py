@@ -95,7 +95,7 @@ class Head:
         a, e = self._lips(q)
         rim = 3.0
         lips = smin(a, e, 0.8)
-        d = smin(d, egg(q, [0, 57, 73], [21, 16, 12.0]), 10)
+        d = smin(d, egg(q, [0, 57, 71.5], [21, 16, 12.0]), 10)
         d = smin(d, lips, rim)
         d = d + 0.8 * bell(x, 0, 2.8) * bell(y, 66, 6) * step(70, 80, z)
         d = d - 0.35 * bell(x, 4.6, 1.9) * bell(y, 65, 7) * step(70, 80, z)

@@ -74,7 +74,7 @@ func _paints() -> void:
 		"beard": tint("beard_colour", look.get("hair_colour", "hair")), "mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.80, 0.76, 0.68),
 		"top": top, "cuff": trim if has_trim else top.darkened(0.08), "trim": trim if has_trim else top.darkened(0.10), "collar": trim.darkened(0.05) if has_trim and look.get("top", "") != "coat" else top.darkened(0.06),
 		"button": Art.c("pearl").darkened(0.15), "metal": Art.c("brass"), "legs": tint("trousers", "ink"), "stocking": tint("trousers", "wood_dark").darkened(0.1),
-		"boot": boot, "sole": boot.darkened(0.55), "lace": boot.lightened(0.25), "apron": tint("apron", "linen"), "belt": tint("belt", "leather"),
+		"boot": boot, "sole": boot.darkened(0.55), "lace": boot.lightened(0.25), "apron": tint("apron", "linen").darkened(0.10), "belt": tint("belt", "leather"),
 		"scarf": tint("scarf", "cream"), "badge": Art.c("cream"), "hat": tint("hat_colour", "sand"), "band": tint("hat_band", "leather"),
 	}
 
@@ -88,6 +88,9 @@ func _face(curve: float, girth: float) -> void:
 	face = {"male": 0.0 if child else man * rng.randf_range(0.80, 1.10), "old": {"older": rng.randf_range(0.80, 1.0), "adult": rng.randf_range(0.10, 0.30)}.get(age, 0.0), "child": 1.0 if child else 0.0, "heavy": clampf((girth - 1.0) * 3.2, -0.45, 1.0)}
 	for key: String in ["nose", "broad", "lips", "jaw", "cheek", "brow", "long", "hook", "lid"]:
 		face[key] = rng.randf_range(-0.9, 0.9) * (0.4 if child else 1.0)
+	face["eyes"] = 1.7 if child else rng.randf_range(0.0, 0.5)
+	face["low"] = 0.4 if child else rng.randf_range(0.6, 1.3)
+	face["small"] = 1.3 if child else rng.randf_range(-0.3, 0.4)
 	if man < 0.5 and not child:
 		# Women: a finer jaw and brow and fuller lips.
 		face["male"] = -0.40
@@ -96,6 +99,9 @@ func _face(curve: float, girth: float) -> void:
 		face["brow"] = float(face["brow"]) * 0.5 - 0.45
 		face["lips"] = float(face["lips"]) * 0.6 + 0.35
 		face["nose"] = float(face["nose"]) * 0.7 - 0.25
+		face["eyes"] = rng.randf_range(0.6, 1.1)
+		face["low"] = rng.randf_range(0.2, 0.7)
+		face["small"] = rng.randf_range(0.5, 1.0)
 	elif age == "young":
 		face["child"] = 0.20
 	face["hook"] = maxf(face["hook"], 0.0) * (0.4 + 0.6 * man)
@@ -124,6 +130,9 @@ func _top() -> void:
 	var hem: String = set_of[1]
 	if kind == "shirt" and look.get("belt", "") == "" and look.get("apron", "") == "":
 		hem = "hem_shirt"
+	if kind == "tunic" and look.get("apron", "") != "":
+		# Tucked in, so that the apron lies flat.
+		hem = ""
 	if hem != "":
 		kit.part(hem, paint, build_shape, Transform3D.IDENTITY, stuff)
 	if look.get("scarf", "") == "":

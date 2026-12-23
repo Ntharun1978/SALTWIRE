@@ -38,7 +38,7 @@ vec3 eye_paint(vec2 q, vec3 iris) {
 	vec3 c = mix(vec3(dot(iris, vec3(0.4))), iris, 0.8) * (0.08 + 0.42 * fibre) * mix(1.5, 0.85, smoothstep(0.40, 0.95, r)) * (1.0 - 0.45 * q.y);
 	c *= 1.0 - 0.88 * smoothstep(0.76, 1.0, r);
 	c = mix(vec3(0.004), c, smoothstep(0.33, 0.42, r));
-	vec3 white = mix(vec3(0.27, 0.245, 0.23), vec3(0.23, 0.11, 0.09), smoothstep(1.4, 2.3, abs(q.x)) * 0.7);
+	vec3 white = mix(vec3(0.36, 0.33, 0.31), vec3(0.29, 0.14, 0.12), smoothstep(1.4, 2.3, abs(q.x)) * 0.7);
 	c = mix(c, white, smoothstep(0.92, 1.08, r));
 	return c;
 }
