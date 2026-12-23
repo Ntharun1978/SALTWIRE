@@ -37,6 +37,7 @@ void vertex() {
 	}
 	vec3 n = NORMAL;
 	n.xz = spin * n.xz;
+	n = mix(normalize(n + vec3(0.0, 1.1, 0.0)), n, step(UV.x, -0.5)); // Leaves are lit as part of the turf, never as black cut-outs.
 	tone = pow(COLOR.rgb, vec3(2.2)) * mix(tint_a, tint_b, step(0.55, fract(seed.w * 13.7))) * mix(1.0, 0.92, cover.b);
 	solid_part = step(UV.x, -0.5);
 	open_sun = under_clouds(xz);
