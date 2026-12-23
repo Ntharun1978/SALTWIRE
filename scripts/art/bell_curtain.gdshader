@@ -14,6 +14,7 @@ uniform vec3 night : source_color = vec3(0.45, 0.44, 0.62);
 varying float up;
 varying float round_at;
 varying float fold;
+varying vec3 at_world;
 
 // The same heaped cloud as in the painted sky, so the bank belongs to the weather.
 float heap(vec2 p) {
@@ -34,6 +35,7 @@ void vertex() {
 	float go = clamp((lift - start) / (1.0 - start), 0.0, 1.0);
 	go = pow(go, 2.4); // Slow at first: on the third note only hulls and feet show under the hem.
 	VERTEX.y = mix(VERTEX.y, high * (0.98 + up * 0.35), go);
+	at_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
@@ -55,6 +57,12 @@ void fragment() {
 	col += vec3(0.85, 0.74, 0.90) * smoothstep(0.18, 0.0, up) * smoothstep(0.05, 0.25, lift) * 0.4;
 	ALBEDO = col;
 	// The bank thins towards its sides, so it reads as weather and not as a wall.
-	float side = smoothstep(0.12, 0.60, abs(dot(NORMAL, VIEW)) + (d - 0.5) * 1.1);
+	float facing = abs(dot(NORMAL, VIEW));
+	float side = smoothstep(0.12, 0.60, facing + (d - 0.5) * 1.1) * smoothstep(0.04, 0.42, facing + (broad - 0.5) * 0.25);
+	// Across the sea it is one more pale bank on the horizon.
+	float away = smoothstep(220.0, 900.0, length(VERTEX)) * (1.0 - dusk);
+	vec3 ahead = normalize(at_world - CAMERA_POSITION_WORLD);
+	ALBEDO = mix(col, air_colour(ahead), away * 0.62);
+	side *= mix(1.0, smoothstep(1.0, 0.55, up + (d - 0.5) * 0.5), away);
 	ALPHA = side * clamp(crown * hem, 0.0, 1.0) * (1.0 - smoothstep(0.62, 1.0, lift));
 }
