@@ -11,7 +11,7 @@ func build() -> HumanRig:
 	var skin: Color = Art.c("skin")
 	var cream: Color = Art.c("cream").darkened(0.10)
 	var paint: Dictionary = {
-		"skin": skin, "iris": Art.c("iris"), "hair": Art.c("hair").lightened(0.05), "brow": Art.c("hair"), "lash": Art.c("hair").darkened(0.3),
+		"skin": skin, "iris": Art.c("iris"), "hair": Art.c("hair").lightened(0.05), "brow": Art.c("hair").lerp(skin, 0.10), "lash": Art.c("hair").darkened(0.3),
 		"mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.44, 0.40, 0.35), "ribbon": Art.c("teal_light"),
 		"teal": Art.c("teal"), "cream": cream, "ink": Art.c("ink"), "hide": Art.c("leather"), "tan": Art.c("leather").lerp(Art.c("leather_light"), 0.30), "sole": Art.c("wood_dark").darkened(0.3),
 		"brass": Art.c("brass"), "metal": Art.c("brass"), "linen": Art.c("linen").darkened(0.12), "thread": Art.c("teo_thread"), "thread_cream": cream,

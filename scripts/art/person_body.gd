@@ -49,7 +49,8 @@ func build() -> HumanRig:
 	var girth: float = float(look.get("girth", 1.0)) * (0.86 if child else 1.0)
 	broad = minf(lerpf(1.0, look.get("shoulders", 1.0), 0.7) * lerpf(1.08, 0.97, curve) * lerpf(1.0, girth, 0.2) * (0.92 if child else 1.0), 1.22)
 	build_shape = {"curve": (curve - 0.5) * 2.0, "girth": (girth - 1.0) / 0.25, "belly": float(look.get("belly", 0.0)) / 0.04, "broad": (broad - 1.0) / 0.18}
-	rig = HumanRig.make({"shoulder_x": SHOULDER * broad})
+	# Lids and lips turn about points that must lie on the eyes and the mouth of a larger head too.
+	rig = HumanRig.make({"shoulder_x": SHOULDER * broad, "eye_y": float(HumanRig.DIMS["eye_y"]) * head_scale(), "lip_y": float(HumanRig.DIMS["lip_y"]) * head_scale()})
 	_paints()
 	_face(curve, girth)
 	_head()
@@ -73,7 +74,7 @@ func _paints() -> void:
 	var boot: Color = tint("boots", "leather")
 	paint = {
 		"skin": skin, "hand": tint("gloves", "leather") if look.get("gloves", "") != "" else skin, "iris": tint("iris", "wood_dark"),
-		"hair": hair, "lash": Art.c("hair").lerp(hair, 0.3), "brow": tint("beard_colour", look.get("hair_colour", "hair")).darkened(0.25),
+		"hair": hair, "lash": Art.c("hair").lerp(hair, 0.3), "brow": tint("beard_colour", look.get("hair_colour", "hair")).darkened(0.15).lerp(skin, 0.22),
 		"beard": tint("beard_colour", look.get("hair_colour", "hair")), "mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.44, 0.40, 0.35),
 		"top": top, "cuff": trim if has_trim else top.darkened(0.08), "trim": trim if has_trim else top.darkened(0.10), "collar": trim.darkened(0.05) if has_trim and look.get("top", "") != "coat" else top.darkened(0.06),
 		"button": Art.c("pearl").darkened(0.15), "metal": Art.c("brass"), "legs": tint("trousers", "ink"), "stocking": tint("trousers", "wood_dark").darkened(0.1),
@@ -86,29 +87,30 @@ func _face(curve: float, girth: float) -> void:
 	## A face of their own. The same look always gives the same face; "face" in the look overrides single numbers.
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(JSON.stringify(look) + "face")
-	var man: float = 1.0 - smoothstep(0.25, 0.55, curve)
+	var man: float = 0.0 if child else 1.0 - smoothstep(0.25, 0.55, curve)
 	var age: String = look.get("age", "adult")
-	face = {"male": 0.0 if child else man * rng.randf_range(0.80, 1.10), "old": {"older": rng.randf_range(0.80, 1.0), "adult": rng.randf_range(0.10, 0.30)}.get(age, 0.0), "child": rng.randf_range(1.25, 1.5) if child else 0.0, "heavy": 0.4 if child else clampf((girth - 1.0) * 3.2, -0.45, 1.0)}
-	for key: String in ["nose", "broad", "lips", "jaw", "cheek", "brow", "long", "hook", "lid"]:
-		face[key] = rng.randf_range(-0.9, 0.9) * (0.4 if child else 1.0)
-	face["eyes"] = 1.7 if child else rng.randf_range(0.0, 0.5)
-	face["low"] = 0.4 if child else rng.randf_range(0.6, 1.3)
-	face["small"] = 1.3 if child else rng.randf_range(-0.3, 0.4)
-	if man < 0.5 and not child:
-		# Women: a finer jaw and brow and fuller lips.
-		face["male"] = -0.40
-		face["child"] = {"young": 0.48, "adult": 0.36, "older": 0.15}.get(age, 0.3)
-		face["jaw"] = float(face["jaw"]) * 0.6 - 0.55
-		face["brow"] = float(face["brow"]) * 0.5 - 0.45
-		face["lips"] = float(face["lips"]) * 0.6 + 0.35
-		face["nose"] = float(face["nose"]) * 0.7 - 0.25
-		face["eyes"] = rng.randf_range(0.6, 1.1)
-		face["low"] = rng.randf_range(0.2, 0.7)
-		face["small"] = rng.randf_range(0.5, 1.0)
-	elif age == "young":
-		face["child"] = 0.20
-	face["hook"] = maxf(face["hook"], 0.0) * (0.4 + 0.6 * man)
-	face["lid"] = maxf(face["lid"], 0.0)
+	var stern: bool = look.get("stance", "") == "stern"
+	for key: String in ["nose", "broad", "lips", "jaw", "cheek", "brow", "long", "hook", "tilt", "small"]:
+		face[key] = rng.randf_range(-1.0, 1.0) * (0.35 if child else 1.0)
+	face["male"] = man * rng.randf_range(0.75, 1.10) - 0.12 * (1.0 - man)
+	face["old"] = {"older": rng.randf_range(0.60, 0.85), "adult": rng.randf_range(0.0, 0.16)}.get(age, 0.0)
+	face["child"] = rng.randf_range(1.15, 1.35) if child else {"young": 0.35, "adult": 0.15}.get(age, 0.0) * (1.0 - 0.6 * man)
+	face["heavy"] = 0.35 if child else clampf((girth - 1.0) * 3.4, -0.35, 0.95)
+	face["hook"] = maxf(face["hook"], 0.0) * lerpf(0.35, 0.9, man)
+	face["lid"] = rng.randf_range(0.0, 0.7)
+	# Half-shut lids only for the sleepy, wide eyes for children.
+	face["hood"] = clampf((1.0 - float(look.get("eye_open", 1.0))) * 1.6, 0.0, 0.8) + rng.randf_range(0.0, 0.45) * man
+	face["eyes"] = rng.randf_range(1.1, 1.4) if child else rng.randf_range(-0.2, 0.5) + 0.45 * (1.0 - man)
+	face["low"] = rng.randf_range(0.35, 1.0) * man + rng.randf_range(-0.3, 0.3) * (1.0 - man) + (0.25 if stern else 0.0)
+	# Everybody looks friendly at rest, some more than others.
+	face["smile"] = lerpf(0.35, 1.9, clampf(float(look.get("smile", 0.7)) / 1.5, 0.0, 1.0))
+	if child:
+		face["small"] = 0.9
+	elif man < 0.5:
+		face["jaw"] = float(face["jaw"]) * 0.7 - 0.35
+		face["lips"] = float(face["lips"]) * 0.7 + 0.30
+		face["nose"] = float(face["nose"]) * 0.8 - 0.20
+		face["brow"] = float(face["brow"]) * 0.4 - 0.4
 	var own: Dictionary = look.get("face", {})
 	for key: String in own:
 		face[key] = own[key]
@@ -119,26 +121,10 @@ func _head() -> void:
 	var k: float = head_scale()
 	var place: Transform3D = Transform3D(Basis.from_scale(Vector3(k, k, k)), at)
 	var from: int = kit.points()
-	kit.part("head", paint, face, place)
+	kit.part("head", paint, face, place, {}, true)
 	if look.get("age", "adult") == "older":
 		kit.shift_skin(from, Vector2(0.5, 0.0))
-	if k != 1.0:
-		_fit_face(from, at.y, k)
 	PersonHair.new(self, place).build()
-
-
-func _fit_face(from: int, high: float, k: float) -> void:
-	## Lids and lips turn about bones that sit where they do on a grown head. On a larger head the eyes and the mouth lie higher
-	## than those bones, so the pull on each point is changed until the upper lid comes down over the eye and stops there.
-	var lid: float = 0.125 * k - 0.009
-	var lip: float = 0.050 * k
-	kit.repull(from, func(b: int, p: Vector3) -> float:
-		var y: float = p.y - high
-		match b:
-			HumanRig.EYES: return clampf((y - lid) / maxf(y - 0.125, 0.001), 0.0, 1.0)
-			HumanRig.GAZE: return 0.0
-			HumanRig.MOUTH: return clampf((y - lip) / (y - 0.050), 0.0, 1.0) if y > 0.051 else 0.4
-		return 1.0, HumanRig.HEAD)
 
 
 func _top() -> void:

@@ -71,18 +71,18 @@ def trunks(out, canvas):
         us, vs = even(24), even(len(TOPS) - 1)
         p = Part()
         net.add(p, us, vs, 'top', 'cloth', morphs=SHAPES, thin=((2, 2), (4, 4)))
-        out['trunk_' + kind] = p.done((0.74, 0.26, 0.08))
+        out['trunk_' + kind] = p.done((0.50, 0.17, 0.05))
         net.bake(canvas, even(48), even(2 * (len(TOPS) - 1)))
     thick = trunk(13.0, THICK_FOLDS)
     p = Part()
     add_strap(p, thick, [[0, 1296], [0, 1250], [0, 1200], [0, 1150], [0, 1100], [0, 1050], [0, 1000], [0, 948]], 30, 2.6, 10, 'trim', 'cloth', lift=0.6)
     buttons(p, thick, [(0.11, y) for y in (1210, 1145, 1080, 1015)], 9.0)
-    out['front_buttons'] = p.done((0.74, 0.26, 0.08))
+    out['front_buttons'] = p.done((0.50, 0.17, 0.05))
     thin = trunk(6.5, THIN_FOLDS)
     p = Part()
     add_strap(p, thin, [[0, 1312], [0, 1260], [0, 1200], [0, 1140], [0, 1080], [0, 1020], [0, 960]], 24, 1.4, 9, 'top', 'cloth', lift=0.4)
     buttons(p, thin, [(0.0, y) for y in (1262, 1198, 1134, 1070, 1006)], 5.0, 'button', 'plain')
-    out['front_shirt'] = p.done((0.74, 0.26, 0.08))
+    out['front_shirt'] = p.done((0.45, 0.17, 0.05))
 
 
 def arms(out, canvas):
@@ -113,7 +113,7 @@ def arms(out, canvas):
                 end(p, net, s, 'cuff')
             else:
                 roll(p, s)
-            out['sleeve_%s_%s' % (name, tag)] = p.done((0.74, 0.26, 0.08))
+            out['sleeve_%s_%s' % (name, tag)] = p.done((0.52, 0.17, 0.05))
             if name == 'long':
                 if s == 1:
                     net.bake(canvas, even(28), even(2 * (n - 1)))
@@ -175,14 +175,14 @@ def legs(out, canvas):
             vs = np.linspace(0, 1, n) if q is full else np.linspace(0, 1, n)[:np.searchsorted(-np.array(LEG_Y), -300) + 1]
             net.add(q, even(16), vs, 'legs', 'twill', s, SHAPES, thin=((2, 2), (4, 4)))
     net.bake(canvas, even(32), even(2 * (n - 1)))
-    out['seat'], out['trousers'], out['breeches'] = p.done((0.74, 0.26, 0.08)), full.done((0.74, 0.26, 0.08)), short.done((0.74, 0.26, 0.08))
+    out['seat'], out['trousers'], out['breeches'] = p.done((0.50, 0.17, 0.05)), full.done((0.50, 0.17, 0.05)), short.done((0.50, 0.17, 0.05))
     p = Part()
     f = lambda g, fine: (lambda q, b=Figure(**g): b.leg(q) - 1.5)
     ys = [520, 470, 440, 400, 350, 300, 240, 180, 120, 80]
     shin = Net(None, leg_weights, f, around_leg(ys), tile=(5, 6), g=BASE, around=bulk)
     for s in (-1, 1):
         shin.add(p, even(10), even(9), 'stocking', 'wool', s, LEAN, thin=((2, 2), (4, 2)))
-    out['shins'] = p.done((0.74, 0.26, 0.08))
+    out['shins'] = p.done((0.60, 0.22, 0.07))
 
 
 def boots(out, canvas):
@@ -203,7 +203,7 @@ def boots(out, canvas):
         if not tall:
             shaft.bake(canvas, even(24), even(18))
             foot.bake(canvas, even(28), even(2 * (len(FOOT_Z) - 1)))
-        out[name] = p.done((0.74, 0.26, 0.08))
+        out[name] = p.done((0.40, 0.14, 0.05))
 
 
 def rim(p, top, s, kw):
@@ -247,17 +247,21 @@ HEMS = {
 }
 
 
+def hem_weights(share):
+    return skirt_weights(share, 920, 740, 0.35, (540, 400))
+
+
 def hems(out, canvas):
     for name, (top, low, flare, ease, gap, folds, seed, count, dip, share, cols) in HEMS.items():
         fn = hang(top, low, flare, ease, gap, folds, seed, count, dip)
-        net = Net(layout.SKIRT, skirt_weights(share, 920, 740), sheet=fn, tile=(14, (top - low) / 75.0), g=BASE, turn=-1)
+        net = Net(layout.SKIRT, hem_weights(share), sheet=fn, tile=(14, (top - low) / 75.0), g=BASE, turn=-1)
         rows = {'shirt': 4, 'jacket': 5, 'tunic': 7, 'coat': 10, 'dress': 11}[name]
         vs = np.concatenate([even(rows)[:-1], [1 - 7.0 / (top - low), 1.0]])
         p = Part()
         shade = lambda u, v, d=folds: 1 - 0.10 * v
         net.add(p, even(cols), vs, 'top', 'cloth', 1, SHAPES, both=5.0, ao=shade, thin=((2, 2), (4, 4)))
         lip(p, net, cols, share)
-        out['hem_' + name] = p.done((0.74, 0.26, 0.08))
+        out['hem_' + name] = p.done((0.40, 0.14, 0.05))
         if name == 'coat':
             net.bake(canvas, even(96), even(24))
 
@@ -269,7 +273,7 @@ def lip(p, net, cols, share, thick=5.0):
     def rows(g):
         a, n = net.at(u, np.ones(cols + 1), g)
         return np.stack([a, a - [0, 1.5, 0] - n * thick * 0.5, a - n * thick])
-    put(p, rows({}), 'top', 'cloth', skirt_weights(share, 920, 740), closed=False, moves={k: rows(g) for k, g in SHAPES.items()}, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
+    put(p, rows({}), 'top', 'cloth', hem_weights(share), closed=False, moves={k: rows(g) for k, g in SHAPES.items()}, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
 
 
 def over_shoulder(field, s):
@@ -297,13 +301,13 @@ def aprons(out):
         for k in (-1, 1):
             put(p, tube(shapes.spline([a, a + [k * 34, 14, -8], a + [k * 52, -6, -8], a + [k * 26, -16, -6], a], 8), 7, 5, 0.3, ends=False, hint=(0, 1, 0)), 'apron', 'twill', torso_weights, moves=m, few=(9, 9))
             put(p, tube([a, a + [k * 14, -60, -10], a + [k * 24, -150, -14]], [6, 8, 9], 5, 0.25, hint=(1, 0, 0)), 'apron', 'twill', torso_weights, moves=m, few=(9, 9))
-        out['apron_' + name] = p.done((0.74, 0.26, 0.08))
+        out['apron_' + name] = p.done((0.42, 0.15, 0.05))
 
 
 def blend(p):
     """The bib follows the trunk, the lower part the thighs."""
     b1, w1 = torso_weights(p)
-    b2, w2 = skirt_weights(0.95, 900, 690)(p)
+    b2, w2 = skirt_weights(0.82, 900, 690)(p)
     low = p[:, 1] < 880
     b1[low], w1[low] = b2[low], w2[low]
     return b1, w1
@@ -318,7 +322,7 @@ def necks(out):
         net = Net(None, torso_weights, sheet=collar(profile, **kw), tile=(6, 1.2), g=BASE, turn=-1 if both else 1)
         rows = len(profile) - 1 if both is None else 2 * (len(profile) - 1)
         net.add(p, even(cols), even(rows), slot, kind, 1, shapes_n, both=both or False, thin=((2, 2), (3, 4)), ao=lambda u, v: 0.72 + 0.28 * np.sin(np.pi * np.clip(v, 0.05, 0.95)))
-        out[name] = p.done((0.74, 0.26, 0.08))
+        out[name] = p.done((0.36, 0.13, 0.05))
     one_collar('collar_shirt', [(1300, 10), (1322, 6), (1342, 6), (1340, 11), (1320, 16), (1298, 23)], 26, 'top', 'cloth', 1.8, gap=9, drop=24, points=14)
     one_collar('collar_coat', [(1300, 15), (1326, 10), (1348, 11), (1350, 17), (1326, 26), (1292, 40)], 26, 'collar', 'cloth', 4.0, gap=10, drop=46, points=30)
     one_collar('collar_knit', [(1296, 14), (1312, 15), (1330, 13), (1344, 9), (1343, 3), (1326, 0)], 26, 'collar', 'wool', None, gap=0, drop=14, points=0)
@@ -340,10 +344,14 @@ def necks(out):
         if tag:
             for y_ in (1170, 1085, 1040, 940):
                 a, n, m = anchor(f, np.radians(26), y_, 12.0)
-                t = np.linspace(0, 2.2 * np.pi, 16)
-                put(q, tube(np.stack([a[0] + 25 * np.sin(t), a[1] + 13 * np.cos(t) + 3 * np.sin(2 * t), a[2] + 7 + 6 * np.cos(1.1 * t)], 1), 9.5, 7, 0.8), 'scarf', 'wool', torso_weights, moves=m, few=(3, 2))
-        out['scarf_end' + tag] = q.done((0.74, 0.26, 0.08))
-    out['scarf'] = p.done((0.74, 0.26, 0.08))
+                # A tight knot: a thick turn across the scarf and a second one over it at a slant.
+                x = np.linspace(-1, 1, 9)
+                bow = np.sqrt(np.maximum(1 - x ** 2, 0))
+                for tilt, size, out_, up in ((-0.10, 15.0, 5.0, -3.0), (0.42, 11.0, 13.0, 5.0)):
+                    line = np.stack([a[0] + 27 * x, a[1] + up + 27 * x * tilt, a[2] - 8 + out_ + 7 * bow], 1)
+                    put(q, tube(line, size * (0.45 + 0.55 * bow), 9, 0.75, hint=(0, 1, 0)), 'scarf', 'wool', torso_weights, moves=m, few=(3, 2))
+        out['scarf_end' + tag] = q.done((0.50, 0.16, 0.05))
+    out['scarf'] = p.done((0.52, 0.18, 0.06))
 
 
 def badge(out):
@@ -358,7 +366,7 @@ def badge(out):
     put(p, np.stack([at(1, 0), at(0.98, 2.2), at(0.6, 3.6), at(0.0, 4.0)]), 'badge', 'wool', torso_weights, moves=m, few=(9, 2))
     e = a + side * -24 + np.array([0, 3.0, 0]) + n * 3.5
     put(p, lathe(e, n, [(3.4, 0), (3.0, 1.4), (0.01, 2.0)], 8), 'metal', 'metal', torso_weights, moves=m, few=(9, 9))
-    out['badge_fish'] = p.done((0.74, 0.26, 0.08))
+    out['badge_fish'] = p.done((0.60, 0.22, 0.08))
 
 
 def belts(out):
@@ -376,7 +384,7 @@ def belts(out):
             ring.append(loop + c * np.cos(b) * 3.4 + np.array([0, 0, 1.0]) * np.sin(b) * 2.8)
         put(p, np.stack(ring), 'metal', 'metal', torso_weights, moves=m, gloss=0.8, few=(3, 5), ao=0.95)
         put(p, tube([a + [-22, 0, 1], a + [0, 0, 4], a + [24, 0, 3]], 2.4, 6), 'metal', 'metal', torso_weights, moves=m, gloss=0.8, few=(9, 9))
-        out[name] = p.done((0.74, 0.26, 0.08))
+        out[name] = p.done((0.60, 0.22, 0.07))
 
 
 def build():

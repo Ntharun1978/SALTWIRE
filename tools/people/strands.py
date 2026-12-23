@@ -100,8 +100,8 @@ class Hair:
             shade = 0.62 + 0.38 * step(0.0, 0.25, V)
             self.shell(d, h, np.clip(c, 0, 0.97), uv, ao=shade, thin=((2, 2), (4, 4)))
 
-    def locks(self, path, out, width, cut0=0.12, cut1=0.88, tone=None, both=True, move=None, tiles=0.16, camber=0.22, ao=(0.55, 1.0), gloss=0.35, seed=1, slot=None, many=2):
-        """Strips of hair: path and out are (N, R, 3), width (N, R)."""
+    def locks(self, path, out, width, cut0=0.12, cut1=0.88, tone=None, both=True, move=None, tiles=0.16, camber=0.22, ao=(0.55, 1.0), gloss=0.35, seed=1, slot=None, many=2, slim=False):
+        """Strips of hair: path and out are (N, R, 3), width (N, R). Slim ones are flat across, at half the cost."""
         n, r = path.shape[:2]
         rng = np.random.default_rng(seed)
         way = unit(np.gradient(path, axis=1))
@@ -130,9 +130,9 @@ class Hair:
             t = np.where(((f * nn[t].mean(1)).sum(1) < 0)[:, None], t[:, ::-1], t)
             return np.concatenate([t, t[:, ::-1]]) if both else t
         everyone = np.arange(n)
-        near = strips(None, None, everyone)
+        near = strips(None, [0, 2] if slim else None, everyone)
         few = [strips(keep(r, 2), [0, 2], everyone), strips(keep(r, 3), [0, 2], everyone[::many])]
-        t0 = strips(None, None, everyone) if not both else near[:len(near) // 2]
+        t0 = strips(None, None, everyone)
         uv = uv.reshape(-1, 2)
         shade = np.broadcast_to((ao[0] + (ao[1] - ao[0]) * np.sin(np.pi * np.clip(s * 0.9 + 0.1, 0, 1)))[None, :, None], (n, r, 3)).reshape(-1)
         moves = {}

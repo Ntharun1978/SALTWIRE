@@ -38,6 +38,9 @@ def bake_head(canvas, box, base):
         shade[s] = hollow(fine.head, q, hi[s], (0.6, 1.2, 2.4))
         # Nothing lights the inside of a nostril.
         shade[s] *= step(-0.5, 1.1, fine.head.nostril(q)) * 0.95 + 0.05
+    # Under the jaw the head shades itself in the game already.
+    soft = step(LAST - 7.0, LAST - 5.0, V.ravel()) * 0.35
+    shade = shade + (1 - shade) * soft
     light = (0.30 + 0.70 * shade) * np.minimum(1, 4 * shade + 0.05)
     canvas.bake(pl, hi.reshape(low_n.shape) * flip, low_n, low_t, light.reshape(U.shape))
 

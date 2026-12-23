@@ -63,23 +63,23 @@ def eye(h, s):
         p = to_game(base.reshape(-1, 3))
         t = faced(p, grid(4, m), np.array([0, 0.5 if low_lid else -0.5, -1.0]))
         corner = step(IN + 5, IN + 0.5, np.abs(base[:, :, 0])).reshape(-1)
-        blood = np.repeat([0.45, 0.62, 0.72, 0.8], m) + 0.2 * corner
+        blood = np.repeat([0.25, 0.42, 0.50, 0.55], m) + 0.15 * corner
         lodk = faced(p, grid(4, m, [0, 3], np.arange(0, m, 2) if m % 2 else None), np.array([0, 0.5 if low_lid else -0.5, -1.0]))
-        h.part.add(p, t, 'skin', 'skin', ao=np.repeat([0.95, 0.85, 0.7, 0.3], m) * (1 - (0.0 if low_lid else 0.2)), gloss=np.repeat([0.5, 0.8, 0.95, 0.95], m), extra=np.clip(blood, 0, 1),
+        h.part.add(p, t, 'skin', 'skin', ao=np.repeat([0.95, 0.92, 0.88, 0.70], m) * (1 - (0.0 if low_lid else 0.12)), gloss=np.repeat([0.5, 0.8, 0.95, 0.95], m), extra=np.clip(blood, 0, 1),
                    weigh=one(EYES), lods=[lodk, lodk], morphs=moves)
 
 
 def lash(h, s):
     c = EYE * [s, 1, 1]
-    for low_lid in ((False,) if h.coarse else (False, True)):
+    for low_lid in (False,):
         i = h.marks[1] if low_lid else h.marks[0]
         take = [j for j in h._slit(i, IN + 3, OUT, None) if h.col[j] * s > 0]
 
         def hairs(P, N, take=take, low_lid=low_lid):
             a = P[take]
             u = np.clip((np.abs(a[:, 0]) - IN) / (OUT - IN), 0, 1)[:, None]
-            size = (3.2 if low_lid else 7.2) * (0.55 + 0.75 * u) * step(0, 0.16, u) * (1 - 0.25 * step(0.85, 1, u))
-            out = np.concatenate([(u - 0.42) * 1.3 * s, np.zeros_like(u), np.ones_like(u)], 1)
+            size = (3.2 if low_lid else 5.6) * (0.55 + 0.75 * u) * step(0, 0.16, u) * (1 - 0.25 * step(0.85, 1, u))
+            out = np.concatenate([(u - 0.42) * 0.8 * s, np.zeros_like(u), np.ones_like(u)], 1)
             out /= np.linalg.norm(out, axis=1, keepdims=True)
             up = np.array([0, -1.0 if low_lid else 1.0, 0])
             root = a + np.array([0, 0, -0.5]) - up * 0.3
@@ -94,15 +94,20 @@ def lash(h, s):
         along = np.abs(base[:, :, 0]).reshape(-1)
         uv2 = np.stack([along / 26.0, np.repeat([0.0, 0.25, 0.5], m) + 0.3], 1)
         n = np.tile([0, 0.6, -0.8], (len(p), 1)).astype(np.float32)
-        h.part.add(p, both, 'lash', 'hair', n=n, t=tangents(p, t, n, uv2), uv2=uv2, ao=0.6, gloss=0.15, glow=np.repeat([0.30 if not low_lid else 0.5, 0.48 if not low_lid else 0.66, 0.90], m),
+        h.part.add(p, both, 'lash', 'hair', n=n, t=tangents(p, t, n, uv2), uv2=uv2, ao=0.6, gloss=0.15, glow=np.repeat([0.0, 0.42, 0.93], m),
                    weigh=one(EYES), lods=[t, np.zeros((0, 3), int)], morphs=moves)
+
+
+def brow_line(x):
+    """Middle and half height of a brow: level at its inner end, a soft arch, a thin tail."""
+    mid = np.interp(x, [13, 18, 24, 31, 38, 45, 53], [148.0, 148.7, 149.8, 151.2, 151.6, 150.2, 146.4])
+    return mid, np.interp(x, [13, 16, 24, 36, 45, 53], [2.8, 4.2, 4.3, 3.5, 2.4, 0.9])
 
 
 def brow(h, s):
     """Two thin layers of hair that follow the ridge."""
     x = np.array([13.5, 18, 24, 30, 36, 42, 47.5, 51.5]) if h.coarse else np.array([13, 15.5, 18.5, 22, 26, 30, 34, 38, 42, 45.5, 49, 52])
-    mid = np.interp(x, [13, 18, 26, 36, 44, 52], [141.6, 143.0, 146.2, 148.8, 147.6, 142.6])
-    half = np.interp(x, [13, 16, 24, 36, 45, 52], [3.6, 4.6, 4.4, 3.4, 2.1, 0.7])
+    mid, half = brow_line(x)
     at = np.interp(x, h.net.x[:len(h.net.x) - 6], np.arange(COLS + 1)[:len(h.net.x) - 6])
     sheets = [(1.0, 0.0)] if h.coarse else [(1.0, 0.0), (0.8, 0.45)]
 
@@ -134,8 +139,8 @@ def brow(h, s):
             a = np.radians(way)
             dx, y = x - 13, dy * half
             uv2.append(np.stack([(-dx * np.sin(np.radians(16)) + y * np.cos(np.radians(16))) / 22.0 + 0.37 * k, (dx * np.cos(np.radians(16)) + y * np.sin(a)) / 60.0 + 0.2 * k], 1))
-            edge = np.interp(x, [13, 17, 44, 52], [0.70, 0.36, 0.34, 0.70])
-            cut.append(np.clip(edge + (0.26 if dy else -0.10) + 0.08 * k, 0, 0.97))
+            edge = np.interp(x, [13, 17, 44, 52], [0.62, 0.24, 0.22, 0.62])
+            cut.append(np.clip(edge + (0.36 if dy else -0.12) + 0.08 * k, 0, 0.97))
     t = faced(p, np.concatenate(tris), [0, 0, -1.0])
     uv2 = np.concatenate(uv2)
     n = np.tile(np.array([0.1 * s, 0.35, -0.93], np.float32), (len(p), 1))
@@ -154,7 +159,7 @@ def mouth(h):
     base, moves = h._moves(inside)
     m = base.shape[1]
     p = to_game(base.reshape(-1, 3))
-    drop = np.repeat([0.10, 0.05, 0.4, 1.0, 1.0], m)
+    drop = np.repeat([0.0, 0.0, 0.5, 1.0, 1.0], m) * step(24.7, 8, np.abs(base[:, :, 0])).reshape(-1)
     pull = lambda q: (np.tile([HEAD, MOUTH, 0, 0], (len(q), 1)), np.stack([1 - drop, drop, 0 * drop, 0 * drop], 1))
     n = np.tile(np.array([0, 0, -1.0], np.float32), (len(p), 1))
     t = faced(p, grid(5, m)[2 * (m - 1) * 0:], [0, 0, -1.0])
@@ -163,7 +168,7 @@ def mouth(h):
     if h.coarse:
         return
     x = np.linspace(-17, 17, 13)
-    z = 78.5 - 0.022 * x * x
+    z = 75.0 - 0.022 * x * x
     a = np.stack([x, np.full(13, LIP_Y + 6.5), z], 1)
     b = np.stack([x, LIP_Y - 0.6 + 0.0035 * x * x, z + 0.4], 1)
     p = to_game(np.stack([a, b]).reshape(-1, 3))
@@ -206,7 +211,7 @@ def ear_world(q, s, grow=1.0):
     y, x = y * np.cos(lean) - x * np.sin(lean), y * np.sin(lean) + x * np.cos(lean)
     out = z * np.cos(open_) + (x + 14) * np.sin(open_)
     back = x * np.cos(open_) - z * np.sin(open_)
-    return np.stack([(62.5 + out) * s, 105 + y, -10 - back], -1)
+    return np.stack([(58.5 + out) * s, 107 + y, -9 - back], -1)
 
 
 def ear(h, s, atlas):

@@ -3,8 +3,9 @@ import numpy as np
 from sdf import *
 from part import Part
 from strands import *
-from shapes import put, tube, lathe, spline, one, turn_to
+from shapes import put, tube, spline, one, turn_to
 from people_bones import *
+from make_hair import ringlets
 
 KNOT = unit(np.array([0, 0.88, -0.47]))
 
@@ -22,22 +23,6 @@ def curl(start, way, bend, length, turn, droop, n):
         d = unit(d + np.array([0, -1.0, 0]) * droop / n)
         at = at + d * length / (n - 1) * (1.15 - 0.40 * t)
     return np.array(pts)
-
-
-def cord(hair, path, thick, seed, seg=6):
-    """One curl as a grooved, tapered roll of strands with a few loose hairs beside it."""
-    n = len(path)
-    t = np.linspace(0, 1, n)
-    rng = np.random.default_rng(seed)
-    r = thick * np.interp(t, [0, 0.25, 0.6, 1], [0.75, 1.0, 0.85, 0.22])
-    rows = tube(path, r, seg, 0.72, ends=False, hint=rng.normal(0, 1, 3), twist=0.22)
-    rows = np.concatenate([rows, rows[:, :1]], 1)
-    rr, cc = rows.shape[:2]
-    down = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]) / 170.0
-    uv = np.stack(np.meshgrid(np.linspace(0, 0.36, cc) + rng.random(), down + rng.random()), -1)
-    centre = np.repeat(rows[:, :-1].mean(1, keepdims=True), cc, 1)
-    cut = np.repeat(np.interp(t, [0, 0.55, 1], [0.0, 0.05, 0.62])[:, None], cc, 1)
-    hair._sheet(rows, uv, cut, rng.uniform(0.82, 1.18), 0.60 + 0.40 * np.repeat(np.sin(np.pi * np.clip(t * 0.8 + 0.15, 0, 1))[:, None], cc, 1), 0.5, {}, ((2, 2), (4, 3)), False, rows - centre)
 
 
 def build():
@@ -81,47 +66,63 @@ def build():
     az, el = np.meshgrid(np.linspace(0, 2 * np.pi, 21), np.linspace(-1.2, 1.5, 10))
     ball = np.stack([np.cos(az) * np.cos(el), np.sin(el), np.sin(az) * np.cos(el)], -1) @ m
     b._sheet(core + ball * [46, 42, 46], np.stack([az * 0.5, el * 0.5], -1), np.full(az.shape, 0.02), 0.6, 0.5, 0.2, {}, ((2, 2), (3, 4)), False, ball)
-    count = 58
-    for i in range(count):
-        y = 1 - (i + 0.5) / count * 1.52
-        f = i * 2.39996
-        r = np.sqrt(max(1 - y * y, 0))
-        way = np.array([np.cos(f) * r, y, np.sin(f) * r]) @ m
-        bend = np.cross(way, np.array([np.cos(f * 1.7), 0.6, np.sin(f * 1.7)]) @ m) * (1 if i % 2 else -1)
-        path = curl(core + way * 34 + rng.normal(0, 3, 3), way + rng.normal(0, 0.12, 3), bend, rng.uniform(88, 138), rng.uniform(4.0, 7.2), rng.uniform(0.3, 0.9), 11)
-        cord(b, path, rng.uniform(8.5, 12.5), 100 + i, 6)
-    n = 70
-    d = spread(n, -0.5, 1.0, 5) @ m
-    paths = np.stack([curl(core + d[i] * 40, d[i], rng.normal(0, 1, 3), rng.uniform(60, 125), rng.uniform(2.5, 7), 0.4, 7) for i in range(n)])
-    b.locks(paths, np.repeat(d[:, None], 7, 1), np.full((n, 7), 13.0), cut0=0.45, cut1=0.9, seed=8, both=True)
+    # Loose curls of three sizes, as strips of strands: the large ones give the outline, the small ones fill it.
+    for n, reach, long, turn, wide, seed in ((38, 36, (84, 124), (4.2, 6.6), 18.0, 5), (44, 34, (70, 110), (6.5, 10.0), 14.0, 6), (22, 44, (50, 84), (7.0, 11.0), 9.0, 7)):
+        d = spread(n, -0.62, 1.0, seed) @ m
+        paths = np.stack([curl(core + d[i] * reach + rng.normal(0, 3, 3), d[i] + rng.normal(0, 0.22, 3), rng.normal(0, 1, 3), rng.uniform(*long), rng.uniform(*turn), 0.45, 10) for i in range(n)])
+        size = wide * np.interp(np.linspace(0, 1, 10), [0, 0.3, 1], [0.8, 1, 0.45])[None] * rng.uniform(0.8, 1.2, n)[:, None]
+        b.locks(paths, np.repeat(d[:, None], 10, 1), size, cut0=0.08, cut1=0.76, seed=seed, both=True, tone=rng.uniform(0.72, 1.2, n), slim=True)
     # Loose curls: a side-swept fringe, one before each ear and a few on the nape. They swing on their own bone.
     l = Hair(p, IRI, {}, weigh=one(LOCKS))
-    top = on_head(unit(np.array([[-0.12, 0.62, 0.77]])), l.head)[0]
-    fringe = [([0.75, 0.42, 0.55], [-0.55, -0.35, 0.75], 150, 2.9, 1.1), ([0.92, 0.40, 0.30], [-0.35, -0.2, 0.9], 170, 2.6, 1.0), ([0.60, 0.50, 0.62], [-0.55, -0.3, 0.75], 128, 3.3, 1.0), ([-0.72, 0.36, 0.55], [0.45, 0.25, -0.85], 118, 3.1, 1.1), ([-0.85, 0.40, 0.30], [0.40, 0.25, -0.85], 134, 2.8, 1.1)]
-    k = 0
-    for way, bend, size, turn, droop in fringe:
-        for j in range(8):
-            path = curl(top + np.array([rng.normal(0, 13), rng.normal(4, 3), rng.normal(-4, 3)]), np.array(way) + rng.normal(0, 0.14, 3), np.array(bend) + rng.normal(0, 0.16, 3), size * rng.uniform(0.62, 0.98), -turn * rng.uniform(0.9, 1.7), droop, 12)
-            cord(l, clear(path, l.head, 5.0), rng.uniform(2.4, 4.6), 300 + k, 5)
-            k += 1
-    for s_ in (-1, 1):
-        temple = on_head(unit(np.array([[s_ * 0.90, 0.26, 0.40]])), l.head)[0]
-        for j in range(7):
-            path = curl(temple + rng.normal(0, 4, 3), np.array([s_ * 0.10, -0.95, 0.02]) + rng.normal(0, 0.10, 3), np.array([rng.choice([-1.0, 1.0]), 0, s_ * 0.35]) + rng.normal(0, 0.3, 3), rng.uniform(60, 118), rng.uniform(2.5, 5.0), 0.8, 11)
-            cord(l, clear(path, l.head, 4.0), rng.uniform(2.2, 3.8), 400 + k, 5)
-            k += 1
-        nape = on_head(unit(np.array([[s_ * 0.42, -0.50, -0.74]])), l.head)[0]
-        for j in range(4):
-            path = curl(nape + rng.normal(0, 7, 3), np.array([s_ * 0.3, -0.75, -0.35]) + rng.normal(0, 0.15, 3), np.array([1.0, 0, s_ * 0.5]), rng.uniform(45, 85), -rng.uniform(2.5, 4.5), 0.3, 8)
-            cord(l, clear(path, l.head, 3.0), rng.uniform(3.4, 5.4), 500 + k, 5)
-            k += 1
-    return p.done((11500, 4200, 1300))
+    sweep(l, rng)
+    # Curls that spill out of it: over the forehead towards her left, and shorter at the other side.
+    az = np.concatenate([np.linspace(-0.92, 1.08, 22), np.linspace(-0.70, 0.90, 14)])
+    d = aim(az, hairline(az) + np.concatenate([np.full(22, 0.03), np.full(14, 0.15)]) + rng.normal(0, 0.035, 36))
+    ringlets(l, d, 34, 1.15, 9.5, 12.5, 31, lift=13, rows=10, drop=0.50, both=True, ao=(0.62, 1.0), slim=True)
+    for k in (-1, 1):
+        tendrils(l, k, rng)
+        nape = aim(np.pi - k * rng.uniform(0.35, 0.95, 5), rng.uniform(-0.62, -0.48, 5))
+        ringlets(l, nape, 30, 1.5, 6.5, 8.0, 40 + k, lift=6, rows=10, drop=1.6, both=True, slim=True)
+    return p.done((8300, 2600, 800))
 
 
-def clear(path, head, room):
-    """Pushes a curl out of the head."""
-    q = path.astype(np.float32)
-    for _ in range(4):
-        d = head(q)
-        q = q + slope(head, q, 1.0) * np.maximum(room - d, 0)[:, None]
-    return q.astype(float)
+def sweep(l, rng):
+    """The fringe: locks that rise out of a parting, arch over the forehead with air below them and end above the brows."""
+    s = np.linspace(0, 1, 9)
+    for side, many, far, seed in ((1, 26, 1.0, 21), (-1, 13, 0.62, 22)):
+        out, look = [], []
+        for j in range(many):
+            t = j / (many - 1)
+            root = np.array([-14 + side * (2 + 10 * t) + rng.normal(0, 2), 0, 0])
+            # Angle round the head and height above the middle of the skull along the lock.
+            az = np.arctan2(root[0], 78) + side * s ** 0.9 * far * (1.08 - 0.34 * t) * rng.uniform(0.85, 1.12)
+            el = 0.60 + 0.16 * t - (0.40 + 0.10 * t) * s ** 1.5 * rng.uniform(0.80, 1.06) * (1.0 if side > 0 else 0.92)
+            el = el + 0.045 * np.sin(s * 7.5 + rng.uniform(0, 6.3)) * s
+            d = aim(az, el)
+            up = (3 + 11 * np.sin(np.pi * np.clip(s * 0.82 + 0.10, 0, 1)) + 5 * s ** 3) * (0.70 + 0.55 * t) * rng.uniform(0.85, 1.15)
+            q = on_head(d, l.head) + d * up[:, None]
+            # The tip flicks outwards.
+            q = q + np.array([side * 7.0, 5.0 * rng.uniform(-0.4, 1.0), 3.0]) * (step(0.72, 1.0, s) ** 1.5)[:, None]
+            out.append(q)
+            look.append(d)
+        n = len(out)
+        wide = 15.0 * np.interp(s, [0, 0.25, 0.7, 1], [0.7, 1.0, 0.85, 0.30])[None] * rng.uniform(0.75, 1.25, n)[:, None]
+        l.locks(np.array(out), np.array(look), wide, cut0=0.02, cut1=0.80, tone=rng.uniform(0.82, 1.2, n), both=False, slim=True, seed=seed, tiles=0.13, gloss=0.5)
+
+
+def tendrils(l, k, rng):
+    """Long loose spirals before the ear."""
+    n = 6
+    s = np.linspace(0, 1, 17)
+    az = k * rng.uniform(1.00, 1.24, n)
+    d = aim(az, hairline(az) + rng.uniform(0.0, 0.10, n))
+    root = on_head(d, l.head)
+    out = unit(d * [1, 0, 1])
+    side = np.cross(out, [0, 1.0, 0])
+    long = rng.uniform(58, 104, n)[:, None]
+    f = rng.uniform(0, 6.28, n)[:, None] + k * s[None] * rng.uniform(2.0, 3.0, n)[:, None] * 2 * np.pi
+    r = 6.2 * np.interp(s, [0, 0.2, 0.8, 1], [0.1, 0.9, 1.0, 0.6])[None] * rng.uniform(0.8, 1.2, n)[:, None]
+    axis = root[:, None] + out[:, None] * (3 + 9 * np.sin(np.pi * np.clip(s * 0.9 + 0.08, 0, 1)))[None, :, None] + np.array([0, -1.0, 0]) * (long * s)[..., None]
+    q = axis + out[:, None] * (np.cos(f) * r)[..., None] + side[:, None] * (np.sin(f) * r)[..., None]
+    look = unit(out[:, None] * np.cos(f)[..., None] + side[:, None] * np.sin(f)[..., None])
+    l.locks(q, look, 7.5 * np.interp(s, [0, 0.2, 0.8, 1], [0.7, 1, 0.9, 0.4])[None] * np.ones((n, 1)), cut0=0.05, cut1=0.72, seed=50 + k, both=True, tone=rng.uniform(0.85, 1.15, n), slim=True)

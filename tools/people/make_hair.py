@@ -31,10 +31,10 @@ def lying(hair, count, length, lift, wide, seed, low=-0.55, whorl=WHORL, sweep=0
     up = lift * rng.uniform(0.6, 1.25, n)[:, None] * (0.35 + 0.9 * np.sin(np.pi * (0.12 + 0.72 * s)))
     p = p + way * up[..., None]
     w = wide * rng.uniform(0.75, 1.25, n)[:, None] * np.interp(s, [0, 0.3, 1], [0.75, 1.0, 0.42])
-    hair.locks(p, way, w, tone=rng.uniform(0.82, 1.15, n), move=hair.shift(d), both=False, seed=seed, **kw)
+    hair.locks(p, way, w, tone=rng.uniform(0.82, 1.15, n), move=hair.shift(d), both=False, seed=seed, slim=True, **kw)
 
 
-def ringlets(hair, d, size, turns, radius, wide, seed, lift=8.0, rows=9, drop=0.5, both=True, ao=(0.5, 1.0)):
+def ringlets(hair, d, size, turns, radius, wide, seed, lift=8.0, rows=9, drop=0.5, both=True, ao=(0.5, 1.0), slim=False):
     """Curls: strips that wind around a short way out from the scalp."""
     rng = np.random.default_rng(seed)
     n = len(d)
@@ -50,7 +50,7 @@ def ringlets(hair, d, size, turns, radius, wide, seed, lift=8.0, rows=9, drop=0.
     q = mid + a[:, None] * (np.cos(turn) * r)[..., None] + b[:, None] * (np.sin(turn) * r)[..., None]
     look = unit(a[:, None] * np.cos(turn)[..., None] + b[:, None] * np.sin(turn)[..., None] + d[:, None] * 0.5)
     w = wide * rng.uniform(0.8, 1.2, n)[:, None] * np.interp(s, [0, 0.2, 0.8, 1], [0.7, 1, 0.9, 0.4])
-    hair.locks(q, look, w, cut0=0.08, cut1=0.70, tone=rng.uniform(0.78, 1.18, n), move=hair.shift(d), both=both, seed=seed, ao=ao)
+    hair.locks(q, look, w, cut0=0.08, cut1=0.70, tone=rng.uniform(0.78, 1.18, n), move=hair.shift(d), both=both, seed=seed, ao=ao, slim=slim)
 
 
 def knot_ball(hair, d, r, seed, up=0.0):
@@ -90,7 +90,7 @@ def framing(hair, seed, many=9):
         out = unit(d * [1, 0, 1])
         way = root[:, None] + out[:, None] * (1.5 + 13 * np.sin(np.pi * (0.10 + 0.60 * s)))[None, :, None] + np.array([0, -1.0, 0]) * (long * s ** 1.15 - 4 * np.sin(np.pi * s))[..., None]
         way = way + np.array([k * 1.0, 0, -0.55]) * (16 * s ** 1.5 * rng.uniform(0.5, 1.2, many)[:, None])[..., None]
-        hair.locks(way, np.repeat(out[:, None], 7, 1), 9.0 * np.interp(s, [0, 0.3, 1], [0.6, 1, 0.4])[None] * np.ones((many, 1)), cut0=0.2, cut1=0.85, both=True, move=hair.shift(d), seed=seed + k, tone=rng.uniform(0.85, 1.15, many))
+        hair.locks(way, np.repeat(out[:, None], 7, 1), 9.0 * np.interp(s, [0, 0.3, 1], [0.6, 1, 0.4])[None] * np.ones((many, 1)), cut0=0.2, cut1=0.85, both=True, move=hair.shift(d), slim=True, seed=seed + k, tone=rng.uniform(0.85, 1.15, many))
 
 
 def hang_weights(q):
@@ -119,7 +119,7 @@ def braid(hair, start, end, r=9.5, waves=5.5, n=34):
     f = rng.uniform(0, 6.28, m)
     o = np.stack([np.cos(f), 0 * f, np.sin(f)], 1)
     q = end + o[:, None] * (3 + 9 * np.sin(np.pi * s * 0.8))[None, :, None] + np.array([0, -1.0, 0]) * (s * rng.uniform(34, 58, m)[:, None])[..., None]
-    hair.locks(q, np.repeat(o[:, None], 5, 1), 12 * np.interp(s, [0, 0.4, 1], [0.6, 1, 0.3])[None] * np.ones((m, 1)), seed=6, both=False)
+    hair.locks(q, np.repeat(o[:, None], 5, 1), 12 * np.interp(s, [0, 0.4, 1], [0.6, 1, 0.3])[None] * np.ones((m, 1)), slim=True, seed=6, both=False)
 
 
 def curtain(hair, flat):
@@ -150,7 +150,7 @@ def curtain(hair, flat):
     o = unit(np.stack([np.sin(az), 0 * az, np.cos(az)], -1))
     grow = rng.uniform(4, 10, n)[:, None]
     q = np.stack([np.sin(az) * (np.interp(s, [0, 0.3, 0.6, 1], [80, 80, 74, 70]) + grow), y, np.cos(az) * (np.interp(s, [0, 0.3, 0.6, 1], [98, 98, 104, 116]) + grow)], -1)
-    hair.locks(q, o, 22 * np.interp(s, [0, 0.4, 1], [0.6, 1, 0.45])[None] * rng.uniform(0.7, 1.2, n)[:, None], seed=12, both=True, tone=rng.uniform(0.85, 1.2, n), gloss=0.45)
+    hair.locks(q, o, 22 * np.interp(s, [0, 0.4, 1], [0.6, 1, 0.45])[None] * rng.uniform(0.7, 1.2, n)[:, None], slim=True, seed=12, both=True, tone=rng.uniform(0.85, 1.2, n), gloss=0.45)
 
 
 def styles(out):
@@ -161,11 +161,11 @@ def styles(out):
         def make(name, fn, weigh=None):
             p = Part()
             fn(Hair(p, weigh=weigh))
-            out['hair_' + name + tag] = p.done((0.80, 0.30, 0.10))
+            out['hair_' + name + tag] = p.done((0.45, 0.15, 0.05))
 
         def short(h):
-            h.cap(WHORL, lift if flat else 6.0, layers=((0, 0.0),) if flat else ((0, 0.0), (3, 0.40)), rows=8, cols=40)
-            lying(h, 120 if flat else 190, 44, 5 if flat else 12, 24, 3, where=(lambda d: d[:, 1] < 0.35) if flat else None)
+            h.cap(WHORL, lift if flat else 6.0, layers=((0, 0.0),), rows=8, cols=40)
+            lying(h, 120 if flat else 200, 46, 4 if flat else 7, 25, 3, cut0=0.0, where=(lambda d: d[:, 1] < 0.35) if flat else None)
 
         def bun(h):
             k = [0, -0.10, -1.0] if flat else [0, 0.34, -0.94]
@@ -182,11 +182,11 @@ def styles(out):
 
         def curls(h):
             h.cap(WHORL, lift if flat else 9.0, layers=((0, 0.0),), cols=36, rows=8, low=-0.12)
-            d = spread(205, -0.62, 0.99, 1)
+            d = spread(165, -0.62, 0.99, 1)
             d = d[above_line(d, -0.05)]
             if flat:
                 d = d[(d[:, 1] < 0.18)]
-            ringlets(h, d, 21 if not flat else 16, 1.15, 9.5, 11.5, 2, lift=14 if not flat else 6, both=False)
+            ringlets(h, d, 21 if not flat else 16, 1.15, 9.5, 12.5, 2, lift=14 if not flat else 6, both=False, slim=True, rows=11)
 
         def braided(h):
             k = [0, -0.28, -0.96]
@@ -213,7 +213,7 @@ def styles(out):
                 puff = 17 * np.sin(np.pi * np.clip(t * 0.8 + 0.12, 0, 1))
                 drop = np.stack([s * 34 * np.sin(t * 1.8), 10 * np.sin(t * 3.0) - 98 * t ** 1.5, -10 * t], 1)
                 q = p0 + drop * rng.uniform(0.75, 1.1, n)[:, None, None] + o[:, None] * puff[None, :, None]
-                h.locks(q, np.repeat(unit(o + k * 0.4)[:, None], 8, 1), 17 * np.interp(t, [0, 0.4, 1], [0.6, 1, 0.35])[None] * np.ones((n, 1)), seed=3, tone=rng.uniform(0.85, 1.15, n), move={m: np.repeat(v, n, 0) for m, v in h.shift(k[None]).items()})
+                h.locks(q, np.repeat(unit(o + k * 0.4)[:, None], 8, 1), 17 * np.interp(t, [0, 0.4, 1], [0.6, 1, 0.35])[None] * np.ones((n, 1)), slim=True, seed=3, tone=rng.uniform(0.85, 1.15, n), move={m: np.repeat(v, n, 0) for m, v in h.shift(k[None]).items()})
         for name, fn in [('short', short), ('bun', bun), ('topknot', topknot), ('curls', curls)]:
             make(name, fn)
         make('braid', braided, hang_weights)
@@ -227,7 +227,7 @@ def jaw_rays(az, v, tops):
     """Places around the jaw: v runs from the upper edge to under the chin."""
     top = np.interp(np.abs(az), tops[:, 0], tops[:, 1])
     y = np.interp(v, [0, 0.62, 1], [0, 1, 1.0])
-    low = np.interp(np.abs(az), [0, 0.5, 1.0, 1.5], [20, 22, 32, 52])
+    low = np.interp(np.abs(az), [0, 0.5, 1.0, 1.5], [28, 31, 41, 60])
     start = np.stack([0 * az, top + (low - top) * y, np.full_like(az, 22.0)], -1)
     pitch = -np.interp(v, [0, 0.55, 1], [0, 0.15, 1.15])
     return start, np.stack([np.sin(az) * np.cos(pitch), np.sin(pitch), np.cos(az) * np.cos(pitch)], -1)
@@ -239,7 +239,7 @@ def on_jaw(head, start, way):
     return p.reshape(s)
 
 
-TOPS = np.array([(0, 39), (0.16, 38), (0.30, 42), (0.42, 52), (0.60, 68), (0.85, 78), (1.15, 92), (1.45, 128)], float)
+TOPS = np.array([(0, 48.5), (0.16, 47.5), (0.30, 52), (0.42, 61), (0.60, 74), (0.85, 82), (1.15, 94), (1.45, 128)], float)
 
 
 def beards(out):
@@ -247,7 +247,7 @@ def beards(out):
     face = {k: g for k, g in JAW.items()}
 
     def weigh(q):
-        a = step(52, 30, q[:, 1]) * step(40, 10, np.abs(q[:, 0])) * step(20, 50, q[:, 2]) * 0.35
+        a = step(58, 48, q[:, 1]) * step(42, 12, np.abs(q[:, 0])) * step(20, 50, q[:, 2]) * 3.0 / np.maximum(63.5 - q[:, 1], 9)
         return np.tile([HEAD, MOUTH, 0, 0], (len(q), 1)), np.stack([1 - a, a, 0 * a, 0 * a], 1)
 
     def moustache(h, size):
@@ -255,7 +255,7 @@ def beards(out):
         n = 22
         s = np.linspace(0, 1, 5)
         for k in (-1, 1):
-            x0, y0 = rng.uniform(1, 17, n), rng.uniform(59.5, 67, n)
+            x0, y0 = rng.uniform(1, 17, n), rng.uniform(70.0, 76.5, n)
             x = x0[:, None] + s * rng.uniform(13, 23, n)[:, None] * size
             y = y0[:, None] - s ** 1.4 * (6 + 0.42 * x0[:, None])
             y = np.where(x > 25, y - (x - 25) * 0.55, y)
@@ -266,7 +266,7 @@ def beards(out):
             move = {m: (f(o) - q0).mean(1) for m, o in h.others.items()}
             look = unit(np.stack([x * k / 40, 0 * x + 0.35, np.ones_like(x)], -1))
             q = q0 + look * ((1.4 + 3.6 * np.sin(np.pi * (0.1 + 0.75 * s))) * size)[None, :, None] * rng.uniform(0.6, 1.2, n)[:, None, None]
-            h.locks(q, look, 6.0 * np.interp(s, [0, 0.4, 1], [0.7, 1, 0.4])[None] * np.ones((n, 1)), cut0=0.12, cut1=0.8, seed=9, both=False, move=move, tiles=0.09, gloss=0.2, tone=rng.uniform(0.85, 1.15, n))
+            h.locks(q, look, 6.0 * np.interp(s, [0, 0.4, 1], [0.7, 1, 0.4])[None] * np.ones((n, 1)), cut0=0.12, cut1=0.8, slim=True, seed=9, both=False, move=move, tiles=0.09, gloss=0.2, tone=rng.uniform(0.85, 1.15, n))
 
     def sheet(h, lifts, cols=26, rows=8):
         az, v = np.linspace(-1.42, 1.42, cols + 1), np.linspace(-0.05, 1, rows + 1)
@@ -292,7 +292,7 @@ def beards(out):
         fall = unit(way * 0.55 + np.array([0, -1.0, 0]) + np.stack([-0.3 * np.sin(az), 0 * az, 0 * az], 1))
         long = size * rng.uniform(0.6, 1.2, n) * (0.55 + 0.45 * np.cos(az))
         q = root[:, None] + way[:, None] * (3 + 7 * np.sin(np.pi * s * 0.8))[None, :, None] + fall[:, None] * (s * long[:, None])[..., None]
-        h.locks(q, np.repeat(way[:, None], 5, 1), 15 * np.interp(s, [0, 0.35, 1], [0.7, 1, 0.35])[None] * np.ones((n, 1)), seed=seed, both=False, move=move, gloss=0.2, tone=rng.uniform(0.82, 1.15, n))
+        h.locks(q, np.repeat(way[:, None], 5, 1), 15 * np.interp(s, [0, 0.35, 1], [0.7, 1, 0.35])[None] * np.ones((n, 1)), slim=True, cut0=0.25, cut1=0.92, seed=seed, both=False, move=move, gloss=0.2, tone=rng.uniform(0.82, 1.15, n))
     for name in ('short', 'full', 'moustache'):
         p = Part()
         h = Hair(p, base, face, weigh, 'beard')
@@ -302,12 +302,12 @@ def beards(out):
             sheet(h, [(1.0, 0.20), (2.8, 0.52)])
             moustache(h, 0.75)
         elif name == 'full':
-            sheet(h, [(3.0, 0.02), (8.0, 0.30)])
-            drop(h, 90, 34, 4)
+            sheet(h, [(3.0, 0.02), (8.0, 0.30)], 20, 7)
+            drop(h, 78, 34, 4)
             moustache(h, 1.0)
         else:
             moustache(h, 1.15)
-        d = p.done((0.80, 0.30, 0.10))
+        d = p.done((0.45, 0.15, 0.05))
         # Shapes were made for a man's face: move the start back so that "male" means the same as on the head.
         d['p'] = d['p'] - d['morphs']['male']
         out['beard_' + name] = d

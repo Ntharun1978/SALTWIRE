@@ -9,7 +9,7 @@ from part import Part, grid, to_game, smooth
 from people_bones import *
 from face_bits import eye, lash, brow, mouth, ear
 
-PIVOT_EYE, PIVOT_MOUTH = 0.125, 0.050
+PIVOT_EYE, PIVOT_MOUTH = 0.125, 0.0635
 MORPHS = {
     'male': dict(male=1), 'old': dict(old=1), 'heavy': dict(heavy=1), 'nose': dict(nose=1), 'broad': dict(broad_nose=1),
     'lips': dict(lips=1), 'jaw': dict(jaw=1), 'cheek': dict(cheek=1), 'brow': dict(brow=1), 'long': dict(long_face=1), 'hook': dict(hook=1),
@@ -75,13 +75,13 @@ class HeadPart:
     def blood(self, p):
         x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
         on = step(20, 50, z)
-        b = 0.14 + 0.34 * on * bell(x, 40, 17) * bell(y, 92, 15) + 0.30 * bell(x, 0, 11) * bell(y, 87, 8) * on
-        b += 0.10 * on * bell(x, 0, 14) * bell(y, 22, 9) + 0.16 * on * bell(np.hypot(x - 32, y - 123), 14, 5)
+        b = 0.12 + 0.18 * on * bell(x, 40, 17) * bell(y, 95, 15) + 0.15 * bell(x, 0, 11) * bell(y, 91, 8) * on
+        b += 0.10 * on * bell(x, 0, 14) * bell(y, 30, 9) + 0.04 * on * bell(np.hypot(x - 32, y - 123), 14, 5)
         r = self.row
         rows = NAMES
         lip = step(rows['liptop'] - 0.12, rows['liptop'] + 0.12, r) * step(rows['lipend'] + 0.12, rows['lipend'] - 0.12, r) * step(26.0, 24.0, np.interp(np.abs(self.col), np.arange(COLS + 1), self.net.x))
         lip = lip * step(48, 40, x)
-        return np.clip(np.maximum(b, lip * 0.80), 0, 1)
+        return np.clip(np.maximum(b, lip * 0.64), 0, 1)
 
     def weigh(self, p):
         """Points in head metres (y up from the bone)."""
@@ -92,10 +92,12 @@ class HeadPart:
         up = lid * np.interp(row, [NAMES['brow'], NAMES['fold'], NAMES['crease'], NAMES['upper'] + 0.01], [0, 0.18, 0.42, 1.0]) * (row <= NAMES['upper'])
         low = lid * np.interp(row, [NAMES['lower'] - 0.01, NAMES['bag'], NAMES['cheek']], [1.0, 0.22, 0]) * (row >= NAMES['lower'])
         eyes = np.maximum(up, low)
-        # The lower lip and the chin drop with the mouth bone, whose pivot lies on the lip line.
-        fall = np.interp(row, [NAMES['line'] - 0.01, NAMES['line'] + 0.01, NAMES['lowroll'], NAMES['lipend'], NAMES['sulcus'], NAMES['chin'], LAST - 5], [0, 1.0, 0.62, 0.36, 0.20, 0.10, 0]) * (row > NAMES['line'] - 0.5)
-        lift = np.interp(row, [NAMES['base'], NAMES['liptop'], NAMES['uproll'], NAMES['line']], [0, 0.05, 0.08, 0.10]) * (row <= NAMES['line'])
-        mouth = np.maximum(fall, lift) * front * step(0.040, 0.012, x)
+        # The mouth bone stretches downwards from a point just above the lip line. The pull is chosen so that the lower lip
+        # drops as one piece, the chin follows a little and the corners stay shut.
+        below = np.maximum(PIVOT_MOUTH * 1000 - y * 1000, 1.0)
+        drop = np.interp(row, [NAMES['line'] + 0.01, NAMES['lowroll'], NAMES['lipend'], NAMES['sulcus'], NAMES['chin'], LAST - 5], [3.5, 3.4, 3.1, 2.7, 2.1, 0])
+        ends = np.interp(row, [NAMES['line'], NAMES['lowroll'], NAMES['lipend'], NAMES['chin']], [0.0247, 0.027, 0.032, 0.046])
+        mouth = np.clip(drop / below, 0, 1) * (row > NAMES['line'] + 0.005) * front * step(ends, 0.008, x)
         a = 1 - step(-0.055, 0.005, y + 0.10 * p[:, 2])
         chest = a * step(-0.055, -0.098, y)
         rest = 1 - np.maximum(eyes, mouth)
@@ -108,6 +110,7 @@ class HeadPart:
         self.marks = (i_up, i_low, i_mouth)
         P, N = self.p, self.n
         ao = hollow(self.net.head, P, N) * 0.9 + 0.1
+        ao = np.maximum(ao, 0.55 * step(LAST - 6.5, LAST - 4.5, self.row))
         uv = self.atlas.place(self.col, self.row)
         uv2 = np.stack([self.col * 0.0 + np.arctan2(P[:, 0], P[:, 2] + 10) * 78 / 34.0, -P[:, 1] / 34.0], 1)
         full = np.zeros((0, 3), int)

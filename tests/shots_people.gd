@@ -29,7 +29,7 @@ func _loose(ids: Array, colours: Dictionary, faces: Dictionary, at: Vector3, yaw
 	## Shows single sculpted pieces without a skeleton.
 	var kit: SkinKit = SkinKit.new()
 	for id: String in ids:
-		kit.part(id, colours, faces)
+		kit.part(id, colours, faces, Transform3D.IDENTITY, {}, id == "head")
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.mesh = kit.mesh(Art.shader("figure"))
 	print(ids, " ", kit.triangles())
@@ -46,7 +46,7 @@ func people_piece() -> void:
 	for q: String in _env("FACES", "").split(",", false):
 		faces[q.get_slice("=", 0)] = q.get_slice("=", 1).to_float()
 	var skin: Color = Art.c(_env("SKIN", "skin"))
-	var c: Dictionary = {"skin": skin, "hand": skin, "iris": Art.c("iris"), "hair": Art.c("hair"), "brow": Art.c("hair"), "lash": Art.c("hair"), "mouth": Color("#3a1414"), "teeth": Color("#d8d0c0")}
+	var c: Dictionary = {"skin": skin, "hand": skin, "iris": Art.c("iris"), "hair": Art.c("hair"), "brow": Art.c("hair").lerp(skin, 0.22), "lash": Art.c("hair"), "mouth": Color("#3a1414"), "teeth": Color("#d8d0c0")}
 	for id: String in _env("PAINT", "").split(",", false):
 		c[id.get_slice("=", 0)] = Art.c(id.get_slice("=", 1)) if not "red" in id.get_slice("=", 1) else Art.vermilion()
 	var turns: PackedFloat64Array = _env("TURN", "0,-40,-90").split_floats(",")
@@ -97,7 +97,7 @@ func people_faces() -> void:
 		for q: String in sets[i].split(",", false):
 			faces[q.get_slice("=", 0)] = q.get_slice("=", 1).to_float()
 		var skin: Color = Art.c(skins[i % skins.size()])
-		var c: Dictionary = {"skin": skin, "iris": Art.c("wood_dark"), "hair": Art.c("hair"), "beard": Art.c("hair"), "band": Art.c("leather"), "hat": Art.c("sand"), "brow": Art.c("hair"), "lash": Art.c("hair"), "mouth": Color("#3a1414"), "teeth": Color("#d8d0c0")}
+		var c: Dictionary = {"skin": skin, "iris": Art.c("wood_dark"), "hair": Art.c("hair"), "beard": Art.c("hair"), "band": Art.c("leather"), "hat": Art.c("sand"), "brow": Art.c("hair").lerp(skin, 0.22), "lash": Art.c("hair"), "mouth": Color("#3a1414"), "teeth": Color("#d8d0c0")}
 		var ids: Array = ["head"]
 		if hairs[i % hairs.size()] != "":
 			ids.append_array(hairs[i % hairs.size()].split("+"))
@@ -120,4 +120,24 @@ func people_iri() -> void:
 			m.call("home")
 		print("iri ", (m.get("model") as Node).get_meta("triangles"), " triangles, ", (Time.get_ticks_usec() - t) / 1000.0, " ms")
 	for i: int in 20:
+		await get_tree().physics_frame
+
+
+func people_heads() -> void:
+	## WHO="Sela,Una" YAW="0,35" TALK=0.8 SHUT=1: heads of real townspeople side by side, all with their eyes at one height.
+	var who: PackedStringArray = _env("WHO", "Sela,Una,Nurse,Teo").split(",")
+	var yaw: PackedFloat64Array = _env("YAW", "0").split_floats(",")
+	await _scene(Vector3(0, 1.62, -4.4), Vector3(0, _env("HIGH", "1.485").to_float(), 0), _env("FOV", "5.4").to_float())
+	var count: int = maxi(who.size(), yaw.size())
+	for i: int in count:
+		var m: PersonModel = PersonModel.make(who[i % who.size()])
+		studio.stage.add_child(m)
+		m.rotation.y = deg_to_rad(yaw[i % yaw.size()])
+		m.play("idle")
+		await get_tree().physics_frame
+		m.set_physics_process(false)
+		m.rig.look(_env("SHUT", "0").to_float(), Vector2.ZERO, _env("BROW", "0").to_float(), _env("TALK", "0").to_float())
+		var eyes: Vector3 = m.rig.global_transform * m.rig.get_bone_global_pose(HumanRig.EYES).origin
+		m.position += Vector3(((count - 1) / 2.0 - i) * _env("SPAN", "0.21").to_float(), 1.5, 0) - Vector3(eyes.x, eyes.y, eyes.z + 0.03)
+	for i: int in 3:
 		await get_tree().physics_frame

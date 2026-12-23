@@ -57,7 +57,7 @@ def trunk_part(canvas):
     strap(back, 27, 3.4, 26, 'tan', lift=3.4)
     q, n_, _ = folk.anchor(JACKET, np.radians(24), 1183, 7.5)
     buckle(p, q, 19, 15, tilt=0.95)
-    return p.done((2900, 1000, 300))
+    return p.done((2100, 700, 210))
 
 
 def buckle(p, at, w, h, tilt=0.0, bone=torso_weights):
@@ -82,7 +82,7 @@ def skirt_part(canvas):
     net.add(p, even(64), [cut, cut + 0.006, 1 - 0.012, 1.0], 'cream', 'cloth', both=5.0, ao=shade, thin=((1, 2), (3, 4)))
     a, n = net.at(even(64), np.ones(65))
     put(p, np.stack([a, a - [0, 1.8, 0] - n * 2.5, a - n * 5]), 'cream', 'cloth', skirt_weights(0.95, 930, 770), closed=False, ao=np.array([0.95, 0.75, 0.5]), few=(1, 2))
-    return p.done((1900, 700, 200))
+    return p.done((1250, 440, 130))
 
 
 def arms_part(canvas):
@@ -114,7 +114,7 @@ def arms_part(canvas):
         loop = [np.stack([-9.2 + np.cos(t) * (r + np.cos(b) * 1.5), np.full(14, y) + np.sin(b) * 1.5, 1.2 + np.sin(t) * (r + np.cos(b) * 1.5)], 1) for b in np.linspace(0, 2 * np.pi, 6)]
         q = np.stack([to_body(l, -1, body_hand, 0.96) * [1000, 1000, -1000] for l in loop])
         put(p, q, 'thread', 'twill', one(KNUCKLE[-1]), tile=9, few=(3, 3))
-    return p.done((5400, 2000, 560))
+    return p.done((3900, 1300, 380))
 
 
 def ring(p, spots, slot, kind, s, w, wob=0.0, seg=26, gloss=0.3, thick=1.0, tile=60.0):
@@ -155,7 +155,7 @@ def legs_part():
     vs = np.interp(-np.array(ys, float), -np.array(LEG_Y, float), even(len(LEG_Y) - 1))
     for s in (-1, 1):
         net.add(p, even(24), vs, 'ink', 'twill', s, thin=((2, 2), (4, 4)))
-    return p.done((1900, 640, 180))
+    return p.done((1150, 400, 120))
 
 
 def boots_part(canvas):
@@ -191,7 +191,7 @@ def boots_part(canvas):
             q, _ = march(f, st, wy, 80.0, 30)
             rows.append((q + wy * h) * [s, 1, 1])
         put(p, np.stack(rows), 'tan', 'leather', lambda q, s=s: foot_weights(q, s), closed=False, gloss=0.5, few=(2, 2))
-    return p.done((4100, 1500, 420))
+    return p.done((2300, 780, 230))
 
 
 def loop(p, f, spots, slot, s, w, seg, lean=0.0, wave=0.0):
@@ -234,7 +234,7 @@ def cowl_part():
         net.add(p, even(44), even(10), 'cape', 'wool', thin=((2, 2), (4, 4)), ao=lambda u, v: 0.45 + 0.55 * np.sin(np.pi * np.clip(v, 0.03, 0.97)) ** 0.7)
     at, way = np.array([4.0, 1222.0, 124.0]), np.array([0.03, 0.30, 0.95])
     put(p, lathe(at, way, [(0.1, -4), (21, -4), (22.5, -1), (22, 1.8), (19, 3.0), (17.5, 1.8), (12, 2.6), (6, 5.2), (0.1, 6.2)], 26), 'brass', 'metal', one(CHEST), gloss=0.85, few=(2, 2), hold=True)
-    return p.done((1900, 700, 200))
+    return p.done((1250, 440, 130))
 
 
 def satchel_part():
@@ -302,7 +302,7 @@ def satchel_part():
         c = to([6, 80, z])
         q_ = np.linspace(0, 2 * np.pi, 15)[:-1]
         put(p, np.stack([c + t[2] * (np.cos(q_) * (11 + 2 * np.cos(b)))[:, None] + t[1] * (np.sin(q_) * (11 + 2 * np.cos(b)))[:, None] + t[0] * 2 * np.sin(b) for b in np.linspace(0, 2 * np.pi, 6)]), 'brass', 'metal', W, gloss=0.85, few=(3, 4))
-    return p.done((2200, 800, 220))
+    return p.done((1350, 460, 140))
 
 
 def mix_side(q):
@@ -354,7 +354,7 @@ def spool_part():
     q = slab(at + np.array([0, 0, 47]), np.eye(3), (118, 150, 30), 12, 5)
     q[..., 2] += 0.0016 * (q[..., 0] ** 2)
     put(p, q, 'hide', 'leather', one(CHEST), gloss=0.45, few=(2, 2), ao=0.8)
-    return p.done((3300, 1200, 320))
+    return p.done((1700, 600, 180))
 
 
 def build():

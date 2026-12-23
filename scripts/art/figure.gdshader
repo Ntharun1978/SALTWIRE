@@ -68,8 +68,10 @@ void fragment() {
 			float tone = 0.60 + 0.50 * g.b;
 			// The game's colour grade adds saturation, which would turn skin orange.
 			paint = mix(vec3(dot(paint, vec3(0.3, 0.5, 0.2))), paint, 0.74);
-			vec3 red = paint * vec3(0.88, 0.55, 0.58) + vec3(0.016, 0.002, 0.003);
+			vec3 red = paint * vec3(0.84, 0.50, 0.56) + vec3(0.012, 0.002, 0.005);
 			paint = mix(paint * vec3(0.98, 1.02, 1.0), red, blood) * tone;
+			// Deep shade on skin is brown, not orange.
+			paint = mix(vec3(dot(paint, vec3(0.3, 0.5, 0.2))) * vec3(1.12, 0.98, 0.90), paint, 0.30 + 0.70 * smoothstep(0.2, 0.95, ao));
 			rough = mix(0.70, 0.42, gloss) + (g.a - 0.5) * 0.22;
 			f0 = vec3(0.024);
 		} else if (kind == HAIR) {
@@ -134,13 +136,13 @@ void light() {
 		float s2 = sqrt(max(1.0 - pow(dot(t2, h), 2.0), 0.0));
 		float side = smoothstep(-0.3, 0.5, dot(smooth_n, LIGHT));
 		DIFFUSE_LIGHT += c * mix(clamp(ndl, 0.0, 1.0), sqrt(max(1.0 - pow(dot(strand, LIGHT), 2.0), 0.0)) * side, 0.45) * 0.95;
-		SPECULAR_LIGHT += c * side * (0.07 * pow(s1, 90.0) + (ALBEDO * 0.8 + 0.006) * pow(s2, 22.0)) * (0.04 + 2.0 * info.g);
+		SPECULAR_LIGHT += c * side * (0.045 * pow(s1, 60.0) + (ALBEDO * 0.8 + 0.004) * pow(s2, 16.0)) * (0.04 + 2.0 * info.g);
 	} else {
 		vec3 lit = vec3(clamp(ndl, 0.0, 1.0));
 		if (kind == SKIN) {
 			// Light travels under the skin, red the furthest: a softer normal and a wider falloff for red than for blue.
 			float soft = dot(smooth_n, LIGHT);
-			vec3 wrap = vec3(0.34, 0.14, 0.08);
+			vec3 wrap = vec3(0.24, 0.13, 0.09);
 			vec3 way = vec3(mix(ndl, soft, 0.75), mix(ndl, soft, 0.40), mix(ndl, soft, 0.20));
 			lit = clamp((way + wrap) / (1.0 + wrap), 0.0, 1.0);
 			lit *= lit * (3.0 - 2.0 * lit) * 0.35 + 0.65;

@@ -71,9 +71,9 @@ func vert(p: Vector3, c: Color, uv2: Vector2 = Vector2.ZERO) -> int:
 	return id
 
 
-func part(id: String, colours: Dictionary, faces: Dictionary = {}, place: Transform3D = Transform3D.IDENTITY, stuff: Dictionary = {}) -> void:
+func part(id: String, colours: Dictionary, faces: Dictionary = {}, place: Transform3D = Transform3D.IDENTITY, stuff: Dictionary = {}, bend: bool = false) -> void:
 	## Adds a sculpted piece. `colours` gives each of its colour slots a paint, `faces` says how much of each change of shape to use
-	## and `stuff` may make a slot of another material.
+	## and `stuff` may make a slot of another material. With `bend` the light follows the changed shape too, as faces need.
 	var q: Dictionary = PeopleParts.get_part(id)
 	var from: int = _v.size()
 	# Packed arrays are shared, so everything that changes is copied first.
@@ -88,6 +88,8 @@ func part(id: String, colours: Dictionary, faces: Dictionary = {}, place: Transf
 			for i: int in p.size():
 				p[i] += d[i] * much
 	var n: PackedVector3Array = q["n"]
+	if bend and not faces.is_empty():
+		n = _bend(q, p)
 	var moved: Transform3D = xf * place
 	if moved != Transform3D.IDENTITY:
 		p = moved * p
@@ -112,6 +114,39 @@ func part(id: String, colours: Dictionary, faces: Dictionary = {}, place: Transf
 			_i.append_array(list)
 		else:
 			_far[k - 1].append_array(list)
+
+
+static func _facing(p: PackedVector3Array, list: PackedInt32Array, twin: PackedInt32Array) -> PackedVector3Array:
+	var out: PackedVector3Array = []
+	out.resize(p.size())
+	for i: int in range(0, list.size(), 3):
+		var a: int = list[i]
+		var b: int = list[i + 1]
+		var c: int = list[i + 2]
+		var f: Vector3 = (p[c] - p[a]).cross(p[b] - p[a])
+		out[twin[a]] += f
+		out[twin[b]] += f
+		out[twin[c]] += f
+	return out
+
+
+static func _bend(q: Dictionary, p: PackedVector3Array) -> PackedVector3Array:
+	## Turns the sculpted normals by as much as the flat faces around each point turned. Points that share a place count as one.
+	if not q.has("twin"):
+		var first: Dictionary[Vector3i, int] = {}
+		var same: PackedInt32Array = []
+		var at: PackedVector3Array = q["p"]
+		for i: int in at.size():
+			same.append(first.get_or_add(Vector3i((at[i] * 20000.0).round()), i))
+		q["twin"] = same
+		q["facing"] = _facing(at, q["i0"], same)
+	var twin: PackedInt32Array = q["twin"]
+	var was: PackedVector3Array = q["facing"]
+	var now: PackedVector3Array = _facing(p, q["i0"], twin)
+	var n: PackedVector3Array = (q["n"] as PackedVector3Array).duplicate()
+	for i: int in n.size():
+		n[i] = (n[i] + now[twin[i]].normalized() - was[twin[i]].normalized()).normalized()
+	return n
 
 
 func _paint(q: Dictionary, colours: Dictionary) -> void:
@@ -143,29 +178,6 @@ func shift_skin(from: int, by: Vector2) -> void:
 	for i: int in range(from, _uv.size()):
 		if _uv[i].y < 0.5:
 			_uv[i] += by
-
-
-func repull(from: int, share: Callable, rest: int) -> void:
-	## Multiplies how strongly bones pull on the points from `from` on by share(bone, place). What is left goes to the bone `rest`.
-	for i: int in range(from * 4, _b.size()):
-		var w: float = _w[i]
-		if w <= 0.0:
-			continue
-		var keep: float = w * float(share.call(_b[i], _v[i >> 2]))
-		if keep >= w:
-			continue
-		var first: int = i & ~3
-		var to: int = -1
-		for k: int in range(first, first + 4):
-			if k != i and (_b[k] == rest or _w[k] <= 0.0):
-				to = k
-				break
-		if to < 0 or keep <= 0.0:
-			_b[i] = rest
-			continue
-		_w[i] = keep
-		_w[to] = w - keep if _b[to] != rest else _w[to] + w - keep
-		_b[to] = rest
 
 
 func points() -> int:

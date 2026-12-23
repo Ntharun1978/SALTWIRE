@@ -78,11 +78,11 @@ static func _sit(p: Pose, t: float) -> void:
 	v[Pose.FOOT_L] = Vector3(-0.12, 0, -0.38)
 	v[Pose.FOOT_R] = Vector3(0.13, 0, -0.33)
 	v[Pose.KNEE] = Vector3(0.18, 0.22, 0)
-	v[HL] = Vector3(-0.12, -0.20, -0.29)
-	v[HR] = Vector3(0.13, -0.20, -0.27)
+	v[HL] = Vector3(-0.165, -0.165, -0.25)
+	v[HR] = Vector3(0.17, -0.165, -0.235)
 	v[Pose.POLE_L] = Vector3(-0.9, 0, 0.6)
 	v[Pose.POLE_R] = Vector3(0.9, 0, 0.6)
-	v[Pose.CURL] = Vector3(0.3, 0.3, 0)
+	v[Pose.CURL] = Vector3(0.12, 0.12, 0)
 	p.v = v
 
 

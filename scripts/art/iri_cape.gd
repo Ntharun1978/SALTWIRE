@@ -9,7 +9,7 @@ const FROM: float = 56.0
 const TO: float = -236.0
 const FULL_DRAG_SPEED: float = 6.0
 ## The sheet that is drawn has this many cells. The shader lays it over the simulated points.
-const FINE: Vector2i = Vector2i(40, 18)
+const FINE: Vector2i = Vector2i(34, 14)
 
 var rig: HumanRig
 ## 0 hangs, 1 is stretched between her hands as a sail.

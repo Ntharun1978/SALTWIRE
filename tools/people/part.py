@@ -65,7 +65,7 @@ class Part:
         self.count += m
         return slice(self.count - m, self.count)
 
-    def done(self, goals=None, seams=False):
+    def done(self, goals=None, seams=False, care=None):
         """`goals` are the numbers of triangles wanted for the full part and its two cheaper versions, or shares of what may be lightened."""
         out = {k: np.concatenate(getattr(self, k)) for k in ['p', 'n', 't', 'uv', 'uv2', 'ao', 'tone', 'slot', 'info', 'bones', 'weights']}
         out['tris'] = [np.concatenate(q) if q else np.zeros((0, 3), int) for q in self.tris]
@@ -83,7 +83,7 @@ class Part:
             if goals[0] < 2:
                 goals = [int(k * sum(len(q) for q in free)) + len(t) for k, t in zip(goals, stay)]
             if free:
-                got = lighten(out, np.concatenate(free), [max(g - len(s), 0) for g, s in zip(goals, stay)], seams)
+                got = lighten(out, np.concatenate(free), [max(g - len(s), 0) for g, s in zip(goals, stay)], seams, None if care is None else care(out['p']))
                 out['tris'] = [np.concatenate([a, b]) for a, b in zip(stay, got)]
         return trim(out)
 

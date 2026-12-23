@@ -4,7 +4,7 @@ import heapq
 import numpy as np
 
 # How many millimetres of error a change of one in each quantity counts as.
-NORMAL, ATLAS, GRAIN, SHADE, CUT, WEIGHT = 5.0, 500.0, 12.0, 4.0, 30.0, 8.0
+NORMAL, ATLAS, GRAIN, SHADE, CUT, WEIGHT, BLOOD, MOVED = 5.0, 500.0, 12.0, 4.0, 30.0, 8.0, 8.0, 0.5
 
 
 def space(d):
@@ -13,12 +13,15 @@ def space(d):
     spin = rng.normal(0, 1, (64, 3))
     spin /= np.linalg.norm(spin, axis=1, keepdims=True)
     pull = (spin[d['bones']] * d['weights'][..., None]).sum(1)
-    return np.concatenate([d['p'] * 1000.0, d['n'] * NORMAL, d['uv'] * ATLAS, d['uv2'] * GRAIN, d['ao'][:, None] * SHADE, d['info'][:, 2:3] * CUT, pull * WEIGHT], 1).astype(np.float64)
+    # A head must also keep its shape when it is bent into a man's or a child's.
+    more = [d['morphs'][k] * 1000.0 * MOVED for k in ('male', 'child') if 'iris' in d['slots'] and k in d['morphs']]
+    return np.concatenate([d['p'] * 1000.0, d['n'] * NORMAL, d['uv'] * ATLAS, d['uv2'] * GRAIN, d['ao'][:, None] * SHADE, d['info'][:, 2:3] * CUT, d['info'][:, 3:4] * BLOOD, pull * WEIGHT] + more, 1).astype(np.float64)
 
 
-def lighten(d, tris, goals, seams=False):
+def lighten(d, tris, goals, seams=False, care=None):
     """Returns one index list per goal, each made out of the one before it. With `seams` points that share a place all stay,
-    so that sheets which part in motion, such as lips, meet without a gap."""
+    so that sheets which part in motion, such as lips, meet without a gap. The lightest list may lose them. `care` says how much
+    an error matters at each point."""
     x = space(d)
     n, m = x.shape
     tris = [tuple(int(k) for k in t) for t in tris]
@@ -44,8 +47,9 @@ def lighten(d, tris, goals, seams=False):
         a = np.eye(m)[None] - e1[:, :, None] * e1[:, None] - e2[:, :, None] * e2[:, None]
         return a * weight[:, None, None], (e1 * pa[:, None] + e2 * pb[:, None] - p) * weight[:, None], ((p * p).sum(1) - pa ** 2 - pb ** 2) * weight
     P = x[:, :3]
+    care = np.ones(n) if care is None else care
     area = np.linalg.norm(np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]]), axis=1) / 2
-    qa, qb, qc = planes(x[f[:, 0]], x[f[:, 1]], x[f[:, 2]], area)
+    qa, qb, qc = planes(x[f[:, 0]], x[f[:, 1]], x[f[:, 2]], area * care[f].mean(1))
     for k in range(3):
         np.add.at(A, f[:, k], qa)
         np.add.at(b, f[:, k], qb)
@@ -132,7 +136,14 @@ def lighten(d, tris, goals, seams=False):
         k = [one[i] for i in np.flatnonzero(alive)]
         k += [one[i][::-1] for i in np.flatnonzero(alive) if i in two]
         return np.array(k, np.int32).reshape(-1, 3)
-    for goal in goals:
+    for k, goal in enumerate(goals):
+        if k == 2 and stay.any():
+            free = np.flatnonzero(stay)
+            stay[:] = False
+            for u in free:
+                if around[u]:
+                    stamp[u] += 1
+                    best(u)
         while left > goal and heap:
             _, s, u, v = heapq.heappop(heap)
             if s != stamp[u] or not around[u] or not around[v]:

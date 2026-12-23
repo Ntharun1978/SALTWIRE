@@ -139,11 +139,21 @@ def leg_weights(p, side):
     return bo, we
 
 
-def skirt_weights(share, top=880, low=660):
+def skirt_weights(share, top=880, low=660, behind=None, knee=None):
+    """Cloth that hangs from the hips and is carried by the thighs. `behind` is the share at the back, which stays with the hips
+    when a person sits down. Below the heights in `knee` the cloth follows the shins, so that it hangs from a sitter's knees."""
     def f(p, side=1):
-        down = step(top, low, p[:, 1]) * share
+        back = share if behind is None else behind + (share - behind) * step(-70, 30, p[:, 2])
+        down = step(top, low, p[:, 1]) * back
         r = step(-75, 75, p[:, 0])
-        return np.tile([HIPS, THIGH[-1], THIGH[1], 0], (len(p), 1)), np.stack([1 - down, down * (1 - r), down * r, 0 * r], 1)
+        shin = 0 * r if knee is None else step(knee[0], knee[1], p[:, 1]) * step(-60, 30, p[:, 2])
+        hips = (1 - down) * (1 - step(0, 0.35, shin))
+        leg = 1 - hips
+        w = np.stack([hips, leg * (1 - r) * (1 - shin), leg * r * (1 - shin), leg * (1 - r) * shin, leg * r * shin], 1)
+        b = np.tile([HIPS, THIGH[-1], THIGH[1], SHIN[-1], SHIN[1]], (len(p), 1))
+        most = np.argsort(-w, axis=1, kind='stable')[:, :4]
+        w = np.take_along_axis(w, most, 1)
+        return np.take_along_axis(b, most, 1), w / w.sum(1, keepdims=True)
     return f
 
 
