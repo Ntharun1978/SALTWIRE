@@ -10,6 +10,7 @@ played in any order. It needs no network, account or permission except vibration
 **State.** Version 0.10.0, a release candidate for testing. Automated players finish it from the first scene to the credits.
 No person has played it yet, and it has never run on a phone.
 
+- [Install the Android test build](release/README.md)
 - [Controls](docs/CONTROLS.md)
 - [How to build and test](docs/BUILD.md)
 - [Brief](docs/BRIEF.md), [decisions](docs/DECISIONS.md), [ledger](docs/LEDGER.md)
