@@ -80,7 +80,7 @@ void fragment() {
 		float board = floor(x);
 		float e = abs(fract(x) - 0.5);
 		float own = hash(vec2(board, 3.0));
-		float keep = 1.0 - smoothstep(0.05, 0.16, px);
+		float keep = 1.0 - smoothstep(0.04, 0.11, px);
 		vec4 fibre = texture(paint, vec2(uv.x * 2.6 + board * 0.37, uv.y * 0.085 + own));
 		float split = smoothstep(0.34, 0.16, fibre.g) * (1.0 - smoothstep(0.02, 0.06, px));
 		shade *= mix(1.0, (0.72 + 0.46 * own) * (0.62 + 0.76 * fibre.g), max(keep, 0.3));
@@ -94,7 +94,7 @@ void fragment() {
 		q.x += 0.5 * mod(floor(q.y), 2.0) + hash(vec2(floor(q.y), 9.0)) * 0.3;
 		vec2 id = floor(q);
 		vec2 f = fract(q);
-		float keep = 1.0 - smoothstep(0.10, 0.34, px);
+		float keep = 1.0 - smoothstep(0.08, 0.24, px);
 		vec2 rim = min(f, 1.0 - f) * cell + (stone.b - 0.5) * 0.05;
 		float edge = min(rim.x, rim.y);
 		float joint = smoothstep(0.040, 0.012, edge);
@@ -112,7 +112,7 @@ void fragment() {
 		q.x += 0.5 * mod(floor(q.y), 2.0);
 		vec2 id = floor(q);
 		vec2 f = fract(q);
-		float keep = 1.0 - smoothstep(0.07, 0.22, px);
+		float keep = 1.0 - smoothstep(0.05, 0.15, px);
 		float h = hash(id);
 		shade *= mix(1.0, 0.66 + 0.56 * h, max(keep, 0.35)) * (0.74 + 0.5 * fine.g);
 		col = mix(col, col * vec3(0.90, 0.98, 1.08), step(0.7, h) * 0.7);
