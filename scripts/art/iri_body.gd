@@ -26,7 +26,7 @@ func build() -> HumanRig:
 
 
 static func _wool(c: Color) -> Color:
-	## figure.gdshader takes a fifth of the colour out of cloth and cape.gdshader a tenth. This makes the two sheets match.
+	## figure.gdshader takes a tenth of the colour out of cloth and cape.gdshader next to nothing. This makes the two sheets match.
 	var q: Color = c.srgb_to_linear()
 	var grey: float = q.r * 0.3 + q.g * 0.55 + q.b * 0.15
-	return Color(maxf(grey + (q.r - grey) * 1.125, 0.0), maxf(grey + (q.g - grey) * 1.125, 0.0), maxf(grey + (q.b - grey) * 1.125, 0.0)).linear_to_srgb()
+	return Color(maxf(grey + (q.r - grey) * 1.09, 0.0), maxf(grey + (q.g - grey) * 1.09, 0.0), maxf(grey + (q.b - grey) * 1.09, 0.0)).linear_to_srgb()

@@ -10,18 +10,21 @@ func _scene(eye: Vector3, look: Vector3, fov: float) -> void:
 		add_child(studio)
 	await studio._studio(eye, look, fov)
 	# The light of the game outdoors: the same sun, tone curve and colour as in sea_sky.gd.
+	var air: Dictionary = Dressing.block("sea")["air"]
 	for n: Node in studio.stage.get_children():
 		if n is WorldEnvironment:
 			var e: Environment = (n as WorldEnvironment).environment
 			e.ambient_light_color = Art.sky("ambient")
-			e.ambient_light_energy = load("res://scripts/world/sea_sky.gd").AMBIENT
+			e.ambient_light_energy = air["ambient_power"]
 			e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-			e.tonemap_white = 4.0
+			e.tonemap_white = 5.0
+			e.tonemap_exposure = 1.12
 			e.adjustment_enabled = true
-			e.adjustment_contrast = 1.15
-			e.adjustment_saturation = 1.20
+			e.adjustment_contrast = 1.06
+			e.adjustment_saturation = 1.06
 		elif n is DirectionalLight3D:
-			(n as DirectionalLight3D).light_energy = load("res://scripts/world/sea_sky.gd").SUN
+			(n as DirectionalLight3D).light_color = Color(1.0, 0.925, 0.80)
+			(n as DirectionalLight3D).light_energy = air["sun_power"]
 			(n as DirectionalLight3D).directional_shadow_max_distance = 12.0
 
 

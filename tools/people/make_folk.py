@@ -113,7 +113,7 @@ def arms(out, canvas):
                 end(p, net, s, 'cuff')
             else:
                 roll(p, s)
-            out['sleeve_%s_%s' % (name, tag)] = p.done((0.42, 0.14, 0.04))
+            out['sleeve_%s_%s' % (name, tag)] = p.done((0.80, 0.26, 0.08) if name == 'short' else (0.42, 0.14, 0.04))
             if name == 'long':
                 if s == 1:
                     net.bake(canvas, even(28), even(2 * (n - 1)))
@@ -241,7 +241,7 @@ def laces(p, s, f, steps=((66, 92), (52, 104), (40, 118)), half=11.0, slot='lace
 
 HEMS = {
     # top, low, flare (side, front, back), ease, front gap, depth of folds, seed, count, dip, share, columns
-    'shirt': (996, 826, (16, 14, 20), 19, 0, 5, 3, 11, 0, 0.6, 34),
+    'shirt': (996, 826, (18, 16, 22), 24, 0, 5, 3, 11, 0, 0.6, 34),
     'jacket': (996, 792, (30, 22, 32), 21, 1.6, 7, 4, 11, 10, 0.7, 36),
     'tunic': (1000, 668, (52, 46, 60), 13, 0, 15, 5, 15, 0, 0.95, 42),
     'coat': (1000, 415, (92, 62, 104), 26, 2.0, 14, 6, 15, 20, 0.97, 48),
@@ -265,7 +265,7 @@ def hems(out, canvas):
         shade = lambda u, v, d=folds: 1 - 0.10 * v
         net.add(p, even(cols), vs, 'top', 'cloth', 1, SHAPES, both=5.0, ao=shade, thin=((2, 2), (4, 4)))
         lip(p, net, cols, share, split)
-        out['hem_' + name] = p.done((0.27, 0.095, 0.035))
+        out['hem_' + name] = p.done((0.27, 0.095, 0.035), care=lambda q, y=low: 1 + 8.0 * step((y + 34) / 1000, (y + 8) / 1000, q[:, 1]))
         if name == 'coat':
             net.bake(canvas, even(96), even(24))
 

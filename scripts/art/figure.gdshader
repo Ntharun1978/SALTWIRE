@@ -7,7 +7,11 @@ uniform float flash = 0.0;
 uniform vec3 flash_colour : source_color = vec3(1.0);
 uniform sampler2D atlas : filter_linear_mipmap, repeat_disable, hint_default_white;
 uniform sampler2DArray grain : filter_linear_mipmap_anisotropic, repeat_enable;
+#include "paint.gdshaderinc"
 varying flat int kind;
+// The air in front of a person, and the shadow of the clouds.
+varying vec4 haze;
+varying float open_sun;
 varying vec4 info;
 varying vec3 strand;
 varying vec3 smooth_n;
@@ -28,6 +32,9 @@ void vertex() {
 	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));
 	info = CUSTOM0;
 	kind = int(CUSTOM0.r * 15.0 + 0.5);
+	vec3 at_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	haze = air(CAMERA_POSITION_WORLD, at_world);
+	open_sun = under_clouds(at_world.xz, TIME);
 }
 
 vec3 eye_paint(vec2 q, vec3 iris) {
@@ -45,7 +52,7 @@ vec3 eye_paint(vec2 q, vec3 iris) {
 
 void fragment() {
 	vec3 face_n = normalize(NORMAL);
-	vec3 paint = COLOR.rgb;
+	vec3 hue = COLOR.rgb;
 	float ao = COLOR.a;
 	float gloss = info.g;
 	f0 = vec3(0.04);
@@ -72,30 +79,30 @@ void fragment() {
 		if (kind == SKIN) {
 			float blood = info.a;
 			float tone = 0.60 + 0.50 * g.b;
-			// The game's colour grade adds saturation, which would turn skin orange.
-			paint = mix(vec3(dot(paint, vec3(0.3, 0.5, 0.2))), paint, 0.74);
-			vec3 red = paint * vec3(0.84, 0.50, 0.56) + vec3(0.012, 0.002, 0.005);
-			paint = mix(paint * vec3(0.98, 1.02, 1.0), red, blood) * tone;
+			// The game's colour grade adds a little saturation, which would turn skin orange.
+			hue = mix(vec3(dot(hue, vec3(0.3, 0.5, 0.2))), hue, 0.84);
+			vec3 red = hue * vec3(0.84, 0.50, 0.56) + vec3(0.012, 0.002, 0.005);
+			hue = mix(hue * vec3(0.98, 1.02, 1.0), red, blood) * tone;
 			// Deep shade on skin is brown, not orange.
-			paint = mix(vec3(dot(paint, vec3(0.3, 0.5, 0.2))) * vec3(1.28, 0.95, 0.80), paint, 0.40 + 0.60 * smoothstep(0.15, 0.80, ao));
+			hue = mix(vec3(dot(hue, vec3(0.3, 0.5, 0.2))) * vec3(1.28, 0.95, 0.80), hue, 0.40 + 0.60 * smoothstep(0.15, 0.80, ao));
 			rough = mix(0.70, 0.42, gloss) + (g.a - 0.5) * 0.22;
 			f0 = vec3(0.024);
 		} else if (kind == HAIR) {
-			paint *= 0.45 + 1.3 * g.b;
+			hue *= 0.45 + 1.3 * g.b;
 			strand = normalize(BINORMAL + n * (g.b - 0.5) * 0.35);
 		} else {
-			paint *= (0.56 + 0.80 * g.b) * mix(0.66, 1.0, deep.b);
+			hue *= (0.56 + 0.80 * g.b) * mix(0.66, 1.0, deep.b);
 			if (kind < LEATHER) {
 				// Dyed cloth is never as clean as a colour chart.
-				paint = mix(vec3(dot(paint, vec3(0.3, 0.55, 0.15))), paint, 0.80);
+				hue = mix(vec3(dot(hue, vec3(0.3, 0.55, 0.15))), hue, 0.90);
 			}
 			if (kind == METAL) {
 				// Metal mirrors a plain sky and ground, so that it reads without a reflection probe.
 				vec3 bounce = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, n), 0.0)).xyz;
 				float sky = smoothstep(-0.30, 0.55, bounce.y);
-				f0 = paint;
+				f0 = hue;
 				rough = clamp(0.52 - 0.28 * gloss + (0.5 - g.b) * 0.5, 0.16, 0.8);
-				paint *= mix(vec3(0.16, 0.14, 0.13), vec3(0.95, 1.0, 1.08), sky * sky);
+				hue *= mix(vec3(0.16, 0.14, 0.13), vec3(0.95, 1.0, 1.08), sky * sky);
 			} else if (kind == LEATHER) {
 				rough = 0.72 - 0.35 * gloss * g.a - 0.12 * g.a;
 			} else {
@@ -104,29 +111,31 @@ void fragment() {
 			}
 		}
 	} else if (kind == EYE) {
-		paint = eye_paint(UV2, paint);
+		hue = eye_paint(UV2, hue);
 		vec3 bounce = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, face_n), 0.0)).xyz;
 		// The sky in the wet front of the eye.
-		paint += vec3(0.16, 0.19, 0.22) * smoothstep(0.30, 0.62, bounce.y) * ao;
-		paint *= ao * ao;
+		hue += vec3(0.16, 0.19, 0.22) * smoothstep(0.30, 0.62, bounce.y) * ao;
+		hue *= ao * ao;
 		rough = 0.13;
 		f0 = vec3(0.045);
 	}
+	FOG = haze;
 	NORMAL = n;
 	smooth_n = face_n;
 	open = ao;
 	float up = (INV_VIEW_MATRIX * vec4(n, 0.0)).y * 0.5 + 0.5;
 	fill = mix(vec3(0.30, 0.27, 0.24), vec3(0.28, 0.30, 0.33), up) * ao;
-	ALBEDO = mix(paint, flash_colour, flash);
+	ALBEDO = mix(hue, flash_colour, flash);
 	AO = ao * mix(0.58, 1.0, up);
 	AO_LIGHT_AFFECT = 0.0;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	EMISSION = (kind == GLOW ? paint * info.b * 0.55 : vec3(0.0)) + flash_colour * flash * 0.4;
+	EMISSION = (kind == GLOW ? hue * info.b * 0.55 : vec3(0.0)) + flash_colour * flash * 0.4;
 }
 
 void light() {
-	vec3 c = ATTENUATION * LIGHT_COLOR / PI;
+	float sun = LIGHT_IS_DIRECTIONAL ? open_sun : 1.0;
+	vec3 c = ATTENUATION * sun * LIGHT_COLOR / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	if (LIGHT_IS_DIRECTIONAL) {
 		// Sunlight thrown back by the ground and the air. It reaches the shaded side too.

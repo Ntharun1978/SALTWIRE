@@ -38,6 +38,8 @@ var _i: PackedInt32Array = []
 var _far: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
 ## Ranges of vertices whose normals are still sums: [first, one past the last].
 var _raw: Array[Vector2i] = []
+## Where the triangles of each sculpted piece begin, how many corners they have and where its cheaper version begins.
+var _spans: Dictionary[String, Vector3i] = {}
 
 
 func triangles() -> int:
@@ -115,9 +117,23 @@ func part(id: String, colours: Dictionary, faces: Dictionary = {}, place: Transf
 			for i: int in list.size():
 				list[i] += from
 		if k == 0:
+			_spans[id] = Vector3i(_i.size(), list.size(), _far[0].size())
 			_i.append_array(list)
 		else:
 			_far[k - 1].append_array(list)
+
+
+func spare(id: String, most: int) -> void:
+	## Shows the cheaper version of a piece from close by as well, if the person has more than `most` triangles.
+	if triangles() <= most or not _spans.has(id):
+		return
+	var s: Vector3i = _spans[id]
+	var size: int = PeopleParts.get_part(id)["i1"].size()
+	_i = _i.slice(0, s.x) + _far[0].slice(s.z, s.z + size) + _i.slice(s.x + s.y)
+	for other: String in _spans:
+		if _spans[other].x > s.x:
+			_spans[other].x -= s.y - size
+	_spans.erase(id)
 
 
 static func _facing(p: PackedVector3Array, list: PackedInt32Array, twin: PackedInt32Array) -> PackedVector3Array:

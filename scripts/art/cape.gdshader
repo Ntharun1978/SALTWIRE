@@ -9,7 +9,10 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 inside : source_color = vec3(0.5);
 uniform float flash = 0.0;
 uniform sampler2DArray grain : filter_linear_mipmap_anisotropic, repeat_enable;
+#include "paint.gdshaderinc"
 varying float hollow;
+varying vec4 haze;
+varying float open_sun;
 
 vec4 bend(float t) {
 	return vec4(((-0.5 * t + 1.0) * t - 0.5) * t, (1.5 * t - 2.5) * t * t + 1.0, ((-1.5 * t + 2.0) * t + 0.5) * t, (0.5 * t - 0.5) * t * t);
@@ -52,6 +55,9 @@ void vertex() {
 	n = normalize(cross(du, dv));
 	hollow = dot(near - p, n) * 16.0 - (sin(a) + 0.8 * sin(b)) * 0.10 * loose;
 	VERTEX = p - n * 0.0045 * UV2.x;
+	vec3 at_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	haze = air(CAMERA_POSITION_WORLD, at_world);
+	open_sun = under_clouds(at_world.xz, TIME);
 	NORMAL = UV2.x > 0.5 ? -n : n;
 	TANGENT = normalize(du);
 	BINORMAL = normalize(cross(NORMAL, TANGENT));
@@ -69,7 +75,7 @@ void fragment() {
 	float line = smoothstep(0.004, 0.0, abs(edge - 0.021));
 	vec3 c = mix(tint, inside, step(0.5, UV2.x));
 	// The colour grade adds saturation. The vermilion stays vermilion when a little is taken out first.
-	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.90);
+	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.98);
 	c *= (0.52 + 0.66 * g.b) * (1.0 - 0.45 * line) * (1.0 - 0.22 * stitch) * (1.0 + 0.05 * fold);
 	float open = clamp(0.92 - hollow, 0.35, 1.0);
 	NORMAL = normalize(n + TANGENT * fine.x + BINORMAL * fine.y);
@@ -78,6 +84,7 @@ void fragment() {
 	AO = open * mix(0.58, 1.0, up) * mix(1.0, 0.6, UV2.x);
 	AO_LIGHT_AFFECT = 0.35;
 	ROUGHNESS = 1.0;
+	FOG = haze;
 	EMISSION = ALBEDO * flash * 0.4;
 }
 
@@ -86,7 +93,7 @@ void light() {
 	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	// Loose fibres at grazing angles, and a little sun that comes through from the other side.
 	float lit = clamp(ndl, 0.0, 1.0) + edge * edge * edge * 0.40 * clamp(ndl + 0.4, 0.0, 1.0) + 0.16 * clamp(-ndl, 0.0, 1.0);
-	DIFFUSE_LIGHT += lit * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += lit * ATTENUATION * (LIGHT_IS_DIRECTIONAL ? open_sun : 1.0) * LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * 0.20;
 	}
