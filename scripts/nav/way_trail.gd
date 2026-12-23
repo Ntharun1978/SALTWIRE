@@ -50,7 +50,7 @@ func _lay() -> void:
 	## Samples sit at whole steps along the way, so the ribbon stays still while Iri walks.
 	var sea: bool = _afloat()
 	var step: float = 2.0 if sea else 0.7
-	var wide: float = 2.4 if sea else 0.62
+	var wide: float = 2.4 if sea else 0.95
 	var end: float = minf(nav.route.length(), nav.done_m + float(nav.tune["trail_sea_m" if sea else "trail_m"]))
 	var from: int = floori(nav.done_m / step)
 	var points: PackedVector3Array = []
@@ -75,7 +75,8 @@ func _ground(p: Vector3, how: int) -> Vector3:
 		return p + Vector3.UP * LIFT
 	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.3, p + Vector3.DOWN * 3.0, 1)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
-	var y: float = maxf(hit["position"].y if not hit.is_empty() else p.y, 0.02)
+	# Something that stands on the way, such as a post, is not the ground.
+	var y: float = maxf(hit["position"].y if not hit.is_empty() and hit["position"].y < p.y + 0.8 else p.y, 0.02)
 	return Vector3(p.x, y + LIFT, p.z)
 
 

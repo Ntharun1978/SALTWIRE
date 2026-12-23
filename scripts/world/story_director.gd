@@ -92,6 +92,11 @@ func place_of(id: String) -> Variant:
 	return chapters[home].goal(id) if chapters.has(home) else null
 
 
+func height_on(home: String) -> float:
+	## How high Iri stands on an island. Seen from any other island its letters begin at the bottom.
+	return world.player.global_position.y if world.region_now == home else 0.0
+
+
 func line_of(id: String) -> String:
 	## The next step of a letter in words.
 	if id == "":

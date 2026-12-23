@@ -67,27 +67,26 @@ func _settle(layout: Dictionary) -> void:
 
 
 static func find_room(safe: Rect2, layout: Dictionary) -> Vector3:
-	## The free circle closest to the upper right corner, as x, y and radius. A radius of zero means there is none.
-	var most: float = clampf(safe.size.y * 0.13, 40.0, 84.0)
+	## The best free circle near the upper right corner, as x, y and radius. A radius of zero means there is none.
+	var most: float = clampf(safe.size.y * 0.12, 38.0, 80.0)
 	var words: float = HudCompass.words_width(safe) / 2.0
 	var mid: float = safe.get_center().x
-	var walls: Array[Rect2] = [Rect2(safe.end.x - 106.0, 0, 106, 56), Rect2(safe.position, Vector2(HudVitals.bar_width() + 12.0, 52)), Rect2(mid - minf(words, 150.0), 0, minf(words, 150.0) * 2.0, 104)]
-	for r: float in [most, most * 0.9, 34.0, 28.0]:
-		var best: Vector3 = Vector3.ZERO
-		var best_d: float = INF
+	var walls: Array[Rect2] = [Rect2(safe.end.x - 106.0, 0, 106, 56), Rect2(safe.position, Vector2(HudVitals.bar_width() + 12.0, 52)), Rect2(mid - minf(words, 125.0), 0, minf(words, 125.0) * 2.0, 100)]
+	var best: Vector3 = Vector3.ZERO
+	var best_d: float = INF
+	for r: float in [most, most * 0.92, most * 0.84, 32.0, 28.0]:
 		var y: float = 8.0 + r
 		while y < safe.size.y * 0.6:
 			var x: float = safe.end.x - r
 			while x > safe.position.x + r:
-				var d: float = Vector2(x, y).distance_to(Vector2(safe.end.x, 0.0))
+				# A little smaller is fine when it keeps the view in the middle free.
+				var d: float = Vector2(x, y).distance_to(Vector2(safe.end.x, 0.0)) + (most - r) * 5.0
 				if d < best_d and _is_free(Vector2(x, y), r, walls, layout):
 					best = Vector3(x, y, r)
 					best_d = d
 				x -= 3.0
 			y += 3.0
-		if best_d < INF:
-			return best
-	return Vector3.ZERO
+	return best
 
 
 static func _is_free(c: Vector2, r: float, walls: Array[Rect2], layout: Dictionary) -> bool:

@@ -50,6 +50,8 @@ func _ready() -> void:
 		refresh())
 	Events.puzzle_changed.connect(func(_k: String, _v: Variant) -> void: _stale = true)
 	Events.quest_completed.connect(func(_id: String) -> void: _stale = true)
+	Events.thread_linked.connect(func(_from: String, _to: String, _kind: String) -> void: _stale = true)
+	Events.scene_finished.connect(func(_id: String) -> void: _stale = true)
 	Events.bridge_made_permanent.connect(func(_id: String) -> void: _stale = true)
 
 

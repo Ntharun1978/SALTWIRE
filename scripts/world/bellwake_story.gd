@@ -182,6 +182,10 @@ func goal(id: String) -> Variant:
 		"Q_42": return region.brace.spot(region.brace.start_along())
 		"Q_43": return _climb_goal(here)
 		"B_BF": return at("BF_PAD")
+		"Q_50A", "Q_50B", "Q_50C":
+			# The desk stands in the hall behind the last door.
+			var hall: SortingHall = region.hall as SortingHall
+			return hall.to_global(SortingHall.local("DESK")) if hall != null and hall.inside else at("BF_PAD")
 	return null
 
 

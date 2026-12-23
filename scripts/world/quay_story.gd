@@ -185,11 +185,12 @@ func _physics_process(delta: float) -> void:
 
 func _lead_the_way(p: Player) -> void:
 	## From the envelope to the post Tuck flies ahead, because the letter says to follow the bird.
+	## He points where the compass points: along the way, round the next corner.
 	if step() < CANAL or step() > STAMP:
 		return
 	if not world.tuck.awake:
 		world.tuck.wake(p.global_position + Vector3(0, 2.4, 0))
-	world.tuck.point_at(goal())
+	world.tuck.point_at(world.nav.aim())
 
 
 func _run_wheel(delta: float) -> void:

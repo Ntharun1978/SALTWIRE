@@ -244,14 +244,14 @@ func _on_scene(id: String) -> void:
 
 
 func goal(id: String) -> Variant:
-	var me: Vector3 = world.player.global_position
+	var up: float = world.story.height_on("C")
 	match id:
 		"Q_C1": return venn.global_position if not Dialogue.heard("C1_ARRIVE") else at("HORN_RING")
 		"B_MC": return at("MC_ARENA")
 		"Q_C2":
 			if QuestBook.puzzle("organ_solved", false):
 				return at("HORN")
-			return at("SCARF_BARS") if me.y > region.site("STAIR_LOW").y + 6.0 else region.site("STAIR_LOW")
+			return at("SCARF_BARS") if up > region.site("STAIR_LOW").y + 6.0 else region.site("STAIR_LOW")
 		"B_GC": return at("GC_ARENA")
 		"Q_C3": return last_speaker.global_position
 	return side.goal(id)
@@ -263,6 +263,6 @@ func goal_line(id: String) -> String:
 		"Q_C2":
 			if QuestBook.puzzle("organ_solved", false):
 				return Data.text("c2_goal_2")
-			return Data.text("c2_goal_1" if world.player.global_position.y > region.site("STAIR_LOW").y + 6.0 else "c2_goal_0")
+			return Data.text("c2_goal_1" if world.story.height_on("C") > region.site("STAIR_LOW").y + 6.0 else "c2_goal_0")
 		"Q_C3": return Data.text("c3_goal_0")
 	return side.goal_line(id)
