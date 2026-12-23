@@ -1,0 +1,19 @@
+{
+  "regions": {
+    "H": {"area": "quay", "release": 1, "script": "res://scripts/world/region_quay.gd", "story": "res://scripts/world/quay_story.gd", "music": "quay_loop", "waters": 270, "pads": ["POST_H0", "DOCK"], "guard": "", "close": ""},
+    "A": {"area": "rainroot", "release": 1, "script": "res://scripts/world/region_rainroot.gd", "story": "res://scripts/world/rainroot_story.gd", "music": "rainroot_loop", "waters": 400, "pads": ["DOCK", "POST_A0", "MA_PAD", "POST_A1", "GA_PAD"], "guard": "B_GA", "close": "Q_A3"},
+    "B": {"area": "kiln", "release": 2, "script": "res://scripts/world/region_kiln.gd", "story": "res://scripts/world/kiln_story.gd", "music": "kiln_loop", "waters": 400, "pads": ["DOCK", "POST_B0", "MB_PAD", "POST_B1", "GB_PAD"], "guard": "B_GB", "close": "Q_B3"},
+    "C": {"area": "fold", "release": 3, "script": "res://scripts/world/region_fold.gd", "story": "res://scripts/world/fold_story.gd", "music": "fold_loop", "waters": 400, "pads": ["DOCK", "POST_C0", "MC_PAD", "POST_C1", "GC_PAD"], "guard": "B_GC", "close": "Q_C3"},
+    "D": {"area": "deep", "release": 4, "script": "res://scripts/world/region_deep.gd", "story": "res://scripts/world/deep_story.gd", "music": "deep_loop", "waters": 400, "pads": ["DOCK", "POST_D0", "MD_PAD", "POST_D1", "GD_PAD"], "guard": "B_GD", "close": "Q_D3"},
+    "E": {"area": "bellwake", "release": 5, "script": "res://scripts/world/region_bellwake.gd", "story": "res://scripts/world/bellwake_story.gd", "music": "bellwake_loop", "waters": 330, "pads": ["DOCK", "POST_E0", "POST_E1"], "guard": "", "close": ""}
+  },
+  "lanes": [["H", "A"], ["H", "B"], ["H", "C"], ["H", "D"], ["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]],
+  "northern_channel": ["H", "E"],
+  "fight_music": {
+    "": {"layer": "danger_layer", "level": 0.8, "bed": 0.7},
+    "mid": {"layer": "boss_mid_loop", "level": 0.8, "bed": 0.3},
+    "guardian": {"layer": "boss_guardian_loop", "level": 0.8, "bed": 0.3},
+    "final": {"layer": "registrar_loop", "level": 1.0, "bed": 0.0}
+  },
+  "wake_m": 560
+}

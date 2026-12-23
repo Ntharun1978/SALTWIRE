@@ -1,0 +1,9 @@
+{
+"note": "The air over open water, and what every island's `air` block may hold. `fog` and `ambient` are palette colours. `density` is haze for each metre. `mist` is low fog for each metre at its foot `mist_at`, thinning over `mist_m` metres of height; `banks` is the share of it that drifts in patches and `cards` how thick the standing banks look. `clear_m` around the eye stays free. `glow` is sunlight caught in the haze, `damp` wet weather from 0 to 1, `bounce` light thrown back by the ground. `sun_power`, `sun_pitch` in degrees and `sun_warm` from 0, noon white, to 1, late gold, are the daylight; `sky_top`, `sky_mid`, `sky_low` and `sun` may name other sky colours. `cloud_gap` is how much of the land lies in sun: 0.6 half, 0.77 nearly all. `air_by_quest` changes some of these once a quest is done, in this order.",
+"sea": {
+ "air": {"density": 0.0014, "mist": 0.0030, "mist_m": 5.0, "mist_at": 0.0, "banks": 0.95, "cards": 0.34, "clear_m": 11.0, "glow": 0.36, "damp": 0.0, "bounce": 0.16, "ambient_power": 0.60, "sun_power": 2.2, "sun_warm": 0.34, "sun_pitch": -41.0, "cloud_gap": 0.73},
+ "air_by_quest": [["Q_A3", {"mist": 0.0026}], ["Q_B3", {"mist": 0.0022}], ["Q_C3", {"mist": 0.0018}], ["Q_D3", {"density": 0.0012}]],
+ "fight": {"mist": 0.30, "density": 0.80, "cards": 0.0},
+ "turned_back": {"density": 0.010, "mist": 0.020}
+}
+}

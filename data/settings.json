@@ -1,0 +1,257 @@
+[
+ {
+  "id": "setup_done",
+  "group": "hidden",
+  "label": "",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "hud_offsets",
+  "group": "hidden",
+  "label": "",
+  "default": {},
+  "kind": "dict"
+ },
+ {
+  "id": "default_difficulty",
+  "group": "hidden",
+  "label": "",
+  "default": "voyage",
+  "kind": "text"
+ },
+ {
+  "id": "text_size",
+  "group": "Display",
+  "label": "Text size",
+  "default": 1.0,
+  "kind": "range",
+  "min": 0.85,
+  "max": 1.5,
+  "step": 0.05
+ },
+ {
+  "id": "high_contrast",
+  "group": "Display",
+  "label": "High contrast text",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "subtitles",
+  "group": "Display",
+  "label": "Subtitles",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "captions",
+  "group": "Display",
+  "label": "Sound captions",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "corner_map",
+  "group": "Display",
+  "label": "Corner map",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "reduced_motion",
+  "group": "Display",
+  "label": "Reduced motion",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "camera_shake",
+  "group": "Display",
+  "label": "Camera shake",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "short_fade_travel",
+  "group": "Display",
+  "label": "Short fade when travelling",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "fps60",
+  "group": "Display",
+  "label": "60 frames per second",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "shadows",
+  "group": "Display",
+  "label": "Shadows",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "rich_detail",
+  "group": "Display",
+  "label": "Rich plants and far shadows",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "left_handed",
+  "group": "Controls",
+  "label": "Left-handed layout",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "glide_toggle",
+  "group": "Controls",
+  "label": "Tap once to glide",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "floating_stick",
+  "group": "Controls",
+  "label": "Floating stick",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "button_scale",
+  "group": "Controls",
+  "label": "Button size",
+  "default": 1.0,
+  "kind": "range",
+  "min": 0.8,
+  "max": 1.4,
+  "step": 0.05
+ },
+ {
+  "id": "button_opacity",
+  "group": "Controls",
+  "label": "Button opacity",
+  "default": 0.75,
+  "kind": "range",
+  "min": 0.3,
+  "max": 1.0,
+  "step": 0.05
+ },
+ {
+  "id": "sens_x",
+  "group": "Controls",
+  "label": "Look speed, sideways",
+  "default": 1.0,
+  "kind": "range",
+  "min": 0.3,
+  "max": 2.5,
+  "step": 0.1
+ },
+ {
+  "id": "sens_y",
+  "group": "Controls",
+  "label": "Look speed, up and down",
+  "default": 1.0,
+  "kind": "range",
+  "min": 0.3,
+  "max": 2.5,
+  "step": 0.1
+ },
+ {
+  "id": "invert_y",
+  "group": "Controls",
+  "label": "Invert up and down",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "auto_centre",
+  "group": "Controls",
+  "label": "Camera eases behind Iri",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "tap_to_cycle",
+  "group": "Controls",
+  "label": "Thread: tap to cycle, hold to connect",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "haptics",
+  "group": "Controls",
+  "label": "Vibration",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "hold_to_attack",
+  "group": "Assists",
+  "label": "Hold to attack",
+  "default": true,
+  "kind": "bool"
+ },
+ {
+  "id": "slow_combat",
+  "group": "Assists",
+  "label": "Slower combat",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "longer_tells",
+  "group": "Assists",
+  "label": "Longer warnings",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "invulnerable",
+  "group": "Assists",
+  "label": "Iri cannot be hurt",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "auto_pair",
+  "group": "Assists",
+  "label": "Return signals automatically",
+  "default": false,
+  "kind": "bool"
+ },
+ {
+  "id": "vol_music",
+  "group": "Sound",
+  "label": "Music",
+  "default": 0.7,
+  "kind": "range",
+  "min": 0,
+  "max": 1,
+  "step": 0.05
+ },
+ {
+  "id": "vol_effects",
+  "group": "Sound",
+  "label": "Effects",
+  "default": 0.9,
+  "kind": "range",
+  "min": 0,
+  "max": 1,
+  "step": 0.05
+ },
+ {
+  "id": "vol_speech",
+  "group": "Sound",
+  "label": "Voices",
+  "default": 0.9,
+  "kind": "range",
+  "min": 0,
+  "max": 1,
+  "step": 0.05
+ }
+]

@@ -1,0 +1,5 @@
+{
+  "reserved": {"vermilion": "#E23B24", "signal": "#FFD400"},
+  "min_delta_e": 20,
+  "scenery": {"quay_teal": "#11676C", "quay_sandstone": "#C9BFA8", "rainroot_leaf": "#3F9B80", "rainroot_mist": "#BDDCCE", "kiln_ash": "#4A4646", "kiln_cobalt": "#315A91", "fold_sky": "#7ABBD4", "fold_plum": "#7C5A8C", "deep_indigo": "#253960", "deep_pearl": "#D5DCDD", "bell_night": "#152F42", "bell_lantern": "#D9C8EE"}
+}

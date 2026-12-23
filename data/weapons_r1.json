@@ -1,0 +1,136 @@
+{
+ "note": "Three weapons added at the owner's request. Damage per second stays within about 5 percent, so the choice is style. at_s is seconds after the previous hit.",
+ "order": [
+  "shuttle",
+  "needles",
+  "spool"
+ ],
+ "shuttle": {
+  "sound": "tune",
+  "name": "Shuttle",
+  "about": "Balanced three-hit chain.",
+  "from": "",
+  "chain": [
+   {
+    "at_s": 0.45,
+    "damage": 10,
+    "reach": 2.4,
+    "arc": 80
+   },
+   {
+    "at_s": 0.45,
+    "damage": 12,
+    "reach": 2.4,
+    "arc": 80
+   },
+   {
+    "at_s": 0.45,
+    "damage": 18,
+    "reach": 2.4,
+    "arc": 80
+   }
+  ],
+  "dash": {
+   "at_s": 0.32,
+   "damage": 14,
+   "reach": 3.2,
+   "arc": 45,
+   "lunge": 9.0
+  },
+  "drop": {
+   "damage": 16,
+   "reach": 2.0,
+   "arc": 180
+  }
+ },
+ "needles": {
+  "sound": "strike_quick",
+  "name": "Twin Needles",
+  "about": "Fast five-hit flurry. Short reach.",
+  "from": "B_MA",
+  "chain": [
+   {
+    "at_s": 0.22,
+    "damage": 5,
+    "reach": 2.0,
+    "arc": 70
+   },
+   {
+    "at_s": 0.2,
+    "damage": 5,
+    "reach": 2.0,
+    "arc": 70
+   },
+   {
+    "at_s": 0.2,
+    "damage": 6,
+    "reach": 2.0,
+    "arc": 70
+   },
+   {
+    "at_s": 0.2,
+    "damage": 6,
+    "reach": 2.0,
+    "arc": 70
+   },
+   {
+    "at_s": 0.38,
+    "damage": 13,
+    "reach": 2.2,
+    "arc": 70
+   }
+  ],
+  "dash": {
+   "at_s": 0.2,
+   "damage": 11,
+   "reach": 2.4,
+   "arc": 60,
+   "lunge": 12.0
+  },
+  "drop": {
+   "damage": 12,
+   "reach": 1.8,
+   "arc": 180
+  }
+ },
+ "spool": {
+  "sound": "strike_heavy",
+  "name": "Great Spool",
+  "about": "Two slow, heavy swings that hit everything around.",
+  "from": "Q_00",
+  "chain": [
+   {
+    "at_s": 0.78,
+    "damage": 21,
+    "reach": 3.0,
+    "arc": 115,
+    "all": true
+   },
+   {
+    "at_s": 0.92,
+    "damage": 29,
+    "reach": 3.0,
+    "arc": 125,
+    "all": true
+   }
+  ],
+  "dash": {
+   "at_s": 0.55,
+   "damage": 18,
+   "reach": 2.8,
+   "arc": 180,
+   "all": true,
+   "lunge": 5.0
+  },
+  "drop": {
+   "damage": 20,
+   "reach": 3.0,
+   "arc": 180,
+   "all": true
+  }
+ },
+ "dash_window_s": 0.3,
+ "drop_speed": 15.0,
+ "drop_min_height": 0.7,
+ "drop_recover_s": 0.22
+}

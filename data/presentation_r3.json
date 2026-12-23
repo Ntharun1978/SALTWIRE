@@ -1,0 +1,107 @@
+{
+ "posts": {
+  "POST_C0": {
+   "name": "Fold Landing",
+   "area": "fold",
+   "dock": "DOCK",
+   "region": "C",
+   "face": "VENN",
+   "hint": "Beside the kite racks, on the north-west shore of The Fold."
+  },
+  "POST_C1": {
+   "name": "The Listening Horn",
+   "area": "fold",
+   "dock": "DOCK",
+   "region": "C",
+   "face": "HORN",
+   "hint": "On the high shelf, past the three wind organs."
+  }
+ },
+ "region_fallback": {
+  "C": "POST_C0"
+ },
+ "barks": [
+  "MC_START",
+  "MC_HALF",
+  "GC_START",
+  "GC_HALF"
+ ],
+ "extra_cues": [
+  {
+   "id": "tell_hoof",
+   "bus": "sfx",
+   "seconds": 1.4,
+   "sound": "two hoof taps and a rising breath",
+   "caption": "[Two hoof taps]"
+  },
+  {
+   "id": "tell_hoof_one",
+   "bus": "sfx",
+   "seconds": 0.6,
+   "sound": "one hoof tap and a snort",
+   "caption": "[One hoof tap]"
+  },
+  {
+   "id": "tell_shake",
+   "bus": "sfx",
+   "seconds": 2.0,
+   "sound": "rattling horns and two taps",
+   "caption": "[Horns rattle]"
+  },
+  {
+   "id": "tell_blare",
+   "bus": "sfx",
+   "seconds": 1.4,
+   "sound": "horns swelling out of tune",
+   "caption": "[Chest swells]"
+  },
+  {
+   "id": "ram_bounce",
+   "bus": "sfx",
+   "seconds": 0.6,
+   "sound": "canvas slap and twang",
+   "caption": "[Canvas stretches]"
+  },
+  {
+   "id": "tell_wave",
+   "bus": "sfx",
+   "seconds": 1.4,
+   "sound": "cloth beating faster",
+   "caption": "[Wave rises]"
+  },
+  {
+   "id": "tell_kite",
+   "bus": "sfx",
+   "seconds": 1.4,
+   "sound": "falling flutter and whistle",
+   "caption": "[Kite drops]"
+  },
+  {
+   "id": "tell_echo",
+   "bus": "sfx",
+   "seconds": 1.6,
+   "sound": "one pluck repeated by a parrot voice",
+   "caption": "[It repeats that]"
+  },
+  {
+   "id": "horn_call",
+   "bus": "sfx",
+   "seconds": 1.1,
+   "sound": "a cry through an old speaker",
+   "caption": "[A voice: help]"
+  },
+  {
+   "id": "far_reply",
+   "bus": "sfx",
+   "seconds": 2.0,
+   "sound": "two notes from very far away",
+   "caption": "[A quiet reply]"
+  }
+ ],
+ "people": {
+  "Venn": "Conductor of the hundred sails. Knits rests into a scarf.",
+  "Nim": "Kite pilot. Talks with flags, because the wind talks louder.",
+  "Hat owner": "Has her grandfather’s initials and a camera that sticks.",
+  "Nurse": "Asks for insulin, lamp oil and some peace. Counts bottles, then people, then bottles."
+ }
+}

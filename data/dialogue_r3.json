@@ -1,0 +1,510 @@
+{
+ "scenes": [
+  {
+   "id": "C1_ARRIVE",
+   "when": "first landing at The Fold",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Caption",
+     "[A hundred sails call out: help.]"
+    ],
+    [
+     "Iri",
+     "I’m here! Where are you?"
+    ],
+    [
+     "Caption",
+     "[Every sail calls again, louder.]"
+    ],
+    [
+     "Caption",
+     "[A man taps two short beats and holds his palm up. The nearest sail goes quiet.]"
+    ],
+    [
+     "Caption",
+     "[Tuck repeats the two notes.]"
+    ],
+    [
+     "Iri",
+     "That’s how the ferry whistle starts."
+    ],
+    [
+     "Venn",
+     "A call has a space at the end. That’s where somebody else gets a turn."
+    ],
+    [
+     "Iri",
+     "Who took the space?"
+    ],
+    [
+     "Venn",
+     "We did. We were so eager to help."
+    ],
+    [
+     "Venn",
+     "The speaker on the cliff never breathes in. Give it some wool to talk to."
+    ]
+   ]
+  },
+  {
+   "id": "C1_HANDS",
+   "when": "Iri talks to the dock workers",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Winder",
+     "(Two fingers, then a flat palm. The tide is fair.)"
+    ],
+    [
+     "Iri",
+     "You could just say it."
+    ],
+    [
+     "Winder",
+     "(A long look at a hundred sails.)"
+    ],
+    [
+     "Iri",
+     "(A thumb up.)"
+    ]
+   ]
+  },
+  {
+   "id": "C1_PRACTICE",
+   "when": "the practice speaker runs into wool",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "The wool swallows it."
+    ],
+    [
+     "Venn",
+     "And listen. That was a gull. I’d forgotten about gulls."
+    ]
+   ]
+  },
+  {
+   "id": "C1_SILENCE",
+   "when": "the loud speaker falls silent and the canvas door folds",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Caption",
+     "[The speaker runs out of breath. The canvas door lets go.]"
+    ],
+    [
+     "Iri",
+     "You were only stiff because it was shouting at you."
+    ],
+    [
+     "Iri",
+     "Somebody up there still keeps time. Two beats, over and over."
+    ]
+   ]
+  },
+  {
+   "id": "MC_START",
+   "when": "the Bellram stamps",
+   "needs": [
+    "Q_C1"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "Two taps. And then you’re meant to wait."
+    ]
+   ]
+  },
+  {
+   "id": "MC_HALF",
+   "when": "the Bellram kicks a screen loose",
+   "needs": [
+    "Q_C1"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "It kicked the screen loose. That floor weight could hold it."
+    ]
+   ]
+  },
+  {
+   "id": "MC_FREE",
+   "when": "Iri releases the Bellram",
+   "needs": [
+    "B_MC"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "There. You can put that bell down now."
+    ],
+    [
+     "Caption",
+     "[The bell sinks. The upper stairs come down. A soft nose finds Iri’s hand.]"
+    ],
+    [
+     "Iri",
+     "Pleased to meet you quietly."
+    ]
+   ]
+  },
+  {
+   "id": "C2_SCARF",
+   "when": "Iri talks to Venn at the organs",
+   "needs": [
+    "B_MC"
+   ],
+   "lines": [
+    [
+     "Venn",
+     "The ram was our timekeeper. We took away his rests, and he never sat down again."
+    ],
+    [
+     "Iri",
+     "Is that a scarf or a song?"
+    ],
+    [
+     "Venn",
+     "Both. A knot is a note. A loop is a breath."
+    ],
+    [
+     "Iri",
+     "Two short knots. Then a loop."
+    ],
+    [
+     "Venn",
+     "Play it as slowly as you like. The hole is the difficult part."
+    ]
+   ]
+  },
+  {
+   "id": "C2_PLAY",
+   "when": "the three organs match the scarf",
+   "needs": [
+    "B_MC"
+   ],
+   "lines": [
+    [
+     "Caption",
+     "[Short. Short. The organ stops for one breath.]"
+    ],
+    [
+     "Caption",
+     "[Tuck turns to the north. Far off, something much quieter answers.]"
+    ],
+    [
+     "Iri",
+     "That came from Bellwake."
+    ],
+    [
+     "Venn",
+     "We’ve been playing over it. All this time."
+    ],
+    [
+     "Iri",
+     "Where can I hear it better?"
+    ],
+    [
+     "Venn",
+     "The horn, up the path. Point it at the only sail with nothing to say."
+    ]
+   ]
+  },
+  {
+   "id": "C2_HORN",
+   "when": "the listening horn faces the quiet sail",
+   "needs": [
+    "B_MC"
+   ],
+   "lines": [
+    [
+     "Caption",
+     "[The horn settles. Under the choir there is one small voice.]"
+    ],
+    [
+     "Iri",
+     "There you are."
+    ],
+    [
+     "Caption",
+     "[A shadow the size of a barn crosses the sun. The choir drowns the voice again.]"
+    ],
+    [
+     "Iri",
+     "And there’s the choir."
+    ]
+   ]
+  },
+  {
+   "id": "GC_START",
+   "when": "the Chorus Ray comes down",
+   "needs": [
+    "Q_C2"
+   ],
+   "lines": [
+    [
+     "Chorus Ray",
+     "Help. Help. Help."
+    ],
+    [
+     "Iri",
+     "I heard you the first time. So did everyone."
+    ]
+   ]
+  },
+  {
+   "id": "GC_HALF",
+   "when": "the Chorus Ray drops below half",
+   "needs": [
+    "Q_C2"
+   ],
+   "lines": [
+    [
+     "Chorus Ray",
+     "Help. And again: help. And again."
+    ],
+    [
+     "Iri",
+     "Two shadows. Only one tail is moving."
+    ]
+   ]
+  },
+  {
+   "id": "GC_FREE",
+   "when": "Iri releases the Chorus Ray",
+   "needs": [
+    "B_GC"
+   ],
+   "lines": [
+    [
+     "Caption",
+     "[The Ray folds its wings. Fifty kites remember that they are fifty kites.]"
+    ],
+    [
+     "Iri",
+     "Go on. Tell us about the weather instead."
+    ]
+   ]
+  },
+  {
+   "id": "C3_SAIL",
+   "when": "Venn reaches the stage",
+   "needs": [
+    "B_GC"
+   ],
+   "lines": [
+    [
+     "Venn",
+     "It left you a piece of its wing. That’s sailcloth. It likes to stay up."
+    ],
+    [
+     "Iri",
+     "What do I do with it?"
+    ],
+    [
+     "Venn",
+     "Step off something. Hold on. Trust the rest."
+    ],
+    [
+     "Venn",
+     "There’s a speaker still running on the stage. Just the one. I didn’t want to listen alone."
+    ]
+   ]
+  },
+  {
+   "id": "C3_VOICE",
+   "when": "Iri listens to the last speaker",
+   "needs": [
+    "B_GC"
+   ],
+   "lines": [
+    [
+     "Caption",
+     "[One voice, with nothing on top of it.]"
+    ],
+    [
+     "Nurse",
+     "We have fresh water. Send insulin and lamp oil. Please stop the empty ferries."
+    ],
+    [
+     "Venn",
+     "That isn’t the call we were answering."
+    ],
+    [
+     "Iri",
+     "Something kept sending the first one. It was louder than every update."
+    ],
+    [
+     "Venn",
+     "So they told us what they needed. And we sang help back at them."
+    ],
+    [
+     "Caption",
+     "[Two short notes, very faint. Then a gap, just wide enough for a word.]"
+    ],
+    [
+     "Iri",
+     "That’s Teo. He’s getting messages out through the gaps."
+    ],
+    [
+     "Venn",
+     "What do we play for them?"
+    ],
+    [
+     "Iri",
+     "Nothing for a moment. I want to know if there’s more."
+    ]
+   ]
+  },
+  {
+   "id": "C3_AFTER",
+   "when": "Iri talks to Venn at the weather station",
+   "needs": [
+    "Q_C3"
+   ],
+   "lines": [
+    [
+     "Venn",
+     "Fifty weather vanes and not one opinion. We’re a weather station now."
+    ],
+    [
+     "Iri",
+     "What’s the forecast?"
+    ],
+    [
+     "Venn",
+     "Pauses. Some of them long."
+    ]
+   ]
+  },
+  {
+   "id": "SC1_START",
+   "when": "Iri talks to Nim",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Nim",
+     "If that was the warning bell, I can’t hear it. Too much wind."
+    ],
+    [
+     "Iri",
+     "There’s a boat out there."
+    ],
+    [
+     "Nim",
+     "Then we wave. Square flag up here, and two arms along the shore, pointed at the striped lane."
+    ],
+    [
+     "Nim",
+     "Point them into the wind. With the wind, an arm just flaps."
+    ]
+   ]
+  },
+  {
+   "id": "SC1_FLAG",
+   "when": "the square flag goes up",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Nim",
+     "They’ve seen us! Two more masts. Look for the striped buoys."
+    ]
+   ]
+  },
+  {
+   "id": "SC1_END",
+   "when": "the boat follows the signals home",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Nim",
+     "It works with the wind against me."
+    ],
+    [
+     "Iri",
+     "You were never waiting for the bell."
+    ],
+    [
+     "Nim",
+     "I was waiting for two more arms. If your post ever needs a pilot, wave something square."
+    ]
+   ]
+  },
+  {
+   "id": "SC2_START",
+   "when": "Iri talks to the hat’s owner",
+   "needs": [
+    "B_MC"
+   ],
+   "lines": [
+    [
+     "Hat owner",
+     "The wind took my hat in spring. Now that kite is wearing one."
+    ],
+    [
+     "Iri",
+     "Is it yours?"
+    ],
+    [
+     "Hat owner",
+     "From down here? It could be anybody’s. Bring it in and we’ll see."
+    ]
+   ]
+  },
+  {
+   "id": "SC2_HAT",
+   "when": "Iri takes the hat from the kite",
+   "needs": [
+    "B_MC"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "There are letters inside the band. Very careful stitches."
+    ]
+   ]
+  },
+  {
+   "id": "SC2_END",
+   "when": "Iri brings the hat back",
+   "needs": [
+    "B_MC"
+   ],
+   "lines": [
+    [
+     "Hat owner",
+     "That’s not mine. Those are my grandfather’s initials."
+    ],
+    [
+     "Hat owner",
+     "Put it on. No, further back. I need a photograph of this."
+    ],
+    [
+     "Iri",
+     "Don’t you want to keep it?"
+    ],
+    [
+     "Hat owner",
+     "He’d have wanted it to see more than one hill."
+    ]
+   ]
+  }
+ ]
+}

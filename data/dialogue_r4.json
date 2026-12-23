@@ -1,0 +1,518 @@
+{
+ "scenes": [
+  {
+   "id": "D1_ARRIVE",
+   "when": "first landing at Lantern Deep",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "That lighthouse is pointing the wrong way."
+    ],
+    [
+     "Iri",
+     "Unless whoever it’s for lives downstairs."
+    ]
+   ]
+  },
+  {
+   "id": "D1_SIGN",
+   "when": "Iri answers the practice lamp",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "Open hand, yes. Bar across, not yet."
+    ],
+    [
+     "Iri",
+     "I’ve known people with worse manners than this lamp."
+    ]
+   ]
+  },
+  {
+   "id": "D1_BAR",
+   "when": "the barred shutter answers the first knock",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "There’s a bar across it."
+    ],
+    [
+     "Iri",
+     "All right. I can stand here."
+    ]
+   ]
+  },
+  {
+   "id": "D1_RUSHED",
+   "when": "Iri uses Thread while the bar is up",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Una",
+     "The bar is still up, dear."
+    ],
+    [
+     "Iri",
+     "Sorry. Habit."
+    ]
+   ]
+  },
+  {
+   "id": "D1_GATE",
+   "when": "Una opens the night gate",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Una",
+     "You waited. I know one other person who does, and he has your eyebrows."
+    ],
+    [
+     "Una",
+     "A door can be closed with someone perfectly alive behind it."
+    ],
+    [
+     "Iri",
+     "You know my brother."
+    ],
+    [
+     "Una",
+     "I know his knock."
+    ],
+    [
+     "Una",
+     "The high way has lights. The low way has tides. Neither of them minds you."
+    ]
+   ]
+  },
+  {
+   "id": "D1_ROOMS",
+   "when": "Iri sees the first window pool",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "There’s a kitchen down there. Somebody’s soup is still warm."
+    ],
+    [
+     "Iri",
+     "And now the light’s gone out."
+    ]
+   ]
+  },
+  {
+   "id": "D1_TIDE",
+   "when": "the tide sets Iri down for the first time",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "It put me down next to the ladder."
+    ],
+    [
+     "Una",
+     "It’s been told about visitors."
+    ]
+   ]
+  },
+  {
+   "id": "D1_PALMS",
+   "when": "Iri enters the palm hall",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Una",
+     "Two of these rooms have asked for a light. One hasn’t."
+    ],
+    [
+     "Iri",
+     "And the one with the bar?"
+    ],
+    [
+     "Una",
+     "Is having a quiet evening. Match the other two."
+    ]
+   ]
+  },
+  {
+   "id": "D1_BOUNCE",
+   "when": "a link meets the wrong shutter",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Una",
+     "Not that one. No harm done. Shutters are used to it."
+    ]
+   ]
+  },
+  {
+   "id": "D1_OPEN",
+   "when": "the barred room opens its side passage",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Neighbour",
+     "You left mine alone."
+    ],
+    [
+     "Iri",
+     "You had the bar up."
+    ],
+    [
+     "Neighbour",
+     "Most people take that as a challenge."
+    ],
+    [
+     "Neighbour",
+     "There’s a side door. Mind the eel. It’s had a long week."
+    ]
+   ]
+  },
+  {
+   "id": "MD_START",
+   "when": "the Eel mistakes the spool for a lockpick",
+   "needs": [
+    "Q_D1"
+   ],
+   "lines": [
+    [
+     "Una",
+     "It thinks your spool is for breaking in."
+    ],
+    [
+     "Iri",
+     "So does my landlady."
+    ]
+   ]
+  },
+  {
+   "id": "MD_HALF",
+   "when": "the Eel locks one platform",
+   "needs": [
+    "Q_D1"
+   ],
+   "lines": [
+    [
+     "Una",
+     "Knock. Then wait for the hand."
+    ]
+   ]
+  },
+  {
+   "id": "MD_FREE",
+   "when": "Iri releases the Eel",
+   "needs": [
+    "B_MD"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "There. You were never the lock. Somebody just left you shut."
+    ],
+    [
+     "Una",
+     "It used to play in the evenings. We’d leave the windows open."
+    ]
+   ]
+  },
+  {
+   "id": "D2_WALL",
+   "when": "Iri steps out at the wall of switches",
+   "needs": [
+    "B_MD"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "That’s a lot of switches."
+    ],
+    [
+     "Una",
+     "One to a room. Each handle fits one hand."
+    ],
+    [
+     "Iri",
+     "There’s a counter up there."
+    ],
+    [
+     "Una",
+     "Salted over. I’ve never liked to scrape it."
+    ]
+   ]
+  },
+  {
+   "id": "D2_LENS",
+   "when": "Una hands over the lens",
+   "needs": [
+    "B_MD"
+   ],
+   "lines": [
+    [
+     "Una",
+     "Take this. It’s for reading worn ink. I only ever use it for recipes."
+    ],
+    [
+     "Iri",
+     "What’s past the gate?"
+    ],
+    [
+     "Una",
+     "The lamp that used to watch the sea. Something turned it round. It hasn’t blinked since."
+    ],
+    [
+     "Una",
+     "Stay behind the screens. When someone gives you an open hand, give the light back."
+    ]
+   ]
+  },
+  {
+   "id": "GD_START",
+   "when": "the Inward Light wakes",
+   "needs": [
+    "Q_D2"
+   ],
+   "lines": [
+    [
+     "Inward Light",
+     "Room. Room. Room. Who is in this room?"
+    ],
+    [
+     "Iri",
+     "You could try knocking."
+    ]
+   ]
+  },
+  {
+   "id": "GD_HALF",
+   "when": "the Inward Light drops below half",
+   "needs": [
+    "Q_D2"
+   ],
+   "lines": [
+    [
+     "Inward Light",
+     "A closed door is an unanswered question."
+    ],
+    [
+     "Iri",
+     "It’s an answer. It’s just a short one."
+    ]
+   ]
+  },
+  {
+   "id": "GD_FREE",
+   "when": "Iri releases the Inward Light",
+   "needs": [
+    "B_GD"
+   ],
+   "lines": [
+    [
+     "Inward Light",
+     "It is very dark out there."
+    ],
+    [
+     "Iri",
+     "That’s where the boats are."
+    ],
+    [
+     "Inward Light",
+     "Oh. Then I am facing the wrong way."
+    ]
+   ]
+  },
+  {
+   "id": "D3_REGISTER",
+   "when": "Iri finds the register under the last switch",
+   "needs": [
+    "B_GD"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "There’s a book under the last one. Crusted shut."
+    ],
+    [
+     "Una",
+     "Sealed, more like. That’s a town seal."
+    ],
+    [
+     "Iri",
+     "Tuck, give me a rubbing of that. We’re not opening it."
+    ],
+    [
+     "Una",
+     "No?"
+    ],
+    [
+     "Iri",
+     "It hasn’t asked us in."
+    ]
+   ]
+  },
+  {
+   "id": "D3_HOME",
+   "when": "the light turns to the sea",
+   "needs": [
+    "B_GD"
+   ],
+   "lines": [
+    [
+     "Una",
+     "The windows have shutters on our side now. I had them turned round while you were busy."
+    ],
+    [
+     "Iri",
+     "And if someone wants a visitor?"
+    ],
+    [
+     "Una",
+     "Then they’ll show you a hand. Go on. There’s a boat out there that can see where it’s going."
+    ]
+   ]
+  },
+  {
+   "id": "SD1_START",
+   "when": "Iri talks to Omi",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Omi",
+     "If I light the lamp, the whole reef gets a look at my washing."
+    ],
+    [
+     "Omi",
+     "If I don’t, I can’t call anyone. I fell off the stool on Tuesday."
+    ],
+    [
+     "Iri",
+     "So you want a smaller light."
+    ],
+    [
+     "Omi",
+     "There’s an old shutter by the dock ladder. Nobody’s using it."
+    ]
+   ]
+  },
+  {
+   "id": "SD1_FIT",
+   "when": "the old shutter is fitted to Omi’s window",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "It fits. Now turn the slat, once each way."
+    ],
+    [
+     "Omi",
+     "Closed first. I like to know that part works."
+    ]
+   ]
+  },
+  {
+   "id": "SD1_END",
+   "when": "both shutter states are tested",
+   "needs": [
+    "Q_00"
+   ],
+   "lines": [
+    [
+     "Omi",
+     "Now I can call Una without telling the whole reef I’m awake."
+    ],
+    [
+     "Iri",
+     "She’s flashing back."
+    ],
+    [
+     "Omi",
+     "She says go to bed. She’s right."
+    ],
+    [
+     "Omi",
+     "Take my old lantern for the boat. And if you need someone to carry a light, knock first."
+    ]
+   ]
+  },
+  {
+   "id": "SD2_START",
+   "when": "Iri reads the note by the boat pool",
+   "needs": [
+    "B_MD"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "“Gone out. Three boats, three flags. Light the lamps in the order they ask. Back with tea. — Una”"
+    ],
+    [
+     "Iri",
+     "She’s left me in charge of the navy."
+    ]
+   ]
+  },
+  {
+   "id": "SD2_LOOP",
+   "when": "a model boat loops back",
+   "needs": [
+    "B_MD"
+   ],
+   "lines": [
+    [
+     "Iri",
+     "Round you go again. Nobody saw."
+    ]
+   ]
+  },
+  {
+   "id": "SD2_END",
+   "when": "all three boats are home",
+   "needs": [
+    "B_MD"
+   ],
+   "lines": [
+    [
+     "Una",
+     "I’d forgotten how close the beach was."
+    ],
+    [
+     "Iri",
+     "You’ve got sand on your shoes."
+    ],
+    [
+     "Una",
+     "I know. I’m keeping it."
+    ],
+    [
+     "Una",
+     "Tea. And a warm lamp for your skiff. It’s for coming home by, not for looking at people."
+    ]
+   ]
+  }
+ ]
+}

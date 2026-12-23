@@ -1,0 +1,8 @@
+{
+  "nipper": {"name": "Nipper", "health": 30, "regions": ["H", "A"], "release": 1, "attack": "lunge", "tell_s": 0.9, "damage": "light", "tells": ["three clicks", "dashed lane"], "answer": "sidestep, hit the back"},
+  "knot": {"name": "Knot", "health": 55, "regions": ["A", "D"], "release": 1, "attack": "snare", "tell_s": 1.0, "damage": "field", "tells": ["rising spiral", "patterned grate"], "answer": "move out or strike the loop"},
+  "misprint": {"name": "Misprint", "health": 40, "regions": ["B"], "release": 2, "attack": "pounce", "tell_s": 1.0, "damage": "light", "tells": ["shadow peels away", "crouch"], "answer": "dodge toward the empty sheet"},
+  "drummer": {"name": "Drummer", "health": 45, "regions": ["B", "C"], "release": 2, "attack": "ring", "tell_s": 1.2, "damage": "heavy", "tells": ["raised mallets", "ground ring"], "answer": "jump or dodge the ring"},
+  "repeater": {"name": "Repeater", "health": 50, "regions": ["C"], "release": 2, "attack": "echo", "tell_s": 1.6, "damage": "light", "tells": ["double outline", "taut ground tie"], "answer": "cut the ground tie"},
+  "scanner": {"name": "Scanner", "health": 35, "regions": ["D"], "release": 2, "attack": "cone", "tell_s": 1.4, "damage": "field", "tells": ["striped cone", "glass ray"], "answer": "cover, or return a pulse for a 4 s opening"}
+}

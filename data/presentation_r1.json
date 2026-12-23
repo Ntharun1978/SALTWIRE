@@ -1,0 +1,78 @@
+{
+ "barks": [
+  "MA_START",
+  "GA_START",
+  "GA_HALF"
+ ],
+ "extra_cues": [
+  {"id": "strike_heavy", "bus": "sfx", "seconds": 0.45, "sound": "big wooden spool thud", "caption": ""},
+  {"id": "strike_quick", "bus": "sfx", "seconds": 0.14, "sound": "needle flick", "caption": ""},
+  {"id": "swap", "bus": "sfx", "seconds": 0.35, "sound": "brass click and ratchet", "caption": ""}
+ ],
+ "posts": {
+  "POST_H0": {
+   "name": "Spindle Quay",
+   "area": "quay",
+   "dock": "DOCK",
+   "region": "H",
+   "face": "CANAL_RING_E",
+   "hint": "The brass wheel at the heart of the port."
+  },
+  "POST_A0": {
+   "name": "Rainroot Landing",
+   "area": "rainroot",
+   "dock": "DOCK",
+   "region": "A",
+   "face": "FISH_ROOT",
+   "hint": "By Lio’s pier, on the south-east shore of Rainroot."
+  },
+  "POST_A1": {
+   "name": "Upper Cistern",
+   "area": "rainroot",
+   "dock": "DOCK",
+   "region": "A",
+   "face": "GA_ARENA",
+   "hint": "Above the rain lift, past the hanging orchard."
+  }
+ },
+ "region_fallback": {
+  "H": "POST_H0",
+  "A": "POST_A0"
+ },
+ "landmarks": {
+  "B": {
+   "name": "Kiln Sound",
+   "at": [
+    490,
+    600
+   ],
+   "rumour": "A glass ribbon curls out of a furnace. Sailors say one breakfast there never ends."
+  },
+  "C": {
+   "name": "The Fold",
+   "at": [
+    710,
+    -350
+   ],
+   "rumour": "A hundred sails hang still in the wind. Somebody is calling from all of them."
+  },
+  "D": {
+   "name": "Lantern Deep",
+   "at": [
+    -520,
+    -590
+   ],
+   "rumour": "A lighthouse shines down into the water. The keeper opens doors only when asked."
+  }
+ },
+ "people": {
+  "Sela": "Postmaster of Spindle Quay. Keeps two mugs on her desk.",
+  "Teo": "Iri’s younger brother. A boatbuilder from Bellwake.",
+  "Fish seller": "Sells mackerel on the far bank. First across the first bridge.",
+  "Lio": "Ferryman at Rainroot. Trying to take his daughter home.",
+  "Daughter": "Lio’s daughter. Remembers the way in her sleep.",
+  "Clerk": "The Root Clerk. Kept every name in Rainroot on one hook.",
+  "Jaya": "Lio’s apprentice. Has two boards and one name.",
+  "Gardener": "Grows flowers that open only on ferry days."
+ }
+}

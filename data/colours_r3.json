@@ -1,0 +1,25 @@
+{
+ "scenery": {
+  "fold_cream": "#F3EBDD",
+  "fold_paper": "#DAD3CC",
+  "fold_sky": "#5AB2D4",
+  "fold_sky_deep": "#4A8FB0",
+  "fold_sky_pale": "#B9DCE6",
+  "fold_plum": "#76488C",
+  "fold_plum_deep": "#533E68",
+  "fold_plum_pale": "#B49AC3",
+  "fold_mint": "#B0BB99",
+  "fold_turf": "#1C3118",
+  "fold_turf_sun": "#A2C29D",
+  "fold_turf_deep": "#172F12",
+  "fold_path": "#C7B497",
+  "fold_path_edge": "#A1938A",
+  "fold_rose": "#C47799",
+  "fold_wool": "#CFC3AB",
+  "fold_wool_dark": "#8A8590",
+  "fold_canvas": "#E4DCCB",
+  "fold_horn": "#8E7A9E",
+  "fold_horn_in": "#3A2E4A",
+  "fold_hoof": "#3C3444"
+ }
+}
