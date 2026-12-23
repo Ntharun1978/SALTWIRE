@@ -35,7 +35,7 @@ vec3 eye_paint(vec2 q, vec3 iris) {
 	float r = length(q);
 	float turn = atan(q.y, q.x) * 0.318;
 	float fibre = texture(grain, vec3(turn * 1.5, r * 0.12, 6.0)).b;
-	vec3 c = mix(vec3(dot(iris, vec3(0.4))), iris, 0.8) * (0.08 + 0.42 * fibre) * mix(1.5, 0.85, smoothstep(0.40, 0.95, r)) * (1.0 - 0.45 * q.y);
+	vec3 c = mix(vec3(dot(iris, vec3(0.4))), iris, 0.8) * (0.07 + 0.34 * fibre) * mix(1.5, 0.85, smoothstep(0.40, 0.95, r)) * (1.0 - 0.45 * q.y);
 	c *= 1.0 - 0.88 * smoothstep(0.76, 1.0, r);
 	c = mix(vec3(0.004), c, smoothstep(0.33, 0.42, r));
 	vec3 white = mix(vec3(0.36, 0.33, 0.31), vec3(0.29, 0.14, 0.12), smoothstep(1.4, 2.3, abs(q.x)) * 0.7);
@@ -68,7 +68,7 @@ void fragment() {
 			float tone = 0.60 + 0.50 * g.b;
 			// The game's colour grade adds saturation, which would turn skin orange.
 			paint = mix(vec3(dot(paint, vec3(0.3, 0.5, 0.2))), paint, 0.74);
-			vec3 red = paint * vec3(0.94, 0.60, 0.62) + vec3(0.016, 0.002, 0.003);
+			vec3 red = paint * vec3(0.88, 0.55, 0.58) + vec3(0.016, 0.002, 0.003);
 			paint = mix(paint * vec3(0.98, 1.02, 1.0), red, blood) * tone;
 			rough = mix(0.70, 0.42, gloss) + (g.a - 0.5) * 0.22;
 			f0 = vec3(0.024);

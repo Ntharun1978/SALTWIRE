@@ -16,8 +16,9 @@ def space(d):
     return np.concatenate([d['p'] * 1000.0, d['n'] * NORMAL, d['uv'] * ATLAS, d['uv2'] * GRAIN, d['ao'][:, None] * SHADE, d['info'][:, 2:3] * CUT, pull * WEIGHT], 1).astype(np.float64)
 
 
-def lighten(d, tris, goals):
-    """Returns one index list per goal, each made out of the one before it."""
+def lighten(d, tris, goals, seams=False):
+    """Returns one index list per goal, each made out of the one before it. With `seams` points that share a place all stay,
+    so that sheets which part in motion, such as lips, meet without a gap."""
     x = space(d)
     n, m = x.shape
     tris = [tuple(int(k) for k in t) for t in tris]
@@ -72,6 +73,10 @@ def lighten(d, tris, goals):
             np.add.at(A, u, (np.eye(m)[None] - w[:, :, None] * w[:, None]) * weight[:, None, None])
             np.add.at(b, u, (w * pa[:, None] - x[u]) * weight[:, None])
             np.add.at(c, u, ((x[u] ** 2).sum(1) - pa ** 2) * weight)
+    stay = np.zeros(n, bool)
+    if seams:
+        _, same, many = np.unique(np.round(P * 20).astype(np.int64), axis=0, return_inverse=True, return_counts=True)
+        stay = many[same.reshape(-1)] > 1
     alive = np.ones(len(one), bool)
     stamp = np.zeros(n, int)
     heap = []
@@ -84,6 +89,8 @@ def lighten(d, tris, goals):
         return s
 
     def best(u):
+        if stay[u]:
+            return
         s = others(u)
         if rim[u]:
             count = {}

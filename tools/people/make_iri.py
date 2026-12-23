@@ -14,7 +14,7 @@ from shapes import put, lathe, slab, tube, spline, turn_to, one
 from strands import unit
 import iri_hair
 
-IRI = dict(curve=0.82, girth=0.93, belly=0.0, broad=1.0)
+IRI = dict(curve=1.0, girth=0.86, belly=0.0, broad=1.0)
 even = folk.even
 TOP_Y = [1312, 1296, 1280, 1266, 1254, 1243, 1232, 1218, 1202, 1186, 1170, 1155, 1140, 1124, 1106, 1086, 1066, 1046, 1028, 1012, 998, 984, 968, 950]
 SLEEVE_T = [-46, -30, -14, 2, 18, 36, 56, 78, 100, 120, 138, 154, 168, 180, 189, 196, 201, 206]
