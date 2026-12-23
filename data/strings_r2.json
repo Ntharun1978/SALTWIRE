@@ -36,7 +36,7 @@
  "sb2_goal_2": "Fit the lens above the nursery door.",
  "step_pull": "Pull",
  "step_place": "Place",
- "step_hold": "Hold up",
+ "step_hold_up": "Hold up",
  "bowl_copy": "The crack is gold, straight and even. So is the crack in the next one.",
  "bowl_real": "The crack wanders. Whoever mended it ran out of gold near the rim.",
  "bowl_wrong": "The window stays empty. That crack was stamped on.",
@@ -51,5 +51,5 @@
  "shade_up": "The shade holds. The tiles below are cooling.",
  "gallery_open": "The gallery shutter rolls up. It is long, dark and cool.",
  "window_words": "DON’T SEND TWICE.",
- "practice_done": "Steam on the pane. Somebody drew an arrow towards the workshop."
+ "kiln_practice_done": "Steam on the pane. Somebody drew an arrow towards the workshop."
 }

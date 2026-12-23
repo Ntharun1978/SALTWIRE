@@ -60,6 +60,9 @@ func _ready() -> void:
 	var buoy: PulseSource = PulseSource.make(_region.rings["BUOY_RING"], _region.rings["BELL_RING"], func() -> bool: return step() == BUOY)
 	buoy.returned.connect(_ring_bell)
 	_region.add_child(buoy)
+	Events.scene_started.connect(func(id: String) -> void:
+		if id == "Q00_VOICE":
+			world.tuck.wake(at("WALL_MAP") + Vector3(0.3, 1.2, 0.8)))
 	Events.scene_finished.connect(_on_scene)
 	Events.post_stamped.connect(_on_stamp)
 	if QuestBook.is_done("Q_00") or step() > CANAL:
@@ -165,6 +168,7 @@ func _physics_process(delta: float) -> void:
 	if _roll >= 0.0:
 		_run_wheel(delta)
 	var p: Player = world.player
+	_lead_the_way(p)
 	match step():
 		CANAL:
 			if Geo.flat_distance(p.global_position, at("CANAL_RING_E")) < 6.5:
@@ -177,6 +181,15 @@ func _physics_process(delta: float) -> void:
 				Dialogue.request("Q00_NIPPER")
 			if _nipper != null and (not is_instance_valid(_nipper) or _nipper.is_released()):
 				Dialogue.request("Q00_PULSE")
+
+
+func _lead_the_way(p: Player) -> void:
+	## From the envelope to the post Tuck flies ahead, because the letter says to follow the bird.
+	if step() < CANAL or step() > STAMP:
+		return
+	if not world.tuck.awake:
+		world.tuck.wake(p.global_position + Vector3(0, 2.4, 0))
+	world.tuck.point_at(goal())
 
 
 func _run_wheel(delta: float) -> void:
@@ -232,11 +245,13 @@ func _ring_bell() -> void:
 	for a: float in [0.5, -0.42, 0.3, -0.2, 0.1, 0.0]:
 		t.tween_property(_bell, "rotation:z", a, 0.28).set_trans(Tween.TRANS_SINE)
 	_set_step(STAMP)
+	Dialogue.request("Q00_NOTES")
 
 
 func _on_stamp(id: String) -> void:
 	if id == "POST_H0" and step() == STAMP:
 		QuestBook.complete("Q_00")
+		world.tuck.point_at(null)
 		Dialogue.request("Q00_SEND")
 
 

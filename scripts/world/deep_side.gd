@@ -90,7 +90,7 @@ func _make_omi() -> void:
 	_reply = answer.node(Art.own("lampglass"), false)
 	region.add_child(_reply)
 	_reply.global_position = at("KEEPER_BOOTH") + Geo.to_world(-1.5, 1.5, 2.1)
-	var fit: Interactable = Interactable.make("step_place", 2.6, _fit, func() -> bool: return flag("sd1_shutter") and not flag("sd1_fitted"))
+	var fit: Interactable = Interactable.make("step_fit", 2.6, _fit, func() -> bool: return flag("sd1_shutter") and not flag("sd1_fitted"))
 	var turn: Interactable = Interactable.make("step_turn", 2.6, _turn_slat, func() -> bool: return flag("sd1_fitted"))
 	for i: Interactable in [fit, turn]:
 		i.priority = 1
@@ -192,7 +192,7 @@ func _on_linked(from: String, _to: String, kind: String) -> void:
 	if not flag("d1_practice"):
 		QuestBook.set_puzzle("d1_practice", true)
 		Dialogue.request("D1_SIGN")
-	Events.toast.emit(Data.text("practice_done"))
+	Events.toast.emit(Data.text("lamp_practice_done"))
 
 
 # The shade cave
