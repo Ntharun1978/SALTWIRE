@@ -59,7 +59,7 @@
   "wave_e": "#0D2F40",
   "wire": "#14303C"
  },
- "scenery": {"canopy": "#102D0C", "canopy_deep": "#21453A", "canopy_sun": "#96B193", "frond": "#80AA8F", "moss_deep": "#242F16", "sail_name": "#4FA08A", "sail_memory": "#6E8FC9", "sail_voice": "#8E6FA3", "sail_choice": "#E6DDC4", "glass_cup": "#7FA9C4", 
+ "scenery": {"canopy": "#102D0C", "canopy_deep": "#112F17", "canopy_sun": "#96B193", "frond": "#80AA8F", "moss_deep": "#242F16", "sail_name": "#4FA08A", "sail_memory": "#6E8FC9", "sail_voice": "#8E6FA3", "sail_choice": "#E6DDC4", "glass_cup": "#7FA9C4", 
   "teal": "#11676C",
   "stone": "#B8AC96",
   "stone_dark": "#7B7975",

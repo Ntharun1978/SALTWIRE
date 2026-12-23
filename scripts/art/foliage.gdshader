@@ -46,6 +46,9 @@ void fragment() {
 	AO = sky_open(dot(NORMAL, up));
 	AO_LIGHT_AFFECT = 0.0;
 	EMISSION = ALBEDO * thrown_back(dot(NORMAL, up)) * 0.7;
+	if (solid_part < 0.5 && tint.r < tint.g) { // Daylight soaks through a green crown from every side, so its shade is never black.
+		EMISSION += vec3(0.0105, 0.0190, 0.0045) * AO * (0.4 + 1.2 * ALPHA);
+	}
 	ROUGHNESS = 1.0;
 	FOG = haze;
 }
