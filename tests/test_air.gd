@@ -123,6 +123,7 @@ func test_the_festival_evening_keeps_its_own_sky() -> String:
 	var day: Color = sky.dome.material_override.get_shader_parameter("top")
 	var evening: EveningSky = EveningSky.new(sky)
 	evening.set_evening(1.0)
+	sky._painted.clear()  # As when the air is still changing while the ending begins.
 	await bot.frames(30)
 	for part: MeshInstance3D in [sky.dome, sky.sea]:
 		for key: String in ["top", "middle_air", "low", "sun"]:
