@@ -13,7 +13,7 @@ var _top: Control
 var _area: String = ""
 var _map: Dictionary = {}
 var _last: Array = []
-var _placed_for: Array = []
+var _placed_for: int = 0
 var _reach: float = 62.0
 
 
@@ -56,8 +56,9 @@ func refresh(delta: float, layout: Dictionary, words: Rect2) -> void:
 # Where it sits
 
 func _settle(layout: Dictionary) -> void:
-	var key: Array = [App.safe_rect(), get_viewport_rect().size, layout]
-	if str(key) == str(_placed_for):
+	# The controls live in one dictionary that is filled anew, so only its contents can tell a change.
+	var key: int = [App.safe_rect(), get_viewport_rect().size, layout].hash()
+	if key == _placed_for:
 		return
 	_placed_for = key
 	var spot: Vector3 = find_room(App.safe_rect(), layout)

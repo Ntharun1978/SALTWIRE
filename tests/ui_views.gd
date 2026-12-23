@@ -347,7 +347,7 @@ func hud_way() -> void:
 	QuestBook.track("Q_A1")
 	await _wait_way()
 	var p: Player = App.world.player
-	p.camera.yaw = Geo.yaw_to(p.global_position, App.world.nav.aim())
+	p.camera.yaw = Geo.yaw_to(p.global_position, App.world.nav.aim()) + 0.4
 	App.world.nav.show_way()
 	for i: int in 45:
 		await get_tree().physics_frame
@@ -359,7 +359,7 @@ func hud_way_isle() -> void:
 	QuestBook.track("B_MA")
 	await _wait_way()
 	var p: Player = App.world.player
-	p.camera.yaw = Geo.yaw_to(p.global_position, App.world.nav.aim())
+	p.camera.yaw = Geo.yaw_to(p.global_position, App.world.nav.aim()) + 0.4
 	App.world.nav.show_way()
 	for i: int in 45:
 		await get_tree().physics_frame

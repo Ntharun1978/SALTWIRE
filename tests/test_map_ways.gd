@@ -59,3 +59,30 @@ func test_the_way_from_the_square_to_each_island() -> String:
 		if why != "":
 			bad.append(why)
 	return " | ".join(bad)
+
+
+func test_the_samples_match_the_ground() -> String:
+	## Fails when an island was rebuilt and tools/bake_ways.sh was not run again.
+	bot.regions = []
+	bot.up_to = 5
+	await bot.start("ways", ["Q_00"], Data.point("quay", "SPAWN"))
+	App.world.player.process_mode = Node.PROCESS_MODE_DISABLED
+	var bad: PackedStringArray = []
+	for id: String in App.world.regions:
+		var area: String = Data.area_of(id)
+		var m: WayMap = load("res://data/ways_%s.res" % area)
+		App.world.player.global_position = Data.point(area, "DOCK") + Vector3.UP * 0.2
+		await bot.frames(6)
+		var space: PhysicsDirectSpaceState3D = bot.get_viewport().world_3d.direct_space_state
+		var off: int = 0
+		var tried: int = 0
+		for n: int in range(0, m.spots.size(), 23):
+			var p: Vector3 = m.spots[n]
+			tried += 1
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.0, p + Vector3.DOWN * 1.5, 1))
+			off += int(hit.is_empty() or absf(hit["position"].y - p.y) > 0.9)
+		if off > tried * 0.03:
+			bad.append("%s: %d of %d samples lie off the ground" % [area, off, tried])
+	App.world.player.process_mode = Node.PROCESS_MODE_INHERIT
+	bot.stop()
+	return " | ".join(bad)

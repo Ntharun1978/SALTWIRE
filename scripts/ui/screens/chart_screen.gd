@@ -82,7 +82,8 @@ func _build_map() -> Control:
 
 
 func _fold(away: bool) -> void:
-	var had: bool = _scroll.is_ancestor_of(get_viewport().gui_get_focus_owner()) if get_viewport().gui_get_focus_owner() != null else false
+	var on: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var had: bool = on != null and _scroll.is_ancestor_of(on)
 	_folded = away
 	_scroll.visible = not away
 	_unfold.visible = away
