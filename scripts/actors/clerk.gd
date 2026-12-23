@@ -119,8 +119,7 @@ func entered(next: State) -> void:
 			shift = 0
 			symbol = 0
 			global_position = arena_centre
-			for i: int in 4:
-				model.feet[i] = ClerkModel.rest_foot(i)
+			model.plant()
 			for i: int in 3:
 				drains[i].global_position = drain_point(i, 0.0)
 		State.INTRO: Dialogue.request("GA_START")
@@ -349,25 +348,20 @@ func _point_tuck(at: Variant) -> void:
 
 func _run_pose(delta: float) -> void:
 	for i: int in 4:
-		var goal: Vector3 = ClerkModel.rest_foot(i)
-		var rate: float = 6.0
 		if state == State.ACT and _move == "step":
-			# Alternate diagonal pairs lift and plant while the body moves.
+			# Alternate diagonal pairs lift and plant while the body moves. No two feet land on the same moment.
 			var t: float = clampf(time / float(tune["step_s"]), 0.0, 1.0)
-			var mine: float = clampf(t * 2.0 - (0.0 if i % 2 == 0 else 1.0), 0.0, 1.0)
-			goal = to_local(_from + ClerkModel.rest_foot(i)).lerp(to_local(_to + ClerkModel.rest_foot(i)), mine) + Vector3.UP * sin(mine * PI) * 1.2
-			rate = 30.0
+			model.carry(i, _to + ClerkModel.rest_foot(i), clampf(t * 2.2 - (0.0 if i % 2 == 0 else 1.0) - 0.08 * float(i > 1), 0.0, 1.0))
 		elif i == _foot and not _spots.is_empty() and _move in ["stamp", "stamp_jet", "double"]:
 			var spot: Vector3 = to_local(_spots.back())
 			if state == State.TELL or (_spots.size() > 1 and time < float(tune["stamp_act_s"]) + tell_for("double_stamp")):
-				goal = spot.limit_length(6.0) + Vector3.UP * 3.2
-				rate = 5.0
+				model.raise(i, to_global(spot.limit_length(6.0) + Vector3.UP * 3.2), delta)
 			else:
-				goal = spot.limit_length(7.0)
-				rate = 34.0
+				model.strike(i, to_global(spot.limit_length(7.0)), delta)
 		elif i == charged:
-			goal = to_local(sources[symbol].global_position).limit_length(7.0)
-		model.feet[i] = model.feet[i].lerp(goal, 1.0 - exp(-rate * delta))
+			model.strike(i, to_global(to_local(sources[symbol].global_position).limit_length(7.0)), delta)
+		else:
+			model.stand(i, to_global(ClerkModel.rest_foot(i)), delta)
 	var kneel: float = 0.0
 	if is_exposed():
 		kneel = 1.0
@@ -375,11 +369,9 @@ func _run_pose(delta: float) -> void:
 		kneel = 0.0 if _set_free else 0.9
 	elif state == State.DORMANT:
 		kneel = 0.75
+	var to: Vector3 = player_flat()
+	model.face(atan2(-to.x, -to.z), state != State.DORMANT and state != State.EXPOSED and charged < 0 and to.length() > 1.0, delta)
 	model.pose(kneel, charged, is_exposed(), delta)
-	if state != State.DORMANT and state != State.EXPOSED and charged < 0:
-		var to: Vector3 = player_flat()
-		if to.length() > 1.0:
-			model.trunk.rotation.y = lerp_angle(model.trunk.rotation.y, atan2(-to.x, -to.z), 1.0 - exp(-2.0 * delta))
 
 
 func flash() -> void:

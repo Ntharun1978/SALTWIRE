@@ -3,6 +3,7 @@ extends RefCounted
 ## Turns what the Inward Light is doing into claws, eyelids, lean and light.
 
 var light: InwardLight
+var _gaze: Spring = Spring.new()
 
 
 func _init(owner: InwardLight) -> void:
@@ -11,11 +12,12 @@ func _init(owner: InwardLight) -> void:
 
 func pose(delta: float) -> void:
 	var model: CrabModel = light.model
-	model.global_transform = Transform3D(Basis(Vector3.UP, light.yaw), light.spot)
+	model.move(light.spot, light.yaw, delta)
 	model.crouch = 0.0
 	model.duck = 0.0
 	model.spin = 0.4
 	model.tilt = 0.0
+	model.striking = light.state == Boss.State.ACT and light._move == "claw"
 	model.grip = [0.3, 0.3] as Array[float]
 	var narrow: float = 0.2
 	var power: float = 0.8
@@ -77,7 +79,13 @@ func pose(delta: float) -> void:
 	model.narrow = lerpf(model.narrow, narrow, 1.0 - exp(-10.0 * delta))
 	model.power = lerpf(model.power, power, 1.0 - exp(-14.0 * delta))
 	if light.state != Boss.State.DORMANT:
-		model.eye_yaw = lerp_angle(model.eye_yaw, Geo.yaw_to(light.arena_centre, light.yard.at_angle(look, 5.0)), 1.0 - exp(-(30.0 if light.state == Boss.State.ACT else 7.0) * delta))
+		var gaze: float = Geo.yaw_to(light.arena_centre, light.yard.at_angle(look, 5.0))
+		if light.state == Boss.State.ACT:
+			model.eye_yaw = lerp_angle(model.eye_yaw, gaze, 1.0 - exp(-30.0 * delta))
+			_gaze.snap(model.eye_yaw)
+		else:
+			_gaze.x = model.eye_yaw
+			model.eye_yaw = _gaze.turn(gaze, 14.0, delta)
 	model.pose(delta)
 
 

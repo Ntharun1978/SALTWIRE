@@ -1,6 +1,13 @@
 class_name BellramModel
-extends Node3D
+extends FieldBody
 ## A mountain goat built from old horn speakers. It faces -Z. Its chest is a round grille, its beard a bell clapper.
+
+const THIGH: float = 0.72
+const SHANK: float = 0.70
+const STAND: float = 1.62
+## When each hoof lands. A trot goes on diagonal pairs. At a gallop both hind legs throw it from one front leg to the other.
+const TROT: Array[float] = [0.0, 0.5, 0.52, 0.02]
+const GALLOP: Array[float] = [0.42, 0.54, 0.0, 0.09]
 
 var body: Node3D
 var chest: Node3D
@@ -8,15 +15,20 @@ var neck: Node3D
 var head: Node3D
 var clapper: Node3D
 var tail: Node3D
-var legs: Array[Node3D] = []
-var shins: Array[Node3D] = []
 var clasp: MeshInstance3D
 var bell: MeshInstance3D
 var wool: Array[MeshInstance3D] = []
 var _mats: Array[ShaderMaterial] = []
-var _p: Dictionary = {"crouch": 0.0, "pitch": 0.0, "roll": 0.0, "neck": 0.0, "head": 0.0, "turn": 0.0, "chest": 0.0, "gait": 0.0, "tap": 0.0, "sit": 0.0, "lift": 0.0}
+var _p: Spring.Many = Spring.Many.new({"crouch": 0.0, "pitch": 0.0, "roll": 0.0, "neck": 0.0, "head": 0.0, "turn": 0.0, "chest": 0.0, "tap": 0.0, "sit": 0.0, "lift": 0.0, "back": 0.0, "kick": 0.0})
+var _bones: Array[MultiMesh] = []
+var _sway: Spring.Place = Spring.Place.new()
+var _bob: Spring.Place = Spring.Place.new()
+var _nod: Spring = Spring.new()
+var _wag: Spring = Spring.new()
+var _bank: Spring = Spring.new()
+var _go: Spring = Spring.new()
+var _run: Spring = Spring.new()
 var _t: float = 0.0
-var _stride: float = 0.0
 
 
 func _part(k: MeshKit, parent: Node3D) -> MeshInstance3D:
@@ -63,23 +75,34 @@ func _ready() -> void:
 	FoldKit.horn(tk, 0.42, 0.16, cream, dark, 0.2, 8)
 	tk.pop()
 	_part(tk, tail)
+	_grow_legs(skin, cream, brass)
+
+
+func _grow_legs(skin: Color, cream: Color, brass: Color) -> void:
+	legs = Legs.new()
+	legs.upper = THIGH
+	legs.lower = SHANK
+	legs.slow_s = 0.9
+	legs.quick_s = 0.3
+	legs.slack = 0.24
+	legs.shuffle_s = 0.24
 	for i: int in 4:
 		var s: float = -1.0 if i % 2 == 0 else 1.0
 		var front: bool = i < 2
-		var hip: Node3D = _joint(body, Vector3(0.44 * s, -0.32, -0.72 if front else 0.78))
-		legs.append(hip)
-		var l: MeshKit = MeshKit.new(10 + i)
-		l.ball(Vector3(0, 0.05, 0), Vector3(0.24, 0.32, 0.28), skin, 8, 5)
-		l.cyl(Vector3(0, -0.05, 0), Vector3(0, -0.66, 0.05), 0.17, 0.09, skin, 8)
-		_part(l, hip)
-		var knee: Node3D = _joint(hip, Vector3(0, -0.66, 0.05))
-		shins.append(knee)
-		var c: MeshKit = MeshKit.new(14 + i)
-		c.ball(Vector3.ZERO, Vector3.ONE * 0.12, brass, 7, 4)
-		c.cyl(Vector3.ZERO, Vector3(0, -0.46, -0.05), 0.075, 0.07, cream, 7)
-		# Square hooves, because they were music-stand feet.
-		c.box(Vector3(0, -0.55, -0.08), Vector3(0.27, 0.2, 0.34), Art.c("fold_hoof"), null, 0.8)
-		_part(c, knee)
+		# The joint halfway down is a wrist in front and an ankle behind, so they fold in opposite ways.
+		legs.add(Vector3(0.44 * s, -0.32, -0.72 if front else 0.78), Vector3(0.38 * s, 0.0, -0.76 if front else 0.86), Vector3(0, 0, -1.0 if front else 1.0), TROT[i])
+	var l: MeshKit = MeshKit.new(10)
+	l.ball(Vector3(0, -0.05, 0), Vector3(0.24, 0.32, 0.28), skin, 8, 5)
+	l.cyl(Vector3(0, 0.05, 0), Vector3(0, THIGH, 0), 0.17, 0.09, skin, 8)
+	var c: MeshKit = MeshKit.new(14)
+	c.ball(Vector3.ZERO, Vector3.ONE * 0.12, brass, 7, 4)
+	c.cyl(Vector3.ZERO, Vector3(0, SHANK - 0.12, 0), 0.075, 0.07, cream, 7)
+	# Square hooves, because they were music-stand feet.
+	var h: MeshKit = MeshKit.new(15)
+	h.box(Vector3(0, 0.1, -0.03), Vector3(0.27, 0.2, 0.34), Art.c("fold_hoof"), null, 0.8)
+	for k: MeshKit in [l, c, h]:
+		_mats.append(Art.own("solid"))
+		_bones.append(_many(k, 4, 3.0, _mats.back()))
 
 
 func _build_chest(cream: Color, dark: Color, brass: Color) -> void:
@@ -165,28 +188,66 @@ func show_clasp(open: bool, pulse: float) -> void:
 	clasp.scale = Vector3.ONE * (1.5 if open else 1.0)
 
 
-func drive(want: Dictionary, speed: float, delta: float, rate: float = 9.0) -> void:
-	## Eases every joint towards a pose. `speed` is the ground speed in m/s and swings the legs.
-	for key: String in _p:
-		_p[key] = lerpf(_p[key], want.get(key, 0.0), 1.0 - exp(-rate * delta))
+func drive(want: Dictionary, delta: float, rate: float = 9.0) -> void:
+	## Every joint has weight. `rate` says how quickly the pose is taken. The gait follows from the ground it covers.
+	_p.to(want, rate * 2.0, delta)
 	_t += delta
-	_stride += speed * delta * 1.5
-	var go: float = clampf(speed / 9.0, 0.0, 1.0)
-	var bound: float = absf(sin(_stride)) * 0.26 * go
-	body.position.y = 1.62 - float(_p["crouch"]) * 0.5 + float(_p["lift"]) + bound + sin(_t * 2.1) * 0.015
-	body.rotation = Vector3(-float(_p["pitch"]) + float(_p["sit"]) * 0.62 + sin(_stride * 2.0) * 0.07 * go, 0, float(_p["roll"]))
-	body.position.z = float(_p["sit"]) * 0.3
-	neck.rotation = Vector3(-float(_p["neck"]) - float(_p["sit"]) * 0.35, float(_p["turn"]) * 0.5, 0)
-	head.rotation = Vector3(-float(_p["head"]), float(_p["turn"]) * 0.6, float(_p["turn"]) * -0.35)
-	clapper.rotation = Vector3(float(_p["neck"]) + float(_p["head"]) + float(_p["pitch"]) + sin(_t * 3.1) * 0.1 + sin(_stride * 2.0) * 0.5 * go, 0, sin(_t * 2.3) * 0.12 + float(_p["turn"]) * 0.9)
-	chest.scale = Vector3.ONE * (1.0 + float(_p["chest"]) * 0.42) + Vector3(0, 0, float(_p["chest"]) * 0.8)
-	tail.rotation.x = -0.3 + sin(_t * 5.0) * 0.12
-	var bend: float = float(_p["crouch"]) * 0.75
+	var speed: float = Geo.flat(going).length()
+	var go: float = _go.to(clampf(speed / 5.0, 0.0, 1.0), 14.0, delta)
+	var run: float = _run.to(smoothstep(8.0, 11.0, speed), 14.0, delta)
+	_pick_gait(speed)
+	var beat: float = legs.phase * TAU
+	# At a trot it springs from pair to pair. At a gallop the whole back rocks, once in each stride.
+	var bounce: float = -cos((beat - 0.9) * 2.0) * 0.045 * go * (1.0 - run) + (0.10 * cos(beat - 5.2) + 0.04) * run
+	var rock: float = sin(beat * 2.0) * 0.025 * go * (1.0 - run) + sin(beat + 0.2) * 0.15 * run
+	var q: Dictionary = _p.x
+	var sit: float = q["sit"]
+	var lean: Vector3 = _sway.to(Vector3(legs.load_at.x * 0.18 * (1.0 - run), 0.0, legs.load_at.z * 0.05), 15.0, delta)
+	_bank.to(clampf(turning * speed * 0.012, -0.24, 0.24), 8.0, delta)
+	var shove: float = clampf(push.z * 0.0035, -0.14, 0.14)
+	body.position = Vector3(lean.x, STAND - float(q["crouch"]) * 0.5 + float(q["lift"]) - sit * 0.30 + bounce + sin(_t * 2.1) * 0.015, sit * 0.12 + float(q["back"]) + lean.z)
+	body.rotation = Vector3(-float(q["pitch"]) + sit * 0.56 + rock - shove, sin(beat) * 0.03 * go, float(q["roll"]) + _bank.x - lean.x * 0.5)
+	_hold_head(rock - shove, run, delta)
+	chest.scale = Vector3.ONE * (1.0 + float(q["chest"]) * 0.42) + Vector3(0, 0, float(q["chest"]) * 0.8)
+	_wag.to(-0.3 + sin(_t * 5.0) * 0.12 * (1.0 - go) + 0.35 * run - _sway.v.y * 0.1 - rock * 1.5, 20.0, delta, 0.4)
+	tail.rotation = Vector3(_wag.x, -_sway.x.x * 2.0, 0.0)
+	_lay_legs(run, delta)
+
+
+func _pick_gait(speed: float) -> void:
+	var fast: bool = legs.duty < 0.3
+	fast = speed > (8.0 if fast else 10.0)
+	legs.duty = 0.26 if fast else 0.46
+	legs.reach = 1.5 if fast else 1.0
+	legs.lift = 0.42 if fast else 0.30
 	for i: int in 4:
-		var front: bool = i < 2
-		var phase: float = _stride + (0.0 if front else 1.9) + (0.35 if i % 2 else 0.0)
-		var swing: float = sin(phase) * 0.85 * go
-		var tap: float = float(_p["tap"]) if i == 1 else 0.0
-		var sit: float = 0.0 if front else float(_p["sit"])
-		legs[i].rotation.x = swing + (bend if front else -bend) + tap * 1.25 + (float(_p["pitch"]) - float(_p["sit"]) * 0.62) + sit * 1.45
-		shins[i].rotation.x = -(maxf(0.0, cos(phase)) * 1.1 * go) + (-bend if front else bend) * 1.9 - tap * 1.5 - sit * 1.3
+		legs.beats[i] = GALLOP[i] if fast else TROT[i]
+
+
+func _hold_head(rock: float, run: float, delta: float) -> void:
+	## The neck takes up most of what the back does, so the eyes stay on Iri. The bell hangs, and swings when it is thrown.
+	var q: Dictionary = _p.x
+	var sit: float = q["sit"]
+	var give: Vector3 = _bob.to(Vector3(-rock * 0.75, 0.0, 0.0), 24.0, delta, 0.8)
+	neck.rotation = Vector3(-float(q["neck"]) - sit * 0.29 + give.x + 0.02 * sin(_t * 2.1 - 0.6), float(q["turn"]) * 0.5 + clampf(turning * 0.05, -0.3, 0.3) * (1.0 - run), 0)
+	head.rotation = Vector3(-float(q["head"]) + give.x * 0.3 - _p.speed("neck") * 0.02, float(q["turn"]) * 0.6, float(q["turn"]) * -0.35)
+	var tilt: float = body.rotation.x + neck.rotation.x + head.rotation.x
+	_nod.to(clampf(push.z * 0.03, -0.9, 0.9) + sin(_t * 3.1) * 0.05 - _p.speed("neck") * 0.12, 8.5, delta, 0.16)
+	clapper.rotation = Vector3(clampf(_nod.x - tilt, -1.7, 1.4), 0, sin(_t * 2.3) * 0.08 + float(q["turn"]) * 0.9)
+
+
+func _lay_legs(run: float, delta: float) -> void:
+	var q: Dictionary = _p.x
+	var sit: float = clampf(q["sit"], 0.0, 1.0)
+	for i: int in 4:
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		if i == 1:
+			legs.extra[i] = Vector3(0, 0.52, -0.34) * maxf(q["tap"], 0.0)
+		elif i >= 2:
+			legs.extra[i] = Vector3(side * 0.12 * sit, 0.62 * maxf(q["kick"], 0.0), -0.34 * sit + 0.95 * maxf(q["kick"], 0.0))
+			legs.bends[i] = Vector3(side * 0.8 * sit, 0.2 * sit, 1.0 - 2.0 * sit)
+	_step_legs(body.transform, delta)
+	for i: int in 4:
+		_bones[0].set_instance_transform(i, Legs.bone(legs.hip[i], legs.knee[i], THIGH))
+		_bones[1].set_instance_transform(i, Legs.bone(legs.knee[i], legs.foot[i], SHANK))
+		_bones[2].set_instance_transform(i, _flat_foot(i, -0.5 * maxf(q["tap"], 0.0) * float(i == 1) - 0.4 * run * float(legs.air[i] >= 0.0)))

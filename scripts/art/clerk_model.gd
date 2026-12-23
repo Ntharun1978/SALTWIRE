@@ -16,8 +16,18 @@ var _knees: Array[Node3D] = []
 var _hands: Array[Node3D] = []
 var _mats: Array[ShaderMaterial] = []
 var _time: float = 0.0
-var _kneel: float = 0.0
+var _kneel: Spring = Spring.new()
+## Where each foot is in the world. It stays there until it is moved.
+var _at: Array[Spring.Place] = []
+var _lift_from: PackedVector3Array = []
+var _step: PackedFloat32Array = []
+var _bent: Spring.Place = Spring.Place.new(Vector3(0, HIP_H, 0))
+var _wave: Spring.Place = Spring.Place.new()
+var _look: Spring = Spring.new()
+var _pull: Array[Spring] = [Spring.new(), Spring.new(), Spring.new(), Spring.new()]
+var _swing: Array[Spring] = [Spring.new(), Spring.new()]
 var _shake: float = 0.0
+var _tremble: float = 0.0
 
 
 func _part(k: MeshKit, parent: Node3D) -> MeshInstance3D:
@@ -45,6 +55,9 @@ func _ready() -> void:
 	clasp.position = Vector3(0, -0.5, -1.45)
 	for i: int in 4:
 		feet.append(rest_foot(i))
+		_at.append(Spring.Place.new(rest_foot(i)))
+		_lift_from.append(Vector3.ZERO)
+		_step.append(-1.0)
 		_upper.append(_limb(2.95, 0.62, 0.44, i))
 		_lower.append(_limb(3.1, 0.42, 0.62, i + 7))
 		_knees.append(_drawer(i))
@@ -172,23 +185,100 @@ func rustle() -> void:
 	_shake = 1.0
 
 
+func plant() -> void:
+	## All four feet at rest, at once.
+	for i: int in 4:
+		_at[i].snap(global_transform * rest_foot(i))
+		_step[i] = -1.0
+	_bent.snap(Vector3(0, HIP_H - _kneel.x * 3.3, 0))
+
+
+func stand(i: int, goal: Vector3, delta: float) -> void:
+	## Leaves the foot where it is. Only when it should stand somewhere else is it picked up and set down there.
+	if _step[i] < 0.0:
+		if _at[i].x.distance_to(goal) < 0.3:
+			_at[i].v = Vector3.ZERO
+			return
+		_step[i] = 0.0
+		_lift_from[i] = _at[i].x
+	carry(i, goal, minf(_step[i] + delta / 0.7, 1.0))
+	if _step[i] >= 1.0:
+		_step[i] = -1.0
+
+
+func carry(i: int, goal: Vector3, part: float) -> void:
+	## One step of a very heavy leg: torn loose, swung over, and dropped.
+	if part <= 0.0 or (_step[i] < 0.0 and part >= 1.0):
+		return
+	if _step[i] < 0.0:
+		_lift_from[i] = _at[i].x
+	_step[i] = part
+	var from: Vector3 = _lift_from[i]
+	var high: float = sin(PI * pow(part, 0.75)) * (0.4 + minf(from.distance_to(goal) * 0.4, 0.9))
+	var on: Vector3 = from.lerp(goal, smoothstep(0.08, 0.86, part))
+	on.y = lerpf(from.y, goal.y, smoothstep(0.3, 1.0, part)) + high
+	_at[i].snap(on)
+
+
+func raise(i: int, goal: Vector3, delta: float) -> void:
+	_step[i] = -1.0
+	_at[i].to(goal, 8.0, delta)
+
+
+func strike(i: int, goal: Vector3, delta: float) -> void:
+	_step[i] = -1.0
+	var was: float = _at[i].x.y - goal.y
+	_at[i].to(goal, 48.0, delta)
+	if was > 0.25 and _at[i].x.y - goal.y <= 0.25:
+		# The whole tree feels it.
+		_bent.v += Vector3(0, -3.2, 0) + (_at[i].x - global_position) * Vector3(0.25, 0, 0.25)
+		_shake = 1.0
+
+
+func face(yaw: float, turning: bool, delta: float) -> void:
+	trunk.rotation.y = _look.turn(yaw if turning else _look.x + _look.v * 0.12, 4.0, delta)
+
+
+func foot_points() -> PackedVector3Array:
+	var out: PackedVector3Array = []
+	for p: Spring.Place in _at:
+		out.append(p.x)
+	return out
+
+
 func pose(kneel: float, open_drawer: int, exposed: bool, delta: float) -> void:
-	## Feet are in local space. Everything else follows from them.
+	## The feet stand in the world. Everything else follows from them.
 	_time += delta
-	_kneel = lerpf(_kneel, kneel, 1.0 - exp(-5.0 * delta))
+	if _at[0].x.distance_to(global_position) > 16.0:
+		plant()
+	var calm: float = 0.35 if Settings.get_value("reduced_motion") else 1.0
+	var down: float = _kneel.to(kneel, 9.0, delta, 0.8)
 	_shake = move_toward(_shake, 0.0, delta * 0.8)
+	_tremble = lerpf(_tremble, _shake * calm, 1.0 - exp(-9.0 * delta))
+	var back: Transform3D = global_transform.affine_inverse()
 	var mid: Vector3 = Vector3.ZERO
-	for f: Vector3 in feet:
-		mid += Vector3(f.x, minf(f.y, 1.0), f.z) / 4.0
-	var hip: Vector3 = Vector3(mid.x * 0.7, HIP_H - _kneel * 3.3 + sin(_time * 1.1) * 0.08 + mid.y * 0.3, mid.z * 0.7)
-	trunk.position = trunk.position.lerp(hip, 1.0 - exp(-7.0 * delta))
-	trunk.rotation = Vector3(-_kneel * 0.22 + sin(_time * 0.8) * 0.02, trunk.rotation.y, sin(_time * 0.63) * 0.03 + _shake * sin(_time * 34.0) * 0.03)
-	crown.rotation = Vector3(sin(_time * 0.9) * 0.03, 0, cos(_time * 0.7) * 0.03 + _shake * sin(_time * 41.0) * 0.07)
+	var load: float = 0.0
+	for i: int in 4:
+		feet[i] = back * _at[i].x
+		# A foot in the air carries nothing, so the trunk leans over the other three.
+		var bears: float = 1.0 - 0.7 * clampf(feet[i].y, 0.0, 1.0)
+		mid += Vector3(feet[i].x, minf(feet[i].y, 1.0) * 0.75, feet[i].z) * bears
+		load += bears
+	mid /= load
+	var hip: Vector3 = Vector3(mid.x * 0.7, HIP_H - down * 3.3 + sin(_time * 1.1) * 0.08 + mid.y * 0.3, mid.z * 0.7)
+	trunk.position = _bent.to(hip, 7.5, delta, 0.75)
+	trunk.rotation.x = -down * 0.22 + sin(_time * 0.8) * 0.02 + _bent.v.z * 0.03
+	trunk.rotation.z = sin(_time * 0.63) * 0.03 - _bent.v.x * 0.03 + _tremble * sin(_time * 34.0) * 0.03
+	# The crown is a sail of paper on a long stick. It hangs back, comes over, and rustles out.
+	var drag: Vector3 = _wave.to(Vector3(_bent.v.z * 0.07, _look.v * 0.10, -_bent.v.x * 0.07) + Vector3(absf(_bent.v.y) * 0.02, 0, 0), 4.6, delta, 0.22)
+	crown.rotation = Vector3(sin(_time * 0.9) * 0.03 + clampf(drag.x, -0.2, 0.2), clampf(-drag.y, -0.25, 0.25), cos(_time * 0.7) * 0.03 + clampf(drag.z, -0.2, 0.2) + _tremble * sin(_time * 41.0) * 0.07)
+	crown.scale.y = 1.0 + clampf(-_bent.v.y * 0.03, -0.10, 0.10)
 	for i: int in 2:
-		_hands[i].rotation.x = sin(_time * 1.3 + i) * 0.1 - _kneel * 0.35
+		_swing[i].to(-down * 0.35 - _bent.v.z * 0.10 + _bent.v.y * 0.05, 5.0 + i * 0.6, delta, 0.25)
+		_hands[i].rotation = Vector3(sin(_time * 1.3 + i) * 0.1 + clampf(_swing[i].x, -0.9, 0.7), clampf(-_look.v * 0.2, -0.3, 0.3), 0.0)
 	for i: int in 4:
 		_solve_leg(i)
-		drawers[i].position.z = lerpf(drawers[i].position.z, -0.75 if i == open_drawer else 0.0, 1.0 - exp(-9.0 * delta))
+		drawers[i].position.z = _pull[i].to(-0.75 if i == open_drawer else 0.0, 17.0, delta, 0.7)
 	clasp.scale = Vector3.ONE * (1.25 if exposed else 1.0)
 	(clasp.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("flash", 0.45 + 0.35 * sin(_time * 9.0) if exposed else 0.0)
 

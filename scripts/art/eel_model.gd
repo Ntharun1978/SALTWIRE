@@ -24,7 +24,7 @@ var pitch: float = 0.0
 var roll: float = 0.0
 var _parts: Array[Node3D] = []
 var _keys: Array[Node3D] = []
-var _lift: PackedFloat32Array = []
+var _lift: Array[Spring] = []
 var _trail: Array[Vector3] = []
 ## Metres from the head to each point of the trail.
 var _along: PackedFloat32Array = []
@@ -32,6 +32,18 @@ var _mats: Array[ShaderMaterial] = []
 var _eyes: ShaderMaterial = Art.own("lampglass")
 var _clasp: MeshInstance3D
 var _time: float = 0.0
+var _jaw: Spring = Spring.new()
+var _at: Vector3 = Vector3.INF
+var _speed: float = 0.0
+## Where the wave that drives it is. It runs from the neck to the tail.
+var _swim: float = 0.0
+var _drive: float = 0.0
+var _yaw: Spring = Spring.new()
+var _nose: Spring = Spring.new()
+var _fresh: bool = true
+var _laid: bool = true
+var _side: Array[Vector3] = []
+var _turns: Array[Quaternion] = []
 
 
 func _own(k: MeshKit, parent: Node3D) -> MeshInstance3D:
@@ -44,9 +56,11 @@ func _own(k: MeshKit, parent: Node3D) -> MeshInstance3D:
 
 func _ready() -> void:
 	top_level = true
-	_lift.resize(PARTS)
 	_build_head()
 	for i: int in PARTS:
+		_lift.append(Spring.new())
+		_side.append(Vector3.RIGHT)
+		_turns.append(Quaternion.IDENTITY)
 		_build_part(i)
 
 
@@ -147,6 +161,9 @@ func _build_part(i: int) -> void:
 func settle(at: Vector3, face: Vector3) -> void:
 	## Lays the whole body out behind the head at once.
 	_trail.clear()
+	_at = at
+	_fresh = true
+	_laid = true
 	for i: int in 90:
 		var p: Vector3 = at - face * i * 0.15
 		_trail.append(Vector3(p.x, bed.call(p) if bed.is_valid() else p.y, p.z))
@@ -156,18 +173,25 @@ func follow(at: Vector3, delta: float) -> void:
 	_time += delta
 	if _trail.is_empty() or _trail[0].distance_to(at) > 6.0:
 		settle(at, Vector3.FORWARD)
+	# It pushes itself along: the faster it goes, the quicker and wider it bends. At rest it only breathes.
+	_speed = lerpf(_speed, minf(_at.distance_to(at) / maxf(delta, 0.001), 14.0), 1.0 - exp(-5.0 * delta))
+	_at = at
+	_drive = lerpf(0.35, 1.0, smoothstep(0.2, 5.0, _speed))
+	_swim += delta * (1.6 + 0.75 * _speed)
 	if at.distance_to(_trail[0]) > 0.14:
 		_trail.push_front(at)
 		if _trail.size() > 110:
 			_trail.pop_back()
 	for i: int in _trail.size():
+		# The neck still holds itself up. Further back the weight wins.
+		var give: float = delta * minf(i * 0.2, 1.0)
 		var low: float = bed.call(_trail[i])
 		if _trail[i].y > low:
-			_trail[i].y = maxf(low, _trail[i].y - delta * (2.0 + i * 0.12))
+			_trail[i].y = maxf(low, _trail[i].y - give * (2.0 + i * 0.12))
 		else:
-			_trail[i].y = minf(low, _trail[i].y + delta * 4.0)
+			_trail[i].y = minf(low, _trail[i].y + give * 4.0)
 	_along.resize(_trail.size())
-	_along[0] = 0.0
+	_along[0] = at.distance_to(_trail[0])
 	for i: int in range(1, _trail.size()):
 		_along[i] = _along[i - 1] + _trail[i].distance_to(_trail[i - 1])
 	var ahead: Vector3 = at - _sample(0.7)
@@ -175,8 +199,15 @@ func follow(at: Vector3, delta: float) -> void:
 		ahead = -head.global_basis.z
 	ahead.y = clampf(ahead.y, -Geo.flat(ahead).length() * 2.0, Geo.flat(ahead).length() * 2.0)
 	head.global_position = at
-	head.global_basis = Basis.looking_at(ahead.normalized(), Vector3.UP) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
-	jaw.rotation.x = lerpf(jaw.rotation.x, gape, 1.0 - exp(-18.0 * delta))
+	# The head swings a little against the wave that starts behind it.
+	# Its neck is thick: it never turns on the spot, not even when it is pulled out backwards.
+	ahead = ahead.normalized()
+	if _fresh:
+		_fresh = false
+		_yaw.snap(atan2(-ahead.x, -ahead.z))
+	_nose.to(asin(clampf(ahead.y, -1.0, 1.0)), 20.0, delta, 0.8)
+	head.global_basis = Basis(Vector3.UP, _yaw.turn(atan2(-ahead.x, -ahead.z), 17.0, delta)) * Basis(Vector3.RIGHT, _nose.x) * Basis(Vector3.UP, 0.10 * _drive * sin(_swim + 0.9)) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
+	jaw.rotation.x = _jaw.to(gape, 36.0, delta, 0.7)
 	_place_parts(delta)
 
 
@@ -186,7 +217,7 @@ func _sample(back: float) -> Vector3:
 	if i >= _trail.size():
 		return _trail[-1]
 	if i == 0:
-		return _trail[0]
+		return _at.lerp(_trail[0], back / maxf(_along[0], 0.0001))
 	return _trail[i - 1].lerp(_trail[i], (back - _along[i - 1]) / maxf(_along[i] - _along[i - 1], 0.0001))
 
 
@@ -205,21 +236,29 @@ func _place_parts(delta: float) -> void:
 		var back: float = 0.75 + i * GAP
 		var at: Vector3 = _sample(back)
 		var next: Vector3 = _sample(back + 0.5)
-		var side: Vector3 = (at - next).normalized().cross(Vector3.UP) if at.distance_to(next) > 0.05 else Vector3.RIGHT
-		at += side * 0.2 * sin(_time * 3.4 - i * 0.75) * smoothstep(0.0, 5.0, i)
+		# The plates are stiff: where the path has a corner, the back rounds it off.
+		var ease: float = 1.0 - exp(-13.0 * delta)
+		if at.distance_to(next) > 0.05:
+			_side[i] = _side[i].lerp((at - next).normalized().cross(Vector3.UP), ease)
+		var side: Vector3 = _side[i]
+		var far: float = i / float(PARTS - 1)
+		var bend: float = sin(_swim - i * 0.62) * _drive * (0.06 + 0.42 * far * far) * smoothstep(0.0, 3.0, i)
+		at += side * bend
 		if tail_lift > 0.0 and i >= TAIL_FROM:
 			var u: float = (i - TAIL_FROM) / float(PARTS - 1 - TAIL_FROM)
 			at = at.lerp(_tail_point(u), smoothstep(0.0, 1.0, tail_lift))
 		var dir: Vector3 = before - at
 		if dir.length() > 0.02:
 			var up: Vector3 = Vector3.UP if absf(dir.normalized().y) < 0.95 else Vector3.BACK
-			_parts[i].global_transform = Transform3D(Basis.looking_at(dir.normalized(), up), at)
+			var turn: Quaternion = (Basis.looking_at(dir.normalized(), up) * Basis(Vector3.BACK, bend * 0.5)).get_rotation_quaternion()
+			_turns[i] = turn if _laid else _turns[i].slerp(turn, 1.0 - exp(-20.0 * delta))
+			_parts[i].global_transform = Transform3D(Basis(_turns[i]), at)
 		before = at
 		var want: float = 0.55 if i == raised else 0.0
 		if play_keys > 0.0:
 			want = maxf(want, 0.3 * play_keys * maxf(0.0, sin(_time * 9.0 - i * 0.9)))
-		_lift[i] = lerpf(_lift[i], want, 1.0 - exp(-14.0 * delta))
-		_keys[i].position.y = girth(i) * 0.82 + _lift[i]
+		_keys[i].position.y = girth(i) * 0.82 + _lift[i].to(want, 28.0, delta, 0.6)
+	_laid = false
 
 
 func key_point() -> Vector3:

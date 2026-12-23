@@ -6,6 +6,15 @@ enum {BODY, HEAD, JAW, WING_L, TIP_L, WING_R, TIP_R, TAIL_L, TAIL_R, FOOT, COUNT
 
 var rig: Skeleton3D = Skeleton3D.new()
 var rest: PackedVector3Array = [Vector3.ZERO, Vector3(0, 0.022, -0.105), Vector3(0, 0.020, -0.150), Vector3(-0.022, 0.026, -0.040), Vector3(-0.170, 0.034, -0.030), Vector3(0.022, 0.026, -0.040), Vector3(0.170, 0.034, -0.030), Vector3(-0.008, 0.008, 0.100), Vector3(0.008, 0.008, 0.100), Vector3(0, -0.030, 0.020)]
+## Small things on top of a pose. The blade of the wing comes after the arm, by this angle.
+var wrist: float = 0.0
+## 1 draws the wings in, as on the way up.
+var flex: float = 0.0
+## Tail up or down, for balance.
+var steer: float = 0.0
+## Rolls the head level while the body banks.
+var level: float = 0.0
+var breath: float = 0.0
 var _kit: SkinKit = SkinKit.new()
 
 
@@ -131,15 +140,15 @@ func pose(flap: float, spread: float, folded: float, beak: Vector2, jaw: float, 
 	var shut: float = 1.0 - spread
 	for s: float in [-1.0, 1.0]:
 		var up: float = flap * (1.0 - folded)
-		var arm: Vector3 = Vector3(0.10 * flap, s * (1.18 * shut - 0.10 * spread), s * (up + 0.12 * shut))
-		var tip: Vector3 = Vector3(0, s * (0.42 * shut + 0.05), s * (up * 0.75 - 0.08))
+		var arm: Vector3 = Vector3(0.10 * flap, s * (1.18 * shut - 0.10 * spread + 0.30 * flex * spread), s * (up + 0.12 * shut))
+		var tip: Vector3 = Vector3(0, s * (0.42 * shut + 0.05 + 0.55 * flex * spread), s * (up * 0.75 - 0.08 + wrist))
 		if folded > 0.0:
 			arm = arm.lerp(Vector3(0, s * 1.42, s * 0.03), folded)
 			tip = tip.lerp(Vector3(0, s * 0.20, 0), folded)
 		rig.set_bone_pose_rotation(WING_L if s < 0.0 else WING_R, Quaternion.from_euler(Vector3(arm.x, -arm.y, arm.z)))
 		rig.set_bone_pose_rotation(TIP_L if s < 0.0 else TIP_R, Quaternion.from_euler(Vector3(tip.x, -tip.y, tip.z)))
-		rig.set_bone_pose_rotation(TAIL_L if s < 0.0 else TAIL_R, Quaternion.from_euler(Vector3(0, s * (fork - 0.12) * (1.0 - folded), 0)))
-	rig.set_bone_pose_rotation(HEAD, Quaternion.from_euler(Vector3(beak.y * (1.0 - folded) - 0.35 * folded, beak.x * (1.0 - folded), 0)))
+		rig.set_bone_pose_rotation(TAIL_L if s < 0.0 else TAIL_R, Quaternion.from_euler(Vector3(steer * (1.0 - folded), s * (fork - 0.12) * (1.0 - folded), 0)))
+	rig.set_bone_pose_rotation(HEAD, Quaternion.from_euler(Vector3(beak.y * (1.0 - folded) - 0.35 * folded, beak.x * (1.0 - folded), level * (1.0 - folded))))
 	rig.set_bone_pose_rotation(JAW, Quaternion.from_euler(Vector3(-0.55 * jaw, 0, 0)))
-	rig.set_bone_pose_scale(BODY, Vector3(1.0, lerpf(1.0, 0.22, folded), 1.0))
+	rig.set_bone_pose_scale(BODY, Vector3(1.0 + breath * 0.5, lerpf(1.0 + breath, 0.22, folded), 1.0))
 	rig.set_bone_pose_rotation(FOOT, Quaternion.from_euler(Vector3(1.35 * clampf(spread + folded - stamp, 0.0, 1.0), 0, 0)))

@@ -1,5 +1,5 @@
 class_name GlassmotherModel
-extends Node3D
+extends FieldBody
 ## A glassblower's furnace on six glass fingers. A long bellows neck, a bowl on her head and a breakfast room in the bowl.
 ## Fingers and neck are bent by reaching, and every finger that is left behind takes a step by itself.
 
@@ -23,7 +23,17 @@ var _step: Array[float] = []
 var _shell: ShaderMaterial = Art.own("glaze")
 var _core: ShaderMaterial = Art.own("glaze")
 var _light: OmniLight3D = OmniLight3D.new()
-var _p: Dictionary = {"height": 2.9, "tilt": 0.0, "swell": 0.0, "door": 0.0, "glow": 0.3, "rock": 0.0, "wide": 0.0, "lids": 0.0}
+var _pose: Spring.Many = Spring.Many.new({"height": 2.9, "tilt": 0.0, "swell": 0.0, "door": 0.0, "glow": 0.3, "rock": 0.0, "wide": 0.0, "lids": 0.0}, {"height": 2.9, "glow": 0.3})
+var _p: Dictionary = _pose.x
+var _goal: Array[Vector3] = []
+var _pace: Array[float] = []
+## How far a finger that is held was from its hold when it was taken.
+var _gap: Array[Vector3] = []
+var _weight: Spring.Place = Spring.Place.new()
+var _sag: Spring = Spring.new()
+var _tip: Spring.Place = Spring.Place.new(Vector3(0, 4.6, -3.0))
+var _slack: Spring.Place = Spring.Place.new()
+var _gaze: Array[Spring.Place] = [Spring.Place.new(), Spring.Place.new()]
 var _time: float = 0.0
 
 
@@ -174,6 +184,9 @@ func _limbs() -> void:
 		_feet.append(Vector3.INF)
 		_from.append(Vector3.ZERO)
 		_step.append(-1.0)
+		_goal.append(Vector3.ZERO)
+		_gap.append(Vector3.INF)
+		_pace.append(3.0)
 
 
 func home(i: int) -> Vector3:
@@ -182,49 +195,80 @@ func home(i: int) -> Vector3:
 	return global_transform * (Vector3(-sin(a), 0, -cos(a)) * (HOME + _p["wide"]))
 
 
+func thud() -> void:
+	## A finger came down with everything behind it.
+	_sag.v -= 4.5
+	_slack.v += Vector3.DOWN * 3.0
+
+
 func flash(v: float) -> void:
 	_shell.set_shader_parameter("flash", v)
 
 
+func foot_points() -> PackedVector3Array:
+	return PackedVector3Array(_feet) if _feet[0] != Vector3.INF else PackedVector3Array()
+
+
 func drive(want: Dictionary, look_at: Vector3, delta: float, rate: float) -> int:
-	## Eases every pose number and returns how many fingers touched down in this step.
+	## Moves every pose number with its own weight and returns how many fingers touched down in this step.
 	_time += delta
-	var f: float = 1.0 - exp(-rate * delta)
-	for id: String in _p:
-		_p[id] = lerpf(_p[id], float(want.get(id, {"height": 2.9, "glow": 0.3}.get(id, 0.0))), f)
+	_pose.to(want, rate * 2.0, delta)
 	var breath: float = sin(_time * 1.7)
-	body.position.y = _p["height"] + 0.06 * breath
-	body.rotation = Vector3(-_p["tilt"], 0, _p["rock"] * 0.16 * sin(_time * 2.6))
-	var fat: float = 1.0 + 0.10 * _p["swell"] + 0.012 * breath
-	body.scale = Vector3(fat, 1.0 + 0.04 * _p["swell"], fat)
+	var over: Vector3 = _weight.to(_stand_over(), 6.0, delta, 0.8)
+	var rock: float = _p["rock"] * 0.16 * sin(_time * 2.6)
+	# A ton of brick on glass: it leans over the fingers that carry it, and gives at every touch-down.
+	body.position = Vector3(over.x - rock * 1.2, float(_p["height"]) + 0.06 * breath + over.y + _sag.to(0.0, 11.0, delta, 0.45), over.z)
+	body.rotation = Vector3(-_p["tilt"] + clampf(push.z * 0.012, -0.10, 0.10) + over.z * 0.10, 0, rock - clampf(push.x * 0.012, -0.10, 0.10) - over.x * 0.10)
+	var fat: float = 1.0 + 0.10 * _p["swell"] + 0.012 * breath - _sag.x * 0.10
+	body.scale = Vector3(fat, 1.0 + 0.04 * _p["swell"] + _sag.x * 0.12, fat)
 	_core.set_shader_parameter("heat", _p["glow"] + 0.12 * sin(_time * 7.0))
 	_shell.set_shader_parameter("heat", 0.22 * _p["swell"])
 	_light.light_energy = 2.2 * _p["door"] + 1.0 * _p["swell"] + 0.25
 	for i: int in 2:
 		var s: float = -1.0 if i == 0 else 1.0
 		_doors[i].rotation.y = -s * 2.0 * _p["door"]
+		# Eyes jump from one thing to the next. They do not glide.
 		var gaze: Vector3 = (_eyes[i * 2].get_parent() as Node3D).to_local(look_at).normalized()
-		_eyes[i * 2 + 1].position = Vector3(clampf(gaze.x, -0.6, 0.6) * 0.20, clampf(gaze.y, -0.5, 0.5) * 0.16, 0)
-		var blink: float = 1.0 if fmod(_time, 4.3) < 0.12 else 0.0
-		_eyes[i * 2].position.y = 0.30 * (1.0 - maxf(_p["lids"], blink)) + 0.03
-		_eyes[i * 2].scale.y = lerpf(0.25, 1.0, maxf(_p["lids"], blink))
-	_bend_neck(f)
+		_eyes[i * 2 + 1].position = _gaze[i].to(Vector3(clampf(gaze.x, -0.6, 0.6) * 0.20, clampf(gaze.y, -0.5, 0.5) * 0.16, 0), 26.0, delta)
+		var beat: float = fmod(_time, 4.3)
+		var lid: float = clampf(maxf(_p["lids"], sin(PI * clampf(beat / 0.16, 0.0, 1.0))), 0.0, 1.0)
+		_eyes[i * 2].position.y = 0.30 * (1.0 - lid) + 0.03
+		_eyes[i * 2].scale.y = lerpf(0.25, 1.0, lid)
+	_bend_neck(delta, rate)
 	return _walk(delta)
 
 
-func _bend_neck(f: float) -> void:
+func _stand_over() -> Vector3:
+	## The middle of the fingers that stand, a little of the way.
+	if _feet[0] == Vector3.INF:
+		return Vector3.ZERO
+	var back: Transform3D = global_transform.affine_inverse()
+	var mid: Vector3 = Vector3.ZERO
+	var load: float = 0.0
+	for i: int in 6:
+		var bears: float = 0.35 if _step[i] >= 0.0 or held.has(i) else 1.0
+		mid += Geo.flat(back * _feet[i]) * bears
+		load += bears
+	return (mid / load * 0.35).limit_length(0.5)
+
+
+func _bend_neck(delta: float, rate: float) -> void:
 	var foot: Vector3 = body.transform * Vector3(0, 1.05, -1.62)
-	head.position = head.position.lerp(reach, f)
+	var was: Vector3 = _tip.v
+	head.position = _tip.to(reach + body.position * Vector3(0.6, 0, 0.6), rate * 2.0, delta, 0.8)
+	# The leather in the middle is slack. It comes after both ends and swings on.
+	var pull: Vector3 = _slack.to(((was - _tip.v) / maxf(delta, 0.001) * 0.012).limit_length(0.7) - push * 0.02 + Vector3.UP * _sag.x * 1.2, 8.0, delta, 0.35)
 	var out: Vector3 = Geo.flat(head.position - foot).normalized()
-	var dir: Vector3 = (Geo.flat(head.position) * 0.6 + Vector3.DOWN * 0.9 * clampf(head.position.y - 1.6, -0.2, 1.0) + out).normalized()
-	var lift: Vector3 = foot + Vector3.UP * 1.5 + out * 0.6
-	var tuck: Vector3 = head.position - dir * 1.7
+	var dir: Vector3 = (Geo.flat(head.position) * 0.6 + Vector3.DOWN * 0.9 * clampf(head.position.y - 1.6, -0.2, 1.0) + out - (_tip.v * 0.05).limit_length(0.5)).normalized()
+	var lift: Vector3 = foot + Vector3.UP * 1.5 + out * 0.6 + pull
+	var tuck: Vector3 = head.position - dir * 1.7 + pull * 0.6
 	head.basis = Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.BACK).scaled(Vector3.ONE * (1.0 + 0.25 * _p["swell"]))
 	var last: Vector3 = foot
 	for i: int in SEGMENTS:
 		var t: float = (i + 1.0) / SEGMENTS
 		var p: Vector3 = foot.bezier_interpolate(lift, tuck, head.position, t)
-		var fat: float = lerpf(0.44, 0.30, t) * (1.0 + 0.35 * _p["swell"] * sin(t * PI))
+		# Breath travels up the bellows as a bulge.
+		var fat: float = lerpf(0.44, 0.30, t) * (1.0 + 0.35 * _p["swell"] * sin(t * PI) + 0.05 * sin(_time * 1.7 - t * 4.0))
 		_neck.multimesh.set_instance_transform(i, _bone(last, p, fat))
 		last = p
 
@@ -244,17 +288,27 @@ func _walk(delta: float) -> int:
 		if _feet[i] == Vector3.INF:
 			_feet[i] = want
 		if held.has(i):
-			_feet[i] = held[i]
+			# A finger that is wanted elsewhere is torn loose from where it stands.
+			if _gap[i] == Vector3.INF:
+				_gap[i] = _feet[i] - held[i]
+			_gap[i] *= exp(-9.0 * delta)
+			_feet[i] = held[i] + _gap[i]
 			_step[i] = -1.0
-		elif _step[i] < 0.0 and _feet[i].distance_to(want) > 1.1 and _step[(i + 3) % 6] < 0.0 and _step[(i + 1) % 6] < 0.0:
-			_step[i] = 0.0
-			_from[i] = _feet[i]
+		else:
+			_gap[i] = Vector3.INF
+			if _step[i] < 0.0 and _feet[i].distance_to(want) > 1.1 and _step[(i + 3) % 6] < 0.0 and _step[(i + 1) % 6] < 0.0:
+				_step[i] = 0.0
+				_from[i] = _feet[i]
+				_pace[i] = 1.0 / clampf(0.24 + _feet[i].distance_to(want) * 0.05, 0.28, 0.5)
 		if _step[i] >= 0.0:
-			_step[i] += delta * 3.4
+			_step[i] += delta * _pace[i]
 			var t: float = minf(_step[i], 1.0)
-			_feet[i] = _from[i].lerp(want, t) + Vector3.UP * 1.1 * sin(t * PI)
+			if t < 0.7:
+				_goal[i] = want + global_basis * going * 0.12
+			_feet[i] = _from[i].lerp(_goal[i], smoothstep(0.06, 0.88, t)) + Vector3.UP * 1.2 * sin(PI * pow(t, 0.8))
 			if t >= 1.0:
 				_step[i] = -1.0
+				_sag.v -= 0.9
 				taps += 1
 		var a: float = [0.62, 1.55, 2.55, -0.62, -1.55, -2.55][i]
 		var root: Vector3 = body.transform * Vector3(-sin(a) * 1.75, -0.5, -cos(a) * 1.75)

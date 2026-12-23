@@ -22,6 +22,8 @@ var release_spot: Interactable
 var step: int = -1
 var _released_wait: float = 0.0
 var _set_free: bool = false
+## What is seen follows the rules with some weight. The rules themselves keep their exact place.
+var seat: Spring.Seat = Spring.Seat.new()
 
 
 func setup(id: String, centre: Vector3) -> void:

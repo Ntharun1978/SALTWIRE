@@ -1,5 +1,5 @@
 class_name HareModel
-extends Node3D
+extends FieldBody
 ## A blue ceramic hare with bellows for lungs and gold in its cracks. The image of it uses the same parts, without a shadow.
 
 const THIGH: float = 0.92
@@ -13,13 +13,13 @@ var _head: Node3D
 var _ears: Array[Node3D] = []
 var _lungs: Array[Node3D] = []
 var _tail: Node3D
-var _hind: Array[Node3D] = []
-var _hocks: Array[Node3D] = []
-var _feet: Array[Node3D] = []
-var _fore: Array[Node3D] = []
-var _paws: Array[Node3D] = []
+## Thighs, shins, feet, and the two halves of the forelegs.
+var _bones: Array[MultiMesh] = []
 var _mat: ShaderMaterial = Art.own("glaze")
-var _p: Dictionary = {"crouch": 0.0, "tip": 0.0, "head": 0.0, "ears": 0.0, "stretch": 0.0, "stand": 0.0, "lungs": 0.5, "beat": 0.0, "stamp": 0.0}
+var _p: Spring.Many = Spring.Many.new({"crouch": 0.0, "tip": 0.0, "head": 0.0, "ears": 0.0, "stretch": 0.0, "stand": 0.0, "lungs": 0.5, "beat": 0.0, "stamp": 0.0, "fores": 0.0, "hinds": 0.0, "arms": 0.0, "kick": 0.0})
+var _ear_lag: Array[Spring] = [Spring.new(), Spring.new()]
+var _puff: Spring = Spring.new()
+var _sway: Spring.Place = Spring.Place.new()
 var _time: float = 0.0
 
 
@@ -68,8 +68,7 @@ func _ready() -> void:
 	var t: MeshKit = MeshKit.new()
 	t.ball(Vector3.ZERO, Vector3(0.22, 0.24, 0.20), pale, 9, 6)
 	_part(t, _tail)
-	for s: float in [-1.0, 1.0]:
-		_leg(s, blue, deep, pale, gold)
+	_grow_legs(blue, deep, pale, gold)
 
 
 func _body(blue: Color, pale: Color, gold: Color) -> void:
@@ -126,31 +125,40 @@ func _ear(s: float, blue: Color, deep: Color, pale: Color, gold: Color) -> void:
 	_ears.append(ear)
 
 
-func _leg(s: float, blue: Color, deep: Color, pale: Color, gold: Color) -> void:
-	var thigh: Node3D = _joint(self, Vector3.ZERO)
+func _grow_legs(blue: Color, deep: Color, pale: Color, gold: Color) -> void:
+	## Hind legs first. Their long feet lie flat, the forelegs are thin props.
+	legs = Legs.new()
+	legs.upper = THIGH
+	legs.lower = SHIN
+	legs.reach = 1.2
+	legs.duty = 0.4
+	legs.slow_s = 0.6
+	legs.quick_s = 0.3
+	legs.lift = 0.22
+	legs.slack = 0.2
+	legs.shuffle_s = 0.18
+	legs.shuffle_most = 2
+	for s: float in [-1.0, 1.0]:
+		legs.add(Vector3(s * 0.46, -0.05, 0.62), Vector3(s * 0.56, 0.02, 0.62), Vector3(s * 0.25, 0.4, -1.0), 0.0 if s < 0.0 else 0.04)
+	for s: float in [-1.0, 1.0]:
+		legs.add(Vector3(s * 0.30, -0.06, -0.78), Vector3(s * 0.28, 0.02, -0.95), Vector3(0, 0, 1), 0.45 if s < 0.0 else 0.56, ARM, ARM)
 	var k: MeshKit = MeshKit.new()
 	k.lathe([Vector2(0.05, -0.18), Vector2(0.34, 0.05), Vector2(0.38, 0.32), Vector2(0.24, 0.70), Vector2(0.15, THIGH)], 10, [blue, blue, blue, blue, deep], true, Vector2(0.72, 1.0))
 	k.ring(Vector3(0, THIGH, 0), Vector3.RIGHT, 0.12, 0.035, gold, 10, 4)
-	_part(k, thigh)
-	_hind.append(thigh)
-	var shin: Node3D = _joint(self, Vector3.ZERO)
 	var g: MeshKit = MeshKit.new()
 	g.cyl(Vector3.ZERO, Vector3(0, SHIN, 0), 0.15, 0.095, blue, 8)
-	_part(g, shin)
-	_hocks.append(shin)
-	var foot: Node3D = _joint(self, Vector3.ZERO)
 	var f: MeshKit = MeshKit.new()
-	f.box(Vector3(0, 0.08, -0.24), Vector3(0.26 + 0.02 * s, 0.16, 0.84), pale, null, 0.8)
-	_part(f, foot)
-	_feet.append(foot)
-	for i: int in 2:
-		var bone: Node3D = _joint(self, Vector3.ZERO)
-		var a: MeshKit = MeshKit.new()
-		a.cyl(Vector3.ZERO, Vector3(0, ARM, 0), 0.14 - i * 0.035, 0.105 - i * 0.03, blue.lightened(0.05), 8)
-		if i == 1:
-			a.box(Vector3(0, ARM, 0), Vector3(0.18, 0.14, 0.2), pale)
-		_part(a, bone)
-		(_fore if i == 0 else _paws).append(bone)
+	f.box(Vector3(0, 0.07, -0.24), Vector3(0.26, 0.16, 0.84), pale, null, 0.8)
+	var a: MeshKit = MeshKit.new()
+	a.cyl(Vector3.ZERO, Vector3(0, ARM, 0), 0.14, 0.105, blue.lightened(0.05), 8)
+	var w: MeshKit = MeshKit.new()
+	w.cyl(Vector3.ZERO, Vector3(0, ARM, 0), 0.105, 0.075, blue.lightened(0.05), 8)
+	w.box(Vector3(0, ARM - 0.06, 0), Vector3(0.18, 0.14, 0.2), pale)
+	for kit: MeshKit in [k, g, f, a, w]:
+		_bones.append(_many(kit, 2, 4.0, _mat))
+	if is_image:
+		for n: MultiMeshInstance3D in find_children("*", "MultiMeshInstance3D", false, false):
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _crack(k: MeshKit, centre: Vector3, r: Vector3, way: Array, col: Color) -> void:
@@ -174,43 +182,53 @@ func frost(v: float) -> void:
 func drive(want: Dictionary, delta: float, rate: float, open: bool) -> void:
 	## Every number in `want` is a pose from 0 to 1 or an angle. Legs find the ground by themselves.
 	_time += delta
-	var f: float = 1.0 - exp(-rate * delta)
-	for id: String in _p:
-		_p[id] = lerpf(_p[id], float(want.get(id, 0.0)), f)
-	var breath: float = clampf(_p["lungs"], 0.0, 1.4)
-	var stand: float = _p["stand"]
-	torso.position = Vector3(0, 1.12 - 0.46 * _p["crouch"] + 0.40 * stand + 0.03 * sin(_time * 2.0), 0.10 * _p["crouch"] + 0.12 * stand)
-	torso.rotation = Vector3(_p["tip"] + 0.85 * stand, 0, 0)
-	torso.scale = Vector3(1.0 - 0.12 * _p["stretch"], 1.0 - 0.12 * _p["stretch"], 1.0 + 0.22 * _p["stretch"])
-	_head.rotation = Vector3(_p["head"] - _p["tip"] * 0.7 - 0.72 * stand, 0.05 * sin(_time * 1.3), 0)
+	_p.to(want, rate * 2.0, delta)
+	var q: Dictionary = _p.x
+	var breath: float = clampf(q["lungs"], 0.0, 1.4)
+	var stand: float = q["stand"]
+	var lean: Vector3 = _sway.to(Vector3(legs.load_at.x * 0.12, 0.0, 0.0), 14.0, delta)
+	torso.position = Vector3(lean.x, 1.12 - 0.46 * float(q["crouch"]) + 0.40 * stand + 0.03 * sin(_time * 2.0), 0.10 * float(q["crouch"]) + 0.12 * stand)
+	torso.rotation = Vector3(float(q["tip"]) + 0.85 * stand, 0, clampf(turning * 0.02, -0.12, 0.12) - lean.x * 0.4)
+	# Stretched long in the push, gathered short and round in the middle of a leap.
+	var long: float = q["stretch"]
+	torso.scale = Vector3(1.0 - 0.12 * long, 1.0 - 0.12 * long, 1.0 + 0.22 * long)
+	_head.rotation = Vector3(float(q["head"]) - float(q["tip"]) * 0.7 - 0.72 * stand - _p.speed("crouch") * 0.03, 0.05 * sin(_time * 1.3) - lean.x * 0.5, 0)
 	for i: int in 2:
 		var s: float = -1.0 if i == 0 else 1.0
-		_ears[i].rotation = Vector3(0.25 + _p["ears"] + 0.05 * sin(_time * 2.7 + i * 1.9), 0, -s * 0.16)
+		# The ears are the lightest thing on it: they stream back, whip forward on a landing and tremble out.
+		var drag: float = clampf(-push.y * 0.004 + push.z * 0.01 - _p.speed("tip") * 0.08 + _p.speed("crouch") * 0.05, -0.7, 0.7)
+		_ear_lag[i].to(float(q["ears"]) + drag, 15.0 + i * 1.7, delta, 0.26)
+		_ears[i].rotation = Vector3(0.25 + _ear_lag[i].x + 0.05 * sin(_time * 2.7 + i * 1.9), 0, -s * (0.16 + 0.05 * _ear_lag[i].v * 0.1))
 		_lungs[i].scale = Vector3(0.45 + 0.85 * breath, 1.0 + 0.1 * breath, 1.0 + 0.1 * breath)
-	_tail.scale = Vector3.ONE * (1.0 + 0.12 * sin(_time * 9.0) * _p["crouch"])
+	_tail.scale = Vector3.ONE * (1.0 + 0.12 * sin(_time * 9.0) * float(q["crouch"]))
+	_tail.rotation.x = _puff.to(clampf(going.y * 0.05, -0.6, 0.6), 18.0, delta, 0.35)
 	clasp.scale = Vector3.ONE * (1.35 + 0.15 * sin(_time * 9.0) if open else 1.0)
-	_stand_legs()
+	_lay_legs(delta)
 
 
-func _stand_legs() -> void:
-	var air: float = _p["stretch"]
+func _lay_legs(delta: float) -> void:
 	var body: Transform3D = torso.transform
+	var q: Dictionary = _p.x
+	var back: float = q["kick"]
+	var ahead: float = q["arms"]
 	for i: int in 2:
 		var s: float = -1.0 if i == 0 else 1.0
-		var hip: Vector3 = body * Vector3(s * 0.46, -0.05, 0.62)
-		var stamp: float = _p["stamp"] * maxf(sin(_time * 17.0 + i * PI), 0.0)
-		var foot: Vector3 = Vector3(s * 0.56, 0.02 + stamp * 0.5, 0.62)
-		foot = foot.lerp(body * Vector3(s * 0.36, -0.75, 1.85), air)
-		var knee: Vector3 = Limb.knee(hip, foot, Vector3(s * 0.25, 0.4, -1.0), THIGH, SHIN)
-		Limb.lay(_hind[i], hip, knee, THIGH)
-		Limb.lay(_hocks[i], knee, foot, SHIN)
-		_feet[i].position = foot
-		_feet[i].rotation = Vector3(-1.2 * air + stamp * 0.5, 0, 0)
-		var shoulder: Vector3 = body * Vector3(s * 0.30, -0.06, -0.78)
-		var hand: Vector3 = Vector3(s * 0.28, 0.07, -0.95)
-		hand = hand.lerp(body * Vector3(s * 0.26, -0.45, -2.0), air)
-		var beat: float = _p["beat"] * sin(_time * 21.0 + i * PI)
-		hand = hand.lerp(body * Vector3(s * 0.34, -0.55 + 0.25 * beat, -1.35), _p["stand"])
-		var elbow: Vector3 = Limb.knee(shoulder, hand, Vector3(0, 0, 1), ARM, ARM)
-		Limb.lay(_fore[i], shoulder, elbow, ARM)
-		Limb.lay(_paws[i], elbow, hand, ARM)
+		var stamp: float = float(q["stamp"]) * maxf(sin(_time * 17.0 + i * PI), 0.0)
+		legs.extra[i] = Vector3(0, stamp * 0.5, 0)
+		legs.aloft[i] = clampf(q["hinds"], 0.0, 1.0)
+		# Kicked out behind, or drawn up under the belly.
+		legs.hang[i] = body * Vector3(s * 0.40, -0.72, 0.42).lerp(Vector3(s * 0.36, -0.75, 1.85), maxf(back, 0.0)).lerp(Vector3(s * 0.52, -0.92, -0.35), maxf(-back, 0.0))
+		var hand: Vector3 = body * Vector3(s * 0.24, -0.62, -0.55).lerp(Vector3(s * 0.24, -0.72 + 0.1 * s, -1.75 + 0.12 * s), maxf(ahead, 0.0)).lerp(Vector3(s * 0.26, -0.55, -0.05), maxf(-ahead, 0.0))
+		var beat: float = float(q["beat"]) * sin(_time * 21.0 + i * PI)
+		var stand: float = clampf(q["stand"], 0.0, 1.0)
+		var free: float = clampf(q["fores"], 0.0, 1.0)
+		legs.hang[i + 2] = hand.lerp(body * Vector3(s * 0.34, -0.55 + 0.25 * beat, -1.35), stand / maxf(stand + free, 0.001))
+		legs.aloft[i + 2] = maxf(free, stand)
+	_step_legs(body, delta)
+	for i: int in 2:
+		var tilt: float = -1.2 * legs.aloft[i] * maxf(back, 0.0) + 0.5 * legs.aloft[i] * maxf(-back, 0.0) + legs.extra[i].y
+		_bones[0].set_instance_transform(i, Legs.bone(legs.hip[i], legs.knee[i], THIGH))
+		_bones[1].set_instance_transform(i, Legs.bone(legs.knee[i], legs.foot[i], SHIN))
+		_bones[2].set_instance_transform(i, _flat_foot(i, tilt))
+		_bones[3].set_instance_transform(i, Legs.bone(legs.hip[i + 2], legs.knee[i + 2], ARM))
+		_bones[4].set_instance_transform(i, Legs.bone(legs.knee[i + 2], legs.foot[i + 2] + Vector3.UP * 0.05, ARM))

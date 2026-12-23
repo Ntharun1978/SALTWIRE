@@ -52,6 +52,7 @@ func show_pumps() -> void:
 		var h: HareModel = HareModel.make(false)
 		add_child(h)
 		h.scale = Vector3.ONE * PUMP_SIZE
+		h.legs.riding = true
 		h.global_position = pump_seat(i)
 		pumps.append(h)
 
