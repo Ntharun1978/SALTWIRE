@@ -17,12 +17,14 @@ varying vec3 wp;
 varying vec3 wn;
 varying vec4 cover;
 varying float gloss;
+varying vec3 living; // The tone of the turf changes over metres, so the corners of the ground know enough.
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
 	cover = COLOR;
 	open_sun = under_clouds(wp.xz);
+	living = turf_tone(wp.xz, cover);
 }
 
 void fragment() {
@@ -38,7 +40,7 @@ void fragment() {
 	// Turf: matted blades over earth, thin and dry where it is open, dark where it is damp.
 	float mat_near = mix(grit.a, 0.5, smoothstep(10.0, 45.0, dist));
 	float mats = mat_near * 0.7 + grit_b.a * 0.3;
-	vec3 grass = turf_tone(wp.xz, cover) * (0.50 + 0.92 * mats) * mix(0.88, 1.10, broad.g);
+	vec3 grass = living * (0.50 + 0.92 * mats) * mix(0.88, 1.10, broad.g);
 
 	// Trodden earth: darker and packed in the middle, loose stones towards its ragged edge.
 	float rag = (mid.r - 0.5) * 0.42 + (mid.g - 0.5) * 0.22 + (mats - 0.5) * 0.50;

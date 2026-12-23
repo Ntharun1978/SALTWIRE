@@ -38,11 +38,14 @@ vec3 hexes(vec2 p) {
 	return vec3(p - g, 0.5 - max(dot(q, s * 0.5), q.x));
 }
 
+varying vec3 living;
+
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
 	cover = COLOR;
 	open_sun = under_clouds(wp.xz);
+	living = turf_tone(wp.xz, cover);
 }
 
 void fragment() {
@@ -65,7 +68,7 @@ void fragment() {
 	// Soil has gathered between the drums where things grow, and feet have ground shells to a pale way over them.
 	vec4 grit_b = texture(grit_tex, mat2(vec2(0.081, 0.053), vec2(-0.053, 0.081)) * wp.xz);
 	float soil = smoothstep(0.30, 0.75, cover.a + (grit.b - 0.5) * 0.35 + (big - 0.5) * 0.7 - (pick - 0.5) * 0.35 * (1.0 - far));
-	vec3 mossy = turf_tone(wp.xz, cover) * (0.46 + 0.90 * mix(grit.a * 0.65 + grit_b.a * 0.35, 0.5, far));
+	vec3 mossy = living * (0.46 + 0.90 * mix(grit.a * 0.65 + grit_b.a * 0.35, 0.5, far));
 	flat_col = mix(flat_col, mossy, soil * 0.88);
 	float worn = smoothstep(0.34, 0.62, cover.r + (grit_b.b - 0.5) * 0.45 + (grit.b - 0.5) * 0.30);
 	vec3 way = mix(vec3(0.19, 0.165, 0.14), vec3(0.42, 0.385, 0.335), grit.b * 0.6 + grit_b.b * 0.4) * mix(0.72, 1.0, seam);

@@ -4,7 +4,7 @@ shader_type spatial;
 #include "paint.gdshaderinc"
 #include "turf.gdshaderinc"
 #include "surface.gdshaderinc"
-uniform sampler2D cells : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D cells : repeat_enable, filter_linear_mipmap;
 uniform vec3 salt : source_color;
 uniform vec3 ash : source_color;
 uniform vec3 ash_dark : source_color;
@@ -24,11 +24,14 @@ varying vec3 wn;
 varying vec4 cover;
 varying float gloss;
 
+varying vec3 living;
+
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
 	cover = COLOR;
 	open_sun = under_clouds(wp.xz);
+	living = turf_tone(wp.xz, cover);
 }
 
 void fragment() {
@@ -54,7 +57,7 @@ void fragment() {
 	top = mix(top, rock_dark * 0.7, split * (0.22 + 0.55 * bare) * close);
 	// Silver grass takes hold where no one walks.
 	float green = smoothstep(0.12, 0.30, cover.a + (brush - 0.5) * 0.3) * (1.0 - bare * 0.7);
-	top = mix(top, turf_tone(wp.xz, cover) * (0.46 + 0.95 * mats), green);
+	top = mix(top, living * (0.46 + 0.95 * mats), green);
 	// Worn ways: pale salt trodden into the ash.
 	float worn = smoothstep(0.40, 0.62, cover.r + (brush - 0.5) * 0.42 + (mats - 0.5) * 0.35);
 	vec3 earth = mix(yard_sand_dark, yard_sand, smoothstep(0.4, 0.85, cover.r + (fine.r - 0.5) * 0.5));

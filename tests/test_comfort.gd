@@ -62,6 +62,19 @@ func test_slow_picture_lowers_the_detail_once() -> String:
 	return ", ".join(bad)
 
 
+func test_a_sharp_screen_does_not_cost_more_world() -> String:
+	## 720 lines stay as they are, 1080 and 1440 draw the same world, and simple graphics draw less.
+	var bad: PackedStringArray = []
+	if App.world_scale(720, true) != 1.0:
+		bad.append("720 lines are drawn at %.2f" % App.world_scale(720, true))
+	for lines: int in [1080, 1440]:
+		if absf(App.world_scale(lines, true) * lines - 900.0) > 1.0:
+			bad.append("%d lines draw %.0f" % [lines, App.world_scale(lines, true) * lines])
+	if App.world_scale(1080, false) >= App.world_scale(1080, true):
+		bad.append("simple graphics draw as many lines")
+	return ", ".join(bad)
+
+
 func test_every_warning_sound_has_a_caption() -> String:
 	## With the sound off, each cue that carries information must also say itself in words.
 	var silent: PackedStringArray = []

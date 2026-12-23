@@ -6,7 +6,7 @@ render_mode cull_back, alpha_to_coverage;
 uniform float flash = 0.0;
 uniform vec3 flash_colour : source_color = vec3(1.0);
 uniform sampler2D atlas : filter_linear_mipmap, repeat_disable, hint_default_white;
-uniform sampler2DArray grain : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray grain : filter_linear_mipmap, repeat_enable;
 #include "paint.gdshaderinc"
 varying flat int kind;
 // The air in front of a person, and the shadow of the clouds.

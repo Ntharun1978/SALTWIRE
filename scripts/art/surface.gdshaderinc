@@ -1,6 +1,6 @@
 // Real grain for ground and stone: broken rock, grit and matted grass, with the slope of the surface in RG.
-uniform sampler2D rock_tex : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D grit_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D grit_tex : filter_linear_mipmap, repeat_enable;
 
 // Rock on a face of any direction. Returns how high the spot lies in x and its blotch in y; `lean` is the bump in the world.
 vec2 rock_at(vec3 p, vec3 n, float scale, out vec3 lean) {

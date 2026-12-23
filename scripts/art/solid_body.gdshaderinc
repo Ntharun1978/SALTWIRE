@@ -2,7 +2,7 @@
 // call can hold plaster, planks, roof tiles, cut stone and brass. Detail is worked out from the face direction.
 // Everything here has stood by the sea for years: grain, stains, moss, tide marks.
 #include "paint.gdshaderinc"
-uniform sampler2D rock_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_tex : filter_linear_mipmap, repeat_enable;
 uniform float flash = 0.0;
 uniform vec3 flash_colour : source_color = vec3(1.0);
 uniform float grain = 0.10;

@@ -8,7 +8,7 @@ uniform vec3 cloth[91];
 uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 inside : source_color = vec3(0.5);
 uniform float flash = 0.0;
-uniform sampler2DArray grain : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray grain : filter_linear_mipmap, repeat_enable;
 #include "paint.gdshaderinc"
 varying float hollow;
 varying vec4 haze;

@@ -4,7 +4,7 @@ render_mode unshaded, shadows_disabled;
 // enters dies away with depth, red first; what is left mirrors the sky more the lower one looks.
 #include "paint.gdshaderinc"
 #include "sky_tone.gdshaderinc"
-uniform sampler2D water : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D water : filter_linear_mipmap, repeat_enable;
 uniform vec3 deep : source_color;
 uniform vec3 mid : source_color;
 uniform vec3 shallow : source_color;

@@ -10,13 +10,23 @@ func _ready() -> void:
 	bot.regions = []
 	bot.up_to = 5
 	add_child(bot)
+	_draw(false)
+
+
+func _draw(on: bool) -> void:
+	## Frames that are cut away anyway need no world in them. Without a graphics card this saves most of the hour.
+	get_tree().root.disable_3d = not on
+	get_tree().root.msaa_3d = Viewport.MSAA_DISABLED
 
 
 func _keep(seconds: float) -> void:
 	## The next seconds are worth seeing.
+	_draw(true)
+	await bot.seconds(0.2)
 	var first: int = Engine.get_process_frames()
 	await bot.seconds(seconds)
 	print("CUT %d %d" % [first, Engine.get_process_frames()])
+	_draw(false)
 
 
 func _wait_for(done: Callable, limit: float) -> void:
@@ -36,6 +46,8 @@ func _fly(from_a: Array, from_b: Array, at_a: Array, at_b: Array, seconds: float
 		var from: Vector3 = Geo.to_world(from_a[0], from_a[1], from_a[2]).lerp(Geo.to_world(from_b[0], from_b[1], from_b[2]), t)
 		var at: Vector3 = Geo.to_world(at_a[0], at_a[1], at_a[2]).lerp(Geo.to_world(at_b[0], at_b[1], at_b[2]), t)
 		App.world.player.camera.shot = {"from": from, "look": at}
+		if i == 48:
+			_draw(true)
 		if i == 60:
 			first = Engine.get_process_frames()
 		await get_tree().physics_frame

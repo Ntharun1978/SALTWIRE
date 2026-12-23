@@ -271,6 +271,8 @@ func _on_setting(key: String) -> void:
 		Engine.max_fps = 60 if Settings.get_value("fps60") else 30
 		if not OS.has_feature("mobile"):
 			Engine.max_fps = 60
+	if key == "rich_detail":
+		_fit_window()
 
 
 func _fit_window() -> void:
@@ -281,7 +283,13 @@ func _fit_window() -> void:
 	var factor: float = maxf(w.size.y / 400.0, 0.5)
 	if OS.has_feature("mobile"):
 		factor = clampf(DisplayServer.screen_get_dpi() / 160.0, 0.75, w.size.y / 320.0)
+		w.scaling_3d_scale = world_scale(w.size.y, Settings.get_value("rich_detail"))
 	w.content_scale_factor = factor
+
+
+static func world_scale(lines: int, rich: bool) -> float:
+	## The world is drawn with a limited number of lines and stretched. Words and buttons keep every pixel of the screen.
+	return clampf((900.0 if rich else 600.0) / maxf(lines, 1.0), 0.4, 1.0)
 
 
 func safe_rect() -> Rect2:
