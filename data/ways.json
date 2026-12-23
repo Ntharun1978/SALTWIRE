@@ -1,0 +1,60 @@
+{
+ "note": "What the route finder knows beyond the shape of the ground. The ground itself is sampled by tools/bake_ways.sh into data/ways_*.res. A gate or ride is open while `when` holds: done:QUEST, grant:NAME, bridge:ID, thread:RING, found:DISCOVERY, heard:SCENE, puzzle:KEY, puzzle:KEY=TEXT, puzzle:KEY>=NUMBER. & means and, | means or. Points are layout names, terrain sites or [east, north, up]; without up a point lies on the ground.",
+ "cost": {"road": 1.0, "open": 1.5, "edge": 2.4, "wade": 4.0, "hot": 7.0, "tide": 3.0, "sea": 1.0, "shore": 1.8},
+ "tune": {"off_walk_m": 5.0, "off_sail_m": 34.0, "refresh_s": 6.0, "bend_walk_m": 2.5, "bend_sail_m": 24.0, "near_m": 45.0, "swim_m": 60.0, "trail_m": 40.0, "trail_s": 6.0, "trail_sea_m": 90.0, "arrive_m": 3.0},
+ "gates": {
+  "rainroot": [{"at": "GATE", "r": 9, "when": "done:Q_A1"}],
+  "kiln": [
+   {"at": "BACK_DOOR", "r": 4, "when": "puzzle:b1_step>=2|done:Q_B1"},
+   {"at": "CART_GATE", "r": 8, "when": "puzzle:cart_left"},
+   {"at": "UPPER_GATE", "r": 8, "when": "done:Q_B2"},
+   {"at": "RAMP_GATE", "r": 8, "when": "done:B_GB"},
+   {"at": "WEIR", "r": 9, "when": "done:B_GB"},
+   {"at": [-103.6, -167.6, 2], "r": 6, "when": "puzzle:gallery_open"}
+  ],
+  "fold": [
+   {"at": "SOUND_GATE", "r": 8, "when": "done:Q_C1"},
+   {"at": "ORGAN_GATE", "r": 8, "when": "puzzle:organ_solved"},
+   {"at": [-1.7, -15.3, 21], "r": 14, "when": "done:B_MC"}
+  ],
+  "deep": [
+   {"at": "NIGHT_GATE", "r": 6, "when": "puzzle:d1_step>=2|done:Q_D1"},
+   {"at": [-54.8, 29.6, 12], "r": 5, "when": "puzzle:d1_step>=4|done:Q_D1"},
+   {"at": [-46.6, -12.6, 14], "r": 6, "when": "done:B_MD"},
+   {"at": [-10.1, -28.0, 3], "r": 5, "when": "done:Q_D2"},
+   {"at": [23.5, 0, 0.4], "r": 9, "when": "done:B_GD"},
+   {"at": [-117.4, 90.4, 3], "r": 6, "when": "found:DISC_BREATHING_CAVE"}
+  ]
+ },
+ "rides": {
+  "quay": [{"from": "CANAL_RING_E", "to": "CANAL_RING_W", "kind": "bridge", "both": true, "when": "bridge:BR_H_CANAL|thread:CANAL_RING_E"}],
+  "rainroot": [
+   {"from": "SHORTCUT_RING_TOP", "to": "SHORTCUT_RING_LOW", "kind": "bridge", "both": true, "when": "bridge:BR_A_SHORTCUT|thread:SHORTCUT_RING_TOP"},
+   {"from": "CROWN_RING_1", "to": "CROWN_RING_2", "kind": "bridge", "both": true, "when": "bridge:BR_A_CROWN|thread:CROWN_RING_1"},
+   {"from": "HEM_PERCH", "to": "AQUEDUCT_START", "kind": "ride", "when": "done:B_MA"},
+   {"from": "RAIN_LIFT", "to": "LIFT_TOP", "kind": "ride", "both": true, "when": "done:B_MA&puzzle:orchard_basket_1=fish&puzzle:orchard_basket_2=drum&puzzle:orchard_basket_3=bird"},
+   {"from": "DISC_CROWN_NEST", "to": [-180, 132], "kind": "ride", "when": ""}
+  ],
+  "kiln": [{"from": "CART", "to": [11, 49.6, 16], "kind": "ride", "when": "done:B_MB&puzzle:cart_rail=left"}],
+  "fold": [
+   {"from": "SHORT_TOP", "to": "SHORT_LOW", "kind": "bridge", "both": true, "when": "bridge:BR_C_SHORTCUT|thread:SHORT_TOP"},
+   {"from": [103, -166.4, 28], "to": "ARCH_SLIDE_END", "kind": "ride", "when": ""}
+  ],
+  "deep": [{"from": "LIFT_TOP", "to": "GLASS_LIFT", "kind": "ride", "both": true, "when": "done:B_MD"}],
+  "bellwake": [
+   {"from": "LIFT_LOW", "to": "LIFT_TOP", "kind": "ride", "both": true, "when": "puzzle:bell_lift"},
+   {"from": "CABLE_RING_LOW", "to": "CABLE_RING_HIGH", "kind": "bridge", "both": true, "when": "thread:CABLE_RING_LOW"},
+   {"from": [17.5, 58.6, 14], "to": [17.5, 65.5, 18.2], "kind": "ride", "when": "grant:tech_heatstep"},
+   {"from": [17.5, 71.2, 18.2], "to": [17.5, 63, 22.4], "kind": "ride", "when": "grant:tech_heatstep"},
+   {"from": "LEDGE_BELL", "to": "LEDGE_ROPE", "kind": "ride", "when": "grant:tech_sailskin"},
+   {"from": "LEDGE_ROPE", "to": "LEDGE_LAMP", "kind": "ride", "when": ""},
+   {"from": "LEDGE_LAMP", "to": "LEDGE_MIRROR", "kind": "ride", "when": "grant:tech_shade"}
+  ]
+ },
+ "ladders": {"rainroot": [{"at": "LADDER_ORCHARD", "r": 6, "when": "puzzle:orchard_seen"}]},
+ "hazards": {
+  "kiln_river": "done:B_GB",
+  "deep_tide": [-29, 38, 38, 54, 2.7]
+ },
+ "seeds": {"quay": ["POST_H0", "DOCK", "NIPPER_1"], "rainroot": ["DOCK"], "kiln": ["DOCK"], "fold": ["DOCK"], "deep": ["POST_D0"], "bellwake": ["DOCK"]}
+}

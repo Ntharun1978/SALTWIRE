@@ -202,8 +202,6 @@ func _on_scene(id: String) -> void:
 # Where next
 
 func goal(id: String) -> Variant:
-	if world.region_now != "B" and not id.begins_with("S_") and world.player.skiff == null and Geo.flat_distance(world.player.global_position, Vector3.ZERO) < 150.0:
-		return world.skiff.global_position
 	match id:
 		"Q_B1":
 			if step() == 0:

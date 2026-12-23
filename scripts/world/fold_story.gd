@@ -245,8 +245,6 @@ func _on_scene(id: String) -> void:
 
 func goal(id: String) -> Variant:
 	var me: Vector3 = world.player.global_position
-	if world.region_now != "C" and not id.begins_with("S_") and world.player.skiff == null and Geo.flat_distance(me, Vector3.ZERO) < 150.0:
-		return world.skiff.global_position
 	match id:
 		"Q_C1": return venn.global_position if not Dialogue.heard("C1_ARRIVE") else at("HORN_RING")
 		"B_MC": return at("MC_ARENA")

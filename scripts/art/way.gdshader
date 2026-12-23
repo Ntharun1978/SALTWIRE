@@ -1,0 +1,23 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+// The way ahead: a pale ribbon with soft chevrons that drift towards the goal. UV2.x is metres along the way.
+uniform vec3 pearl : source_color = vec3(0.95, 0.92, 0.85);
+uniform vec3 brass : source_color = vec3(0.89, 0.80, 0.63);
+uniform float strength = 0.0;
+uniform float near_m = 0.0;
+uniform float far_m = 40.0;
+uniform float gap_m = 2.2;
+uniform float flow = 1.0;
+
+void fragment() {
+	float side = abs(UV.x * 2.0 - 1.0);
+	// Chevrons: the middle runs ahead of the edges.
+	float run = (UV2.x + side * gap_m * 0.32 - TIME * 1.5 * flow) / gap_m;
+	float wave = fract(-run);
+	float chevron = smoothstep(0.0, 0.10, wave) * smoothstep(0.46, 0.16, wave);
+	float edge = smoothstep(1.0, 0.72, side);
+	float rim = smoothstep(0.62, 0.80, side) * edge;
+	float along = smoothstep(near_m, near_m + 2.5, UV2.x) * smoothstep(far_m, far_m - gap_m * 5.0, UV2.x);
+	ALBEDO = mix(brass, pearl, clamp(chevron + 0.25, 0.0, 1.0));
+	ALPHA = (0.16 * edge + 0.22 * rim + 0.72 * chevron * edge) * along * strength;
+}
