@@ -29,10 +29,10 @@ def trunk_folds(seed, big):
     for s in (-1, 1):
         for a, b in [((178, 1168), (95, 1128)), ((176, 1140), (105, 1082)), ((182, 1105), (120, 1040)), ((226, 1165), (300, 1120)), ((228, 1135), (305, 1060)), ((222, 1100), (270, 1020))]:
             j = rng.uniform(-14, 14, 4)
-            lines.append([a[0] * s + j[0], a[1] + j[1], b[0] * s + j[2], b[1] + j[3], rng.uniform(-12, 12), rng.uniform(5, 9), big * rng.uniform(0.6, 1.0)])
+            lines.append([a[0] * s + j[0], a[1] + j[1], b[0] * s + j[2], b[1] + j[3], rng.uniform(-12, 12), rng.uniform(10, 15), big * rng.uniform(0.7, 1.1)])
     # Cloth that settles above the belt.
-    lines += scatter(rng, 26, 817, (985, 1060), (50, 130), (4, 9), (0.3 * big, 0.9 * big), 26, 10)
-    lines += scatter(rng, 12, 817, (1090, 1230), (60, 140), (4, 8), (0.15 * big, 0.35 * big), 70, 16)
+    lines += scatter(rng, 14, 817, (985, 1060), (70, 150), (10, 15), (0.3 * big, 0.65 * big), 26, 10)
+    lines += scatter(rng, 10, 817, (1090, 1230), (60, 140), (8, 12), (0.15 * big, 0.35 * big), 70, 16)
     return Folds(lines, 817)
 
 

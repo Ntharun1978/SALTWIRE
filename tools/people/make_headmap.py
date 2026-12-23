@@ -68,7 +68,7 @@ def bake_ear(canvas):
 
 def build():
     c = Canvas()
-    bake_head(c, layout.YOUNG, {})
-    bake_head(c, layout.OLD, dict(old=1.0))
+    bake_head(c, layout.YOUNG, dict(neck=1.0))
+    bake_head(c, layout.OLD, dict(old=1.0, neck=1.0))
     bake_ear(c)
     return {}, [(b, c.px[b[1]:b[1] + b[3], b[0]:b[0] + b[2]].copy()) for b in (layout.YOUNG, layout.OLD, layout.EAR)]

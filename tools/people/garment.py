@@ -89,7 +89,9 @@ class Net:
             m = np.stack([gaussian_filter(r[:, k].reshape(h, w), 9, mode='nearest') for k in range(3)], -1).reshape(-1, 3)
             shade = np.clip(1 + ((r - m) * hi).sum(1) * 0.10, 0.35, 1)
         g = lambda k: between(self.place, us, vs, k.reshape(len(vs), len(us), -1))
-        canvas.bake(self.place, (hi * FLIP).reshape(h, w, 3), g(gn), g(t), (0.40 + 0.60 * shade).reshape(h, w))
+        # Phones store the texture in blocks of 4 x 4. Shade that changes within a block would show as dark squares.
+        from scipy.ndimage import gaussian_filter
+        canvas.bake(self.place, (hi * FLIP).reshape(h, w, 3), g(gn), g(t), gaussian_filter((0.40 + 0.60 * shade).reshape(h, w), 2.5, mode='nearest'))
 
 
 def keep(n, st):

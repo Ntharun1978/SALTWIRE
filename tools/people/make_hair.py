@@ -245,7 +245,7 @@ TOPS = np.array([(0, 48.5), (0.16, 47.5), (0.30, 53), (0.42, 64), (0.60, 80), (0
 
 
 def beards(out):
-    base = dict(male=1.0)
+    base = dict(male=1.0, neck=1.0)
     face = {k: g for k, g in JAW.items()}
 
     def weigh(q):
@@ -302,7 +302,7 @@ def beards(out):
         p = Part()
         h = Hair(p, base, face, weigh, 'beard')
         # A face without the beard's own maleness still needs the right shift.
-        h.others['male'] = Head(False, male=2.0)
+        h.others['male'] = Head(False, male=2.0, neck=1.0)
         if name == 'short':
             sheet(h, [(1.9, 0.04), (3.8, 0.42)])
             moustache(h, 0.75)

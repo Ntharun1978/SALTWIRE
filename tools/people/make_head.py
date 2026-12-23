@@ -88,7 +88,7 @@ def care(p):
 
 def build():
     iri = HeadPart(False, place(layout.YOUNG), ear_place(), IRI, []).build().done((6300, 2400, 800), True, care)
-    town = HeadPart(False, place(layout.YOUNG), ear_place(), {}).build().done((2900, 940, 310), True, care)
+    town = HeadPart(False, place(layout.YOUNG), ear_place(), dict(neck=1.0)).build().done((2900, 940, 310), True, care)
     mm = lambda d: d['p'] * [1000.0, 1000.0, -1000.0]
     m = lambda q: (q * [0.001, 0.001, -0.001]).astype(np.float32)
     iri['p'] = iri['p'] + m(0.85 * eyes(mm(iri)) + 1.0 * smile(mm(iri)) + 0.5 * tilt(mm(iri)) + 0.6 * full(mm(iri)))
@@ -97,5 +97,9 @@ def build():
     inside = step(-60, -32, mm(town)[:, 1])
     for k in ('male', 'heavy'):
         town['morphs'][k] = (town['morphs'][k] * inside[:, None]).astype(np.float32)
+    # The nape draws in below the collar, so that it never shows through the back of a shirt.
+    q = mm(town)
+    pull = step(-40, -58, q[:, 1]) * step(-15, -40, q[:, 2])
+    town['p'] = town['p'] + m(np.stack([-0.12 * q[:, 0] * pull, 0 * pull, 15.0 * pull], 1))
     town['morphs'].update({k: m(f(mm(town))) for k, f in WARPS.items()})
     return {'iri_head': iri, 'head': town}, []

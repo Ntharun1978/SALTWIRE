@@ -68,7 +68,10 @@ def apron(low, ease, over=0.0):
         bust = 34 * body.curve * body.girth * bell(y, 1140, 46) * bell(np.abs(a), 0.45, 0.5)
         c, s = np.cos(a), np.sin(a)
         lift = ease + 5 + over * out + 8 * bell(y, 1010, 40)
-        r = np.stack([s * (w + lift + 6 * out), y, c * (f + lift + bust + 5 * out)], 1)
+        # Hips are squarer than an ellipse, and a thigh that takes the weight comes forward and out.
+        square = (np.abs(s) ** 2.25 + np.abs(c) ** 2.25) ** (-1 / 2.25)
+        lift = lift + (4 + 12 * np.abs(s)) * bell(y, 850, 120)
+        r = np.stack([s * (w * square + lift + 6 * out), y, c * (f * square + lift + bust + 5 * out)], 1)
         n = np.stack([s, 0 * s, c], 1)
         wave = sum(h * np.sin(a * k + p) for k, h, p in ((9, 0.6, 0.4), (14, 0.4, 2.0), (5, 0.6, 1.0)))
         r = r + n * (wave * (0.6 + 6.5 * out) * step(1000, 940, y) - 3.5 * bell(y, 984, 7))[:, None]
@@ -87,8 +90,8 @@ def neck_ring(a, g, y=1322.0):
     body = Figure(**g)
     k = 0.5 + 0.5 * body.girth
     c, s = np.cos(a), np.sin(a)
-    w = (57 - 6 * body.curve) * k
-    return np.stack([s * w, np.full_like(a, y), -5 + c * np.where(c > 0, 46 * k, (63 - 9 * body.curve) * k)], 1), np.stack([s, 0 * s, c], 1)
+    w = (59 - 3 * body.curve) * k
+    return np.stack([s * w, np.full_like(a, y), -5 + c * np.where(c > 0, 46 * k, (66 - 4 * body.curve) * k)], 1), np.stack([s, 0 * s, c], 1)
 
 
 def collar(profile, gap=14.0, drop=26.0, points=16.0, wave=0.0, seed=2, thick=0.0):

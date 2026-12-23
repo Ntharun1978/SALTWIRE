@@ -392,9 +392,9 @@ def badge(out):
 
 
 def belts(out):
-    for name, field, lift in (('belt', trunk(6.5, THIN_FOLDS), 5.0), ('belt_over', trunk(13.0, THICK_FOLDS), 12.0)):
+    for name, field, lift in (('belt', trunk(6.5, THIN_FOLDS), 5.0), ('belt_over', trunk(13.0, THICK_FOLDS), 17.0)):
         p = Part()
-        add_strap(p, field, [[a, 982] for a in range(-180, 181, 15)], 38, 3.4, 28, 'belt', lift=lift)
+        add_strap(p, field, [[a, 982] for a in range(-180, 181, 15)], 34, 3.4, 28, 'belt', lift=lift)
         a, n, m = anchor(field, 0.0, 982, lift + 5.0)
         frame = [[-21, -23], [21, -23], [21, 23], [-21, 23], [-21, -23]]
         t = np.linspace(0, 2 * np.pi, 21)[:-1]

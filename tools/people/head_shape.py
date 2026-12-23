@@ -13,7 +13,7 @@ MOUTH_END = 25.0
 
 # What a face may change, with the value of the plain young woman's face.
 PLAIN = dict(male=0.0, old=0.0, child=0.0, heavy=0.0, nose=0.0, broad_nose=0.0, lips=0.0, jaw=0.0, cheek=0.0, chin=0.0, brow=0.0,
-             lid=0.0, long_face=0.0, hook=0.0)
+             lid=0.0, long_face=0.0, hook=0.0, neck=0.0)
 
 
 class Head:
@@ -132,9 +132,10 @@ class Head:
 
     def _neck(self, q, d):
         g = self.g
-        r = 32.5 + 13.0 * g['male'] + 9 * g['heavy'] - 5 * g['child'] - 1.0 * g['old']
+        # Iri's neck is slim. Townspeople (neck=1) have one of common width, nearly the same for women and men.
+        r = 32.5 + 13.0 * g['male'] + g['neck'] * (12.0 - 8.0 * g['male']) + 9 * g['heavy'] - 5 * g['child'] - 1.0 * g['old']
         m = max(g['male'], 0.0)
-        n = rod(q * np.array([1.0, 1, 0.95], np.float32), [0, 52, -20], [0, -100, -20 + 5 * m], r - 0.5, r + 3)
+        n = rod(q * np.array([1.0, 1, 0.95], np.float32), [0, 52, -20 + 3 * g['neck'] * (1 - m)], [0, -100, -20 + 5 * m + 3 * g['neck'] * (1 - m)], r - 0.5, r + 3)
         n = smin(n, chain(q, [[46 + 5 * m, 84, -27], [24 + 11 * m, 0, -5], [10, -84, 19]], [7, 5.5 + 2 * m, 5.5], 14), 18 + 6 * m)
         n = smin(n, rod(q, [13, 104, -54], [22, -115, -40], 14 + 8 * m, 16 + 5 * m), 20 + 6 * m)
         n = smin(n, rod(q, [0, 10, 14 - 6 * g['child']], [0, -60, 14 - 5 * g['child']], 8 + 4 * m, 8), 20)

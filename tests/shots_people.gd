@@ -21,14 +21,15 @@ func _scene(eye: Vector3, look: Vector3, fov: float) -> void:
 			e.ambient_light_energy = air["ambient_power"]
 			e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 			e.tonemap_white = 5.0
-			e.tonemap_exposure = 1.12
+			e.tonemap_exposure = 1.0
 			e.adjustment_enabled = true
 			e.adjustment_contrast = 1.06
-			e.adjustment_saturation = 1.06
+			e.adjustment_saturation = 1.14
 		elif n is DirectionalLight3D:
-			(n as DirectionalLight3D).light_color = Color(1.0, 0.925, 0.80)
+			(n as DirectionalLight3D).light_color = Art.sky("sun")
 			(n as DirectionalLight3D).light_energy = air["sun_power"]
-			(n as DirectionalLight3D).directional_shadow_max_distance = 12.0
+			(n as DirectionalLight3D).directional_shadow_max_distance = _env("REACH", "12").to_float()
+			(n as DirectionalLight3D).shadow_enabled = _env("SHADOW", "1") == "1"
 
 
 func _loose(ids: Array, colours: Dictionary, faces: Dictionary, at: Vector3, yaw: float) -> void:
@@ -124,9 +125,22 @@ func people_iri() -> void:
 			m.get("mover").set("sprinting", speed > 6.0)
 			m.call("run", 1.0 + i * 0.09)
 			m.call("home")
+		_turned(m.get("model"))
 		print("iri ", (m.get("model") as Node).get_meta("triangles"), " triangles, ", (Time.get_ticks_usec() - t) / 1000.0, " ms")
 	for i: int in 20:
 		await get_tree().physics_frame
+
+
+func _turned(model: Node) -> void:
+	## TURN=45: the head turned that far to one side.
+	if _env("TURN", "") == "":
+		return
+	model.set_process(false)
+	model.set_physics_process(false)
+	var rig: HumanRig = model.get("rig")
+	var by: float = deg_to_rad(_env("TURN", "0").to_float())
+	rig.set_bone_pose_rotation(HumanRig.NECK, Quaternion(Vector3.UP, by * 0.4))
+	rig.set_bone_pose_rotation(HumanRig.HEAD, Quaternion(Vector3.UP, by * 0.6))
 
 
 func people_heads() -> void:
@@ -142,6 +156,7 @@ func people_heads() -> void:
 		m.play("idle")
 		await get_tree().physics_frame
 		m.set_physics_process(false)
+		_turned(m)
 		m.rig.look(_env("SHUT", "0").to_float(), Vector2.ZERO, _env("BROW", "0").to_float(), _env("TALK", "0").to_float())
 		var eyes: Vector3 = m.rig.global_transform * m.rig.get_bone_global_pose(HumanRig.EYES).origin
 		m.position += Vector3(((count - 1) / 2.0 - i) * _env("SPAN", "0.21").to_float(), 1.5, 0) - Vector3(eyes.x, eyes.y, eyes.z + 0.03)

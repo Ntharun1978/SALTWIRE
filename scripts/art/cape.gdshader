@@ -57,7 +57,7 @@ void vertex() {
 	VERTEX = p - n * 0.0045 * UV2.x;
 	vec3 at_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	haze = air(CAMERA_POSITION_WORLD, at_world);
-	open_sun = under_clouds(at_world.xz, TIME);
+	open_sun = under_clouds(at_world.xz);
 	NORMAL = UV2.x > 0.5 ? -n : n;
 	TANGENT = normalize(du);
 	BINORMAL = normalize(cross(NORMAL, TANGENT));

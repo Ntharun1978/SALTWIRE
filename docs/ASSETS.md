@@ -22,7 +22,7 @@
 | Iri's animation, all by formula | 2 | `scripts/art/iri_anim.gd`, `iri_gait.gd`, `iri_moves.gd`, `iri_poses.gd` | Project | – | – |
 | Shuttle, Twin Needles, Great Spool | 2 | `scripts/art/iri_weapons.gd`, held by `iri_arms.gd` | Project | 3,818, 2 × 1,840, 6,586 | people atlas and grain |
 | Swing trails and one-shot bursts | 2 | `scripts/art/swing_trail.gd`, `burst.gd` and their shaders | Project | up to 56 a burst | none |
-| Townspeople, 25 named looks and any other name | 2 | `scripts/art/person_*.gd`, `people_parts.gd`, `people_store.gd`, `data/people_looks_r1.json` | Project | 7,706 to 9,881, never above 10,000, two lighter index lists for distance | people atlas and grain |
+| Townspeople, 25 named looks and any other name | 2 | `scripts/art/person_*.gd`, `people_parts.gd`, `people_store.gd`, `data/people_looks_r1.json` | Project | 7,705 to 9,880, never above 10,000, two lighter index lists for distance | people atlas and grain |
 | Tuck | 2 | `scripts/art/tuck_model.gd`, `scripts/actors/tuck.gd` | Project | 270 | none |
 | Grain, water and leaf textures | 2 | `tools/make_textures.py` | Project | – | 2 × 512 px, leaves 1024 px |
 | Rock, grit and grass blade textures | 2 | `tools/make_ground_textures.py` | Project | – | 2 × 1024 px, 1024 × 256 px |

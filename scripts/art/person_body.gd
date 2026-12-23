@@ -43,16 +43,19 @@ func tint(key: String, other: String) -> Color:
 
 
 func head_scale() -> float:
-	return 1.36 if child else 1.0
+	# A woman's face is shorter from brow to chin. Slightly larger, it is the same share of her body as a man's: about 1 to 7.5.
+	return 1.36 if child else lerpf(1.0, 1.02, smoothstep(0.25, 0.75, float(look.get("curve", 0.5))))
 
 
 func build() -> HumanRig:
 	var curve: float = 0.42 if child else float(look.get("curve", 0.5))
 	var girth: float = float(look.get("girth", 1.0)) * (0.86 if child else 1.0)
-	broad = minf(lerpf(1.0, look.get("shoulders", 1.0), 0.7) * lerpf(1.08, 0.97, curve) * lerpf(1.0, girth, 0.2) * (0.92 if child else 1.0), 1.22)
+	broad = minf(lerpf(1.0, look.get("shoulders", 1.0), 0.7) * lerpf(1.08, 0.97, curve) * lerpf(1.0, girth, 0.2) * (0.92 if child else 0.97), 1.17)
 	build_shape = {"curve": (curve - 0.5) * 2.0, "girth": (girth - 1.0) / 0.25, "belly": float(look.get("belly", 0.0)) / 0.04, "broad": (broad - 1.0) / 0.18}
 	# Lids and lips turn about points that must lie on the eyes and the mouth of a larger head too.
-	rig = HumanRig.make({"shoulder_x": SHOULDER * broad, "eye_y": float(HumanRig.DIMS["eye_y"]) * head_scale(), "lip_y": float(HumanRig.DIMS["lip_y"]) * head_scale()})
+	# The head sits a little lower on the shoulders than Iri's, so that a third of its height shows as neck.
+	var low: float = 0.0 if child else lerpf(0.008, 0.016, curve)
+	rig = HumanRig.make({"neck": float(HumanRig.DIMS["neck"]) - low, "shoulder_x": SHOULDER * broad, "eye_y": float(HumanRig.DIMS["eye_y"]) * head_scale(), "lip_y": float(HumanRig.DIMS["lip_y"]) * head_scale()})
 	kit.lod_share = 0.82
 	_paints()
 	_face(curve, girth)

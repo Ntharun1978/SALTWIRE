@@ -34,7 +34,7 @@ void vertex() {
 	kind = int(CUSTOM0.r * 15.0 + 0.5);
 	vec3 at_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	haze = air(CAMERA_POSITION_WORLD, at_world);
-	open_sun = under_clouds(at_world.xz, TIME);
+	open_sun = under_clouds(at_world.xz);
 }
 
 vec3 eye_paint(vec2 q, vec3 iris) {
