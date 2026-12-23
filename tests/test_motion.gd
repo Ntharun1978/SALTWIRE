@@ -181,3 +181,24 @@ func test_townspeople_walk_on_their_feet() -> String:
 			break
 	bot.stop()
 	return out
+
+
+func test_the_view_rests_when_the_stick_is_let_go() -> String:
+	await bot.start("motion", ["Q_00"])
+	bot.p.place(Data.point("quay", "SPAWN") + Vector3(0, 0.05, 2), 0.0)
+	bot.p.camera.yaw = 0.0
+	await bot.frames(20)
+	for i: int in 60:
+		bot.steer(Vector3(1, 0, 0))
+		await bot.frames(1)
+	bot.halt()
+	await bot.frames(1)
+	bot.p.camera.yaw = bot.p.facing() + 0.6
+	var was: float = bot.p.camera.yaw
+	var speed: float = Geo.flat(bot.p.velocity).length()
+	await bot.frames(30)
+	var swung: float = rad_to_deg(absf(angle_difference(was, bot.p.camera.yaw)))
+	bot.stop()
+	if speed < 2.0:
+		return "she was not moving (%.1f m/s)" % speed
+	return "" if swung < 1.0 else "the view swung %.0f degrees after the stick was let go" % swung
