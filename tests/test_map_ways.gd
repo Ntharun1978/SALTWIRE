@@ -66,6 +66,11 @@ func test_the_samples_match_the_ground() -> String:
 	bot.regions = []
 	bot.up_to = 5
 	await bot.start("ways", ["Q_00"], Data.point("quay", "SPAWN"))
+	# The town rises from the sea only once the whistle has been answered.
+	SaveStore.state["puzzle"]["bell_reply"] = true
+	App.leave_world()
+	App.enter_world()
+	await bot.frames(6)
 	App.world.player.process_mode = Node.PROCESS_MODE_DISABLED
 	var bad: PackedStringArray = []
 	for id: String in App.world.regions:
