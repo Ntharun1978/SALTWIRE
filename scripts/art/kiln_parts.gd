@@ -5,14 +5,15 @@ class_name KilnParts
 static func hex(k: MeshKit, foot: Vector3, height: float, r: float, col: Color, turn: float = 0.0, top: Variant = null) -> void:
 	## One basalt column with a pale worn top.
 	var rows: Array[PackedVector3Array] = []
-	for step: Array in [[0.0, 1.06], [0.93, 1.0], [1.0, 0.88]]:
+	col = Color(col, Art.ROCK)
+	for step: Array in [[0.0, 1.06], [0.93, 1.0], [1.0, 0.86]]:
 		var row: PackedVector3Array = []
 		for j: int in 6:
 			var a: float = TAU * j / 6.0 + turn
-			row.append(foot + Vector3(cos(a) * r * step[1], height * step[0], -sin(a) * r * step[1]))
+			row.append(foot + Vector3(cos(a) * r * step[1], height * step[0] - (0.10 * r * (1.0 + sin(a * 2.0 + turn * 3.0 + foot.x)) if step[0] > 0.0 else 0.0), -sin(a) * r * step[1]))
 		rows.append(row)
 	k.grid(rows, [col, col, col.lightened(0.1)], true, false)
-	var cap: Color = top if top is Color else col.lightened(0.14)
+	var cap: Color = Color(top, Art.ROCK) if top is Color else col.lightened(0.14)
 	for j: int in range(1, 5):
 		k.tri(rows[2][0], rows[2][j], rows[2][j + 1], cap, false)
 

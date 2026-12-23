@@ -75,7 +75,7 @@ air_haze={
 }
 air_glow={
 "type": "vec4",
-"value": Vector4(0.6, 0.5, 0.38, 0)
+"value": Vector4(0.6, 0.5, 0.38, 1)
 }
 air_sun={
 "type": "vec4",
@@ -84,6 +84,10 @@ air_sun={
 air_mist={
 "type": "vec4",
 "value": Vector4(0, 4, 0.002, 0.8)
+}
+sky_drift={
+"type": "vec4",
+"value": Vector4(0, 0, 0.54, 0)
 }
 air_drift={
 "type": "vec4",

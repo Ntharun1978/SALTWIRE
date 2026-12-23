@@ -77,7 +77,7 @@ func puff(centre: Vector3, r: Vector3, cards: int, size: float, tile: int, top_t
 			row.append(centre + Vector3(cos(a) * cos(v) * r.x * k, sin(v) * r.y * k, -sin(a) * cos(v) * r.z * k))
 		rows.append(row)
 		var tone: Color = low.lerp(top_tone, smoothstep(0.35, 1.0, float(i) / last) * (0.45 if cards > 0 else 0.95))
-		cols.append(tone.darkened(0.42) if cards > 0 else tone.darkened(0.08))
+		cols.append(tone.darkened(0.42 if tile == BLOOM else 0.60) if cards > 0 else tone.darkened(0.10))
 	_core = Vector2(tile % 2, floorf(tile / 2.0)) * 0.5 + Vector2(0.25, 0.25)
 	grid(rows, cols, true, true)
 	_core = Vector2.ZERO
@@ -95,7 +95,10 @@ func puff(centre: Vector3, r: Vector3, cards: int, size: float, tile: int, top_t
 		var up: Vector3 = face.cross(side)
 		var s: float = size * rng.randf_range(0.78, 1.2)
 		var k: float = clampf(y * 0.55 + 0.45 + rng.randf_range(-0.14, 0.14), 0.0, 1.0)
-		card(at, side * s, up * s, tile, low.lerp(top_tone, k * 0.72), low.lerp(top_tone, k), (n + Vector3.UP * 0.35).normalized())
+		# Sprays underneath and the foot of each one sit in the shade of those above.
+		var deep: float = (0.12 if tile == BLOOM else 0.42) * (1.0 - smoothstep(-0.6, 0.45, y))
+		var lit: float = 0.0 if tile == BLOOM else 0.20 * smoothstep(0.15, 0.9, y)
+		card(at, side * s, up * s, tile, low.lerp(top_tone, k * 0.66).darkened(deep + (0.0 if tile == BLOOM else 0.14)), low.lerp(top_tone, k).darkened(deep * 0.6).lightened(lit), (n + Vector3.UP * 0.35).normalized())
 
 
 func limb(a: Vector3, b: Vector3, bow: Vector3, ra: float, rb: float, col: Color, seg: int = 6, steps: int = 5) -> void:

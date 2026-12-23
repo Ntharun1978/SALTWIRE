@@ -39,8 +39,8 @@ static func bounds(shape: Dictionary, pad: float) -> Rect2:
 static func vault(k: MeshKit, shape: Dictionary, spring: float, crown: float, top: float, span: float, holes: Array = [], pad: float = 2.6) -> void:
 	## A rock ceiling. It springs from the walls at `spring`, reaches `crown` at `span` metres from them,
 	## and has a flat upper side at `top`. Holes are [east, north, radius].
-	var rock: Color = Art.c("reef")
-	var dark: Color = Art.c("reef_dark")
+	var rock: Color = Art.mat("reef_light", Art.ROCK)
+	var dark: Color = Art.mat("reef", Art.ROCK)
 	var box: Rect2 = bounds(shape, pad)
 	var i0: int = floori(box.position.x / CELL)
 	var i1: int = ceili(box.end.x / CELL)
@@ -78,7 +78,7 @@ static func vault(k: MeshKit, shape: Dictionary, spring: float, crown: float, to
 			k.quad(over.call(i, j), over.call(i + 1, j), over.call(i + 1, j + 1), over.call(i, j + 1), rock)
 			for side: Array in [[i + 1, j, i + 1, j, i + 1, j + 1], [i - 1, j, i, j + 1, i, j], [i, j + 1, i + 1, j + 1, i, j + 1], [i, j - 1, i, j, i + 1, j]]:
 				if not open.call(side[0], side[1]):
-					k.quad(under.call(side[2], side[3]), under.call(side[4], side[5]), over.call(side[4], side[5]), over.call(side[2], side[3]), Art.c("reef_light"))
+					k.quad(under.call(side[2], side[3]), under.call(side[4], side[5]), over.call(side[4], side[5]), over.call(side[2], side[3]), rock)
 
 
 static func rim_points(shape: Dictionary, spacing: float, out: float, gaps: Array = []) -> Array[Vector2]:
@@ -106,17 +106,36 @@ static func rim_points(shape: Dictionary, spacing: float, out: float, gaps: Arra
 	return got
 
 
+static func _basalt() -> ShaderMaterial:
+	var m: ShaderMaterial = Art.own("boulder")
+	m.set_shader_parameter("column", 1.0)
+	return m
+
+
 static func columns(points: Array[Vector2], foot: Callable, height: Vector2, wide: Vector2, seed_value: int) -> MultiMeshInstance3D:
 	## Six-sided basalt, one draw call for the whole wall. `foot` gives the ground height at a point.
 	var k: MeshKit = MeshKit.new(3)
 	k.jitter = 0.1
-	k.lathe([Vector2(1.0, 0.0), Vector2(0.96, 0.97), Vector2(0.0, 0.985)], 6, [Color(0.86, 0.86, 0.86), Color(1, 1, 1)], false)
+	# An uneven hexagon with a broken, slanting top. Every copy is turned, so no two neighbours match.
+	var low: PackedVector3Array = []
+	var high: PackedVector3Array = []
+	var lip: PackedVector3Array = []
+	for j: int in 6:
+		var a: float = TAU * (j + k.rng.randf_range(-0.16, 0.16)) / 6.0
+		var out: Vector3 = Vector3(cos(a), 0, -sin(a)) * k.rng.randf_range(0.90, 1.06)
+		var y: float = 0.95 + 0.028 * sin(a + 0.6) + k.rng.randf_range(-0.014, 0.014)
+		low.append(out * 1.05)
+		high.append(out * 0.97 + Vector3.UP * (y - 0.03))
+		lip.append(out * 0.76 + Vector3.UP * y)
+	k.grid([low, high, lip] as Array[PackedVector3Array], [Color(0.9, 0.9, 0.9), Color(1, 1, 1)], true, false)
+	for j: int in range(1, 5):
+		k.tri(lip[0], lip[j], lip[j + 1], Color.WHITE, false)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var mm: MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = k.commit()
+	mm.mesh = k.commit(_basalt())
 	mm.instance_count = points.size()
 	for i: int in points.size():
 		var r: float = rng.randf_range(wide.x, wide.y)
@@ -124,7 +143,7 @@ static func columns(points: Array[Vector2], foot: Callable, height: Vector2, wid
 		var p: Vector2 = points[i]
 		var turn: Basis = Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.05, 0.05))
 		mm.set_instance_transform(i, Transform3D(turn.scaled_local(Vector3(r, h, r)), Geo.to_world(p.x, p.y, foot.call(p.x, p.y) - 0.6)))
-		mm.set_instance_color(i, Art.c("reef").lerp(Art.c("reef_light") if rng.randf() > 0.6 else Art.c("reef_dark"), rng.randf() * 0.8))
+		mm.set_instance_color(i, Art.c("reef").lerp(Art.c("reef_light") if rng.randf() > 0.35 else Art.c("reef_dark"), rng.randf() * 0.8).lightened(0.08))
 	var out: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	out.multimesh = mm
 	return out

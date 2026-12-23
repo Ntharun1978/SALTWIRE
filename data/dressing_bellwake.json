@@ -1,7 +1,7 @@
 {
  "note": "Bellwake's scenery. Same fields as data/dressing_r1.json. The floor heights come from the decks in data/feel_r5.json.",
  "bellwake": {
-  "air": {"density": 0.0014, "mist": 0.0080, "mist_m": 5.0, "banks": 0.9, "cards": 0.7, "clear_m": 12.0, "glow": 0.9, "damp": 0.3, "bounce": 0.03},
+  "air": {"density": 0.0016, "mist": 0.0070, "mist_m": 4.5, "banks": 0.95, "cards": 0.6, "clear_m": 13.0, "glow": 0.9, "damp": 0.3, "bounce": 0.03},
   "air_by_quest": [["B_BF", {"mist": 0.0045, "cards": 0.36}]],
   "air_reach_m": 260,
   "ground": {},

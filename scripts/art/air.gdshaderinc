@@ -3,10 +3,11 @@
 // Thin haze grows with distance. Mist lies on low ground and water, thins with height, and drifts in banks. Both turn
 // bright towards the sun. Nothing here reads the depth buffer, which is slow on a phone.
 global uniform vec4 air_haze; // colour, and thickness for each metre
-global uniform vec4 air_glow; // sunlight caught in the haze
+global uniform vec4 air_glow; // sunlight caught in the haze, and 0 when simple graphics leave the fine ground detail out
 global uniform vec4 air_sun; // direction to the sun or moon, and the metres around the eye that stay clear
 global uniform vec4 air_mist; // foot in metres, depth in metres, thickness at the foot, share that drifts in banks
 global uniform vec4 air_drift; // how far the banks have moved, wet weather from 0 to 1, light thrown back by the ground
+global uniform vec4 sky_drift; // metres the clouds have moved, how heaped a spot must be to lie in shade, turn of the drifting sky from 0 to 1
 
 vec3 air_colour(vec3 dir) {
 	float s = max(dot(dir, air_sun.xyz), 0.0);
@@ -24,6 +25,7 @@ vec4 air(vec3 eye, vec3 at) {
 	float dist = length(ray);
 	float run = max(dist - air_sun.w, 0.0);
 	// The mean of the mist along the ray has a closed form, because it thins exponentially with height.
+	float haze = run * air_haze.a * run / (run + 170.0); // Near things stay crisp, far ones sink back layer by layer.
 	float a = max(eye.y - air_mist.x, 0.0) / air_mist.y;
 	float b = max(at.y - air_mist.x, 0.0) / air_mist.y;
 	float mean = abs(a - b) < 0.01 ? exp(-a) : (exp(-b) - exp(-a)) / (a - b);
@@ -31,7 +33,7 @@ vec4 air(vec3 eye, vec3 at) {
 	if (air_mist.w > 0.0) { // Simple graphics leave the banks out, and the two texture reads with them.
 		mist *= mix(1.0, air_bank(at.xz) * 1.9, air_mist.w * smoothstep(4.0, 26.0, run));
 	}
-	return vec4(air_colour(ray / max(dist, 0.01)), 1.0 - exp(-run * air_haze.a - mist));
+	return vec4(air_colour(ray / max(dist, 0.01)), 1.0 - exp(-haze - mist));
 }
 
 // How much of the haze stands in front of the sky itself, by the height of the view direction.

@@ -4,7 +4,7 @@ class_name ArchKit
 
 static func arch(k: MeshKit, span: float, height: float, depth: float, col: Variant = null) -> void:
 	## Centred on X, standing on y = 0.
-	var stone: Color = col if col is Color else Art.c("stone_warm")
+	var stone: Color = Color(col if col is Color else Art.c("stone_warm"), Art.ROCK)
 	var r: float = span / 2.0 - 0.55
 	var spring: float = height - r - 1.0
 	for s: float in [-1.0, 1.0]:

@@ -9,14 +9,14 @@
  },
  "kiln": {
   "ground": {"turf": "kiln_turf", "turf_sun": "kiln_turf_sun", "turf_pale": "kiln_ground", "turf_deep": "kiln_turf_deep"},
-  "air": {"fog": "kiln_haze", "density": 0.0019, "mist_m": 3.5, "mist": 0.0052, "banks": 0.8, "cards": 0.4, "clear_m": 12.0, "glow": 0.62, "damp": 0.0, "bounce": 0.16, "ambient_power": 0.51, "sun_power": 1.62},
+  "air": {"fog": "kiln_haze", "density": 0.0023, "mist_m": 3.0, "mist": 0.0026, "banks": 0.9, "cards": 0.26, "clear_m": 14.0, "glow": 0.75, "damp": 0.0, "bounce": 0.26, "ambient_power": 0.60, "sun_power": 2.45, "sun_pitch": -27.0, "sun_warm": 0.66, "cloud_gap": 0.77},
   "grass": 0.75,
   "species": ["windtree", "windtree", "plumtree"],
   "cover": [
    {"shape": "grass", "count": 3000, "seed": 3, "span_m": 54, "size": 1.05, "want": 0.75},
    {"shape": "flower", "count": 320, "seed": 5, "span_m": 60, "size": 1.0, "want": 0.7, "tints": ["lilac", "pearl"], "likes": [0.0, 0.9, -0.6]},
    {"shape": "pebble", "count": 260, "seed": 6, "span_m": 46, "size": 1.0, "want": 0.5, "tints": ["kiln_rock", "salt"], "likes": [-1.4, 0.8, 0.0]},
-   {"shape": "broad", "count": 120, "seed": 8, "span_m": 70, "size": 0.9, "want": 0.8, "tints": ["kiln_turf", "canopy_sun"], "likes": [-1.5, 0.5, 0.4]}
+   {"shape": "broad", "count": 120, "seed": 8, "span_m": 70, "size": 0.9, "want": 0.8, "tints": ["sage", "canopy_sun"], "likes": [-1.5, 0.5, 0.4]}
   ],
   "shade_m": 3.4,
   "paths": [
