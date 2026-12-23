@@ -11,6 +11,11 @@ var _buffer: float = 0.0
 var _tilt_time: float = 0.0
 var _mantle_from: Vector3
 var _mantle_to: Vector3
+## How far through a climb over an edge she is, 0 to 1, and how long this one takes.
+var mantle_part: float = 0.0
+## What is left of it: how far up and how far on.
+var mantle_left: Vector2 = Vector2.ZERO
+var _mantle_s: float = 0.34
 var _ladder: Node3D = null
 var gravity: float
 var jump_speed: float
@@ -175,6 +180,9 @@ func _try_mantle(wish: Vector3, grounded: bool) -> void:
 	if wall.is_empty() or not _ray(feet + Vector3.UP * 0.9, top["position"] + Vector3.UP * 1.5).is_empty():
 		return
 	_mantle_from = feet
+	mantle_part = 0.0
+	# A knee-high step is a hop. Chest height takes a pull, a knee and a push.
+	_mantle_s = lerpf(feel["mantle_s"], feel["mantle_high_s"], smoothstep(0.4, 1.6, rise))
 	_mantle_to = top["position"] + dir * 0.12 + Vector3.UP * 0.02
 	p.yaw = atan2(-dir.x, -dir.z)
 	p.set_state(Player.State.MANTLE)
@@ -186,10 +194,21 @@ func catch_edge(dir: Vector3) -> void:
 		_try_mantle(dir.normalized(), false)
 
 
+static func mantle_up(t: float) -> float:
+	## The pull gathers speed, slows as the arms turn over from pulling to pushing, and ends as the knee straightens.
+	return lerpf(smoothstep(0.0, 0.62, t) * 0.80, 1.0, smoothstep(0.50, 0.98, t))
+
+
+static func mantle_on(t: float) -> float:
+	return smoothstep(0.38, 0.96, t)
+
+
 func mantle(_delta: float) -> void:
-	var t: float = clampf(p.state_time / float(feel["mantle_s"]), 0.0, 1.0)
-	var up: float = smoothstep(0.0, 0.65, t)
-	var on: float = smoothstep(0.45, 1.0, t)
+	var t: float = clampf(p.state_time / _mantle_s, 0.0, 1.0)
+	mantle_part = t
+	var up: float = mantle_up(t)
+	var on: float = mantle_on(t)
+	mantle_left = Vector2((_mantle_to.y - _mantle_from.y) * (1.0 - up), Geo.flat_distance(_mantle_from, _mantle_to) * (1.0 - on))
 	p.global_position = Vector3(lerpf(_mantle_from.x, _mantle_to.x, on), lerpf(_mantle_from.y, _mantle_to.y, up), lerpf(_mantle_from.z, _mantle_to.z, on))
 	p.velocity = Vector3.ZERO
 	if t >= 1.0:

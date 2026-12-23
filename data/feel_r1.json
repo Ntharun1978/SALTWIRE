@@ -19,6 +19,7 @@
   "swim_accel": 9.0,
   "climb_speed": 3.2,
   "mantle_s": 0.34,
+  "mantle_high_s": 0.62,
   "mantle_min": 0.35,
   "mantle_run_max": 0.9,
   "bridge_centre_pull": 2.2,

@@ -289,6 +289,8 @@ func try_dodge() -> bool:
 func dodge(delta: float) -> void:
 	if Input.is_action_just_pressed("strike"):
 		_strike_after_dodge = true
+	# The body swings into the direction of the roll while it drops.
+	p.visual.rotation.y = lerp_angle(p.visual.rotation.y, p.yaw, 1.0 - exp(-26.0 * delta))
 	p.mover.dash(_dash, delta)
 	if p.state_time >= float(Data.tune("dodge", "time_s")) - 0.0001:
 		p.velocity = _dash.limit_length(3.0)

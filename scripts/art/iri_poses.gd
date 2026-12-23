@@ -83,26 +83,36 @@ static func glide(p: Pose, t: float, turn: float, vel: Vector3) -> void:
 	p.v = v
 
 
-static func mantle(p: Pose, t: float) -> void:
-	## Hands on the edge, a pull, then a knee and a push to standing.
+static func mantle(p: Pose, t: float, left: Vector2) -> void:
+	## Hands on the edge, a pull, a push down through straight arms, one foot up and a drive to standing.
+	## `left` is how far she still has to go up and on, so hands and foot meet the real edge.
 	var v: PackedVector3Array = p.v
-	var over: float = smoothstep(0.45, 1.0, t)
-	var pull: float = smoothstep(0.0, 0.65, t)
-	v[HL] = Vector3(-0.17, lerpf(0.42, -0.24, pull), -0.27)
-	v[HR] = Vector3(0.17, lerpf(0.42, -0.24, pull), -0.27)
-	v[Pose.POLE_L] = Vector3(-0.8, lerpf(-0.8, 0.4, pull), 0.7)
-	v[Pose.POLE_R] = Vector3(0.8, lerpf(-0.8, 0.4, pull), 0.7)
-	v[Pose.WRIST_L] = Vector3(-0.9 * pull, 0, 0)
-	v[Pose.WRIST_R] = Vector3(-0.9 * pull, 0, 0)
-	v[Pose.CURL] = Vector3(0.2, 0.2, 0.1)
-	var arc: float = sin(PI * t)
-	v[Pose.HIP_P] = Vector3(0, -0.10 * arc, 0.05 * (1.0 - over))
-	v[Pose.HIP_R] = Vector3(-0.55 * arc, 0, 0.10 * arc)
-	v[Pose.SPINE] = Vector3(-0.30 * arc, 0, 0)
-	v[Pose.HEAD] = Vector3(0.50 * arc, 0, 0)
-	v[Pose.FOOT_R] = Vector3(0.11, 0.42 * arc, lerpf(-0.08, -0.14, t))
-	v[Pose.FOOT_L] = Vector3(-0.09, 0.16 * arc, 0.24 * arc)
-	v[Pose.TREAD_L] = Vector3(-0.9 * arc, 0, 0)
+	var fold: float = smoothstep(0.10, 0.55, t) * (1.0 - smoothstep(0.72, 1.0, t))
+	v[Pose.HIP_P] = Vector3(0, -0.16 * fold, 0.05 * fold)
+	v[Pose.HIP_R] = Vector3(-0.62 * fold - 0.05, 0.10 * fold, 0.10 * fold)
+	v[Pose.SPINE] = Vector3(-0.34 * fold, 0, 0)
+	v[Pose.CHEST] = Vector3(-0.12 * fold, -0.08 * fold, 0)
+	v[Pose.HEAD] = Vector3(0.18 + 0.42 * fold, 0, 0)
+	# The hands stay on the edge until she is over it.
+	var tilt: Basis = Basis(Vector3.RIGHT, v[Pose.HIP_R].x + v[Pose.SPINE].x + v[Pose.CHEST].x)
+	var chest: Vector3 = Vector3(0, 0.85, 0) + v[Pose.HIP_P] + tilt * Vector3(0, 0.26, 0)
+	var edge: Vector3 = tilt.inverse() * (Vector3(0, left.x + 0.05, -clampf(left.y - 0.34, 0.10, 0.44)) - chest)
+	var free: float = smoothstep(0.66, 0.92, t)
+	for s: int in 2:
+		var k: float = -1.0 if s == 0 else 1.0
+		v[HL + s] = Vector3(k * 0.19, edge.y, edge.z).lerp(Vector3(k * 0.24, -0.27, -0.06), free)
+		v[Pose.POLE_L + s] = Vector3(k * 0.9, -0.5 + 0.8 * t, 0.8)
+		v[Pose.WRIST_L + s] = Vector3(-0.8 * smoothstep(0.2, 0.5, t) * (1.0 - free), 0, 0)
+	v[Pose.CURL] = Vector3(0.35, 0.35, 0.16 * (1.0 - t))
+	# The right foot walks up the wall and finds the top. The left pushes off, trails and joins it.
+	var on_top: float = smoothstep(0.34, 0.60, t)
+	var wall: Vector3 = Vector3(0.11, 0.10 + 0.30 * smoothstep(0.0, 0.40, t), -0.16)
+	v[Pose.FOOT_R] = wall.lerp(Vector3(0.11, left.x, -clampf(left.y - 0.12, 0.0, 0.34)), on_top)
+	v[Pose.TREAD_R] = Vector3(lerpf(0.35, 0.0, on_top), 0, 0)
+	var trail: float = sin(PI * clampf(t * 1.05, 0.0, 1.0))
+	v[Pose.FOOT_L] = Vector3(-0.09, 0.02 + 0.26 * smoothstep(0.55, 0.80, t) * (1.0 - smoothstep(0.82, 1.0, t)) + 0.05 * trail, 0.20 * trail)
+	v[Pose.TREAD_L] = Vector3(-0.95 * trail, 0, 0)
+	v[Pose.KNEE] = Vector3(0.05, 0.22 * fold, 0)
 	p.v = v
 
 
@@ -182,9 +192,11 @@ static func dodge(p: Pose, t: float, backwards: bool) -> void:
 		p.v = v
 		return
 	# A shoulder roll: chin in, knees in, over once and up into a run.
+	# She comes out of it low and drives up into the next step.
+	tuck = maxf(tuck, 0.36 * smoothstep(0.5, 0.8, t))
 	var spin: float = smoothstep(0.02, 0.90, t)
 	v[Pose.ROLL] = Vector3(-TAU * spin, 0, 0.22 * sin(PI * spin))
-	v[Pose.LIFT] = Vector3(0, -0.27 * tuck, 0)
+	v[Pose.LIFT] = Vector3(0, -0.21 * tuck, 0)
 	v[Pose.HIP_P] = Vector3(0, -0.10 * tuck, 0.04 * tuck)
 	v[Pose.HIP_R] = Vector3(-0.35 * tuck, 0, 0)
 	v[Pose.SPINE] = Vector3(-0.60 * tuck, 0, 0)

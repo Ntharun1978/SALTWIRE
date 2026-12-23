@@ -85,3 +85,38 @@ func run_front() -> void:
 
 func jog() -> void:
 	await _cycle(3.4, 90)
+
+
+func roll() -> void:
+	## A dodge forwards out of a run and back into it.
+	await _strip([0.5, 0.55, 0.6, 0.66, 0.72, 0.78, 0.84, 0.88, 0.95, 1.1], 90, func(m: Puppet, t: float) -> void:
+		if absf(t - 0.5) < 0.008:
+			m.to(Player.State.DODGE)
+			m.model.cue("dodge")
+		elif t > 0.88 and m.state == Player.State.DODGE:
+			m.to(Player.State.GROUND)
+			m.velocity *= 0.33
+		if m.state == Player.State.DODGE:
+			m.velocity = Vector3(0, 0, -9.2).rotated(Vector3.UP, m.model.rotation.y)
+		else:
+			_pace(m, 5.5, 26.0), 0.8)
+
+
+func wall() -> void:
+	## Over a chest-high edge.
+	await _studio(Vector3(0, 1.4, -9.0), Vector3(0, 1.3, 0), 34)
+	for i: int in 8:
+		var m: Puppet = _iri(Vector3(4.4 - i * 1.15, 0, 0), 90, "shuttle", 0.3)
+		var u: float = i / 7.0
+		m.to(Player.State.MANTLE)
+		m.mover.mantle_part = u
+		for k: int in 12:
+			var q: float = u * (k + 1) / 12.0
+			m.mover.mantle_part = q
+			m.mover.mantle_left = Vector2(1.5 * (1.0 - PlayerMove.mantle_up(q)), 0.84 * (1.0 - PlayerMove.mantle_on(q)))
+			m.run(1.0 / 60.0)
+		m.model.global_position = m.global_position + Vector3(-0.84 * PlayerMove.mantle_on(u), 1.5 * PlayerMove.mantle_up(u), 0)
+		var kit: MeshKit = MeshKit.new()
+		var x: float = m.global_position.x - 0.70
+		kit.box(Vector3(x, 0.75, 0.45), Vector3(0.6, 1.5, 0.5), Art.c("stone"))
+		stage.add_child(kit.node())

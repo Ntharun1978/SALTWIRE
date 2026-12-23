@@ -232,6 +232,9 @@ func _enter(next: String) -> void:
 		_blend_s = 0.18
 	if from in ["air", "lift"] and next in ["stand", "guard"]:
 		_blend_s = 0.20
+	if from == "dodge":
+		_sink = 0.10
+		_sink_speed = 0.9
 	if next == "move":
 		if from in ["air", "lift", "glide", "dodge", "mantle"]:
 			gait.start(_lead, _speed, true)
@@ -253,7 +256,7 @@ func _fill(p: Node, delta: float) -> void:
 			"move": _move(delta)
 			"air": _air(p)
 			"lift": IriPoses.lift(goal, ago("lift"))
-			"mantle": IriPoses.mantle(goal, clampf(p.state_time / 0.34, 0.0, 1.0))
+			"mantle": IriPoses.mantle(goal, p.mover.mantle_part, p.mover.mantle_left)
 			"swim": IriPoses.swim(goal, time, _speed)
 			"climb": _do_climb()
 			"dodge": _dodge(p)
