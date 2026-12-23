@@ -43,13 +43,13 @@
 | Hem, the Sailcloth Heron | 2 | `scripts/art/hem_model.gd` | Project | 4,200 | none |
 | Clerk of Withheld Rain | 2 | `scripts/art/clerk_model.gd` | Project | 8,330 | none |
 | Cinder Twins, two hares | 2 | `scripts/art/hare_model.gd` | Project | 3,512 each | none |
-| Glassmother | 2 | `scripts/art/glassmother_model.gd` | Project | 5,172 | none |
+| Glassmother | 2 | `scripts/art/glassmother_model.gd` | Project | 7,788 | none |
 | Bellram | 2 | `scripts/art/bellram_model.gd` | Project | 8,372 | none |
-| Chorus Ray | 2 | `scripts/art/ray_model.gd` | Project | 1,816 | none |
+| Chorus Ray | 2 | `scripts/art/ray_model.gd` | Project | 7,448 | none |
 | Locksmith Eel | 2 | `scripts/art/eel_model.gd` | Project | 2,662 | none |
 | The Inward Light | 2 | `scripts/art/crab_model.gd` | Project | 7,094 | none |
 | The Registrar of Lost Things | 2 | `scripts/art/registrar_model.gd`, `registrar_face.gd`, `registrar_mirrors.gd` | Project | 21,932 | none |
-| Field creatures: nipper, misprint, drummer, scanner, repeater, knot | 2 | `scripts/art/*_model.gd` | Project | 636, 604, 1,580, 1,008, 748, 1,060 | none |
+| Field creatures: nipper, misprint, drummer, scanner, repeater, knot | 2 | `scripts/art/*_model.gd` | Project | 636, 636, 1,636, 1,008, 748, 1,060 | none |
 | Kiln Sound: kilns, molten river, tiled yard, glassworks | 2 | `scripts/world/kiln_*.gd`, `scripts/art/kiln_*.gd`, `molten.gdshader`, `kiln_ground.gdshader` | Project | shared meshes | brush |
 | The Fold: paper cliffs, fans, kites, bandstand | 2 | `scripts/world/fold_*.gd`, `scripts/art/fold_kit.gd`, `fold_cloth.gdshader` | Project | shared meshes | brush |
 | Lantern Deep: reef, caves, lighthouse, lift | 2 | `scripts/world/deep_*.gd`, `scripts/world/reef_tower.gd`, `scripts/art/cave_kit.gd`, `deep_*.gd` | Project | shared meshes | brush |
