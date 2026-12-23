@@ -201,7 +201,7 @@ func glide() -> String:
 
 func rope() -> String:
 	var why: String = await bot.walk_path([climb.rope_foot() + Vector3(0.6, 0, 1.0)], 1.0)
-	if why == "": why = await help.use("step_pull")
+	if why == "": why = await help.use("step_hold_on")
 	if why != "":
 		return why
 	return "" if await help.wait_for(func() -> bool: return climb.best >= 5 and not climb.riding, 9.0) else "the rope let go at %s" % Geo.from_world(bot.p.global_position)

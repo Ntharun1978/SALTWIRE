@@ -136,8 +136,10 @@ func facing() -> float:
 	return skiff.rotation.y if skiff != null else yaw
 
 
-func turn_to(target_yaw: float, delta: float, rate: float = 13.0) -> void:
-	yaw = lerp_angle(yaw, target_yaw, 1.0 - exp(-rate * delta))
+func turn_to(target_yaw: float, delta: float, rate: float = 13.0, most: float = 99.0) -> void:
+	## Eases round, never faster than `most` radians a second.
+	var turn: float = angle_difference(yaw, target_yaw) * (1.0 - exp(-rate * delta))
+	yaw = wrapf(yaw + clampf(turn, -most * delta, most * delta), -PI, PI)
 	visual.rotation.y = yaw
 
 

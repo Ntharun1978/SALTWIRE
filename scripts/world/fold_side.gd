@@ -150,7 +150,7 @@ func _make_hat() -> void:
 	region.add_child(w)
 	w.global_position = at("HAT_WINCH")
 	w.rotation.y = Geo.yaw_to(at("HAT_WINCH"), region.site("HAT_KITE"))
-	var pull: Interactable = Interactable.make("step_pull", 2.6, _pull, func() -> bool: return _hat_waits() and pulls() < PULLS)
+	var pull: Interactable = Interactable.make("step_pull_in", 2.6, _pull, func() -> bool: return _hat_waits() and pulls() < PULLS)
 	pull.priority = 1
 	w.add_child(pull)
 	_string = LinkStrip.new(0.05)
@@ -266,5 +266,16 @@ func goal(id: String) -> Variant:
 	return null
 
 
-func goal_line(_id: String) -> String:
+func goal_line(id: String) -> String:
+	match id:
+		"S_C1":
+			if not Dialogue.heard("SC1_START"):
+				return ""
+			if _sailing or QuestBook.puzzle("nim_boat", false):
+				return Data.text("sc1_goal_3")
+			return Data.text("sc1_goal_2" if QuestBook.puzzle("nim_flag", false) else "sc1_goal_1")
+		"S_C2":
+			if QuestBook.puzzle("hat_got", false):
+				return Data.text("sc2_goal_2")
+			return Data.text("sc2_goal_1") if Dialogue.heard("SC2_START") else ""
 	return ""

@@ -2,7 +2,7 @@
 
 | Action | Touch | Keyboard | Gamepad |
 | --- | --- | --- | --- |
-| Walk, run | Left stick. Push further to run | W A S D | Left stick |
+| Walk, run | Left stick. The further, the faster: walk, jog, run. Hold it fully out to sprint | W A S D | Left stick |
 | Look | Drag on the right half | Arrow keys or mouse | Right stick |
 | Step: jump, talk, use, board | Step button. Its picture changes with what it will do | Space | A |
 | Strike. Hold for the whole chain | Strike | J or left mouse button | X |

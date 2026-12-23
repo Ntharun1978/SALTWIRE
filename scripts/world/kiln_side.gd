@@ -184,7 +184,7 @@ func _make_potter() -> void:
 		n.set_meta("mark", mark)
 		add_child(n)
 		n.global_position = at("POTTER") + Vector3(-2.6 + i * 2.6, 0, -3.0)
-		n.add_child(Interactable.make("step_hold", 1.25, _hold_up.bind(i), func() -> bool: return _can_lens() and not i in _looked))
+		n.add_child(Interactable.make("step_hold_up", 1.25, _hold_up.bind(i), func() -> bool: return _can_lens() and not i in _looked))
 		n.add_child(Interactable.make("step_take", 1.25, _take_lens.bind(i), func() -> bool: return _can_lens() and i in _looked and int(QuestBook.puzzle("lens", -1)) != i))
 		_lenses.append(n)
 	var door: Vector3 = at("NURSERY") + Vector3(-3.6, 0, 0)

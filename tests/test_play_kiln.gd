@@ -108,7 +108,7 @@ func test_the_lens_with_the_fish_in_it() -> String:
 	await route.base.settle()
 	for i: int in [0, 1]:
 		if why == "": why = await bot.walk_path([side._lenses[i].global_position + Vector3(0, 0, 1.0)], 0.5)
-		if why == "": why = await route.base.use("step_hold")
+		if why == "": why = await route.base.use("step_hold_up")
 		if why == "" and not side._lenses[i].get_meta("mark").visible:
 			return _end("no picture on the ground under lens %d" % i)
 		if why == "": why = await route.base.use("step_take")

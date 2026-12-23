@@ -257,7 +257,7 @@ func omi() -> String:
 	if why == "": why = await bot.walk_path([d(141.5, 118.5), d(146, 125), d(144, 136), d(140, 146), deep("OLD_SHUTTER") + Geo.to_world(1.0, -1.2, 0)], 1.0)
 	if why == "": why = await use("step_take")
 	if why == "": why = await bot.walk_path([d(140, 146), d(144, 136), d(146, 125), d(141.5, 118.5), d(134.5, 120), deep("OMI_WINDOW") + island().booth_line() * 1.6], 0.9)
-	if why == "": why = await use("step_place")
+	if why == "": why = await use("step_fit")
 	await settle()
 	# Closed first, then open. The booth answers the second.
 	if why == "": why = await use("step_turn")
