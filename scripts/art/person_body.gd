@@ -65,6 +65,8 @@ func _paints() -> void:
 	var trim: Color = tint("trim", look.get("top_colour", "slate"))
 	var has_trim: bool = look.has("trim")
 	var hair: Color = tint("hair_colour", "hair")
+	if look.get("hair_colour", "") == "hair_grey":
+		hair = hair.darkened(0.22)
 	var boot: Color = tint("boots", "leather")
 	paint = {
 		"skin": skin, "hand": tint("gloves", "leather") if look.get("gloves", "") != "" else skin, "iris": tint("iris", "wood_dark"),

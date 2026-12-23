@@ -9,7 +9,7 @@ def one(bone):
     return lambda p: (np.tile([bone, 0, 0, 0], (len(p), 1)), np.tile([1.0, 0, 0, 0], (len(p), 1)))
 
 
-def put(part, rows, slot, kind, weigh, closed=True, tile=60.0, gloss=0.3, extra=0.5, tone=1.0, ao=None, moves=None, few=None, both=False, near=None):
+def put(part, rows, slot, kind, weigh, closed=True, tile=60.0, gloss=0.3, extra=0.5, tone=1.0, ao=None, moves=None, few=None, both=False, near=None, hold=False):
     """Skins rows of points (r, c, 3). `moves` maps names to one shift, or to shifted rows."""
     q = np.asarray(rows, np.float32)
     if closed:
@@ -48,7 +48,7 @@ def put(part, rows, slot, kind, weigh, closed=True, tile=60.0, gloss=0.3, extra=
         ao = ao * (0.4 + 0.6 * hollow(near, q.reshape(-1, 3), n * [1, 1, -1], (5, 14, 32)))
     if both:
         part.add(p - n * both * 0.001, t[:, ::-1], slot, kind, n=-n, uv2=uv2, ao=np.asarray(ao) * 0.55, gloss=gloss, extra=extra, tone=0.8, weigh=lambda _: weigh(q.reshape(-1, 3)), lods=[g[:, ::-1] for g in lods], morphs=shift)
-    return part.add(p, t, slot, kind, n=n, uv2=uv2, ao=ao, gloss=gloss, extra=extra, tone=tone if np.ndim(tone) < 1 or len(np.atleast_1d(tone)) != r else np.repeat(tone, c), weigh=lambda _: weigh(q.reshape(-1, 3)), lods=lods, morphs=shift)
+    return part.add(p, t, slot, kind, n=n, uv2=uv2, ao=ao, gloss=gloss, extra=extra, tone=tone if np.ndim(tone) < 1 or len(np.atleast_1d(tone)) != r else np.repeat(tone, c), weigh=lambda _: weigh(q.reshape(-1, 3)), lods=lods, morphs=shift, hold=hold)
 
 
 def turn_to(way, up=(0, 1, 0)):

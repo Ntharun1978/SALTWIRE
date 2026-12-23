@@ -21,6 +21,6 @@ def ear_place():
 
 
 def build():
-    iri = HeadPart(False, place(layout.YOUNG), ear_place(), IRI, []).build().done()
-    town = HeadPart(True, place(layout.YOUNG), ear_place(), {}).build().done()
+    iri = HeadPart(False, place(layout.YOUNG), ear_place(), IRI, []).build().done((6700, 2600, 800))
+    town = HeadPart(True, place(layout.YOUNG), ear_place(), {}).build().done((3300, 1400, 460))
     return {'iri_head': iri, 'head': town}, []

@@ -100,22 +100,22 @@ def build():
     fringe = [([0.75, 0.42, 0.55], [-0.55, -0.35, 0.75], 150, 2.9, 1.1), ([0.92, 0.40, 0.30], [-0.35, -0.2, 0.9], 170, 2.6, 1.0), ([0.60, 0.50, 0.62], [-0.55, -0.3, 0.75], 128, 3.3, 1.0), ([-0.72, 0.36, 0.55], [0.45, 0.25, -0.85], 118, 3.1, 1.1), ([-0.85, 0.40, 0.30], [0.40, 0.25, -0.85], 134, 2.8, 1.1)]
     k = 0
     for way, bend, size, turn, droop in fringe:
-        for j in range(5):
-            path = curl(top + np.array([rng.normal(0, 9), rng.normal(4, 3), rng.normal(-4, 3)]), np.array(way) + rng.normal(0, 0.10, 3), np.array(bend) + rng.normal(0, 0.12, 3), size * rng.uniform(0.80, 1.10), turn * rng.uniform(0.85, 1.25), droop, 11)
-            cord(l, clear(path, l.head, 5.0), rng.uniform(4.2, 7.0), 300 + k, 5)
+        for j in range(8):
+            path = curl(top + np.array([rng.normal(0, 13), rng.normal(4, 3), rng.normal(-4, 3)]), np.array(way) + rng.normal(0, 0.14, 3), np.array(bend) + rng.normal(0, 0.16, 3), size * rng.uniform(0.62, 0.98), -turn * rng.uniform(0.9, 1.7), droop, 12)
+            cord(l, clear(path, l.head, 5.0), rng.uniform(2.4, 4.6), 300 + k, 5)
             k += 1
     for s_ in (-1, 1):
         temple = on_head(unit(np.array([[s_ * 0.90, 0.26, 0.40]])), l.head)[0]
         for j in range(7):
-            path = curl(temple + rng.normal(0, 4, 3), np.array([s_ * 0.12, -0.95, 0.12]) + rng.normal(0, 0.10, 3), np.array([1.0, 0, s_ * 0.35]) + rng.normal(0, 0.3, 3), rng.uniform(85, 175), rng.uniform(2.2, 4.6), 0.6, 11)
-            cord(l, clear(path, l.head, 4.0), rng.uniform(3.6, 6.0), 400 + k, 5)
+            path = curl(temple + rng.normal(0, 4, 3), np.array([s_ * 0.10, -0.95, 0.02]) + rng.normal(0, 0.10, 3), np.array([rng.choice([-1.0, 1.0]), 0, s_ * 0.35]) + rng.normal(0, 0.3, 3), rng.uniform(60, 118), rng.uniform(2.5, 5.0), 0.8, 11)
+            cord(l, clear(path, l.head, 4.0), rng.uniform(2.2, 3.8), 400 + k, 5)
             k += 1
         nape = on_head(unit(np.array([[s_ * 0.42, -0.50, -0.74]])), l.head)[0]
         for j in range(4):
-            path = curl(nape + rng.normal(0, 7, 3), np.array([s_ * 0.3, -0.75, -0.35]) + rng.normal(0, 0.15, 3), np.array([1.0, 0, s_ * 0.5]), rng.uniform(45, 85), rng.uniform(2.5, 4.5), 0.3, 8)
+            path = curl(nape + rng.normal(0, 7, 3), np.array([s_ * 0.3, -0.75, -0.35]) + rng.normal(0, 0.15, 3), np.array([1.0, 0, s_ * 0.5]), rng.uniform(45, 85), -rng.uniform(2.5, 4.5), 0.3, 8)
             cord(l, clear(path, l.head, 3.0), rng.uniform(3.4, 5.4), 500 + k, 5)
             k += 1
-    return p.done()
+    return p.done((11500, 4200, 1300))
 
 
 def clear(path, head, room):

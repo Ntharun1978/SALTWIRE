@@ -20,13 +20,15 @@ class Part:
         self.morphs = {}
         self.slots = []
         self.count = 0
+        # Pieces that keep their own index lists when the part is made lighter, such as loose strands.
+        self.held = []
 
     def slot_id(self, name):
         if name not in self.slots:
             self.slots.append(name)
         return self.slots.index(name)
 
-    def add(self, p, tris, slot, kind, n=None, t=None, uv=None, uv2=None, ao=1.0, tone=1.0, gloss=0.2, glow=0.0, extra=0.5, weigh=None, lods=None, morphs=None, sign=1.0):
+    def add(self, p, tris, slot, kind, n=None, t=None, uv=None, uv2=None, ao=1.0, tone=1.0, gloss=0.2, glow=0.0, extra=0.5, weigh=None, lods=None, morphs=None, sign=1.0, hold=False):
         """`p` is (N, 3) in game metres. `weigh` turns points into (bones, weights). `lods` are two cheaper index lists."""
         p = np.asarray(p, np.float32)
         m = len(p)
@@ -59,10 +61,12 @@ class Part:
             self.tris[k].append(clean(p, q) + self.count)
         for name, d in (morphs or {}).items():
             self.morphs.setdefault(name, []).append((self.count, np.asarray(d, np.float32)))
+        self.held.append(hold)
         self.count += m
         return slice(self.count - m, self.count)
 
-    def done(self):
+    def done(self, goals=None):
+        """`goals` are the numbers of triangles wanted for the full part and its two cheaper versions, or shares of the full part."""
         out = {k: np.concatenate(getattr(self, k)) for k in ['p', 'n', 't', 'uv', 'uv2', 'ao', 'tone', 'slot', 'info', 'bones', 'weights']}
         out['tris'] = [np.concatenate(q) if q else np.zeros((0, 3), int) for q in self.tris]
         out['morphs'] = {}
@@ -72,7 +76,29 @@ class Part:
                 d[at:at + len(q)] = q
             out['morphs'][name] = d
         out['slots'] = self.slots
-        return out
+        if goals is not None:
+            from lighten import lighten
+            stay = [np.concatenate([np.zeros((0, 3), int)] + [q for q, h in zip(self.tris[k], self.held) if h]) for k in range(3)]
+            if goals[0] < 2:
+                goals = [int(k * len(out['tris'][0])) for k in goals]
+            free = [q for q, h in zip(self.tris[0], self.held) if not h]
+            if free:
+                got = lighten(out, np.concatenate(free), [max(g - len(s), 0) for g, s in zip(goals, stay)])
+                out['tris'] = [np.concatenate([a, b]) for a, b in zip(stay, got)]
+        return trim(out)
+
+
+def trim(d):
+    """Drops the points no triangle uses."""
+    used = np.zeros(len(d['p']), bool)
+    for t in d['tris']:
+        used[t.ravel()] = True
+    to = np.cumsum(used) - 1
+    for k in ['p', 'n', 't', 'uv', 'uv2', 'ao', 'tone', 'slot', 'info', 'bones', 'weights']:
+        d[k] = d[k][used]
+    d['morphs'] = {k: v[used] for k, v in d['morphs'].items()}
+    d['tris'] = [to[t] for t in d['tris']]
+    return d
 
 
 FLAT = np.array([0.998, 0.998], np.float32)

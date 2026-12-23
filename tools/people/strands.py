@@ -132,7 +132,7 @@ class Hair:
             m = move[k] if move is not None else np.zeros((n, 3))
             moves[k] = to_game(np.broadcast_to(m[:, None, None], (n, r, 3, 3)).reshape(-1, 3))
         self.part.add(p, near, slot or self.slot, 'hair', n=nn.astype(np.float32), t=tangents(p, t0, nn.astype(np.float32), uv), uv2=uv, ao=shade, gloss=gloss, glow=np.clip(cut, 0, 0.97).reshape(-1),
-                      tone=np.repeat(tone, r * 3), weigh=lambda _: self.weigh(q.reshape(-1, 3)), lods=few, morphs=moves)
+                      tone=np.repeat(tone, r * 3), weigh=lambda _: self.weigh(q.reshape(-1, 3)), lods=few, morphs=moves, hold=True)
 
     def shift(self, d):
         """How the scalp under each root moves with the face changes."""

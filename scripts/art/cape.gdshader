@@ -68,7 +68,9 @@ void fragment() {
 	float stitch = smoothstep(0.0022, 0.0008, abs(edge - 0.0155)) * step(0.35, fract((UV.x + UV.y) * 90.0));
 	float line = smoothstep(0.004, 0.0, abs(edge - 0.021));
 	vec3 c = mix(tint, inside, step(0.5, UV2.x));
-	c *= (0.62 + 0.72 * g.b) * (1.0 - 0.45 * line) * (1.0 - 0.22 * stitch) * (1.0 + 0.05 * fold);
+	// The colour grade adds saturation. The vermilion stays vermilion when a little is taken out first.
+	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.90);
+	c *= (0.52 + 0.66 * g.b) * (1.0 - 0.45 * line) * (1.0 - 0.22 * stitch) * (1.0 + 0.05 * fold);
 	float open = clamp(0.92 - hollow, 0.35, 1.0);
 	NORMAL = normalize(n + TANGENT * fine.x + BINORMAL * fine.y);
 	ALBEDO = mix(c, vec3(1.0), flash);

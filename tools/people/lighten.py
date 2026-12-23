@@ -1,0 +1,152 @@
+"""Takes triangles out of a finished part where they do not show: quadric edge collapse onto points that already exist
+(Garland and Heckbert), measured on place, normal, texture places, shade and bone weights together."""
+import heapq
+import numpy as np
+
+# How many millimetres of error a change of one in each quantity counts as.
+NORMAL, ATLAS, GRAIN, SHADE, CUT, WEIGHT = 5.0, 500.0, 12.0, 4.0, 4.0, 8.0
+
+
+def space(d):
+    """Every vertex as a point in one space, in millimetres."""
+    rng = np.random.default_rng(1)
+    spin = rng.normal(0, 1, (64, 3))
+    spin /= np.linalg.norm(spin, axis=1, keepdims=True)
+    pull = (spin[d['bones']] * d['weights'][..., None]).sum(1)
+    return np.concatenate([d['p'] * 1000.0, d['n'] * NORMAL, d['uv'] * ATLAS, d['uv2'] * GRAIN, d['ao'][:, None] * SHADE, d['info'][:, 2:3] * CUT, pull * WEIGHT], 1).astype(np.float64)
+
+
+def lighten(d, tris, goals):
+    """Returns one index list per goal, each made out of the one before it."""
+    x = space(d)
+    n, m = x.shape
+    tris = [tuple(int(k) for k in t) for t in tris]
+    # Sheets drawn from both sides keep one copy here and get the other back at the end.
+    seen, one, two = {}, [], set()
+    for t in tris:
+        key = tuple(sorted(t))
+        if key in seen:
+            two.add(seen[key])
+        else:
+            seen[key] = len(one)
+            one.append(list(t))
+    f = np.array(one)
+    A, b, c = np.zeros((n, m, m)), np.zeros((n, m)), np.zeros(n)
+
+    def planes(p, q, r, weight):
+        e1 = q - p
+        e1 /= np.maximum(np.linalg.norm(e1, axis=1, keepdims=True), 1e-9)
+        e2 = r - p
+        e2 = e2 - e1 * (e1 * e2).sum(1, keepdims=True)
+        e2 /= np.maximum(np.linalg.norm(e2, axis=1, keepdims=True), 1e-9)
+        pa, pb = (p * e1).sum(1), (p * e2).sum(1)
+        a = np.eye(m)[None] - e1[:, :, None] * e1[:, None] - e2[:, :, None] * e2[:, None]
+        return a * weight[:, None, None], (e1 * pa[:, None] + e2 * pb[:, None] - p) * weight[:, None], ((p * p).sum(1) - pa ** 2 - pb ** 2) * weight
+    P = x[:, :3]
+    area = np.linalg.norm(np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]]), axis=1) / 2
+    qa, qb, qc = planes(x[f[:, 0]], x[f[:, 1]], x[f[:, 2]], area)
+    for k in range(3):
+        np.add.at(A, f[:, k], qa)
+        np.add.at(b, f[:, k], qb)
+        np.add.at(c, f[:, k], qc)
+    around = [set() for _ in range(n)]
+    edges = {}
+    for i, t in enumerate(one):
+        for k in range(3):
+            around[t[k]].add(i)
+            e = (min(t[k], t[(k + 1) % 3]), max(t[k], t[(k + 1) % 3]))
+            edges[e] = edges.get(e, 0) + 1
+    rim = np.zeros(n, bool)
+    lines = [e for e, k in edges.items() if k == 1]
+    for u, v in lines:
+        rim[u] = rim[v] = True
+    if lines:
+        # The rim holds on to its own line.
+        l = np.array(lines)
+        for u, v in ((l[:, 0], l[:, 1]), (l[:, 1], l[:, 0])):
+            w = x[v] - x[u]
+            size = np.linalg.norm(w[:, :3], axis=1)
+            w = w / np.maximum(np.linalg.norm(w, axis=1, keepdims=True), 1e-9)
+            pa = (x[u] * w).sum(1)
+            weight = size * 12.0
+            np.add.at(A, u, (np.eye(m)[None] - w[:, :, None] * w[:, None]) * weight[:, None, None])
+            np.add.at(b, u, (w * pa[:, None] - x[u]) * weight[:, None])
+            np.add.at(c, u, ((x[u] ** 2).sum(1) - pa ** 2) * weight)
+    alive = np.ones(len(one), bool)
+    stamp = np.zeros(n, int)
+    heap = []
+
+    def others(u):
+        s = set()
+        for i in around[u]:
+            s.update(one[i])
+        s.discard(u)
+        return s
+
+    def best(u):
+        s = others(u)
+        if rim[u]:
+            count = {}
+            for i in around[u]:
+                for v in one[i]:
+                    if v != u:
+                        count[v] = count.get(v, 0) + 1
+            s = [v for v in s if count[v] == 1 and rim[v]]
+        if not s:
+            return
+        s = np.array(list(s))
+        y = x[s]
+        cost = np.einsum('ij,jk,ik->i', y, A[u], y) + 2 * y @ b[u] + c[u]
+        # A small price on length stops long thin faces on flat ground.
+        cost = np.maximum(cost, 0) + 1e-3 * ((y[:, :3] - P[u]) ** 2).sum(1)
+        for k in np.argsort(cost)[:3]:
+            heapq.heappush(heap, (float(cost[k]), stamp[u], u, int(s[k])))
+
+    def turns(u, v):
+        for i in around[u]:
+            t = one[i]
+            if v in t:
+                continue
+            old = np.cross(P[t[1]] - P[t[0]], P[t[2]] - P[t[0]])
+            q = [P[v] if k == u else P[k] for k in t]
+            new = np.cross(q[1] - q[0], q[2] - q[0])
+            size = np.sqrt((old @ old) * (new @ new))
+            if new @ new < 1e-8 or old @ new < 0.35 * size:
+                return True
+        return False
+    for u in range(n):
+        if around[u]:
+            best(u)
+    size = lambda i: 2 if i in two else 1
+    left = sum(size(i) for i in range(len(one)))
+    out = []
+
+    def now():
+        k = [one[i] for i in np.flatnonzero(alive)]
+        k += [one[i][::-1] for i in np.flatnonzero(alive) if i in two]
+        return np.array(k, np.int32).reshape(-1, 3)
+    for goal in goals:
+        while left > goal and heap:
+            _, s, u, v = heapq.heappop(heap)
+            if s != stamp[u] or not around[u] or not around[v]:
+                continue
+            shared = around[u] & around[v]
+            if len(others(u) & others(v)) != len(shared) or not shared or turns(u, v):
+                continue
+            for i in shared:
+                alive[i] = False
+                left -= size(i)
+                for k in one[i]:
+                    around[k].discard(i)
+            for i in list(around[u]):
+                one[i] = [v if k == u else k for k in one[i]]
+                around[v].add(i)
+            around[u] = set()
+            A[v] += A[u]
+            b[v] += b[u]
+            c[v] += c[u]
+            for k in others(v) | {v}:
+                stamp[k] += 1
+                best(k)
+        out.append(now())
+    return out

@@ -146,7 +146,7 @@ def styles(out):
         def make(name, fn, weigh=None):
             p = Part()
             fn(Hair(p, weigh=weigh))
-            out['hair_' + name + tag] = p.done()
+            out['hair_' + name + tag] = p.done((0.80, 0.30, 0.10))
 
         def short(h):
             h.cap(WHORL, lift if flat else 6.0, layers=((0, 0.0),) if flat else ((0, 0.0), (3, 0.40)), rows=8, cols=40)
@@ -174,7 +174,7 @@ def styles(out):
 
         def braided(h):
             k = [0, -0.28, -0.96]
-            h.cap(k, lift, cols=52, rows=10)
+            h.cap(k, lift * 1.7, cols=52, rows=10)
             p0 = on_head(unit(np.array([k])), h.head)[0]
             braid(h, p0 + [0, 0, -6], np.array([14.0, -128, -120]))
 
@@ -290,7 +290,7 @@ def beards(out):
             moustache(h, 1.0)
         else:
             moustache(h, 1.15)
-        d = p.done()
+        d = p.done((0.80, 0.30, 0.10))
         # Shapes were made for a man's face: move the start back so that "male" means the same as on the head.
         d['p'] = d['p'] - d['morphs']['male']
         out['beard_' + name] = d

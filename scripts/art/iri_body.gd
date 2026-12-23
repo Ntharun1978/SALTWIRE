@@ -15,7 +15,7 @@ func build() -> HumanRig:
 		"mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.82, 0.78, 0.70), "ribbon": Art.c("teal_light"),
 		"teal": Art.c("teal"), "cream": cream, "ink": Art.c("ink"), "hide": Art.c("leather"), "tan": Art.c("leather_light"), "sole": Art.c("wood_dark").darkened(0.3),
 		"brass": Art.c("brass"), "metal": Art.c("brass"), "linen": Art.c("linen"), "thread": Art.c("teo_thread"), "thread_cream": cream,
-		"dark": Art.c("brass_dark").darkened(0.45), "cape": Art.vermilion(),
+		"dark": Art.c("brass_dark").darkened(0.45), "cape": _wool(Art.vermilion()).darkened(0.07),
 	}
 	var at: Transform3D = Transform3D(Basis.IDENTITY, rig.rest[HumanRig.HEAD])
 	for id: String in ["iri_head", "iri_hair"]:
@@ -23,3 +23,10 @@ func build() -> HumanRig:
 	for id: String in ["iri_trunk", "iri_skirt", "iri_arms", "iri_legs", "iri_boots", "iri_cowl", "iri_satchel", "iri_spool"]:
 		kit.part(id, paint)
 	return rig
+
+
+static func _wool(c: Color) -> Color:
+	## figure.gdshader takes a fifth of the colour out of cloth and cape.gdshader a tenth. This makes the two sheets match.
+	var q: Color = c.srgb_to_linear()
+	var grey: float = q.r * 0.3 + q.g * 0.55 + q.b * 0.15
+	return Color(maxf(grey + (q.r - grey) * 1.125, 0.0), maxf(grey + (q.g - grey) * 1.125, 0.0), maxf(grey + (q.b - grey) * 1.125, 0.0)).linear_to_srgb()

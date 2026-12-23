@@ -134,7 +134,7 @@ def sleeve(ease=9.0, end=440.0, cuff=26.0, folds=SLEEVE_FOLDS, full=0.0, gather=
             d = body.arm(p)
             at_cuff = step(end - cuff - 2.0, end - cuff + 0.5, t)
             loose = ease + full * step(end - cuff - 110, end - cuff - 20, t) - taper * step(120, end - cuff, t)
-            loose = loose * (0.45 + 0.55 * step(-10, 110, t))
+            loose = loose * (0.25 + 0.75 * step(-10, 120, t))
             loose = loose * (1 - step(end - cuff - 14, end - cuff - 1, t) * 0.45)
             loose = loose * (1 - at_cuff) + at_cuff * (ease * 0.55 + 3.6)
             d = d - loose - folds(u, t + (440 - end) * 0, 0 if fine else 5.4) * (1 - at_cuff) * step(-20, 30, t)
@@ -204,8 +204,10 @@ def hip_x(g):
     return LEG_X
 
 
-def trousers(ease=(8.0, 8.0, 9.0), low=95.0, folds=LEG_FOLDS, crease=False):
-    """`ease` at the thigh, the knee and the hem."""
+def trousers(ease=(8.0, 8.0, 9.0), low=95.0, folds=LEG_FOLDS, table=None):
+    """`ease` at the thigh, the knee and the hem, or a `table` of heights and eases for trousers worn inside boots."""
+    line, room = table or ([90, 180, 330, 455, 700], [ease[2] + 6, ease[2], ease[1], ease[1], ease[0]])
+    tight = 0.0 if table is None else 300.0
     def field(g, fine):
         body = Figure(**g)
 
@@ -213,8 +215,8 @@ def trousers(ease=(8.0, 8.0, 9.0), low=95.0, folds=LEG_FOLDS, crease=False):
             q = mirror(p)
             x, y, z = q.T
             u = np.arctan2(q[:, 0] - LEG_X, z + 2) * 55.0
-            loose = np.interp(y, [90, 180, 330, 455, 700], [ease[2] + 6, ease[2], ease[1], ease[1], ease[0]])
-            d = body.leg(q) - loose - folds(u, y, 0 if fine else 5.4) * step(860, 780, y)
+            loose = np.interp(y, line, room)
+            d = body.leg(q) - loose - folds(u, y, 0 if fine else 5.4) * step(860, 780, y) * step(tight - 20, tight + 10, y)
             d = smin(d, body.torso(p) - 5.0 - 5.5 * step(925, 950, y), 26)
             if fine:
                 out = np.abs(u - 86)
