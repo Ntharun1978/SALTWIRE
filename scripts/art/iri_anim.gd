@@ -103,7 +103,8 @@ func tick(p: Node, delta: float) -> void:
 	_feet(p, delta)
 	rig.hold(final)
 	loose.follow(model.global_transform, rig, _speed, delta)
-	loose.face(rig, mode, _speed, _turn, _swing_u, p.state_time, time, delta)
+	loose.weak = p is Player and (p as Player).health < QuestBook.max_health() * 0.35
+	loose.face(model.face, mode, _speed, _turn, _swing_u, p.state_time, time, delta)
 
 
 func _take_off() -> void:

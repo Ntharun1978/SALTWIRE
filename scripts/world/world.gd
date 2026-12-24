@@ -83,6 +83,9 @@ func _people() -> void:
 	var film: Film = Film.new()
 	film.world = self
 	add_child(film)
+	var feelings: Feelings = Feelings.new()
+	feelings.world = self
+	add_child(feelings)
 	for r: Region in regions.values():
 		r.restore_bridges()
 	_place_from_save()

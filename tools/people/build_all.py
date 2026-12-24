@@ -10,7 +10,7 @@ import store
 from atlas import Canvas, SIZE
 
 ROOT = store.OUT.parents[1]
-GROUPS = ['head', 'headmap', 'hands', 'iri', 'gear', 'folk', 'hair', 'grain']
+GROUPS = ['hands', 'iri', 'gear', 'folk', 'hair', 'grain', 'face', 'folkface']
 
 
 def run(group):
@@ -47,11 +47,34 @@ def finish():
         if sheet is not None:
             save(sheet, 'grain.png')
     save(canvas.px, 'atlas.png')
+    tie(parts)
     size = store.write(parts)
     tris = {k: [len(t) for t in d['tris']] for k, d in parts.items()}
     for k, d in parts.items():
         print('  %-18s %5d points, triangles %s' % (k, len(d['p']), tris[k]))
     print('%.1f MB before packing' % (size / 1e6))
+
+
+def tie(parts):
+    """Hair, beards and hats learn which four points of the shared face lie under each of theirs, so that they follow every head."""
+    from scipy.spatial import cKDTree
+    from make_folkface import key
+    import folk_faces as folk
+    face = parts['folk_face']
+    p = face['p']
+    # Ears stand away from the head and would drag hair with them.
+    ear = (np.abs(p[:, 0]) > 0.0645) & (p[:, 1] > 0.062) & (p[:, 1] < 0.128) & (p[:, 2] > -0.014) & (p[:, 2] < 0.034)
+    under = np.flatnonzero((face['slot'] == face['slots'].index('skin')) & ~ear)
+    men = [face['morphs']['who_' + key(n)] for n in folk.FOLK if folk.kind(n) == 'man']
+    man = sum(men) / len(men)
+    for name, d in parts.items():
+        if name.split('_')[0] not in ('hair', 'beard', 'coil', 'hat'):
+            continue
+        shift = man if name.startswith('beard') else 0 * p
+        far, i = cKDTree((p + shift)[under]).query(d['p'], 4)
+        w = 1 / (far + (0.002 if name.startswith('beard') else 0.008)) ** 2
+        d['near'], d['share'] = under[i].reshape(-1), (w / w.sum(1, keepdims=True)).reshape(-1)
+        d['p'] = d['p'] - (shift[d['near']] * d['share'][:, None]).reshape(-1, 4, 3).sum(1).astype(np.float32)
 
 
 def save(px, name):

@@ -3,7 +3,7 @@ import numpy as np
 from sdf import *
 from part import Part
 from shapes import put, tube, spline, one, lathe
-from strands import on_head, aim, hairline, slerp, unit, Head, Hair
+from strands import on_head, aim, hairline, slerp, unit
 from people_bones import *
 
 RX, RZ, BACK = 73.0, 90.0, -8.0
@@ -46,7 +46,7 @@ def brim(p, wide, droop, kind, tile, seed):
     put(p, rim, 'hat', kind, W, tile=tile, ao=ao, gloss=0.15, few=(2, 2))
 
 
-def build(out):
+def build(out, skull):
     p = Part()
     brim(p, 108, 10, 'cloth', 130, 1)
     put(p, rows([(5, 184), (6, 190), (5, 212), (3, 230), (-4, 244), (-22, 251), (-50, 252), (-72, 250)], 36, lambda a, i: 1.5 * np.sin(3 * a + i)), 'hat', 'cloth', W, tile=130, gloss=0.15)
@@ -72,7 +72,7 @@ def build(out):
     peak(p, 74, 'hat', 'plain', 190, 22, 0.85)
     out['hat_visor'] = p.done((0.26, 0.095, 0.035))
     p = Part()
-    scarf(p)
+    scarf(p, skull)
     out['hat_headscarf'] = p.done((0.26, 0.095, 0.035))
 
 
@@ -97,8 +97,7 @@ def peak(p, reach, slot, kind, y, droop, gloss=0.5):
     p_put(p, edge, slot, kind, W, closed=False, gloss=gloss, few=(1, 2))
 
 
-def scarf(p):
-    h = Head(False)
+def scarf(p, h):
     az = np.linspace(0, 2 * np.pi, 45)
     v = np.linspace(0, 1, 13)
     A, V = np.meshgrid(az, v)

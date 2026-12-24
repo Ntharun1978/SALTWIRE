@@ -13,7 +13,7 @@ static func get_part(id: String) -> Dictionary:
 
 
 static func has(id: String) -> bool:
-	get_part("head")
+	get_part(FolkFace.PART)
 	return _store.parts.has(id)
 
 

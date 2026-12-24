@@ -111,6 +111,25 @@ func talk_jaya() -> void:
 		await get_tree().physics_frame
 
 
+func talk_scene() -> void:
+	## WHERE="quay,SELA_X" SCENE=Q00_NOTES LINE=2 WAIT=40: a line of any conversation, a moment after it began.
+	var where: PackedStringArray = OS.get_environment("WHERE").split(",")
+	await _world(where[0], where[1], 0)
+	var who: String = OS.get_environment("WHO")
+	for q: String in Data.scene(OS.get_environment("SCENE"))["needs"]:
+		QuestBook.complete(q)
+	for n: Npc in get_tree().get_nodes_in_group("people"):
+		if n.who == who:
+			App.world.player.place(n.global_position + Vector3(1.4, 0.1, -1.4).rotated(Vector3.UP, OS.get_environment("SIDE").to_float()), 0.8)
+	Dialogue.request(OS.get_environment("SCENE"))
+	for i: int in 20:
+		await get_tree().physics_frame
+	for i: int in OS.get_environment("LINE").to_int():
+		Dialogue.advance()
+	for i: int in OS.get_environment("WAIT").to_int():
+		await get_tree().physics_frame
+
+
 func hem_intro() -> void:
 	await _world("rainroot", "MA_PAD", 0)
 	QuestBook.complete("Q_A1")

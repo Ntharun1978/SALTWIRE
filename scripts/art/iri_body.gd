@@ -5,21 +5,23 @@ extends RefCounted
 
 var kit: SkinKit = SkinKit.new()
 var rig: HumanRig = HumanRig.make()
+var face: FaceModel
 
 
 func build() -> HumanRig:
 	var skin: Color = Art.c("skin")
 	var cream: Color = Art.c("cream").darkened(0.10)
 	var paint: Dictionary = {
-		"skin": skin, "iris": Art.c("iris"), "hair": Art.c("hair").lightened(0.05), "brow": Art.c("hair").lerp(skin, 0.10), "lash": Art.c("hair").darkened(0.3),
-		"mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.44, 0.40, 0.35), "ribbon": Art.c("teal_light"),
+		"sheet": "iri_skin", "tongue": Color(0.34, 0.15, 0.14),
+		"skin": skin, "iris": Art.c("iris").lerp(Color(0.27, 0.145, 0.075), 0.75).darkened(0.10), "hair": Art.c("hair").lerp(Color(0.135, 0.095, 0.085), 0.7), "brow": Color(0.13, 0.085, 0.07), "lash": Art.c("hair").darkened(0.3),
+		"mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.80, 0.75, 0.68), "ribbon": Art.c("teal_light"),
 		"teal": Art.c("teal"), "cream": cream, "ink": Art.c("ink"), "hide": Art.c("leather"), "tan": Art.c("leather").lerp(Art.c("leather_light"), 0.30), "sole": Art.c("wood_dark").darkened(0.3),
 		"brass": Art.c("brass"), "metal": Art.c("brass"), "linen": Art.c("linen").darkened(0.12), "thread": Art.c("teo_thread"), "thread_cream": cream,
 		"dark": Art.c("brass_dark").darkened(0.45), "cape": _wool(Art.vermilion()).darkened(0.07),
 	}
 	var at: Transform3D = Transform3D(Basis.IDENTITY, rig.rest[HumanRig.HEAD])
-	for id: String in ["iri_head", "iri_hair"]:
-		kit.part(id, paint, {}, at)
+	kit.part("iri_hair", paint, {}, at)
+	face = FaceModel.make(FaceModel.shape("iri_face", paint, at), paint, rig)
 	for id: String in ["iri_trunk", "iri_skirt", "iri_arms", "iri_legs", "iri_boots", "iri_cowl", "iri_satchel", "iri_spool"]:
 		kit.part(id, paint)
 	return rig
