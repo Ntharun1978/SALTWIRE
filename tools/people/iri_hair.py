@@ -9,29 +9,15 @@ from shapes import put, tube, spline, one, turn_to
 from people_bones import *
 
 KNOT = unit(np.array([0, 0.90, -0.44]))
-LINE = np.array([(0, 0.485), (0.14, 0.505), (0.40, 0.50), (0.62, 0.43), (0.82, 0.29), (1.00, 0.07), (1.16, -0.16), (1.28, -0.42), (1.44, -0.24), (1.75, -0.30), (2.1, -0.50), (3.1416, -0.62)])
 # One tile of coils is this wide, in millimetres.
 TILE = 46.0
-
-
-class Skull:
-    """A real head seen from its middle, in place of a sculpted one."""
-
-    def __init__(self, solid):
-        self.solid = solid
-
-    def cast(self, centre, d):
-        at, ray, _ = self.solid.ray.intersects_location(np.tile(np.asarray(centre, float), (len(d), 1)), d.astype(float), multiple_hits=False)
-        out = np.asarray(centre, float) + d * 85.0
-        out[ray] = at
-        return out
 
 
 def above(p):
     """How far a point lies above the hairline, in radians."""
     d = unit(p - CENTRE)
     az = np.arctan2(d[..., 0], d[..., 2])
-    return np.arcsin(np.clip(d[..., 1], -1, 1)) - hairline(az, 0.0, LINE) + 0.014 * np.sin(az * 19 + 1) + 0.010 * np.sin(az * 43)
+    return np.arcsin(np.clip(d[..., 1], -1, 1)) - hairline(az) + 0.014 * np.sin(az * 19 + 1) + 0.010 * np.sin(az * 43)
 
 
 def coils(size=512, many=560, seed=9):
@@ -66,36 +52,38 @@ def coils(size=512, many=560, seed=9):
     return np.stack([h, g, np.zeros_like(h)], -1)
 
 
-def puff(part, core, size, m, weigh, layers=8, across=6):
-    """A ball of coils: thin shells, each showing only the hairs that reach it."""
+def shells(part, sheets, height, m_uv, layers, weigh, lump=None, few=(-1, 2, 4, 6), least=0.35, slot='hair', core=0.6):
+    """Thin shells over one another, each showing only the hairs that reach it. `sheets` holds (rows, cols, 3) places at the
+    bottom, the way out there and how much of `height` the hair may grow, `m_uv` the places on the tile of coils."""
+    for (q0, out, grow), uv in zip(sheets, m_uv):
+        r, c = q0.shape[:2]
+        g = grid(r, c)
+        half = lambda n: sorted({0, *range(0, n, 2), n - 1})
+        thin = grid(r, c, half(r), half(c))
+        for k in range(-1, layers):
+            t = max(k, 0) / (layers - 1)
+            up = height * (0.02 + t) * grow * (1 if lump is None else lump(out))
+            q = q0 + out * up[..., None] - (0 if k >= 0 else out * core)
+            p, n = to_game(q.reshape(-1, 3)), (out.reshape(-1, 3) * [1, 1, -1.0]).astype(np.float32)
+            turn = lambda f: f[:, ::-1] if (np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]) * n[f].sum(1)).sum() < 0 else f
+            none = np.zeros((0, 3), int)
+            ao = 0.35 + 0.65 * (0.45 + 0.55 * t) * (0.81 + 0.19 * out[..., 1].reshape(-1))
+            part.add(p, turn(g), slot, 'coil', n=n, uv=np.full((r * c, 2), t if k >= 0 else -1.0), uv2=uv.reshape(-1, 2) + 0.05 * t, ao=np.maximum(ao, least), weigh=weigh,
+                     lods=[turn(thin) if k in few else none, turn(thin) if k in (0, 4) else none], hold=True)
+
+
+def puff(part, core, size, m, weigh, layers=8, across=6, tile=TILE):
+    """A ball of coils on a dark core."""
     line = np.linspace(-1, 1, across)
     A, B = np.meshgrid(np.tan(line * np.pi / 4), np.tan(line * np.pi / 4))
-    sheets = []
+    sheets, places = [], []
     for axis in range(3):
         for s in (-1, 1):
-            d = np.stack([np.full_like(A, float(s)), A * s, B], -1)
-            sheets.append(unit(np.roll(d, axis, -1)))
-    lump = lambda d: 1 + 0.05 * np.sin(d[..., 0] * 5 + 1) * np.sin(d[..., 1] * 4) + 0.045 * np.sin(d[..., 2] * 6 + d[..., 0] * 3)
-    for k in range(-1, layers):
-        t = max(k, 0) / (layers - 1)
-        for i, d in enumerate(sheets):
-            grow = (0.74 + 0.40 * t if k >= 0 else 0.73) * lump(d)
-            q = core + (d * size * grow[..., None]) @ m
-            out = unit((d / size) @ m).reshape(-1, 3)
-            p = to_game(q.reshape(-1, 3))
-            g = grid(across, across)
-            f = np.cross(p[g[:, 1]] - p[g[:, 0]], p[g[:, 2]] - p[g[:, 0]])
-            n = out * [1, 1, -1.0]
-            # The engine's order: faces are turned when the pieces are written.
-            g = g[:, ::-1] if (f * n[g].sum(1)).sum() < 0 else g
-            uv = np.stack([np.arctan(A), np.arctan(B)], -1).reshape(-1, 2) * size[0] / TILE + np.array([0.37, 0.21]) * i + 0.05 * t * np.array([np.sin(i * 2.0), np.cos(i * 1.3)])
-            thin = grid(across, across, [0, 2, 5], [0, 2, 5])
-            f = np.cross(p[thin[:, 1]] - p[thin[:, 0]], p[thin[:, 2]] - p[thin[:, 0]])
-            thin = thin[:, ::-1] if (f * n[thin].sum(1)).sum() < 0 else thin
-            none = np.zeros((0, 3), int)
-            some = k in (-1, 2, 4, 6)
-            part.add(p, g, 'hair', 'coil', n=n.astype(np.float32), uv=np.full((len(p), 2), max(t, 0.0) if k >= 0 else -1.0), uv2=uv, ao=0.35 + 0.65 * (0.45 + 0.55 * t) * (0.62 + 0.38 * out[:, 1] * 0.5 + 0.19), weigh=weigh,
-                     lods=[thin if some else none, thin if k in (0, 4) else none], hold=True, tone=1.0)
+            d = np.roll(unit(np.stack([np.full_like(A, float(s)), A * s, B], -1)), axis, -1)
+            sheets.append((core + (d * size * 0.73) @ m, unit((d / size) @ m), np.linalg.norm(d * size * 0.40, axis=-1)))
+            places.append(np.stack([np.arctan(A), np.arctan(B)], -1) * size[0] / tile + np.array([0.37, 0.21]) * len(places))
+    lump = lambda o: 1 + 0.12 * np.sin(o[..., 0] * 5 + 1) * np.sin(o[..., 1] * 4) + 0.10 * np.sin(o[..., 2] * 6 + o[..., 0] * 3)
+    shells(part, sheets, 1.0, places, layers, weigh, lump)
 
 
 def root(head):
@@ -105,13 +93,13 @@ def root(head):
 def build(solid):
     p = Part()
     skull = Skull(solid)
-    h = Hair(p, {}, {}, head=skull, line=LINE)
+    h = Hair(p, skull)
     h.cap(KNOT, 5.0, layers=((0, 0.0), (1.8, 0.42)), cols=68, rows=12, wisps=0.0, groove=1.0, stop=0.95)
     rng = np.random.default_rng(3)
     # Short new hairs along the hairline.
     n = 150
     az = rng.uniform(-1.30, 1.30, n)
-    d0 = aim(az, hairline(az, 0.0, LINE) - rng.uniform(0.0, 0.07, n))
+    d0 = aim(az, hairline(az) - rng.uniform(0.0, 0.07, n))
     s = np.linspace(0, 1, 5)
     d = slerp(d0[:, None], np.broadcast_to(KNOT, (n, 5, 3)), (s[None] * rng.uniform(0.08, 0.22, n)[:, None])[..., None])
     side = np.cross(d0, KNOT)
@@ -138,19 +126,19 @@ def build(solid):
         knot = spline([at + np.array([0, 4, -37]), at + np.array([k * 20, 20, -48]), at + np.array([k * 34, 10, -52]), at + np.array([k * 20, -4, -46]), at + np.array([0, 2, -39])], 10)
         put(p, tube(knot, 6.5, 7, 0.4, ends=False, hint=(0, 0.3, 1)), 'ribbon', 'cloth', bun, tile=40, few=(2, 2))
     # Single curls that spring out of the puff.
-    b = Hair(p, {}, {}, weigh=bun, head=skull)
+    b = Hair(p, skull, bun)
     core = at + KNOT * 45
     many = 34
     d = spread(many, -0.50, 1.0, 5) @ m
     corkscrew(b, core + d * 42, unit(d + rng.normal(0, 0.45, (many, 3))), rng.uniform(16, 32, many), 3.4, 2.6, 4.4, 19, 0.45, rng, 5)
     # Loose curls before the ears and on the nape. They swing on their own bone.
-    l = Hair(p, {}, {}, weigh=one(LOCKS), head=skull)
+    l = Hair(p, skull, one(LOCKS))
     for k in (-1, 1):
         az = k * np.array([1.12, 1.19, 1.25])
-        d = aim(az, hairline(az, 0.0, LINE) + np.array([0.10, 0.05, 0.02]))
+        d = aim(az, hairline(az) + np.array([0.10, 0.05, 0.02]))
         corkscrew(l, on_head(d, skull) + d * 2.5, unit(d * 0.30 + [0, -1.0, 0.06]), np.array([58, 74, 50]) * rng.uniform(0.9, 1.1, 3), 3.5, 6.5, 5.6, 46, 0.15, rng, 50 + k)
     az = np.pi + np.linspace(-0.55, 0.55, 7) + rng.normal(0, 0.04, 7)
-    d = aim(az, hairline(az, 0.0, LINE) + 0.03)
+    d = aim(az, hairline(az) + 0.03)
     corkscrew(l, on_head(d, skull) + d * 2, unit(d * 0.5 + [0, -1.0, 0]), rng.uniform(16, 32, 7), 3.2, 3.0, 4.5, 21, 0.4, rng, 71)
     return p.done((8300, 2600, 780))
 

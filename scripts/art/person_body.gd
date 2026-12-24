@@ -13,8 +13,8 @@ const TOPS: Dictionary = {
 	"coat": ["trunk_thick", "hem_coat", "collar_coat", "front_buttons"],
 }
 const STUFF: Dictionary = {"shirt": SkinKit.CLOTH, "tunic": SkinKit.CLOTH, "dress": SkinKit.CLOTH, "jumper": SkinKit.WOOL, "jacket": SkinKit.TWILL, "coat": SkinKit.WOOL}
-## The most triangles one person may have.
-const MOST: int = 10000
+## The most triangles one person's clothes and hair may have. The face adds about 5,200, and curls up to 2,000.
+const MOST: int = 7400
 const SHOULDER: float = 0.134
 ## Where the right wrist of the sculpted pieces rests.
 const WRIST: Vector3 = Vector3(0.40380, 0.89045, 0.012)
@@ -24,9 +24,9 @@ var rig: HumanRig
 var look: Dictionary
 var skin: Color
 var child: bool
-## How much of each change of shape this person's clothes and face take.
+## How much of each change of shape this person's clothes take.
 var build_shape: Dictionary = {}
-var face: Dictionary = {}
+var face: ArrayMesh
 var broad: float
 var paint: Dictionary = {}
 
@@ -58,7 +58,6 @@ func build() -> HumanRig:
 	rig = HumanRig.make({"neck": float(HumanRig.DIMS["neck"]) - low, "shoulder_x": SHOULDER * broad, "eye_y": float(HumanRig.DIMS["eye_y"]) * head_scale(), "lip_y": float(HumanRig.DIMS["lip_y"]) * head_scale()})
 	kit.lod_share = 0.82
 	_paints()
-	_face(curve, girth)
 	_head()
 	_top()
 	_arms()
@@ -82,9 +81,9 @@ func _paints() -> void:
 		hair = hair.darkened(0.30).lerp(Color(0.25, 0.19, 0.16), 0.30)
 	var boot: Color = tint("boots", "leather")
 	paint = {
-		"skin": skin, "hand": tint("gloves", "leather") if look.get("gloves", "") != "" else skin, "iris": tint("iris", "wood_dark"),
-		"hair": hair, "lash": Art.c("hair").lerp(hair, 0.3), "brow": tint("beard_colour", look.get("hair_colour", "hair")).darkened(0.15).lerp(skin, 0.22),
-		"beard": tint("beard_colour", look.get("hair_colour", "hair")), "mouth": Color(0.24, 0.09, 0.08), "teeth": Color(0.44, 0.40, 0.35),
+		"skin": skin, "hand": tint("gloves", "leather") if look.get("gloves", "") != "" else skin, "iris": _iris(tint("iris", "wood_dark")),
+		"hair": hair, "lash": Art.c("hair").lerp(hair, 0.3), "brow": tint("beard_colour", look.get("hair_colour", "hair")).darkened(0.25).lerp(skin, 0.10),
+		"beard": tint("beard_colour", look.get("hair_colour", "hair")), "tongue": Color(0.34, 0.15, 0.14), "teeth": Color(0.80, 0.75, 0.68),
 		"top": top, "cuff": trim if has_trim else top.darkened(0.08), "trim": trim if has_trim else top.darkened(0.10), "collar": trim.darkened(0.05) if has_trim and look.get("top", "") != "coat" else top.darkened(0.06),
 		"button": Art.c("pearl").darkened(0.15), "metal": Art.c("brass"), "legs": tint("trousers", "ink"), "stocking": tint("trousers", "wood_dark").darkened(0.1),
 		"boot": boot, "sole": boot.darkened(0.55), "lace": boot.lightened(0.25), "apron": tint("apron", "linen").darkened(0.10), "belt": tint("belt", "leather"),
@@ -92,48 +91,34 @@ func _paints() -> void:
 	}
 
 
-func _face(curve: float, girth: float) -> void:
-	## A face of their own. The same look always gives the same face; "face" in the look overrides single numbers.
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash(JSON.stringify(look) + "face")
-	var man: float = 0.0 if child else 1.0 - smoothstep(0.25, 0.55, curve)
-	var age: String = look.get("age", "adult")
-	var stern: bool = look.get("stance", "") == "stern"
-	for key: String in ["nose", "broad", "lips", "jaw", "cheek", "brow", "long", "hook", "tilt", "small"]:
-		face[key] = rng.randf_range(-1.0, 1.0) * (0.35 if child else 1.0)
-	face["male"] = man * rng.randf_range(0.75, 1.10) - 0.35 * (1.0 - man)
-	face["old"] = {"older": rng.randf_range(0.60, 0.85), "adult": rng.randf_range(0.0, 0.16)}.get(age, 0.0)
-	face["child"] = rng.randf_range(0.95, 1.15) if child else {"young": 0.50, "adult": 0.30, "older": 0.15}.get(age, 0.0) * (1.0 - 0.7 * man)
-	face["heavy"] = 0.05 if child else clampf((girth - 1.0) * 3.4, -0.35, 0.95)
-	face["hook"] = maxf(face["hook"], 0.0) * lerpf(0.35, 0.9, man)
-	face["lid"] = rng.randf_range(0.0, 0.7)
-	# Half-shut lids only for the sleepy, wide eyes for children.
-	face["hood"] = clampf((1.0 - float(look.get("eye_open", 1.0))) * 1.6, 0.0, 0.8) + rng.randf_range(0.0, 0.45) * man
-	face["eyes"] = rng.randf_range(1.1, 1.4) if child else rng.randf_range(-0.2, 0.4) + 0.65 * (1.0 - man)
-	face["low"] = rng.randf_range(0.35, 1.0) * man + rng.randf_range(-0.3, 0.3) * (1.0 - man) + (0.25 if stern else 0.0)
-	# Everybody looks friendly at rest, some more than others.
-	face["smile"] = lerpf(0.35, 1.9, clampf(float(look.get("smile", 0.7)) / 1.5, 0.0, 1.0))
-	if child:
-		face["small"] = 0.9
-	elif man < 0.5:
-		face["jaw"] = float(face["jaw"]) * 0.6 - 0.60
-		face["lips"] = float(face["lips"]) * 0.6 + 0.55
-		face["nose"] = float(face["nose"]) * 0.8 - 0.30
-		face["brow"] = float(face["brow"]) * 0.4 - 0.4
-	var own: Dictionary = look.get("face", {})
-	for key: String in own:
-		face[key] = own[key]
+static func _iris(c: Color) -> Color:
+	## The palette is bright. No eye is, not even a blue one.
+	return Color.from_hsv(c.h, minf(c.s, 0.42), clampf(c.v, 0.20, 0.46)).lerp(Color(0.30, 0.21, 0.14), 0.18)
 
 
 func _head() -> void:
-	var at: Vector3 = rig.rest[HumanRig.HEAD]
 	var k: float = head_scale()
-	var place: Transform3D = Transform3D(Basis.from_scale(Vector3(k, k, k)), at)
-	var from: int = kit.points()
-	kit.part("head", paint, face, place, {}, true)
-	if look.get("age", "adult") == "older":
-		kit.shift_skin(from, Vector2(0.5, 0.0))
-	PersonHair.new(self, place).build()
+	var place: Transform3D = Transform3D(Basis.from_scale(Vector3(k, k, k)), rig.rest[HumanRig.HEAD])
+	var shift: PackedVector3Array = FolkFace.shape(look)
+	var hair: PersonHair = PersonHair.new(self, place, shift)
+	hair.build()
+	face = FaceModel.shape(FolkFace.PART, paint, place, shift, FolkFace.turned(look), hair.on_face(), kit.lod_share)
+
+
+func skin_of() -> Dictionary:
+	## What FaceModel.make needs to know about this person's skin.
+	var kind: String = FolkFace.kind(look)
+	var style: String = look.get("hair", "short")
+	# Everybody looks friendly at rest, some more than others.
+	var rest: Dictionary = {"smile": clampf(float(look.get("smile", 0.7)), 0.0, 1.5) * 0.24}
+	if look.get("stance", "") == "stern":
+		rest["stern"] = 0.35
+	if look.has("eye_open"):
+		rest["blink"] = (1.0 - float(look["eye_open"])) * 0.75
+	var beard: float = 0.0
+	if kind in ["man", "old_man"]:
+		beard = FolkFace.SHAVEN if look.get("beard", "") in ["", "moustache"] else FolkFace.BEARDED
+	return {"sheet": "skin_" + kind, "brow": paint["brow"], "roots": paint["hair"], "crown": 0.10 if style == "bald" else 1.0, "beard": beard, "rest": rest}
 
 
 func _top() -> void:

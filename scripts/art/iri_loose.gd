@@ -7,7 +7,11 @@ var _anchor_vel: Vector3 = Vector3.ZERO
 var _anchor: Vector3 = Vector3.ZERO
 var _blink: float = 2.0
 ## What Iri feels in the conversation that is going on.
-var talk_mood: String = "soft"
+var talk_mood: String = "calm"
+## Set while she is badly hurt.
+var weak: bool = false
+var _moment: String = ""
+var _moment_left: float = 0.0
 var spin_speed: float = 0.0
 var _spin: float = 0.0
 
@@ -39,6 +43,12 @@ func follow(world: Transform3D, rig: HumanRig, speed: float, delta: float) -> vo
 	rig.set_bone_pose_rotation(HumanRig.SPOOL, Quaternion(Vector3.BACK, _spin))
 
 
+func moment(mood: String, seconds: float) -> void:
+	## A feeling that shows for a little while, such as when a boss rises.
+	_moment = mood
+	_moment_left = seconds
+
+
 func face(who: FaceModel, mode: String, speed: float, turn: float, swing: float, state_time: float, time: float, delta: float) -> void:
 	_blink -= delta
 	if _blink < -0.16:
@@ -46,11 +56,13 @@ func face(who: FaceModel, mode: String, speed: float, turn: float, swing: float,
 	# Lids fall in a third of a blink and rise in the rest of it.
 	var u: float = -_blink / 0.16
 	var shut: float = 0.0 if _blink > 0.0 else (smoothstep(0.0, 0.33, u) if u < 0.4 else 1.0 - smoothstep(0.45, 1.0, u))
-	var mood: String = "calm"
+	_moment_left -= delta
+	var mood: String = _moment if _moment_left > 0.0 else talk_mood
 	var brow: float = 0.0
 	var mouth: float = 0.0
 	if mode.begins_with("strike") or mode == "guard":
-		mood = "effort" if swing > 0.35 and mode != "guard" else "stern"
+		if mode != "guard" or mood == "calm":
+			mood = "effort" if swing > 0.35 and mode != "guard" else ("worry" if weak else "stern")
 	elif mode == "hurt":
 		mood = "pain"
 		shut = maxf(shut, 0.55)
@@ -60,9 +72,10 @@ func face(who: FaceModel, mode: String, speed: float, turn: float, swing: float,
 	elif mode == "drink":
 		shut = 0.8
 	elif mode == "talk":
-		mood = talk_mood
 		brow = 0.35 * maxf(sin(time * 0.9), 0.0)
-	elif mode in ["glide", "lift", "skiff"]:
+	elif mode == "dodge":
+		mood = "effort"
+	elif mode in ["glide", "lift", "skiff"] and mood == "calm":
 		mood = "glad"
 	elif speed > 5.0:
 		mouth = 0.16 + 0.10 * sin(time * 6.0)

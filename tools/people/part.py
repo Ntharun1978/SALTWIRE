@@ -2,7 +2,7 @@
 Sculpting uses millimetres with z forwards. Everything stored here is in metres in the game's axes (forwards is -z)."""
 import numpy as np
 
-KINDS = dict(skin=0, cloth=1, wool=2, twill=3, leather=4, metal=5, hair=6, wood=7, eye=8, glow=9, plain=10, coil=11)
+KINDS = dict(skin=0, cloth=1, wool=2, twill=3, leather=4, metal=5, hair=6, wood=7, eye=8, glow=9, plain=10, coil=11, strand=12)
 
 
 def to_game(p):

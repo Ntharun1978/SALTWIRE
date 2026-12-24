@@ -6,12 +6,18 @@ render_mode cull_back, alpha_to_coverage;
 uniform float flash = 0.0;
 uniform vec3 flash_colour : source_color = vec3(1.0);
 uniform vec2 gaze = vec2(0.0);
-uniform vec3 hair_colour : source_color = vec3(0.1);
+uniform vec3 brow_colour : source_color = vec3(0.1);
+uniform vec3 root_colour : source_color = vec3(0.1);
+// How much of the scalp's hair and of a beard shows on the skin itself.
+uniform float crown = 1.0;
+uniform float beard = 0.0;
 uniform sampler2D relief : filter_linear_mipmap, repeat_disable, hint_default_white;
 uniform sampler2D touch : filter_linear_mipmap, repeat_disable, hint_default_black;
 uniform sampler2D coils : filter_linear_mipmap, repeat_enable, hint_default_black;
+uniform sampler2DArray grain : filter_linear_mipmap, repeat_enable;
 #include "paint.gdshaderinc"
 varying flat int kind;
+varying vec4 info;
 varying vec4 haze;
 varying float open_sun;
 varying vec3 smooth_n;
@@ -24,9 +30,11 @@ const int SKIN = 0;
 const int HAIR = 6;
 const int EYE = 8;
 const int COIL = 11;
+const int STRAND = 12;
 
 void vertex() {
 	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));
+	info = CUSTOM0;
 	kind = int(CUSTOM0.r * 15.0 + 0.5);
 	vec3 at_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	haze = air(CAMERA_POSITION_WORLD, at_world);
@@ -68,7 +76,7 @@ void fragment() {
 	shine = 0.024;
 	rough = 0.5;
 	if (kind == SKIN) {
-		vec3 deep = texture(relief, UV).rgb;
+		vec4 deep = texture(relief, UV);
 		vec4 on = texture(touch, UV);
 		vec2 xy = (deep.rg * 2.0 - 1.0);
 		n = normalize(TANGENT * xy.x + BINORMAL * xy.y + face_n);
@@ -80,11 +88,14 @@ void fragment() {
 		vec3 lip = hue * vec3(0.62, 0.40, 0.46) + vec3(0.022, 0.006, 0.010);
 		hue = mix(hue, lip, on.r * 0.85);
 		hue *= (0.10 + 1.80 * on.a) * 0.86;
-		hue = mix(hue, hair_colour, clamp(on.b * 0.94, 0.0, 1.0));
+		// Hair roots above, the shadow of a beard below. A shaven chin only turns a little darker and cooler.
+		float roots = mix(mix(deep.a, smoothstep(0.05, 0.55, deep.a), beard) * beard, deep.a * crown, info.a);
+		hue = mix(hue, mix(brow_colour * 0.8, root_colour, info.a), clamp(roots * 0.94, 0.0, 1.0));
+		hue = mix(hue, brow_colour, clamp(on.b * 0.94, 0.0, 1.0));
 		// Deep shade on skin is brown, not orange.
 		hue = mix(vec3(dot(hue, vec3(0.3, 0.5, 0.2))) * vec3(1.30, 0.93, 0.78), hue, 0.45 + 0.55 * smoothstep(0.10, 0.70, ao));
 		rough = mix(0.56 + (0.5 - on.a) * 0.4, 0.36, on.r);
-		rough = mix(rough, 0.75, on.b);
+		rough = mix(rough, 0.75, max(on.b, roots));
 		// A thin ear or nose lets a little light through where one looks along the skin.
 		float edge = 1.0 - clamp(dot(face_n, VIEW), 0.0, 1.0);
 		hue *= 1.0 + 0.25 * edge * edge * edge;
@@ -111,6 +122,17 @@ void fragment() {
 		hold = mix(smoothstep(wide, wide - 0.35, one), mix(0.62, 0.25, low) - UV2.y * 0.6, far);
 		hold = max(hold, step(UV2.y, 0.20) * (1.0 - low));
 		rough = 0.8;
+	} else if (kind == STRAND) {
+		// The strands of a beard, cut where each one ends, as in figure.gdshader.
+		vec4 g = texture(grain, vec3(UV2, 6.0));
+		float thin = texture(grain, vec3(UV2 * vec2(2.7, 1.0) + vec2(0.37, 0.21), 6.0)).a;
+		float reach = mix(min(g.a, thin + 0.30), 0.46, 0.8 * smoothstep(0.6, 2.4, length(fwidth(UV2)) * 74.0));
+		hold = clamp(0.52 + reach - info.b + 0.24 * (1.0 - smoothstep(0.10, 0.42, info.b)), 0.0, 1.0);
+		vec2 fine = (g.rg * 2.0 - 1.0) * 0.75;
+		n = normalize(TANGENT * fine.x + BINORMAL * fine.y + face_n);
+		hue *= 0.45 + 1.3 * g.b;
+		rough = 0.75;
+		shine = 0.010;
 	} else if (kind == COIL) {
 		// Shells of a ball of curls. UV.x is the height of the shell: only the hairs that reach it show. The core is solid.
 		vec4 curl = texture(coils, UV2);

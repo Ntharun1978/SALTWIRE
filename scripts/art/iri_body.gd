@@ -21,7 +21,7 @@ func build() -> HumanRig:
 	}
 	var at: Transform3D = Transform3D(Basis.IDENTITY, rig.rest[HumanRig.HEAD])
 	kit.part("iri_hair", paint, {}, at)
-	face = FaceModel.make("iri_face", paint, rig, at)
+	face = FaceModel.make(FaceModel.shape("iri_face", paint, at), paint, rig)
 	for id: String in ["iri_trunk", "iri_skirt", "iri_arms", "iri_legs", "iri_boots", "iri_cowl", "iri_satchel", "iri_spool"]:
 		kit.part(id, paint)
 	return rig

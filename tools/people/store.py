@@ -30,6 +30,8 @@ def write(parts):
             # Godot draws clockwise faces.
             e['i%d' % i] = put('i4', t[:, ::-1].astype(np.int32))
         e['morphs'] = {k: put('v3', q(v, 8192)) for k, v in d['morphs'].items() if np.abs(v).max() > 1e-5}
+        if 'near' in d:
+            e['near'], e['share'] = put('i4', d['near'].astype(np.int32)), put('f1', q(d['share'], 1024))
         index[name] = e
     (OUT / 'parts.bin').write_bytes(b''.join(blob))
     (OUT / 'parts.json').write_text(json.dumps(index))

@@ -9,6 +9,7 @@ static var _built: Dictionary = {}
 
 var look: Dictionary = {}
 var rig: HumanRig
+var face: FaceModel
 var clip: String = "idle"
 var _pose: Pose = Pose.new()
 var _shown: Pose = Pose.new()
@@ -36,7 +37,11 @@ static func make(who: Variant) -> PersonModel:
 
 static func look_for(id: String) -> Dictionary:
 	var looks: Dictionary = Data.file("people_looks_r1")["looks"]
-	return looks[id] if looks.has(id) else varied(id)
+	if not looks.has(id):
+		return varied(id)
+	var own: Dictionary = looks[id].duplicate()
+	own["name"] = id
+	return own
 
 
 static func varied(id: String) -> Dictionary:
@@ -79,7 +84,7 @@ func _ready() -> void:
 	if not _built.has(key):
 		var body: PersonBody = PersonBody.new(look)
 		var made: HumanRig = body.build()
-		_built[key] = {"mesh": body.kit.mesh(Art.shader("figure")), "dims": made.dims, "triangles": body.kit.triangles()}
+		_built[key] = {"mesh": body.kit.mesh(Art.shader("figure")), "face": body.face, "skin": body.skin_of(), "dims": made.dims, "triangles": body.kit.triangles() + int(body.face.surface_get_array_index_len(0) / 3.0)}
 		made.free()
 	rig = HumanRig.make(_built[key]["dims"])
 	add_child(rig)
@@ -91,6 +96,8 @@ func _ready() -> void:
 	m.skin = rig.create_skin_from_rest_transforms()
 	m.skeleton = NodePath("..")
 	m.extra_cull_margin = 0.8
+	face = FaceModel.make(_built[key]["face"], _built[key]["skin"], rig)
+	face.extra_cull_margin = 0.8
 	set_meta("triangles", _built[key]["triangles"])
 	_time = float(hash(key) % 1000) * 0.037
 	_was = global_position
@@ -170,8 +177,10 @@ func _step(delta: float, near: bool = true) -> void:
 	if _blink < -0.14:
 		_blink = randf_range(1.5, 5.0)
 	var shut: float = 1.0 - absf(_blink + 0.07) / 0.07 if _blink < 0.0 else 0.0
+	# People who chat in the background move their lips as they like. In a conversation the lips follow the words.
 	var mouth: float = maxf(sin(_time * 11.0) * sin(_time * 3.1), 0.0) * 0.9 if clip == "talk" else 0.0
-	rig.look(shut, Vector2(clampf(_turn.x * -0.5, -0.7, 0.7), 0), 0.4 * maxf(sin(_time * 0.7), 0.0), mouth)
+	if near:
+		face.act(shut, Vector2(clampf(_turn.x * -0.5, -0.7, 0.7), 0), 0.25 * maxf(sin(_time * 0.7), 0.0), mouth, delta)
 
 
 func _look_round(delta: float) -> void:

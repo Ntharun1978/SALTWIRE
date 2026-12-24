@@ -225,6 +225,7 @@ func _next() -> void:
 	if b.has("line"):
 		speaker = _lines[int(b["line"])][0]
 		text = _lines[int(b["line"])][1]
+		_show_faces(int(b["line"]))
 	if b.has("caption"):
 		caption = Data.text(b["caption"])
 	if b.has("cast"):
@@ -235,6 +236,19 @@ func _next() -> void:
 	if b.has("cue"):
 		_cues[b["cue"]] = 0.0
 		call("_cue_" + b["cue"])
+
+
+func _show_faces(line: int) -> void:
+	var moods: PackedStringArray = Feelings.of(book()[ending]["scene"], line)
+	for who: String in cast:
+		if cast[who].is_queued_for_deletion():
+			continue
+		var says: bool = who == speaker
+		if cast[who] is StageIri:
+			(cast[who] as StageIri).model.anim.loose.talk_mood = moods[0 if says else 1]
+			(cast[who] as StageIri).model.face.say(text if says else "")
+		elif cast[who] is PersonModel:
+			Feelings.show_on((cast[who] as PersonModel).face, moods[0 if says else 1], text if says else "")
 
 
 func finish() -> void:

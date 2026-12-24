@@ -32,14 +32,16 @@ def hairline(p):
     return iri_hair.above(p) / 0.17 + 0.52
 
 
-def neck(p):
+def neck(p, slim=50.0, top=-22.0):
     """Below the collar the neck runs straight down, slim enough for any coat, and the shoulders are left out."""
     q = p.copy()
-    d = step(-22, -46, p[:, 1])
+    d = step(top, top - 24, p[:, 1])
     axis = np.array([0, 0, -22.0])
     flat = (p - axis) * [1, 0, 1.0]
     r = np.maximum(np.linalg.norm(flat, axis=1), 1e-6)
-    want = np.minimum(r, 50.0 + 0.10 * (r - 50.0))
+    # What is left of the shoulders at the back goes too, or it would stand out behind a collar.
+    d = np.maximum(d, step(56, 76, r) * step(top + 22, top + 4, p[:, 1]) * step(15, -15, p[:, 2]))
+    want = np.minimum(r, slim + 0.10 * (r - slim))
     q += flat * ((want / r - 1) * d)[:, None]
     return q
 
@@ -144,49 +146,69 @@ def lash_places():
     return out
 
 
-def face(mix, recipe, base, brow, textures, goals, freckles=0.35, more=None):
-    """One finished face. `textures` names the two files of its skin."""
+class Frame:
+    """The net of one head as the game draws it: which faces are kept, where they lie on the texture, and how a shape becomes points.
+    `place` turns net units into millimetres and `slim` is the radius of the neck inside a collar."""
+
+    # Where the neck begins to grow slimmer, in millimetres.
+    collar = -22.0
+
+    def __init__(self, v, place=net.fit, slim=50.0):
+        p0 = place(v)
+        F, Q = net.faces('body')
+        U = net.UV[Q]
+        here = p0[F]
+        keep = (here[:, :, 1] > -112).all(1) & ~((here[:, :, 1] < -30) & (np.hypot(here[:, :, 0], here[:, :, 2] + 22) > 105)).any(1)
+        self.F, self.U, Q = F[keep], U[keep], Q[keep]
+        self.P = layers(self.U, Q)
+        self.count = len(p0)
+        self.S, self.fine = net.halve(self.F, self.count)
+        self.halves = np.concatenate([self.fine[:, [0, 1, 2]], self.fine[:, [0, 2, 3]]])
+        self.at, self.uv, self.tri = corners(self.F, self.P)
+
+    def skin(self, v, place=net.fit, slim=50.0):
+        """All fine points and their normals. The first `count` are the points of the net itself."""
+        q = self.S @ neck(place(v), slim, self.collar)
+        return q, net.normals(q, self.fine)
+
+
+def solid_of(frame, q):
     import trimesh
-    v0 = net.BASE + net.blend(base) + shape(recipe)
-    does = net.moves(mix)
-    # At rest the lips are closed and their corners lift a little.
-    v0 = v0 + 0.24 * does['smile'] + 0.26 * does['press'] + 0.05 * does['up']
-    p0 = net.fit(v0)
-    F, Q = net.faces('body')
-    U = net.UV[Q]
-    here = p0[F]
-    keep = (here[:, :, 1] > -112).all(1) & ~((here[:, :, 1] < -30) & (np.hypot(here[:, :, 0], here[:, :, 2] + 22) > 105)).any(1)
-    F, U, Q = F[keep], U[keep], Q[keep]
-    P = layers(U, Q)
-    p0 = neck(p0)
-    S, fine = net.halve(F, len(p0))
-    sm = S @ p0
-    n = net.normals(sm, fine)[:len(p0)]
-    p = sm[:len(p0)]
-    M = S[:len(p0)]
-    solid = trimesh.Trimesh(sm, np.concatenate([fine[:, [0, 1, 2]], fine[:, [0, 2, 3]]]), process=False)
-    used = np.unique(F)
-    ao = np.ones(len(p))
-    ao[used] = hollow(solid, p[used], n[used])
-    eyes = net.balls(v0)
-    eyes = [(net.fit(c), r * net.SIZE) for c, r in eyes]
-    # The skin's textures.
-    full_n, full_ao = net.normals(sm, fine), np.ones(len(sm))
-    some = np.unique(fine)
-    full_ao[some] = hollow(solid, sm[some], full_n[some], 48)
-    halves = np.concatenate([fine[:, [0, 1, 2]], fine[:, [0, 2, 3]]])
+    return trimesh.Trimesh(q, frame.halves, process=False)
+
+
+def sheet_of(frame, q, n, solid):
+    ao, some = np.ones(len(q)), np.unique(frame.fine)
+    ao[some] = hollow(solid, q[some], n[some], 48)
     cut = lambda A: np.concatenate([A[:, [0, 1, 2]], A[:, [0, 2, 3]]])
-    sheet = skin.Sheet(sm, full_n, full_ao, halves, cut(net.halve_places(P)), cut(net.halve_places(U)))
-    a, b = skin.paint(sheet, eyes[0][0], hairline, skin.brows(eyes[0][0], **brow), freckles)
-    # The mesh.
-    part = Part()
-    moved = {k: M @ (neck(net.fit(v0 + d)) - p0) for k, d in does.items()}
-    at, uv, tri = corners(F, P)
-    turned = {k: net.normals(S @ neck(net.fit(v0 + d)), fine)[:len(p0)] - n for k, d in does.items()}
-    flip = np.array([1, 1, -1.0])
-    lay = lambda q: np.stack([np.arctan2(q[:, 0], q[:, 2] + 10) * 78 / 34.0, -q[:, 1] / 34.0], 1)
-    part.add(to_game(p)[at], tri[:, ::-1], 'skin', 'skin', n=(n * flip)[at].astype(np.float32), uv=uv, uv2=lay(p)[at], ao=ao[at], gloss=0.42, weigh=lambda _: weigh(p[at]),
-             t=tangents(to_game(p)[at], tri[:, ::-1], (n * flip)[at].astype(np.float32), uv), morphs={**{'do_' + k: to_game(d)[at] for k, d in moved.items()}, **{'turn_' + k: (d * flip)[at] for k, d in turned.items()}})
+    return skin.Sheet(q, n, ao, frame.halves, cut(net.halve_places(frame.P)), cut(net.halve_places(frame.U)))
+
+
+FLIP = np.array([1, 1, -1.0])
+
+
+def ball_dirs(turns, rings):
+    A, B = np.meshgrid(np.linspace(0, 2 * np.pi, turns + 1)[:-1], rings)
+    return np.stack([np.sin(B) * np.cos(A), np.sin(B) * np.sin(A), np.cos(B)], -1).reshape(-1, 3)
+
+
+def fill(part, frame, v, others, place=net.fit, slim=50.0, eye=(20, (0, 0.10, 0.20, 0.30, 0.42, 0.56, 0.72, 0.90, 1.12, 1.36)), far_lashes=True):
+    """Puts skin, lashes, teeth, tongue and eyes into a part. `others` are further shapes of the same head,
+    {(name of the change, name of the change of light): (net points, place, slim)}."""
+    q, n = frame.skin(v, place, slim)
+    solid = solid_of(frame, q)
+    k = frame.count
+    p, m, at = q[:k], n[:k], frame.at
+    used = np.unique(frame.F)
+    ao = np.ones(k)
+    ao[used] = hollow(solid, p[used], m[used])
+    moves = {}
+    for (go, turn), (w, there, thin) in others.items():
+        a, b = frame.skin(w, there, thin)
+        moves[go], moves[turn] = to_game(a[:k] - p)[at], ((b[:k] - m) * FLIP)[at]
+    lay = np.stack([np.arctan2(p[:, 0], p[:, 2] + 10) * 78 / 34.0, -p[:, 1] / 34.0], 1)
+    tri, light = frame.tri[:, ::-1], (m * FLIP)[at].astype(np.float32)
+    part.add(to_game(p)[at], tri, 'skin', 'skin', n=light, uv=frame.uv, uv2=lay[at], ao=ao[at], gloss=0.42, extra=step(98, 124, p[:, 1])[at], weigh=lambda _: weigh(p[at]), t=tangents(to_game(p)[at], tri, light, frame.uv), morphs=moves)
     head = lambda q: (np.tile([HEAD, 0, 0, 0], (len(q), 1)), np.tile([1.0, 0, 0, 0], (len(q), 1)))
 
     def loose(name, slot, kind, places=None, ao=None, **kw):
@@ -194,33 +216,41 @@ def face(mix, recipe, base, brow, textures, goals, freckles=0.35, more=None):
         ids, inv = np.unique(G, return_inverse=True)
         g = inv.reshape(-1, 4)
         t = np.concatenate([g[:, [2, 1, 0]], g[:, [3, 2, 0]]])
-        q = net.fit(v0)[ids]
-        m = net.normals(net.fit(v0), G)[ids]
-        shade = ao(q) if ao is not None else hollow(solid, q, m, 40, 0.3)
-        part.add(to_game(q), np.concatenate([t, t[:, ::-1]]) if name == 'lash' else t, slot, kind, n=(m * flip).astype(np.float32), uv2=places(ids) if places else None, ao=shade, weigh=head,
-                 morphs={'do_' + k: to_game(net.SIZE * d[ids]) for k, d in does.items()}, hold=name == 'lash', **kw)
+        t = np.concatenate([t, t[:, ::-1]]) if name == 'lash' else t
+        q = place(v)[ids]
+        m = net.normals(place(v), G)[ids]
+        lods = [t if far_lashes else t[:0]] * 2 if name == 'lash' else None
+        part.add(to_game(q), t, slot, kind, n=(m * FLIP).astype(np.float32), uv2=places(ids) if places else None, ao=ao(q), weigh=head, lods=lods,
+                 morphs={go: to_game(there(w)[ids] - q) for (go, _), (w, there, _) in others.items()}, hold=name == 'lash', **kw)
     where = lash_places()
     loose('lash', 'lash', 'hair', lambda ids: np.array([[where[i][0] + (2.0 if where[i][2] else 0.0), where[i][1]] for i in ids]), ao=lambda q: 1.0)
     # The mouth is measured shut, so the light that reaches teeth and tongue when it opens is set by how far forwards they lie.
     inside = lambda q: 0.06 + 0.50 * step(62, 100, q[:, 2])
     loose('teeth', 'teeth', 'plain', gloss=0.8, ao=inside)
     loose('tongue', 'tongue', 'plain', gloss=0.7, ao=lambda q: 0.8 * inside(q))
-    for c, r in eyes:
-        rings = np.array([0, 0.10, 0.20, 0.30, 0.42, 0.56, 0.72, 0.90, 1.12, 1.36])
-        turn = np.linspace(0, 2 * np.pi, 21)[:-1]
-        A, B = np.meshgrid(turn, rings)
-        d = np.stack([np.sin(B) * np.cos(A), np.sin(B) * np.sin(A), np.cos(B)], -1).reshape(-1, 3)
-        # The clear front of the eye stands out a little.
-        q = c + d * (r * (1 + 0.035 * step(0.50, 0.15, np.repeat(rings, 20))))[:, None]
-        g = np.array([[i * 20 + j, (i + 1) * 20 + j, (i + 1) * 20 + (j + 1) % 20, i * 20 + (j + 1) % 20] for i in range(len(rings) - 1) for j in range(20)])
-        t = np.concatenate([g[:, [2, 1, 0]], g[:, [3, 2, 0]]])
-        # The clear front keeps the plain sphere's directions for light, so that its glint is round.
-        part.add(to_game(q), t, 'iris', 'eye', n=(d * flip).astype(np.float32), uv2=d[:, :2], ao=hollow(solid, q, d, 60, 0.35), gloss=0.9, weigh=head)
-    if more is not None:
-        more(part, solid)
-    far = lambda q: 1 + 5.0 * step(30, 55, q[:, 2]) * step(20, 36, q[:, 1]) * step(160, 148, q[:, 1]) - 0.75 * np.maximum(step(182, 196, q[:, 1]), step(-20, -40, q[:, 1]))
-    out = part.done(goals, True, lambda q: far(q * [1000, 1000, -1000.0]))
-    return out, {textures + '_a.png': a, textures + '_b.png': b}, solid
+    turns, rings = eye
+    d = ball_dirs(turns, rings)
+    # The clear front of the eye stands out a little, but keeps the plain sphere's directions for light, so that its glint is round.
+    long = (1 + 0.035 * step(0.50, 0.15, np.repeat(rings, turns)))[:, None]
+    g = np.array([[i * turns + j, (i + 1) * turns + j, (i + 1) * turns + (j + 1) % turns, i * turns + (j + 1) % turns] for i in range(len(rings) - 1) for j in range(turns)])
+    t = np.concatenate([g[:, [2, 1, 0]], g[:, [3, 2, 0]]])
+    balls = lambda w, there: [there(c[None])[0] + d * (r * np.linalg.norm(there(np.array([[1.0, 0, 0]])) - there(np.zeros((1, 3))))) * long for c, r in net.balls(w)]
+    rest = balls(v, place)
+    for i in (0, 1):
+        moved = {go: to_game(balls(w, there)[i] - rest[i]) for (go, _), (w, there, _) in others.items() if go.startswith('who_')}
+        part.add(to_game(rest[i]), t, 'iris', 'eye', n=(d * FLIP).astype(np.float32), uv2=d[:, :2], ao=hollow(solid, rest[i], d, 60, 0.35), gloss=0.9, weigh=head, morphs=moved)
+    return solid, q, n
+
+
+def care(q):
+    """Where the net may not be thinned as much: eyes, nose and mouth."""
+    q = q * [1000, 1000, -1000.0]
+    return 1 + 5.0 * step(30, 55, q[:, 2]) * step(20, 36, q[:, 1]) * step(160, 148, q[:, 1]) - 0.75 * np.maximum(step(182, 196, q[:, 1]), step(-20, -40, q[:, 1]))
+
+
+def at_rest(v, does):
+    """Lips closed and their corners lifted a little."""
+    return v + 0.24 * does['smile'] + 0.26 * does['press'] + 0.05 * does['up']
 
 
 def puff(part, solid):
@@ -229,8 +259,13 @@ def puff(part, solid):
 
 
 def build():
-    part, px, solid = face(IRI_MIX, IRI, net.person(IRI_MIX), dict(many=470, thick=4.0, long=40.0, arch=3.6, tail=17.0), 'iri_skin', (9600, 3300, 950), more=puff)
-    px['coils.png'] = iri_hair.coils()
-    for name, a in px.items():
-        skin.save(a, store.OUT.parents[1] / 'assets/people' / name)
-    return {'iri_face': part, 'iri_hair': iri_hair.build(solid)}, []
+    does = net.moves(IRI_MIX)
+    v = at_rest(net.BASE + net.blend(net.person(IRI_MIX)) + shape(IRI), does)
+    frame, part = Frame(v), Part()
+    solid, q, n = fill(part, frame, v, {('do_' + k, 'turn_' + k): (v + d, net.fit, 50.0) for k, d in does.items()})
+    puff(part, solid)
+    eye = net.fit(net.balls(v)[0][0])
+    a, b = skin.paint(sheet_of(frame, q, n, solid), eye, hairline, skin.brows(eye, many=470, thick=4.0, long=40.0, arch=3.6, tail=17.0))
+    for name, px in {'iri_skin_a.png': a, 'iri_skin_b.png': b, 'coils.png': iri_hair.coils()}.items():
+        skin.save(px, store.OUT.parents[1] / 'assets/people' / name)
+    return {'iri_face': part.done((9600, 3300, 950), True, care), 'iri_hair': iri_hair.build(solid)}, []

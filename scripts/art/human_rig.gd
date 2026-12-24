@@ -220,14 +220,6 @@ func bone_at(i: int) -> Transform3D:
 	return Transform3D(turn[i], spot[i])
 
 
-func look(blink: float, gaze: Vector2, brow: float, mouth: float) -> void:
-	## `blink` 0 open to 1 shut, `brow` -1 stern to 1 raised, `mouth` 0 shut to 1 open.
-	set_bone_pose_scale(EYES, Vector3(1, lerpf(1.0, 0.10, blink), 1))
-	set_bone_pose_position(GAZE, Vector3(gaze.x, gaze.y, 0) * 0.004)
-	set_bone_pose_position(BROWS, rest[BROWS] - rest[HEAD] + Vector3(0, brow * 0.006, 0))
-	set_bone_pose_scale(MOUTH, Vector3(1.0 - mouth * 0.18, 1.0 + mouth * 2.4, 1))
-
-
 func dress(kit: SkinKit, material: Material) -> MeshInstance3D:
 	## Attaches a skinned mesh.
 	var m: MeshInstance3D = MeshInstance3D.new()
