@@ -3,17 +3,30 @@ extends Node
 ## Staging: conversation shots and boss entrances. It only looks. Nothing waits for it.
 
 const NEAR: float = 9.0
+## Metres of the world between the top and the foot of the picture where the speaker stands: head and chest for ordinary lines,
+## closer when the face has more to say than the words.
+const TALL: float = 1.30
+const TALL_CLOSE: float = 0.98
+const STRONG: Array[String] = ["sad", "startled", "laugh", "worry", "grave", "pain"]
 
 var world: Node
 var _mine: bool = false
 var _side: float = 1.0
 var _faces: Array[Node3D] = []
+## A soft lamp beside the camera, so that a face can be read indoors and against the sun.
+var _lamp: OmniLight3D = OmniLight3D.new()
 
 
 func _ready() -> void:
 	Events.line_shown.connect(_on_line)
 	Events.scene_finished.connect(func(_id: String) -> void: _cut())
 	Events.boss_changed.connect(_on_boss)
+	_lamp.light_color = Color(1.0, 0.93, 0.84)
+	_lamp.light_specular = 0.25
+	_lamp.omni_range = 3.2
+	_lamp.omni_attenuation = 0.6
+	_lamp.visible = false
+	add_child(_lamp)
 
 
 # Conversations
@@ -50,8 +63,8 @@ func _in_scene(who: String) -> bool:
 
 func _frame_pair(other: Npc, on_iri: bool) -> void:
 	## Over the shoulder of whoever listens, looking at whoever speaks.
-	var iri: Vector3 = world.player.global_position + Vector3.UP * 1.42
-	var them: Vector3 = other.global_position + Vector3.UP * 1.46
+	var iri: Vector3 = world.player.global_position + Vector3.UP * 1.46
+	var them: Vector3 = other.global_position + Vector3.UP * other.model.eye_height()
 	var face: Vector3 = iri if on_iri else them
 	var back: Vector3 = them if on_iri else iri
 	var line: Vector3 = Geo.flat(face - back)
@@ -64,15 +77,25 @@ func _frame_pair(other: Npc, on_iri: bool) -> void:
 		_side = _side if _side != 0.0 else 1.0
 	var out: Vector3 = dir.cross(Vector3.UP) * _side * (-1.0 if on_iri else 1.0)
 	for tries: int in 2:
-		var from: Vector3 = back - dir * 1.25 + out * 0.95 + Vector3.UP * 0.28
+		var from: Vector3 = back - dir * 0.95 + out * 0.80 + Vector3.UP * 0.10
 		if _sees(from, face):
-			world.player.camera.shot = {"from": from, "look": face.lerp(back, 0.12) - Vector3.UP * 0.4, "fov": 42.0}
+			var tall: float = TALL_CLOSE if _mood() in STRONG else TALL
+			# The words cover the lower third, so the face belongs in the upper half, and to the side the other does not stand on.
+			var look: Vector3 = face - Vector3.UP * tall * 0.20 + out * tall * 0.10
+			world.player.camera.shot = {"from": from, "look": look, "fov": clampf(rad_to_deg(2.0 * atan(tall * 0.5 / from.distance_to(face))), 14.0, 40.0)}
 			_mine = true
+			_lamp.global_position = face - dir * 1.3 + out * 0.9 + Vector3.UP * 0.45
+			_lamp.light_energy = 0.55
+			_lamp.visible = true
 			other.speak(not on_iri)
 			_turn(other)
 			return
 		out = -out
 	_cut()
+
+
+func _mood() -> String:
+	return Feelings.of(Dialogue.current, Data.scene(Dialogue.current)["lines"].find(Dialogue.lines[Dialogue.line_index]))[0]
 
 
 func _sees(from: Vector3, to: Vector3) -> bool:
@@ -91,6 +114,7 @@ func _turn(other: Npc) -> void:
 
 
 func _cut() -> void:
+	_lamp.visible = false
 	if _mine:
 		world.player.camera.shot = {}
 	_mine = false

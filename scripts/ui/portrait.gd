@@ -6,9 +6,11 @@ const TONES: Dictionary = {"Sela": "ink_H", "Iri": "ink_SEA", "Teo": "ink_E", "F
 	"Clerk": "brass_dark", "Jaya": "ink_C", "Gardener": "ink_A", "Una": "ink_D", "Dev": "ink_B", "Nim": "ink_C", "Omi": "ink_D", "Registrar": "brass_dark"}
 ## Head shape by person: hair or hat first, then what they wear on the shoulders.
 const LOOKS: Dictionary = {
-	"Sela": ["bun", "collar"], "Iri": ["crop", "cape"], "Teo": ["curls", "straps"], "Fish seller": ["scarf", "apron"], "Lio": ["cap", "collar"],
-	"Daughter": ["plaits", "plain"], "Clerk": ["branches", "bark"], "Jaya": ["tail", "straps"], "Gardener": ["straw", "apron"], "Una": ["hood", "cape"],
-	"Dev": ["short", "apron"], "Nim": ["goggles", "cape"], "Omi": ["bun", "straps"], "Registrar": ["halo", "bark"]}
+	"Sela": ["bun", "collar"], "Iri": ["puff", "cape"], "Teo": ["curls", "straps"], "Fish seller": ["scarf", "apron"], "Lio": ["cap", "collar"],
+	"Daughter": ["plaits", "plain"], "Clerk": ["branches", "bark"], "Jaya": ["tail", "straps"], "Gardener": ["straw", "apron"], "Una": ["crop", "cape"],
+	"Dev": ["bald", "apron"], "Nim": ["beanie", "cape"], "Omi": ["hood", "straps"], "Registrar": ["halo", "bark"], "Rumi": ["knot", "apron"],
+	"Venn": ["short", "collar"], "Hat owner": ["curls", "cape"], "Nurse": ["scarf", "straps"], "Baker": ["beanie", "apron"], "Sailor": ["beanie", "collar"],
+	"Net mender": ["cap", "plain"], "Winder": ["scarf", "apron"]}
 
 var who: String = ""
 
@@ -59,6 +61,10 @@ func _figure() -> Array[PackedVector2Array]:
 		"bun":
 			out.append(PaperCut.curve([Vector2(10, -20), Vector2(0, -32), Vector2(-14, -26), Vector2(-17, -8), Vector2(-8, 0), Vector2(-2, -14), Vector2(10, -20)], 6))
 			out.append(_oval(Vector2(-14, -30), Vector2(8.5, 8), 20))
+		"puff": out.append_array([_sleek(), PaperCut.curve([Vector2(-14, -28), Vector2(-20, -37), Vector2(-11, -46), Vector2(2, -46), Vector2(7, -37), Vector2(1, -29)], 5)])
+		"knot": out.append_array([_sleek(), _oval(Vector2(-5, -36), Vector2(6.5, 6), 18)])
+		"beanie": out.append(PaperCut.curve([Vector2(15, -17), Vector2(13, -31), Vector2(-2, -38), Vector2(-17, -29), Vector2(-18, -13), Vector2(15, -17)], 6))
+		"bald": pass
 		"crop": out.append(PaperCut.curve([Vector2(13, -14), Vector2(12, -28), Vector2(-2, -35), Vector2(-17, -27), Vector2(-20, -8), Vector2(-13, 6), Vector2(-7, 2), Vector2(-3, -13), Vector2(13, -14)], 6))
 		"curls":
 			for p: Vector2 in [Vector2(-14, -12), Vector2(-14, -23), Vector2(-5, -31), Vector2(6, -30), Vector2(13, -22)]:
@@ -87,3 +93,8 @@ func _figure() -> Array[PackedVector2Array]:
 		"cape": out.append(PaperCut.curve([Vector2(-20, 34), Vector2(-15, 13), Vector2(0, 19), Vector2(15, 14), Vector2(22, 34)], 5))
 		"bark": out.append(PackedVector2Array([Vector2(-34, 40), Vector2(-30, 14), Vector2(-20, 26), Vector2(-12, 8), Vector2(0, 24), Vector2(13, 9), Vector2(20, 26), Vector2(31, 15), Vector2(35, 40)]))
 	return out
+
+
+static func _sleek() -> PackedVector2Array:
+	## Hair combed back tightly.
+	return PaperCut.curve([Vector2(11, -19), Vector2(0, -31), Vector2(-14, -25), Vector2(-16, -7), Vector2(-9, 1), Vector2(-4, -14), Vector2(11, -19)], 6)

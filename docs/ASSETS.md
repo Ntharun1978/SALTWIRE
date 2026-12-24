@@ -18,14 +18,15 @@
 | Human head shape and facial movements, basis of Iri's face | 3 | MakeHuman, github.com/makehumancommunity/makehuman, extracted by `tools/people/human/pick.py` | CC0 1.0 (`tools/people/human/LICENSE.md`) | – | – |
 | Masks for lips, eyelids, ears and mouth | 3 | MPFB2, github.com/makehumancommunity/mpfb2 | CC0 1.0 (`tools/people/human/LICENSE.md`) | – | 4 small masks, used while building only |
 | Iri's face, 13 movements, eyes, lashes, teeth, coiled bun | 3 | `tools/people/make_face.py`, `human_net.py`, `human_skin.py`, `iri_hair.py`; drawn by `scripts/art/face_model.gd` | Project, on the two rows above | 9,600, 3,299, 950 by distance | `iri_skin_a.png`, `iri_skin_b.png` 1024 px, `coils.png` 512 px |
+| Faces of 27 named townspeople and of strangers, five painted skins, beards, coiled hair | 2 | `tools/people/folk_faces.py`, `make_folkface.py`, `human_skin.py`, `make_hair.py`; drawn by `scripts/art/folk_face.gd`, `face_model.gd` | Project, on the MakeHuman and MPFB2 rows above | 5,200, 1,700, 460 by distance | 10 sheets of 1024 |
 | Iri, skinned body with face and hair | 2 | Sculpted by `tools/make_people.py`; put together in `scripts/art/iri_body.gd` | Project | about 34,000 with face, hair and cape, two lighter index lists for distance | people atlas and grain |
-| Sculpted parts for Iri and the townspeople: heads with face shapes, hands, clothes, hair, hats | 2 | `tools/make_people.py`, `tools/people/*.py`, `tools/pack_people.gd`, `assets/people/parts.res` | Project | – | – |
+| Sculpted parts for Iri and the townspeople: hands, clothes, hair, hats | 2 | `tools/make_people.py`, `tools/people/*.py`, `tools/pack_people.gd`, `assets/people/parts.res` | Project | – | – |
 | People atlas (normals and shade) and skin, cloth and hair grain | 2 | `tools/make_people.py`, `assets/people/atlas.png`, `grain.png` | Project | – | – |
 | Iri's cape, simulated cloth, 13 × 7 points smoothed over a finer sheet | 2 | `scripts/art/iri_cape.gd`, `cape.gdshader` | Project | 2,028 | grain |
 | Iri's animation, all by formula | 2 | `scripts/art/iri_anim.gd`, `iri_gait.gd`, `iri_moves.gd`, `iri_poses.gd` | Project | – | – |
 | Shuttle, Twin Needles, Great Spool | 2 | `scripts/art/iri_weapons.gd`, held by `iri_arms.gd` | Project | 3,818, 2 × 1,840, 6,586 | people atlas and grain |
 | Swing trails and one-shot bursts | 2 | `scripts/art/swing_trail.gd`, `burst.gd` and their shaders | Project | up to 56 a burst | none |
-| Townspeople, 25 named looks and any other name | 2 | `scripts/art/person_*.gd`, `people_parts.gd`, `people_store.gd`, `data/people_looks_r1.json` | Project | 7,705 to 9,880, never above 10,000, two lighter index lists for distance | people atlas and grain |
+| Townspeople, 25 named looks and any other name | 2 | `scripts/art/person_*.gd`, `people_parts.gd`, `people_store.gd`, `data/people_looks_r1.json` | Project | 10,000 to 12,500 with face and hair, two lighter index lists for distance | people atlas and grain |
 | Tuck | 2 | `scripts/art/tuck_model.gd`, `scripts/actors/tuck.gd` | Project | 270 | none |
 | Grain, water and leaf textures | 2 | `tools/make_textures.py` | Project | – | 2 × 512 px, leaves 1024 px |
 | Rock, grit and grass blade textures | 2 | `tools/make_ground_textures.py` | Project | – | 2 × 1024 px, 1024 × 256 px |

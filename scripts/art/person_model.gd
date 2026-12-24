@@ -119,6 +119,10 @@ func play(id: String) -> void:
 	clip = id
 
 
+func eye_height() -> float:
+	return rig.spot[HumanRig.HEAD].y * rig.scale.y + 0.10
+
+
 func look_at_point(p: Variant) -> void:
 	## Turns the head, then the shoulders, towards a place. Null looks ahead again.
 	_gaze = p

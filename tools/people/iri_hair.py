@@ -52,16 +52,17 @@ def coils(size=512, many=560, seed=9):
     return np.stack([h, g, np.zeros_like(h)], -1)
 
 
-def shells(part, sheets, height, m_uv, layers, weigh, lump=None, few=(-1, 2, 4, 6), least=0.35, slot='hair', core=0.6):
+def shells(part, sheets, height, m_uv, layers, weigh, lump=None, few=(-1, 2, 4, 6), least=0.35, slot='hair', core=0.6, low=0.0):
     """Thin shells over one another, each showing only the hairs that reach it. `sheets` holds (rows, cols, 3) places at the
-    bottom, the way out there and how much of `height` the hair may grow, `m_uv` the places on the tile of coils."""
+    bottom, the way out there and how much of `height` the hair may grow, `m_uv` the places on the tile of coils.
+    The solid core reaches up to `low`, so that hair keeps its volume from afar, where only few shells are drawn."""
     for (q0, out, grow), uv in zip(sheets, m_uv):
         r, c = q0.shape[:2]
         g = grid(r, c)
         half = lambda n: sorted({0, *range(0, n, 2), n - 1})
         thin = grid(r, c, half(r), half(c))
         for k in range(-1, layers):
-            t = max(k, 0) / (layers - 1)
+            t = low + (1 - low) * max(k, 0) / (layers - 1)
             up = height * (0.02 + t) * grow * (1 if lump is None else lump(out))
             q = q0 + out * up[..., None] - (0 if k >= 0 else out * core)
             p, n = to_game(q.reshape(-1, 3)), (out.reshape(-1, 3) * [1, 1, -1.0]).astype(np.float32)

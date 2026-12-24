@@ -107,7 +107,7 @@ func _make_garden() -> void:
 	_rope.set_reveal(1.0)
 	# Pollen drifts from the gardener towards the first planter.
 	_pollen = CPUParticles3D.new()
-	_pollen.amount = 60
+	_pollen.amount = 90
 	_pollen.lifetime = 5.0
 	_pollen.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	_pollen.emission_sphere_radius = 1.2
@@ -117,10 +117,10 @@ func _make_garden() -> void:
 	_pollen.gravity = Vector3(0, 0.03, 0)
 	_pollen.spread = 9.0
 	var s: SphereMesh = SphereMesh.new()
-	s.radius = 0.035
-	s.height = 0.07
-	s.radial_segments = 5
-	s.rings = 3
+	s.radius = 0.018
+	s.height = 0.036
+	s.radial_segments = 8
+	s.rings = 4
 	var m: StandardMaterial3D = StandardMaterial3D.new()
 	m.albedo_color = Art.c("cream")
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

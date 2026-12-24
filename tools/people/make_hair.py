@@ -217,7 +217,7 @@ def styles(out, skull):
 
 # Beards
 
-def coil(skull, height, layers, tile, high=9.0, cols=20, rows=6):
+def coil(skull, height, layers, tile, high=9.0, cols=20, rows=6, low=0.4):
     """Tight curls all over the scalp, `height` millimetres deep."""
     p = Part()
     a = np.linspace(0, 2 * np.pi, cols + 1)
@@ -233,7 +233,7 @@ def coil(skull, height, layers, tile, high=9.0, cols=20, rows=6):
     y = np.cross(k, x)
     t = np.arctan2((d * y).sum(-1), (d * x).sum(-1))
     lump = lambda o: 1 + 0.16 * np.sin(o[..., 0] * 5 + 1) * np.sin(o[..., 1] * 4 + 2) + 0.12 * np.sin(o[..., 2] * 7 + o[..., 0] * 3)
-    shells(p, [(q, unit(d), grow)], height, [np.stack([np.cos(t) * far, np.sin(t) * far], -1)], layers, one(HEAD), lump, few=(-1, 1, 3, 4), core=-1.0 * step(0.05, 0.22, V)[..., None] + 0.6 * step(0.22, 0.05, V)[..., None])
+    shells(p, [(q, unit(d), grow)], height, [np.stack([np.cos(t) * far, np.sin(t) * far], -1)], layers, one(HEAD), lump, few=(-1, 1, 3, 4), low=low, core=-1.0 * step(0.05, 0.22, V)[..., None] + 0.6 * step(0.22, 0.05, V)[..., None])
     return p.done()
 
 
@@ -325,7 +325,7 @@ def build():
     man = Skull(solid_of(frame, frame.skin(folk.middle('man'), lambda q: q, folk.SLIM['man'])[0]))
     out = {}
     styles(out, skull)
-    out['coil_curls'] = coil(skull, 25.0, 6, 58.0)
+    out['coil_curls'] = coil(skull, 25.0, 5, 58.0)
     out['coil_curls_under'] = coil(skull, 9.0, 5, 50.0, high=0.12)
     out['coil_crop'] = coil(skull, 6.5, 5, 36.0)
     out['coil_crop_under'] = coil(skull, 5.0, 4, 36.0, high=0.12)
