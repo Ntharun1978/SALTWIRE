@@ -21,10 +21,10 @@ def aim(az, el):
     return np.stack([np.sin(az) * np.cos(el), np.sin(el) * np.ones_like(az), np.cos(az) * np.cos(el)], -1)
 
 
-def hairline(az, raise_=0.0):
+def hairline(az, raise_=0.0, line=LINE):
     from scipy.interpolate import PchipInterpolator
     a = np.abs((az + np.pi) % (2 * np.pi) - np.pi)
-    return PchipInterpolator(LINE[:, 0], LINE[:, 1])(a) + raise_ * bell(a, 0.62, 0.32)
+    return PchipInterpolator(line[:, 0], line[:, 1])(a) + raise_ * bell(a, 0.62, 0.32)
 
 
 def slerp(a, b, t):
@@ -36,6 +36,8 @@ def slerp(a, b, t):
 def on_head(d, head):
     s = d.shape
     d = unit(d).reshape(-1, 3).astype(np.float32)
+    if hasattr(head, 'cast'):
+        return head.cast(CENTRE, d).reshape(s)
     p, _ = march(head, np.tile(CENTRE, (len(d), 1)), d, 170.0, 40)
     return p.reshape(s)
 
@@ -43,10 +45,11 @@ def on_head(d, head):
 class Hair:
     """Collects shells and locks for one style into a part."""
 
-    def __init__(self, part, base=None, morphs=CROWN, weigh=None, slot='hair'):
+    def __init__(self, part, base=None, morphs=CROWN, weigh=None, slot='hair', head=None, line=LINE):
         self.part, self.slot = part, slot
         self.base = base or {}
-        self.head = Head(False, **self.base)
+        self.head = Head(False, **self.base) if head is None else head
+        self.line = line
         self.others = {k: Head(False, **{**self.base, **g}) for k, g in morphs.items()}
         self.weigh = weigh or (lambda q: (np.tile([HEAD, 0, 0, 0], (len(q), 1)), np.tile([1.0, 0, 0, 0], (len(q), 1))))
 
@@ -80,13 +83,13 @@ class Hair:
         az = np.linspace(*span, cols + 1)
         v = np.concatenate([[-wisps], np.linspace(0, 1, rows + 1) ** 1.15 * stop * 0.985])
         A, V = np.meshgrid(az, v)
-        edge = aim(A, hairline(A, raise_) + low)
+        edge = aim(A, hairline(A, raise_, self.line) + low)
         if part_side:
             # Half of the columns follow the parting from the brow over the crown to the nape, the rest the hairline.
             u = np.linspace(0, 1, cols + 1)
-            over = np.interp(u, [0, 0.45], [hairline(np.array([0.0]))[0], np.pi - hairline(np.array([np.pi]))[0]])
+            over = np.interp(u, [0, 0.45], [hairline(np.array([0.0]), 0.0, self.line)[0], np.pi - hairline(np.array([np.pi]), 0.0, self.line)[0]])
             round_ = np.interp(u, [0.45, 1], [np.pi, 0.0])
-            line = np.where((u <= 0.45)[:, None], np.stack([0 * u + part_side * 0.012, np.sin(over), np.cos(over)], 1), aim(part_side * round_, hairline(round_)))
+            line = np.where((u <= 0.45)[:, None], np.stack([0 * u + part_side * 0.012, np.sin(over), np.cos(over)], 1), aim(part_side * round_, hairline(round_, 0.0, self.line)))
             edge = np.broadcast_to(unit(line), edge.shape)
         k = unit(np.asarray(knot, float))
         d = slerp(edge, np.broadcast_to(k, edge.shape), V[..., None])

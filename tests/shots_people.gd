@@ -225,3 +225,54 @@ func people_shimmer() -> void:
 		last = now
 	get_tree().paused = false
 	print("shimmer at %.1f m: %.3f" % [far, sum / 8.0])
+
+
+func people_moods() -> void:
+	## MOODS="calm,glad" or DO="blink=1;open=0.6,smile=0.5" YAW="0,30" LOOK="x,y,z,fov" SPAN=0.26: Iri's face, once for each.
+	var at: PackedFloat64Array = _env("LOOK", "0,1.485,0,7").split_floats(",")
+	await _scene(Vector3(at[0], at[1] + 0.03, at[2] - 4.4), Vector3(at[0], at[1], at[2]), at[3])
+	var moods: PackedStringArray = _env("MOODS", "calm").split(",")
+	var does: PackedStringArray = _env("DO", "").split(";", false)
+	var yaw: PackedFloat64Array = _env("YAW", "0").split_floats(",")
+	var count: int = maxi(maxi(moods.size(), does.size()), yaw.size())
+	for i: int in count:
+		var m: Node3D = studio._iri(Vector3(((count - 1) / 2.0 - i) * _env("SPAN", "0.30").to_float(), 0.0, 0), yaw[i % yaw.size()])
+		await get_tree().physics_frame
+		m.set_process(false)
+		m.set_physics_process(false)
+		m.set("process_mode", Node.PROCESS_MODE_DISABLED)
+		var face: FaceModel = (m.get("model") as IriModel).face
+		var shapes: Dictionary = FaceModel.MOODS[moods[i % moods.size()]].duplicate()
+		if not does.is_empty():
+			for q: String in does[i % does.size()].split(","):
+				shapes[q.get_slice("=", 0)] = q.get_slice("=", 1).to_float()
+		face.show_now(shapes)
+	for i: int in 3:
+		await get_tree().process_frame
+
+
+func people_place() -> void:
+	## WHERE="rainroot,JAYA" SIDE=25 FAR=1.1 HIGH=1.5 FACE=0 MOOD=glad: Iri in the real game, seen from the front.
+	var v: Node = load("res://tests/shot_views.gd").new()
+	add_child(v)
+	var where: PackedStringArray = _env("WHERE", "rainroot,JAYA").split(",")
+	await v.call("_world", where[0], where[1], 0)
+	var iri: Player = App.world.player
+	var yaw: float = deg_to_rad(_env("FACE", "0").to_float())
+	iri.place(Data.point(where[0], where[1]) + Vector3(1.4, 0.1, -1.4), yaw)
+	for i: int in 60:
+		await get_tree().physics_frame
+	var high: float = _env("HIGH", "1.50").to_float()
+	var at: Vector3 = iri.global_position + Vector3.UP * high
+	var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, (iri.visual as IriModel).global_rotation.y + deg_to_rad(_env("SIDE", "25").to_float()))
+	iri.camera.shot = {"from": at + way * _env("FAR", "1.1").to_float() + Vector3.UP * 0.04, "look": at}
+	for i: int in 30:
+		await get_tree().physics_frame
+	(iri.visual as IriModel).process_mode = Node.PROCESS_MODE_DISABLED
+	iri.set_physics_process(false)
+	iri.set_process(false)
+	(iri.visual as IriModel).face.show_now(FaceModel.MOODS[_env("MOOD", "calm")])
+	App.pop_all()
+	App.hud.visible = false
+	for i: int in 3:
+		await get_tree().process_frame

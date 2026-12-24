@@ -2,7 +2,7 @@
 Sculpting uses millimetres with z forwards. Everything stored here is in metres in the game's axes (forwards is -z)."""
 import numpy as np
 
-KINDS = dict(skin=0, cloth=1, wool=2, twill=3, leather=4, metal=5, hair=6, wood=7, eye=8, glow=9, plain=10)
+KINDS = dict(skin=0, cloth=1, wool=2, twill=3, leather=4, metal=5, hair=6, wood=7, eye=8, glow=9, plain=10, coil=11)
 
 
 def to_game(p):
@@ -84,7 +84,8 @@ class Part:
                 goals = [int(k * sum(len(q) for q in free)) + len(t) for k, t in zip(goals, stay)]
             if free:
                 got = lighten(out, np.concatenate(free), [max(g - len(s), 0) for g, s in zip(goals, stay)], seams, None if care is None else care(out['p']))
-                out['tris'] = [np.concatenate([a, b]) for a, b in zip(stay, got)]
+                # Strands come last: their soft edges mix with what is drawn before them.
+                out['tris'] = [np.concatenate([b, a]) for a, b in zip(stay, got)]
         return trim(out)
 
 

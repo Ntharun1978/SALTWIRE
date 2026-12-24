@@ -15,7 +15,10 @@
 | One-shot sounds, 31 cues in 37 files (`assets/audio`) | 1 | Synthesised by `tools/make_audio.py` and `tools/audio_cues.py`; no samples | Project | – | – |
 | Quay and Rainroot music, travel and danger layers | 1 | Composed and synthesised by `tools/audio_music.py`; no samples | Project | – | – |
 | Sea ambience loop | 1 | Synthesised by `tools/audio_music.py`; no samples | Project | – | – |
-| Iri, skinned body with face and hair | 2 | Sculpted by `tools/make_people.py`; put together in `scripts/art/iri_body.gd` | Project | 29,596, two lighter index lists for distance | people atlas and grain |
+| Human head shape and facial movements, basis of Iri's face | 3 | MakeHuman, github.com/makehumancommunity/makehuman, extracted by `tools/people/human/pick.py` | CC0 1.0 (`tools/people/human/LICENSE.md`) | – | – |
+| Masks for lips, eyelids, ears and mouth | 3 | MPFB2, github.com/makehumancommunity/mpfb2 | CC0 1.0 (`tools/people/human/LICENSE.md`) | – | 4 small masks, used while building only |
+| Iri's face, 13 movements, eyes, lashes, teeth, coiled bun | 3 | `tools/people/make_face.py`, `human_net.py`, `human_skin.py`, `iri_hair.py`; drawn by `scripts/art/face_model.gd` | Project, on the two rows above | 9,600, 3,299, 950 by distance | `iri_skin_a.png`, `iri_skin_b.png` 1024 px, `coils.png` 512 px |
+| Iri, skinned body with face and hair | 2 | Sculpted by `tools/make_people.py`; put together in `scripts/art/iri_body.gd` | Project | about 34,000 with face, hair and cape, two lighter index lists for distance | people atlas and grain |
 | Sculpted parts for Iri and the townspeople: heads with face shapes, hands, clothes, hair, hats | 2 | `tools/make_people.py`, `tools/people/*.py`, `tools/pack_people.gd`, `assets/people/parts.res` | Project | – | – |
 | People atlas (normals and shade) and skin, cloth and hair grain | 2 | `tools/make_people.py`, `assets/people/atlas.png`, `grain.png` | Project | – | – |
 | Iri's cape, simulated cloth, 13 × 7 points smoothed over a finer sheet | 2 | `scripts/art/iri_cape.gd`, `cape.gdshader` | Project | 2,028 | grain |

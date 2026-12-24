@@ -7,6 +7,7 @@ var anim: IriAnim
 var cape: IriCape
 var arms: IriArms
 var skin_mesh: MeshInstance3D
+var face: FaceModel
 var _flash: float = 0.0
 
 
@@ -14,6 +15,7 @@ func _ready() -> void:
 	var body: IriBody = IriBody.new()
 	rig = body.build()
 	add_child(rig)
+	face = body.face
 	skin_mesh = rig.dress(body.kit, Art.own("figure"))
 	set_meta("triangles", body.kit.triangles())
 	rig.hold(Pose.new())
@@ -43,3 +45,4 @@ func animate(p: Node, delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
 		(skin_mesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("flash", _flash * 0.35)
+		face.flash(_flash * 0.35)

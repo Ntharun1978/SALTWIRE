@@ -12,7 +12,6 @@ import make_folk as folk
 import shapes
 from shapes import put, lathe, slab, tube, spline, turn_to, one
 from strands import unit
-import iri_hair
 
 IRI = dict(curve=1.0, girth=0.86, belly=0.0, broad=1.0)
 even = folk.even
@@ -364,7 +363,7 @@ def build():
     canvas = Canvas()
     out = {
         'iri_trunk': trunk_part(canvas), 'iri_skirt': skirt_part(canvas), 'iri_arms': arms_part(canvas), 'iri_legs': legs_part(), 'iri_boots': boots_part(canvas),
-        'iri_cowl': cowl_part(), 'iri_satchel': satchel_part(), 'iri_spool': spool_part(), 'iri_hair': iri_hair.build(),
+        'iri_cowl': cowl_part(), 'iri_satchel': satchel_part(), 'iri_spool': spool_part(),
     }
     folk.BASE.update(folk_base)
     folk.SHAPES.update(shapes_kept)

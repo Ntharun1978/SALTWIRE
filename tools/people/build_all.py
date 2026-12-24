@@ -10,7 +10,7 @@ import store
 from atlas import Canvas, SIZE
 
 ROOT = store.OUT.parents[1]
-GROUPS = ['head', 'headmap', 'hands', 'iri', 'gear', 'folk', 'hair', 'grain']
+GROUPS = ['head', 'headmap', 'hands', 'iri', 'gear', 'folk', 'hair', 'grain', 'face']
 
 
 def run(group):

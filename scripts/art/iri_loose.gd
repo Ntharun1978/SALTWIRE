@@ -6,7 +6,8 @@ var springs: PackedVector3Array = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vec
 var _anchor_vel: Vector3 = Vector3.ZERO
 var _anchor: Vector3 = Vector3.ZERO
 var _blink: float = 2.0
-var _brow: float = 0.0
+## What Iri feels in the conversation that is going on.
+var talk_mood: String = "soft"
 var spin_speed: float = 0.0
 var _spin: float = 0.0
 
@@ -38,31 +39,32 @@ func follow(world: Transform3D, rig: HumanRig, speed: float, delta: float) -> vo
 	rig.set_bone_pose_rotation(HumanRig.SPOOL, Quaternion(Vector3.BACK, _spin))
 
 
-func face(rig: HumanRig, mode: String, speed: float, turn: float, swing: float, state_time: float, time: float, delta: float) -> void:
+func face(who: FaceModel, mode: String, speed: float, turn: float, swing: float, state_time: float, time: float, delta: float) -> void:
 	_blink -= delta
-	if _blink < -0.13:
+	if _blink < -0.16:
 		_blink = randf_range(1.6, 4.6)
-	var shut: float = 1.0 - absf(_blink + 0.065) / 0.065 if _blink < 0.0 else 0.0
+	# Lids fall in a third of a blink and rise in the rest of it.
+	var u: float = -_blink / 0.16
+	var shut: float = 0.0 if _blink > 0.0 else (smoothstep(0.0, 0.33, u) if u < 0.4 else 1.0 - smoothstep(0.45, 1.0, u))
+	var mood: String = "calm"
 	var brow: float = 0.0
 	var mouth: float = 0.0
 	if mode.begins_with("strike") or mode == "guard":
-		brow = -0.8
-		mouth = 0.5 if swing > 0.8 and mode != "guard" else 0.0
+		mood = "effort" if swing > 0.35 and mode != "guard" else "stern"
 	elif mode == "hurt":
-		brow = -1.0
-		mouth = 0.8
-		shut = 0.75
+		mood = "pain"
+		shut = maxf(shut, 0.55)
 	elif mode == "down":
-		shut = smoothstep(0.3, 0.9, state_time)
+		mood = "sad"
+		shut = maxf(shut, smoothstep(0.3, 0.9, state_time))
 	elif mode == "drink":
 		shut = 0.8
 	elif mode == "talk":
-		brow = 0.5 * maxf(sin(time * 0.9), 0.0)
+		mood = talk_mood
+		brow = 0.35 * maxf(sin(time * 0.9), 0.0)
 	elif mode in ["glide", "lift", "skiff"]:
-		brow = 0.7
-		mouth = 0.4
+		mood = "glad"
 	elif speed > 5.0:
-		mouth = 0.30
-	_brow = lerpf(_brow, brow, 1.0 - exp(-14.0 * delta))
-	var gaze: Vector2 = Vector2(clampf(-turn * 0.2, -0.8, 0.8) + 0.25 * sin(time * 0.37) * signf(sin(time * 1.3)), 0.0)
-	rig.look(shut, gaze, _brow, mouth)
+		mouth = 0.16 + 0.10 * sin(time * 6.0)
+	who.feel(mood)
+	who.act(shut, Vector2(clampf(-turn * 0.2, -0.8, 0.8) + 0.25 * sin(time * 0.37) * signf(sin(time * 1.3)), 0.0), brow, mouth, delta)
